@@ -1,0 +1,31 @@
+# Testing report
+Last full run: 23 December 2026, in a cloud Linux machine. No phone or Android emulator was available.
+
+| Check | Result |
+|---|---|
+| `flutter analyze` | No issues |
+| App tests (8 logic, 8 screen tests; every page in English and Urdu at 340×640) | 16 of 16 pass |
+| Server unit tests (money arithmetic, levels, game rules, signatures) | 25 of 25 pass |
+| Server tests on the Firestore emulator | 26 of 26 pass |
+| Firestore and Storage rules | 12 of 12 pass |
+| End-to-end over HTTP: sign-up, room, token, private-message trigger, callback rejection, account deletion | Pass |
+| Release APK build (arm64 73 MB, armv7 60 MB, x86_64 72 MB) | Built; signature and 16 KB alignment of the arm64 file verified |
+| Release AAB build (132 MB; Play sends each phone a smaller part) | Built; archive intact |
+
+The money tests cover repeated requests, two gifts racing for the same coins, refunds, reused payment references, forged or altered JazzCash callbacks, and ordinary users calling administrator functions.
+
+## Not tested
+- **Installing or opening the APK.** It compiles; it has not been started on any phone.
+- Phone OTP, Google sign-in, real Agora audio, microphone, Bluetooth, background audio, voice-note recording.
+- A real Firebase project, cloud schedules, App Check, real load or cost.
+- JazzCash sandbox or live, Easypaisa, any real payment or withdrawal.
+- GitHub Actions: the same commands pass locally, but the workflows have not run on GitHub.
+- The build used a mirror of Maven Central on this machine because the main site was rate-limiting it; the project itself uses the normal address.
+
+## First test on a phone
+1. Install the arm64 APK. Check it opens with the purple PREVIEW strip, and switch to Urdu.
+2. Join a sample room, take a seat, send a gift, leave. Try a game and the wallet page.
+3. After Firebase and Agora are connected, repeat with two phones and real voice, including with the screen locked.
+
+## Build notes
+Agora's optional video libraries are excluded to save about 30 MB per phone. If voice fails to start on a device, restore them first (`app/android/app/build.gradle.kts`) to rule this out.

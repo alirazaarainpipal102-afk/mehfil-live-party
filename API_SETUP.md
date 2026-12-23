@@ -1,0 +1,41 @@
+# API setup
+The project contains no real keys. Everything here is created in your own accounts.
+
+## What costs money (nothing has been switched on)
+| Service | Why it is needed | Price seen December 2026 | Free option |
+|---|---|---|---|
+| Firebase **Blaze** plan (card required) | Cloud Functions hold all trusted logic | Pay as you go: 2 million function calls a month free, then $0.40 per million; Storage about 5 GB free, then $0.026/GB; varies by region | Emulators for development, free. A free plan cannot run this server |
+| Firebase phone sign-in | Phone OTP | Charged per SMS; **Pakistan rate not confirmed**, check the Firebase page | Google sign-in costs nothing; Firebase test numbers send no SMS |
+| Agora voice | Live audio | 10,000 minutes a month free, then $0.99 per 1,000, counted per person. (Agora's main price page shows $0.59: confirm in your console) | Self-hosted LiveKit: free software, but you pay for and run a server |
+| Google Play developer account | Publishing | One-time registration fee | Share the APK directly |
+| JazzCash / Easypaisa merchant | Real payments | Set in your merchant contract | Mock mode |
+
+Example: 10 people in a room for one hour is 600 Agora minutes. The free allowance is about 16 such hours a month; after that each costs about $0.60.
+
+Sources: [Firebase pricing](https://firebase.google.com/pricing), [Agora voice pricing](https://agora.io/en/pricing/voice-calling), [Agora pricing](https://www.agora.io/en/pricing/).
+
+## 1. Firebase
+1. Create a project at https://console.firebase.google.com.
+2. Add an Android app with package `com.mehfilparty.app`, and add the SHA-1 and SHA-256 of your signing key.
+3. Authentication: enable Google, and Phone if you accept SMS charges.
+4. Create Firestore in `asia-south1` (cannot be changed later), then Storage.
+5. In GitHub → Settings → Secrets and variables → Actions → **Variables**, add:
+
+| Variable | From |
+|---|---|
+| `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_PROJECT_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_STORAGE_BUCKET` | Project settings → your Android app (`google-services.json`) |
+| `GOOGLE_SERVER_CLIENT_ID` | Authentication → Google → Web client ID |
+| `APP_CHECK` | `true` only after App Check is registered |
+| `LEGAL_BASE_URL` | your published privacy-policy page |
+
+`FIREBASE_PROJECT_ID` is the switch: without it the build is the preview app.
+
+## 2. Agora
+1. Create a project at https://console.agora.io in secure mode (App ID + certificate).
+2. App ID goes in `functions/.env` as `AGORA_APP_ID`. The certificate goes only in a Firebase secret (DEPLOYMENT_GUIDE.md).
+3. Enable **co-host authentication** in the console.
+
+## 3. JazzCash and Easypaisa
+- JazzCash: request sandbox credentials. The server signs hosted-checkout requests and verifies callbacks. This was tested only against our own signatures, never against JazzCash. **The app does not yet open the checkout page.**
+- Easypaisa: the server refuses it until a merchant contract and its official integration guide exist.
+- Withdrawals are records only: an administrator or seller sends the money by hand and enters the reference.

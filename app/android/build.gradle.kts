@@ -1,3 +1,6 @@
+// agora_rtc_engine defaults to Android 31, which current AndroidX libraries refuse; it reads this value instead.
+extra["compileSdkVersion"] = 36
+
 allprojects {
     repositories {
         google()

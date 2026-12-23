@@ -14,7 +14,7 @@ val keys = Properties().apply {
 
 android {
     namespace = "com.mehfilparty.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // required by permission_handler; targetSdk is unchanged
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -52,6 +52,14 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+}
+
+// Voice only: drop Agora's optional video libraries. The core library does not link to any of them.
+androidComponents.onVariants { v ->
+    listOf(
+        "lip_sync", "clear_vision", "spatial_audio", "face_capture", "face_detection", "segmentation", "content_inspect",
+        "video_quality_analyzer", "video_av1_encoder", "video_encoder", "screen_capture",
+    ).forEach { v.packaging.jniLibs.excludes.add("**/libagora_${it}_extension.so") }
 }
 
 kotlin {

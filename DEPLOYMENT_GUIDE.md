@@ -1,0 +1,56 @@
+# Deployment guide
+None of these steps has been carried out yet. Steps 2 onward need the paid Blaze plan.
+
+## 1. Get an APK without a computer
+GitHub → Actions → **Android build** → Run workflow. When it ends, download `mehfil-android-N` at the bottom of the run. Most phones use `app-arm64-v8a-release.apk`. Without your own key it is signed with a temporary debug key: a later build may need the old one uninstalled first.
+
+## 2. Server settings
+Copy `functions/.env.example` to `functions/.env`, fill in `AGORA_APP_ID` and `BOOTSTRAP_ADMIN_EMAIL` (your Google sign-in address). Then:
+```bash
+firebase login
+```
+```bash
+firebase use --add
+```
+```bash
+firebase functions:secrets:set AGORA_APP_CERTIFICATE
+```
+```bash
+firebase functions:secrets:set JAZZCASH_PASSWORD
+```
+```bash
+firebase functions:secrets:set JAZZCASH_INTEGRITY_SALT
+```
+Enter `unset` for the two JazzCash secrets until you have credentials.
+
+## 3. Deploy
+```bash
+npm --prefix functions ci
+```
+```bash
+firebase deploy --only firestore,storage,functions
+```
+
+## 4. First administrator
+Sign in to the connected app with Google using the `BOOTSTRAP_ADMIN_EMAIL` address, sign out and in again. Profile → Admin dashboard appears. Add the starter gifts from the catalogue tab, then clear `BOOTSTRAP_ADMIN_EMAIL` and deploy functions again.
+
+## 5. Signing key for Google Play
+```bash
+keytool -genkeypair -v -keystore mehfil-release.jks -alias mehfil -keyalg RSA -keysize 4096 -validity 10000
+```
+Keep two offline copies. Add GitHub **secrets** `ANDROID_KEYSTORE_BASE64` (output of `base64 -w0 mehfil-release.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Upload the `.aab` to Play's internal testing track and add Play's app-signing SHA-1 to Firebase.
+
+## 6. Before real money: owner decisions
+**The economy at the requested rate (2,000,000 coins = 1 USD = 280 PKR)**
+- Of each 100 PKR spent on gifts, the host earns 50 and an agency 5. Salary tiers add up to 10 more, leaving about 35 before Agora, Firebase, tax and payment fees. A 15% store fee leaves about 20; a 30% fee about 5. Lower the host share or the salaries first.
+- Every free reward has a cash value. Points become coins at 1:10. The daily tasks and wheel give one account roughly 330 points = 3,300 coins ≈ 0.46 PKR a day; through gifts half of that can reach a withdrawal. One person with many fake accounts can farm it. Set `pointsToCoins` to 0 if withdrawals open.
+- Unspent coins and diamonds are a debt. Keep cash to cover all withdrawable diamonds.
+- The USD/PKR rate is fixed by hand. If the rupee falls, the 280 figure loses money on dollar costs. Review it weekly.
+
+**Policy and law (get professional advice; this is not legal advice)**
+- Google Play's [payments policy](https://support.google.com/googleplay/android-developer/answer/9858738) requires Play billing for virtual currency sold inside a Play app. Coin sellers on WhatsApp and JazzCash checkout conflict with it. Alternative billing exists in some markets; Pakistan was not in the list we saw. Either use Play billing (not built) or distribute outside Play.
+- Buying, holding and cashing out value may fall under State Bank of Pakistan payment rules, anti-money-laundering checks and tax. Keep payments, trading and withdrawals off until a lawyer and your merchant provider agree in writing.
+- The lucky wheel is free and nothing can be staked in games. Keep it so: paid chances with cashable prizes are gambling.
+- Publish a privacy policy, terms and an account-deletion page, use an adults-only setting for hosts, and license all music.
+
+**Switches** (admin dashboard, all off by default): payments `disabled → mock → sandbox → live` (live needs the legal-approval switch), coin trading, withdrawals.
