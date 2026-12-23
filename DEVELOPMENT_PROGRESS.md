@@ -18,6 +18,7 @@ Meaning of the labels: **Tested** = automated tests ran and passed on emulators 
 | Private chat, friends, follows, moments, reports | Security rules and triggers tested |
 | Upload rules for photos and voice notes | Tested on emulators |
 | Admin dashboard | Functions tested; screens in preview |
+| GitHub Actions: tests and Android build | Both passed on GitHub for commit `97de67a` |
 | Android APK and AAB | Built and signature-checked; never opened on a phone |
 
 ## Built, not tested for real
@@ -25,7 +26,6 @@ Meaning of the labels: **Tested** = automated tests ran and passed on emulators 
 - Shared music and karaoke playback: no licensed tracks are included.
 - JazzCash signing and callback: checked only against our own signatures.
 - Timed jobs (room clean-up, monthly salaries) as cloud schedules, and App Check.
-- GitHub Actions workflows: written, but they have not run on GitHub yet.
 
 ## Not built
 - Push notifications when the app is closed.
@@ -34,9 +34,8 @@ Meaning of the labels: **Tested** = automated tests ran and passed on emulators 
 - Published privacy policy and terms pages.
 
 ## Blocked: needs the owner
-1. GitHub repository, so the work is stored safely and APKs build in the cloud. Until then it exists only in the cloud session and the bundle sent to the owner.
-2. Firebase project on the paid Blaze plan, and an Agora project (API_SETUP.md).
-3. Merchant contracts, legal advice and the Google Play billing decision (DEPLOYMENT_GUIDE.md, section 6).
+1. Firebase project on the paid Blaze plan, and an Agora project (API_SETUP.md).
+2. Merchant contracts, legal advice and the Google Play billing decision (DEPLOYMENT_GUIDE.md, section 6).
 
 ## Next task
-After the repository exists: push `main`, watch both workflows pass, download the APK. Then connect Firebase and Agora test projects and try a two-phone voice call before adding features.
+Open the preview APK on a phone (TESTING_REPORT.md, "First test on a phone") and fix what appears. Then connect Firebase and Agora test projects and try a two-phone voice call before adding features.

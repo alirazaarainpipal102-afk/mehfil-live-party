@@ -11,6 +11,7 @@ Last full run: 23 December 2026, in a cloud Linux machine. No phone or Android e
 | End-to-end over HTTP: sign-up, room, token, private-message trigger, callback rejection, account deletion | Pass |
 | Release APK build (arm64 73 MB, armv7 60 MB, x86_64 72 MB) | Built; signature and 16 KB alignment of the arm64 file verified |
 | Release AAB build (132 MB; Play sends each phone a smaller part) | Built; archive intact |
+| GitHub Actions on commit `97de67a`: CI and Android build | Both pass |
 
 The money tests cover repeated requests, two gifts racing for the same coins, refunds, reused payment references, forged or altered JazzCash callbacks, and ordinary users calling administrator functions.
 
@@ -19,7 +20,6 @@ The money tests cover repeated requests, two gifts racing for the same coins, re
 - Phone OTP, Google sign-in, real Agora audio, microphone, Bluetooth, background audio, voice-note recording.
 - A real Firebase project, cloud schedules, App Check, real load or cost.
 - JazzCash sandbox or live, Easypaisa, any real payment or withdrawal.
-- GitHub Actions: the same commands pass locally, but the workflows have not run on GitHub.
 - The build used a mirror of Maven Central on this machine because the main site was rate-limiting it; the project itself uses the normal address.
 
 ## First test on a phone
