@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mehfil Live Party</string>
+    <string name="voice_channel">Voice room</string>
+    <string name="voice_running">You are in a voice room. Tap to return.</string>
+    <color name="ic_launcher_background">#1B0B36</color>
+    <color name="splash">#0A0612</color>
+</resources>

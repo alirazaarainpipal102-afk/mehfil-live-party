@@ -1,0 +1,613 @@
+{
+ "@@locale": "en",
+ "appName": "Mehfil Live Party",
+ "preview": "PREVIEW",
+ "tagline": "Your voice. Your people. Your mehfil.",
+ "errorGeneric": "Something went wrong. Please try again.",
+ "errorSignIn": "Please sign in again.",
+ "errorNotAllowed": "You are not allowed to do this.",
+ "errorSlowDown": "Too many attempts. Please wait a moment.",
+ "errorUnavailable": "This is not available right now.",
+ "errorNotFound": "Not found.",
+ "errorAlready": "This was already done.",
+ "errorInput": "Please check what you entered.",
+ "errorNotNow": "This cannot be done right now.",
+ "cancel": "Cancel",
+ "confirm": "Confirm",
+ "retry": "Try again",
+ "back": "Go back",
+ "save": "Save",
+ "saved": "Saved",
+ "done": "Done",
+ "delete": "Delete",
+ "remove": "Remove",
+ "send": "Send",
+ "sent": "Sent",
+ "more": "More",
+ "all": "All",
+ "search": "Search",
+ "accept": "Accept",
+ "decline": "Decline",
+ "approve": "Approve",
+ "reject": "Reject",
+ "dismiss": "Dismiss",
+ "reason": "Reason",
+ "note": "Note",
+ "amount": "Amount",
+ "cost": "Cost",
+ "price": "Price",
+ "history": "History",
+ "advanced": "Advanced",
+ "online": "Online",
+ "offline": "Offline",
+ "phoneNumber": "Phone number",
+ "invalidPhone": "Enter a valid phone number.",
+ "sendCode": "Send code",
+ "codeSentTo": "We sent a code to {value}",
+ "@codeSentTo": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "verify": "Verify",
+ "changeNumber": "Change number",
+ "googleSignIn": "Continue with Google",
+ "agreeTerms": "I am 18 or older and agree to the Terms, Privacy Policy and Community Rules.",
+ "accountSuspended": "This account is suspended. Contact support if you think this is a mistake.",
+ "signOut": "Sign out",
+ "home": "Home",
+ "moments": "Moments",
+ "messages": "Messages",
+ "me": "Me",
+ "createRoom": "Create room",
+ "yourRoom": "Your room is open",
+ "openRoom": "Enter room",
+ "searchRooms": "Room name or ID",
+ "searchHint": "Search by the start of a room name, or its ID",
+ "recommended": "Recommended for you",
+ "popular": "Popular rooms",
+ "noRooms": "No rooms here yet. Start the first mehfil.",
+ "catMusic": "Music",
+ "catGame": "Games",
+ "catPoetry": "Poetry",
+ "catFriendship": "Friendship",
+ "catFunny": "Funny",
+ "catFamily": "Family",
+ "category": "Category",
+ "privacy": "Who can join",
+ "public": "Everyone",
+ "password": "Password",
+ "inviteOnly": "Invite only",
+ "passwordRule": "Password, 4 to 20 characters",
+ "roomPassword": "Room password",
+ "roomTitle": "Room name",
+ "micSeats": "Mic seats",
+ "startMehfil": "Start mehfil",
+ "rankings": "Rankings",
+ "topGifters": "Top gifters",
+ "topHosts": "Top hosts",
+ "topRooms": "Top rooms",
+ "daily": "Today",
+ "weekly": "This week",
+ "noRankings": "No one is ranked yet.",
+ "joining": "Joining the mehfil…",
+ "joined": "{name} joined",
+ "@joined": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "roomEnded": "You are no longer in this room.",
+ "youLeft": "You left the room.",
+ "leave": "Leave",
+ "leaveRoomTitle": "Leave this room?",
+ "sayHi": "Say salam…",
+ "mute": "Mute",
+ "unmute": "Unmute",
+ "allowMic": "Allow mic",
+ "takeSeat": "Take the mic",
+ "leaveSeat": "Leave seat",
+ "lockSeat": "Lock seat",
+ "unlockSeat": "Unlock seat",
+ "removeFromSeat": "Remove from seat",
+ "inviteToMic": "Invite to mic",
+ "inviteSent": "Invitation sent",
+ "micInviteTitle": "The host invites you to the mic",
+ "micNeeded": "Allow the microphone in your phone settings to record.",
+ "makeCohost": "Make co-host",
+ "removeCohost": "Remove co-host",
+ "kick": "Remove for 10 min",
+ "ban": "Ban",
+ "unban": "Remove ban",
+ "banTitle": "Ban {name}?",
+ "@banTitle": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "host": "Host",
+ "seller": "Seller",
+ "noOne": "No one here yet.",
+ "roomSettings": "Room settings",
+ "roomLevel": "Room level {n}",
+ "@roomLevel": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "seatsUnlocked": "up to {n} seats",
+ "@seatsUnlocked": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "announcement": "Announcement",
+ "closeRoom": "Close room",
+ "closeRoomTitle": "Close this room for everyone?",
+ "karaokeMusic": "Karaoke and music",
+ "songs": "Songs",
+ "sing": "Sing this",
+ "singQueue": "Singers",
+ "nextSinger": "Next singer",
+ "queueEmpty": "No one is waiting to sing.",
+ "playMusic": "Play in room",
+ "noTracks": "No licensed songs have been added yet.",
+ "voiceConnecting": "Connecting voice…",
+ "voiceReconnecting": "Weak connection. Reconnecting voice…",
+ "voiceFailed": "Voice is not connected. Tap to try again.",
+ "gift": "Gift",
+ "gifts": "Gifts",
+ "noGifts": "No gifts available.",
+ "giftSent": "{name} sent {gift} ×{count} to {to}",
+ "@giftSent": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   },
+   "gift": {
+    "type": "String"
+   },
+   "count": {
+    "type": "int"
+   },
+   "to": {
+    "type": "String"
+   }
+  }
+ },
+ "balance": "Balance",
+ "report": "Report",
+ "reportRoom": "Report room",
+ "reportWhy": "What is wrong?",
+ "reportThanks": "Thank you. Our team will review it.",
+ "repSpam": "Spam",
+ "repAbuse": "Abuse or harassment",
+ "repSexual": "Sexual content",
+ "repFraud": "Fraud or scam",
+ "repMinor": "A child may be at risk",
+ "repOther": "Something else",
+ "photo": "Photo",
+ "voiceMessage": "Voice message",
+ "friends": "Friends",
+ "noMessages": "No messages yet. Meet someone in a room.",
+ "startChat": "Say salam to start.",
+ "typeMessage": "Message",
+ "recording": "Recording… {n}s",
+ "@recording": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "youBlocked": "You blocked this person.",
+ "requests": "Requests",
+ "following": "Following",
+ "followers": "Followers",
+ "follow": "Follow",
+ "noFriends": "No friends yet.",
+ "noRequests": "No requests.",
+ "noFollowing": "You are not following anyone yet.",
+ "findUser": "Find by ID",
+ "enterUserId": "Enter user ID",
+ "notifications": "Notifications",
+ "noNotifications": "Nothing new.",
+ "nFollow": "{name} started following you",
+ "@nFollow": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "nFriend": "{name} sent a friend request",
+ "@nFriend": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "nFriendOk": "{name} is now your friend",
+ "@nFriendOk": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "nRoom": "{name} invited you to {room}",
+ "@nRoom": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   },
+   "room": {
+    "type": "String"
+   }
+  }
+ },
+ "nTrade": "{name} sent a coin request",
+ "@nTrade": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "nWithdraw": "Withdrawal request updated",
+ "nFamily": "{name} wants to join your family",
+ "@nFamily": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "nFamilyOk": "You are now in the family",
+ "nApproved": "Your application was approved",
+ "nReviewed": "Your application was reviewed",
+ "post": "Post",
+ "shareMoment": "Share a moment…",
+ "noMoments": "No moments yet.",
+ "noComments": "No comments yet.",
+ "addComment": "Add a comment",
+ "wallet": "Wallet",
+ "coins": "Coins",
+ "diamonds": "Diamonds",
+ "points": "Points",
+ "onHold": "On hold",
+ "exchange": "Exchange",
+ "exchangeTitle": "Exchange for coins",
+ "exchangeOneWay": "Coins cannot be changed back.",
+ "buyCoins": "Buy coins",
+ "testMode": "TEST MODE",
+ "purchasesClosed": "Coin purchases are not open yet.",
+ "checkoutPending": "Online checkout is waiting for merchant approval.",
+ "testPayTitle": "Test payment",
+ "testPayBody": "No real money is charged. Add test coins?",
+ "noTransactions": "No transactions yet.",
+ "txGiftSent": "Gift sent",
+ "txGiftReceived": "Gift received",
+ "txPurchase": "Coin purchase",
+ "txTask": "Task reward",
+ "txCommission": "Agency commission",
+ "txFamily": "Family reward",
+ "txAdjust": "Support adjustment",
+ "txTrade": "Coin trade",
+ "sellers": "Coin sellers",
+ "noSellers": "No verified sellers yet.",
+ "becomeSeller": "Become a verified coin seller",
+ "sellerOnline": "Show me as online",
+ "apply": "Apply",
+ "applicationPending": "Your application is being reviewed.",
+ "applicationSent": "Application sent",
+ "whatsappNumber": "WhatsApp number",
+ "city": "City",
+ "tradingClosed": "Coin trading is not open yet.",
+ "buy": "Buy",
+ "sell": "Sell",
+ "buySafety": "Pay only after the seller accepts and the coins are held. Never share a PIN or OTP.",
+ "sellSafety": "Release coins only after the money is in your account.",
+ "sendRequest": "Send request",
+ "requestSent": "Request sent",
+ "myTrades": "My trades",
+ "trades": "Trades",
+ "noTrades": "No trades yet.",
+ "paymentReceived": "I received payment",
+ "releaseTitle": "Release the coins?",
+ "releaseBody": "Check your account first. This cannot be undone.",
+ "releaseCoins": "Release coins",
+ "stPending": "Pending",
+ "stSeller": "Waiting for seller",
+ "stAdmin": "Waiting for review",
+ "stAccepted": "Accepted",
+ "stApproved": "Approved",
+ "stCompleted": "Completed",
+ "stRejected": "Rejected",
+ "stCancelled": "Cancelled",
+ "withdraw": "Withdraw",
+ "newRequest": "New",
+ "assigned": "Assigned to me",
+ "withdrawalsClosed": "Withdrawals are not open yet. Your diamonds stay safe in your wallet.",
+ "minimum": "Minimum {n}",
+ "@minimum": {
+  "placeholders": {
+   "n": {
+    "type": "String"
+   }
+  }
+ },
+ "payTo": "Pay to",
+ "accountName": "Account name",
+ "accountNumber": "Mobile account number",
+ "payThroughSeller": "Paid by",
+ "mehfilTeam": "Mehfil team",
+ "requestWithdrawal": "Request withdrawal",
+ "paymentReference": "Payment reference",
+ "markPaid": "Mark as paid",
+ "families": "Families",
+ "myFamily": "My family",
+ "createFamily": "Create family",
+ "noFamilies": "No families yet.",
+ "familyName": "Family name",
+ "familyTag": "Tag, 2 to 5 letters",
+ "motto": "Motto",
+ "memberCount": "{n} members",
+ "@memberCount": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "members": "Members",
+ "contribution": "Contribution",
+ "owner": "Owner",
+ "elder": "Elder",
+ "makeElder": "Make elder",
+ "removeElder": "Remove elder",
+ "chat": "Chat",
+ "events": "Events",
+ "eventTitle": "Event name",
+ "addEvent": "Add event",
+ "noEvents": "No events planned.",
+ "weeklyGoal": "Weekly goal",
+ "claimReward": "Claim weekly reward",
+ "joinFamily": "Ask to join",
+ "leaveFamilyTitle": "Leave this family?",
+ "hostCenter": "Host and agency",
+ "hosts": "Hosts",
+ "agency": "Agency",
+ "hostIntro": "Verified hosts get daily tasks, monthly targets and salary. Tell us what you do on the mic.",
+ "talent": "Your talent",
+ "agencyCodeOptional": "Agency code (optional)",
+ "adultConfirm": "I am 18 or older.",
+ "micTime": "Mic time",
+ "giftEarnings": "Gift earnings",
+ "monthlyTargets": "Monthly targets",
+ "targetLine": "{h} hours and {d} diamonds",
+ "@targetLine": {
+  "placeholders": {
+   "h": {
+    "type": "int"
+   },
+   "d": {
+    "type": "String"
+   }
+  }
+ },
+ "salary": "Salary",
+ "salaryRecords": "Salary records",
+ "noRecords": "No records yet.",
+ "agencyIntro": "Agencies recruit hosts and earn commission on their gifts. An admin reviews every agency.",
+ "agencyName": "Agency name",
+ "cnicLast4": "Last 4 digits of CNIC",
+ "registerAgency": "Register agency",
+ "agencyCode": "Agency code",
+ "hostCount": "{n} hosts",
+ "@hostCount": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "commission": "Commission",
+ "noHosts": "No hosts yet. Share your agency code.",
+ "removeHostTitle": "Remove this host from your agency?",
+ "rewards": "Rewards",
+ "luckyWheel": "Lucky wheel",
+ "freeSpin": "One free spin every day",
+ "spin": "Spin",
+ "comeTomorrow": "Come back tomorrow",
+ "wonPoints": "You won {n} points!",
+ "@wonPoints": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "noLuck": "No prize this time.",
+ "dailyTasks": "Daily tasks",
+ "claim": "Claim",
+ "plusPoints": "+{n} points",
+ "@plusPoints": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "taskCheckin": "Check in today",
+ "taskJoin": "Join {n} rooms",
+ "@taskJoin": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "taskMic": "Spend {n} minutes on the mic",
+ "@taskMic": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "taskGift": "Send {n} gift",
+ "@taskGift": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "taskReceive": "Receive {n} gifts",
+ "@taskReceive": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "games": "Games",
+ "ludo": "Ludo",
+ "rangCards": "Rang Cards",
+ "domino": "Domino",
+ "truthDare": "Truth & Dare",
+ "gamesOpenHint": "Create a table or join one below. All games are free.",
+ "gamesRoomHint": "Only people in this room can join these tables.",
+ "openTables": "Open tables",
+ "noTables": "No open tables.",
+ "waitingPlayers": "{n} of {max} players are here",
+ "@waitingPlayers": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "max": {
+    "type": "int"
+   }
+  }
+ },
+ "startGame": "Start game",
+ "gameOver": "This game has ended.",
+ "gameDraw": "No winner this time",
+ "winner": "{name} wins!",
+ "@winner": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "leaveGameTitle": "Leave now? The game will end.",
+ "yourTurn": "Your turn",
+ "turnOf": "{name}’s turn",
+ "@turnOf": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "skipPlayer": "Skip player",
+ "roll": "Roll",
+ "pickToken": "Choose a token",
+ "stock": "Tiles left",
+ "drawTile": "Draw a tile",
+ "drawCard": "Draw a card",
+ "pass": "Pass",
+ "whichEnd": "Which end?",
+ "firstEnd": "Left",
+ "lastEnd": "Right",
+ "chooseColor": "Choose a colour",
+ "chooseTruthDare": "Truth or dare?",
+ "truth": "Truth",
+ "dare": "Dare",
+ "profile": "Profile",
+ "editProfile": "Edit profile",
+ "displayName": "Display name",
+ "username": "Username",
+ "bio": "Bio",
+ "gender": "Gender",
+ "male": "Male",
+ "female": "Female",
+ "other": "Other",
+ "notSay": "Prefer not to say",
+ "country": "Country",
+ "copied": "ID copied",
+ "addFriend": "Add friend",
+ "message": "Message",
+ "block": "Block",
+ "unblock": "Unblock",
+ "blockTitle": "Block {name}?",
+ "@blockTitle": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "blockBody": "They cannot message, follow or add you, and you will not see their messages.",
+ "settings": "Settings",
+ "language": "Language",
+ "blockedUsers": "Blocked people",
+ "noBlocked": "You have not blocked anyone.",
+ "privacyPolicy": "Privacy",
+ "privacySummary": "We store your profile, rooms, messages, moments and coin history to run the app. Voice in rooms is live and is not recorded by us. Only you, the other person and the server can access private messages. Withdrawal details are seen only by you, the assigned seller and admins. Deleting your account removes your profile, posts, chats and photos; money records are kept without your name.",
+ "communityRules": "Community rules",
+ "rulesText": "Respect everyone. No harassment, hate, sexual content, threats, fraud or gambling. Never share OTPs or PINs. Play only music you have the right to use. You must be 18 or older. Report anything unsafe.",
+ "readFull": "Read the full version",
+ "licenses": "Open source licences",
+ "deleteAccount": "Delete account",
+ "deleteBody": "Your profile, posts, chats, coins and diamonds will be removed permanently.",
+ "typeDelete": "Type DELETE to confirm",
+ "admin": "Admin dashboard",
+ "users": "Users",
+ "reports": "Reports",
+ "rooms": "Rooms",
+ "auditLog": "Audit log",
+ "searchUserHint": "User ID or username",
+ "adjustWallet": "Adjust wallet",
+ "amountSigned": "Amount (use minus to deduct)",
+ "setRole": "Set role: {role}",
+ "@setRole": {
+  "placeholders": {
+   "role": {
+    "type": "String"
+   }
+  }
+ },
+ "noReports": "No open reports.",
+ "hidePost": "Hide post",
+ "actionTaken": "Action taken",
+ "prepareSalaries": "Prepare salaries",
+ "monthFormat": "Month (YYYY-MM)",
+ "loadDefaults": "Load default gifts",
+ "addTrack": "Add licensed track",
+ "trackTitle": "Song title",
+ "artist": "Artist",
+ "audioUrl": "Audio URL (https)",
+ "licenceProof": "Licence and proof",
+ "paymentMode": "Payment mode",
+ "legalApproved": "Legal and merchant approval recorded",
+ "coinTrading": "Coin seller trading",
+ "rates": "Rates and limits",
+ "riskTitle": "Turn on real-money feature?",
+ "riskBody": "Do this only after legal review, merchant approval and enough cash to pay withdrawals.",
+ "economyNote": "2,000,000 coins = 1 USD = 280 PKR is a proposal, not a promise. Host share, agency commission, payment fees and exchange rate changes all come out of the same dollar."
+}

@@ -1,0 +1,1262 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Urdu (`ur`).
+class LUr extends L {
+  LUr([String locale = 'ur']) : super(locale);
+
+  @override
+  String get appName => 'محفل لائیو پارٹی';
+
+  @override
+  String get preview => 'نمونہ';
+
+  @override
+  String get tagline => 'آپ کی آواز، آپ کے لوگ، آپ کی محفل۔';
+
+  @override
+  String get errorGeneric => 'کچھ گڑبڑ ہو گئی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get errorSignIn => 'براہِ کرم دوبارہ سائن اِن کریں۔';
+
+  @override
+  String get errorNotAllowed => 'آپ کو اس کی اجازت نہیں۔';
+
+  @override
+  String get errorSlowDown => 'بہت زیادہ کوششیں۔ تھوڑا انتظار کریں۔';
+
+  @override
+  String get errorUnavailable => 'یہ سہولت ابھی دستیاب نہیں۔';
+
+  @override
+  String get errorNotFound => 'نہیں ملا۔';
+
+  @override
+  String get errorAlready => 'یہ پہلے ہی ہو چکا ہے۔';
+
+  @override
+  String get errorInput => 'درج کی گئی معلومات دوبارہ دیکھیں۔';
+
+  @override
+  String get errorNotNow => 'یہ ابھی نہیں ہو سکتا۔';
+
+  @override
+  String get cancel => 'منسوخ';
+
+  @override
+  String get confirm => 'تصدیق';
+
+  @override
+  String get retry => 'دوبارہ کوشش';
+
+  @override
+  String get back => 'واپس';
+
+  @override
+  String get save => 'محفوظ کریں';
+
+  @override
+  String get saved => 'محفوظ ہو گیا';
+
+  @override
+  String get done => 'ہو گیا';
+
+  @override
+  String get delete => 'حذف کریں';
+
+  @override
+  String get remove => 'ہٹائیں';
+
+  @override
+  String get send => 'بھیجیں';
+
+  @override
+  String get sent => 'بھیج دی گئی';
+
+  @override
+  String get more => 'مزید';
+
+  @override
+  String get all => 'سب';
+
+  @override
+  String get search => 'تلاش';
+
+  @override
+  String get accept => 'قبول کریں';
+
+  @override
+  String get decline => 'رد کریں';
+
+  @override
+  String get approve => 'منظور کریں';
+
+  @override
+  String get reject => 'مسترد کریں';
+
+  @override
+  String get dismiss => 'نظرانداز';
+
+  @override
+  String get reason => 'وجہ';
+
+  @override
+  String get note => 'نوٹ';
+
+  @override
+  String get amount => 'مقدار';
+
+  @override
+  String get cost => 'لاگت';
+
+  @override
+  String get price => 'قیمت';
+
+  @override
+  String get history => 'ریکارڈ';
+
+  @override
+  String get advanced => 'ایڈوانس';
+
+  @override
+  String get online => 'آن لائن';
+
+  @override
+  String get offline => 'آف لائن';
+
+  @override
+  String get phoneNumber => 'فون نمبر';
+
+  @override
+  String get invalidPhone => 'درست فون نمبر درج کریں۔';
+
+  @override
+  String get sendCode => 'کوڈ بھیجیں';
+
+  @override
+  String codeSentTo(String value) {
+    return 'ہم نے $value پر کوڈ بھیجا ہے';
+  }
+
+  @override
+  String get verify => 'تصدیق کریں';
+
+  @override
+  String get changeNumber => 'نمبر بدلیں';
+
+  @override
+  String get googleSignIn => 'گوگل سے جاری رکھیں';
+
+  @override
+  String get agreeTerms =>
+      'میری عمر 18 سال یا زیادہ ہے اور میں شرائط، پرائیویسی پالیسی اور کمیونٹی کے اصولوں سے متفق ہوں۔';
+
+  @override
+  String get accountSuspended => 'یہ اکاؤنٹ معطل ہے۔ غلطی لگے تو سپورٹ سے رابطہ کریں۔';
+
+  @override
+  String get signOut => 'سائن آؤٹ';
+
+  @override
+  String get home => 'ہوم';
+
+  @override
+  String get moments => 'لمحات';
+
+  @override
+  String get messages => 'پیغامات';
+
+  @override
+  String get me => 'میں';
+
+  @override
+  String get createRoom => 'کمرہ بنائیں';
+
+  @override
+  String get yourRoom => 'آپ کا کمرہ کھلا ہے';
+
+  @override
+  String get openRoom => 'کمرے میں جائیں';
+
+  @override
+  String get searchRooms => 'کمرے کا نام یا آئی ڈی';
+
+  @override
+  String get searchHint => 'کمرے کے نام کے شروع سے یا آئی ڈی سے تلاش کریں';
+
+  @override
+  String get recommended => 'آپ کے لیے';
+
+  @override
+  String get popular => 'مقبول کمرے';
+
+  @override
+  String get noRooms => 'ابھی کوئی کمرہ نہیں۔ پہلی محفل آپ سجائیں۔';
+
+  @override
+  String get catMusic => 'موسیقی';
+
+  @override
+  String get catGame => 'گیمز';
+
+  @override
+  String get catPoetry => 'شاعری';
+
+  @override
+  String get catFriendship => 'دوستی';
+
+  @override
+  String get catFunny => 'مزاح';
+
+  @override
+  String get catFamily => 'فیملی';
+
+  @override
+  String get category => 'قسم';
+
+  @override
+  String get privacy => 'کون آ سکتا ہے';
+
+  @override
+  String get public => 'سب';
+
+  @override
+  String get password => 'پاس ورڈ';
+
+  @override
+  String get inviteOnly => 'صرف دعوت پر';
+
+  @override
+  String get passwordRule => 'پاس ورڈ، 4 سے 20 حروف';
+
+  @override
+  String get roomPassword => 'کمرے کا پاس ورڈ';
+
+  @override
+  String get roomTitle => 'کمرے کا نام';
+
+  @override
+  String get micSeats => 'مائیک سیٹیں';
+
+  @override
+  String get startMehfil => 'محفل شروع کریں';
+
+  @override
+  String get rankings => 'رینکنگ';
+
+  @override
+  String get topGifters => 'بڑے تحفے دینے والے';
+
+  @override
+  String get topHosts => 'بہترین میزبان';
+
+  @override
+  String get topRooms => 'بہترین کمرے';
+
+  @override
+  String get daily => 'آج';
+
+  @override
+  String get weekly => 'اس ہفتے';
+
+  @override
+  String get noRankings => 'ابھی کوئی رینکنگ میں نہیں۔';
+
+  @override
+  String get joining => 'محفل میں شامل ہو رہے ہیں…';
+
+  @override
+  String joined(String name) {
+    return '$name محفل میں آئے';
+  }
+
+  @override
+  String get roomEnded => 'آپ اب اس کمرے میں نہیں ہیں۔';
+
+  @override
+  String get youLeft => 'آپ کمرے سے نکل گئے۔';
+
+  @override
+  String get leave => 'نکلیں';
+
+  @override
+  String get leaveRoomTitle => 'کمرے سے نکلنا ہے؟';
+
+  @override
+  String get sayHi => 'سلام کہیں…';
+
+  @override
+  String get mute => 'آواز بند';
+
+  @override
+  String get unmute => 'آواز کھولیں';
+
+  @override
+  String get allowMic => 'مائیک کی اجازت دیں';
+
+  @override
+  String get takeSeat => 'مائیک لیں';
+
+  @override
+  String get leaveSeat => 'سیٹ چھوڑیں';
+
+  @override
+  String get lockSeat => 'سیٹ لاک کریں';
+
+  @override
+  String get unlockSeat => 'سیٹ کھولیں';
+
+  @override
+  String get removeFromSeat => 'سیٹ سے ہٹائیں';
+
+  @override
+  String get inviteToMic => 'مائیک پر بلائیں';
+
+  @override
+  String get inviteSent => 'دعوت بھیج دی گئی';
+
+  @override
+  String get micInviteTitle => 'میزبان آپ کو مائیک پر بلا رہے ہیں';
+
+  @override
+  String get micNeeded => 'ریکارڈنگ کے لیے فون کی سیٹنگز میں مائیکروفون کی اجازت دیں۔';
+
+  @override
+  String get makeCohost => 'شریک میزبان بنائیں';
+
+  @override
+  String get removeCohost => 'شریک میزبان ہٹائیں';
+
+  @override
+  String get kick => '10 منٹ کے لیے نکالیں';
+
+  @override
+  String get ban => 'پابندی لگائیں';
+
+  @override
+  String get unban => 'پابندی ہٹائیں';
+
+  @override
+  String banTitle(String name) {
+    return '$name پر پابندی لگائیں؟';
+  }
+
+  @override
+  String get host => 'میزبان';
+
+  @override
+  String get seller => 'سیلر';
+
+  @override
+  String get noOne => 'ابھی یہاں کوئی نہیں۔';
+
+  @override
+  String get roomSettings => 'کمرے کی سیٹنگز';
+
+  @override
+  String roomLevel(int n) {
+    return 'کمرے کا لیول $n';
+  }
+
+  @override
+  String seatsUnlocked(int n) {
+    return '$n سیٹوں تک';
+  }
+
+  @override
+  String get announcement => 'اعلان';
+
+  @override
+  String get closeRoom => 'کمرہ بند کریں';
+
+  @override
+  String get closeRoomTitle => 'سب کے لیے کمرہ بند کریں؟';
+
+  @override
+  String get karaokeMusic => 'کراؤکے اور موسیقی';
+
+  @override
+  String get songs => 'گانے';
+
+  @override
+  String get sing => 'یہ گائیں';
+
+  @override
+  String get singQueue => 'گلوکار';
+
+  @override
+  String get nextSinger => 'اگلا گلوکار';
+
+  @override
+  String get queueEmpty => 'گانے کے لیے کوئی انتظار میں نہیں۔';
+
+  @override
+  String get playMusic => 'کمرے میں چلائیں';
+
+  @override
+  String get noTracks => 'ابھی کوئی لائسنس یافتہ گانا شامل نہیں کیا گیا۔';
+
+  @override
+  String get voiceConnecting => 'آواز جڑ رہی ہے…';
+
+  @override
+  String get voiceReconnecting => 'کمزور کنکشن۔ آواز دوبارہ جڑ رہی ہے…';
+
+  @override
+  String get voiceFailed => 'آواز نہیں جڑی۔ دوبارہ کوشش کے لیے دبائیں۔';
+
+  @override
+  String get gift => 'تحفہ';
+
+  @override
+  String get gifts => 'تحفے';
+
+  @override
+  String get noGifts => 'کوئی تحفہ دستیاب نہیں۔';
+
+  @override
+  String giftSent(String name, String gift, int count, String to) {
+    return '$name نے $to کو $gift ×$count بھیجا';
+  }
+
+  @override
+  String get balance => 'بیلنس';
+
+  @override
+  String get report => 'رپورٹ';
+
+  @override
+  String get reportRoom => 'کمرہ رپورٹ کریں';
+
+  @override
+  String get reportWhy => 'کیا مسئلہ ہے؟';
+
+  @override
+  String get reportThanks => 'شکریہ۔ ہماری ٹیم جائزہ لے گی۔';
+
+  @override
+  String get repSpam => 'اسپیم';
+
+  @override
+  String get repAbuse => 'گالم گلوچ یا ہراسانی';
+
+  @override
+  String get repSexual => 'جنسی مواد';
+
+  @override
+  String get repFraud => 'دھوکہ دہی';
+
+  @override
+  String get repMinor => 'کسی بچے کو خطرہ ہو سکتا ہے';
+
+  @override
+  String get repOther => 'کچھ اور';
+
+  @override
+  String get photo => 'تصویر';
+
+  @override
+  String get voiceMessage => 'صوتی پیغام';
+
+  @override
+  String get friends => 'دوست';
+
+  @override
+  String get noMessages => 'ابھی کوئی پیغام نہیں۔ کسی کمرے میں دوست بنائیں۔';
+
+  @override
+  String get startChat => 'سلام سے آغاز کریں۔';
+
+  @override
+  String get typeMessage => 'پیغام';
+
+  @override
+  String recording(int n) {
+    return 'ریکارڈنگ… $n سیکنڈ';
+  }
+
+  @override
+  String get youBlocked => 'آپ نے اس شخص کو بلاک کیا ہے۔';
+
+  @override
+  String get requests => 'درخواستیں';
+
+  @override
+  String get following => 'فالو کر رہے ہیں';
+
+  @override
+  String get followers => 'فالوورز';
+
+  @override
+  String get follow => 'فالو کریں';
+
+  @override
+  String get noFriends => 'ابھی کوئی دوست نہیں۔';
+
+  @override
+  String get noRequests => 'کوئی درخواست نہیں۔';
+
+  @override
+  String get noFollowing => 'آپ ابھی کسی کو فالو نہیں کر رہے۔';
+
+  @override
+  String get findUser => 'آئی ڈی سے تلاش';
+
+  @override
+  String get enterUserId => 'صارف کی آئی ڈی درج کریں';
+
+  @override
+  String get notifications => 'اطلاعات';
+
+  @override
+  String get noNotifications => 'کوئی نئی اطلاع نہیں۔';
+
+  @override
+  String nFollow(String name) {
+    return '$name نے آپ کو فالو کیا';
+  }
+
+  @override
+  String nFriend(String name) {
+    return '$name نے دوستی کی درخواست بھیجی';
+  }
+
+  @override
+  String nFriendOk(String name) {
+    return '$name اب آپ کے دوست ہیں';
+  }
+
+  @override
+  String nRoom(String name, String room) {
+    return '$name نے آپ کو $room میں بلایا';
+  }
+
+  @override
+  String nTrade(String name) {
+    return '$name نے کوائن کی درخواست بھیجی';
+  }
+
+  @override
+  String get nWithdraw => 'رقم نکلوانے کی درخواست میں تبدیلی';
+
+  @override
+  String nFamily(String name) {
+    return '$name آپ کی فیملی میں آنا چاہتے ہیں';
+  }
+
+  @override
+  String get nFamilyOk => 'آپ فیملی میں شامل ہو گئے';
+
+  @override
+  String get nApproved => 'آپ کی درخواست منظور ہو گئی';
+
+  @override
+  String get nReviewed => 'آپ کی درخواست کا جائزہ لے لیا گیا';
+
+  @override
+  String get post => 'پوسٹ کریں';
+
+  @override
+  String get shareMoment => 'کوئی لمحہ شیئر کریں…';
+
+  @override
+  String get noMoments => 'ابھی کوئی لمحہ نہیں۔';
+
+  @override
+  String get noComments => 'ابھی کوئی تبصرہ نہیں۔';
+
+  @override
+  String get addComment => 'تبصرہ لکھیں';
+
+  @override
+  String get wallet => 'والٹ';
+
+  @override
+  String get coins => 'کوائنز';
+
+  @override
+  String get diamonds => 'ہیرے';
+
+  @override
+  String get points => 'پوائنٹس';
+
+  @override
+  String get onHold => 'روکے گئے';
+
+  @override
+  String get exchange => 'تبادلہ';
+
+  @override
+  String get exchangeTitle => 'کوائنز میں تبدیل کریں';
+
+  @override
+  String get exchangeOneWay => 'کوائنز واپس تبدیل نہیں ہو سکتے۔';
+
+  @override
+  String get buyCoins => 'کوائن خریدیں';
+
+  @override
+  String get testMode => 'ٹیسٹ موڈ';
+
+  @override
+  String get purchasesClosed => 'کوائن کی خریداری ابھی شروع نہیں ہوئی۔';
+
+  @override
+  String get checkoutPending => 'آن لائن ادائیگی مرچنٹ کی منظوری کی منتظر ہے۔';
+
+  @override
+  String get testPayTitle => 'ٹیسٹ ادائیگی';
+
+  @override
+  String get testPayBody => 'کوئی اصل رقم نہیں کٹے گی۔ ٹیسٹ کوائن شامل کریں؟';
+
+  @override
+  String get noTransactions => 'ابھی کوئی لین دین نہیں۔';
+
+  @override
+  String get txGiftSent => 'تحفہ بھیجا';
+
+  @override
+  String get txGiftReceived => 'تحفہ ملا';
+
+  @override
+  String get txPurchase => 'کوائن خریدے';
+
+  @override
+  String get txTask => 'ٹاسک کا انعام';
+
+  @override
+  String get txCommission => 'ایجنسی کمیشن';
+
+  @override
+  String get txFamily => 'فیملی انعام';
+
+  @override
+  String get txAdjust => 'سپورٹ کی تبدیلی';
+
+  @override
+  String get txTrade => 'کوائن کا لین دین';
+
+  @override
+  String get sellers => 'کوائن سیلرز';
+
+  @override
+  String get noSellers => 'ابھی کوئی تصدیق شدہ سیلر نہیں۔';
+
+  @override
+  String get becomeSeller => 'تصدیق شدہ کوائن سیلر بنیں';
+
+  @override
+  String get sellerOnline => 'مجھے آن لائن دکھائیں';
+
+  @override
+  String get apply => 'درخواست دیں';
+
+  @override
+  String get applicationPending => 'آپ کی درخواست کا جائزہ لیا جا رہا ہے۔';
+
+  @override
+  String get applicationSent => 'درخواست بھیج دی گئی';
+
+  @override
+  String get whatsappNumber => 'واٹس ایپ نمبر';
+
+  @override
+  String get city => 'شہر';
+
+  @override
+  String get tradingClosed => 'کوائن کی خرید و فروخت ابھی شروع نہیں ہوئی۔';
+
+  @override
+  String get buy => 'خریدیں';
+
+  @override
+  String get sell => 'بیچیں';
+
+  @override
+  String get buySafety => 'سیلر کے قبول کرنے اور کوائن رکنے کے بعد ہی ادائیگی کریں۔ پن یا او ٹی پی کسی کو نہ دیں۔';
+
+  @override
+  String get sellSafety => 'رقم اپنے اکاؤنٹ میں آنے کے بعد ہی کوائن جاری کریں۔';
+
+  @override
+  String get sendRequest => 'درخواست بھیجیں';
+
+  @override
+  String get requestSent => 'درخواست بھیج دی گئی';
+
+  @override
+  String get myTrades => 'میرا لین دین';
+
+  @override
+  String get trades => 'لین دین';
+
+  @override
+  String get noTrades => 'ابھی کوئی لین دین نہیں۔';
+
+  @override
+  String get paymentReceived => 'رقم مل گئی';
+
+  @override
+  String get releaseTitle => 'کوائن جاری کریں؟';
+
+  @override
+  String get releaseBody => 'پہلے اپنا اکاؤنٹ دیکھیں۔ یہ واپس نہیں ہو سکتا۔';
+
+  @override
+  String get releaseCoins => 'کوائن جاری کریں';
+
+  @override
+  String get stPending => 'زیرِ التوا';
+
+  @override
+  String get stSeller => 'سیلر کا انتظار';
+
+  @override
+  String get stAdmin => 'جائزے کا انتظار';
+
+  @override
+  String get stAccepted => 'قبول شدہ';
+
+  @override
+  String get stApproved => 'منظور شدہ';
+
+  @override
+  String get stCompleted => 'مکمل';
+
+  @override
+  String get stRejected => 'مسترد';
+
+  @override
+  String get stCancelled => 'منسوخ';
+
+  @override
+  String get withdraw => 'رقم نکلوائیں';
+
+  @override
+  String get newRequest => 'نئی';
+
+  @override
+  String get assigned => 'میرے سپرد';
+
+  @override
+  String get withdrawalsClosed => 'رقم نکلوانا ابھی شروع نہیں ہوا۔ آپ کے ہیرے والٹ میں محفوظ ہیں۔';
+
+  @override
+  String minimum(String n) {
+    return 'کم از کم $n';
+  }
+
+  @override
+  String get payTo => 'کس میں وصول کریں';
+
+  @override
+  String get accountName => 'اکاؤنٹ کا نام';
+
+  @override
+  String get accountNumber => 'موبائل اکاؤنٹ نمبر';
+
+  @override
+  String get payThroughSeller => 'ادائیگی کون کرے';
+
+  @override
+  String get mehfilTeam => 'محفل ٹیم';
+
+  @override
+  String get requestWithdrawal => 'رقم کی درخواست دیں';
+
+  @override
+  String get paymentReference => 'ادائیگی کا حوالہ نمبر';
+
+  @override
+  String get markPaid => 'ادا شدہ';
+
+  @override
+  String get families => 'فیملیز';
+
+  @override
+  String get myFamily => 'میری فیملی';
+
+  @override
+  String get createFamily => 'فیملی بنائیں';
+
+  @override
+  String get noFamilies => 'ابھی کوئی فیملی نہیں۔';
+
+  @override
+  String get familyName => 'فیملی کا نام';
+
+  @override
+  String get familyTag => 'ٹیگ، 2 سے 5 حروف';
+
+  @override
+  String get motto => 'نعرہ';
+
+  @override
+  String memberCount(int n) {
+    return '$n ارکان';
+  }
+
+  @override
+  String get members => 'ارکان';
+
+  @override
+  String get contribution => 'حصہ';
+
+  @override
+  String get owner => 'سربراہ';
+
+  @override
+  String get elder => 'بزرگ';
+
+  @override
+  String get makeElder => 'بزرگ بنائیں';
+
+  @override
+  String get removeElder => 'بزرگی واپس لیں';
+
+  @override
+  String get chat => 'گپ شپ';
+
+  @override
+  String get events => 'تقریبات';
+
+  @override
+  String get eventTitle => 'تقریب کا نام';
+
+  @override
+  String get addEvent => 'تقریب شامل کریں';
+
+  @override
+  String get noEvents => 'کوئی تقریب طے نہیں۔';
+
+  @override
+  String get weeklyGoal => 'ہفتہ وار ہدف';
+
+  @override
+  String get claimReward => 'ہفتہ وار انعام لیں';
+
+  @override
+  String get joinFamily => 'شامل ہونے کی درخواست';
+
+  @override
+  String get leaveFamilyTitle => 'فیملی چھوڑنی ہے؟';
+
+  @override
+  String get hostCenter => 'میزبان اور ایجنسی';
+
+  @override
+  String get hosts => 'میزبان';
+
+  @override
+  String get agency => 'ایجنسی';
+
+  @override
+  String get hostIntro =>
+      'تصدیق شدہ میزبانوں کو روزانہ ٹاسک، ماہانہ اہداف اور تنخواہ ملتی ہے۔ بتائیں آپ مائیک پر کیا کرتے ہیں۔';
+
+  @override
+  String get talent => 'آپ کا ہنر';
+
+  @override
+  String get agencyCodeOptional => 'ایجنسی کوڈ (اختیاری)';
+
+  @override
+  String get adultConfirm => 'میری عمر 18 سال یا زیادہ ہے۔';
+
+  @override
+  String get micTime => 'مائیک کا وقت';
+
+  @override
+  String get giftEarnings => 'تحفوں کی کمائی';
+
+  @override
+  String get monthlyTargets => 'ماہانہ اہداف';
+
+  @override
+  String targetLine(int h, String d) {
+    return '$h گھنٹے اور $d ہیرے';
+  }
+
+  @override
+  String get salary => 'تنخواہ';
+
+  @override
+  String get salaryRecords => 'تنخواہ کا ریکارڈ';
+
+  @override
+  String get noRecords => 'ابھی کوئی ریکارڈ نہیں۔';
+
+  @override
+  String get agencyIntro =>
+      'ایجنسیاں میزبان لاتی ہیں اور ان کے تحفوں پر کمیشن کماتی ہیں۔ ہر ایجنسی کا جائزہ ایڈمن لیتا ہے۔';
+
+  @override
+  String get agencyName => 'ایجنسی کا نام';
+
+  @override
+  String get cnicLast4 => 'شناختی کارڈ کے آخری 4 ہندسے';
+
+  @override
+  String get registerAgency => 'ایجنسی رجسٹر کریں';
+
+  @override
+  String get agencyCode => 'ایجنسی کوڈ';
+
+  @override
+  String hostCount(int n) {
+    return '$n میزبان';
+  }
+
+  @override
+  String get commission => 'کمیشن';
+
+  @override
+  String get noHosts => 'ابھی کوئی میزبان نہیں۔ اپنا ایجنسی کوڈ شیئر کریں۔';
+
+  @override
+  String get removeHostTitle => 'اس میزبان کو ایجنسی سے ہٹائیں؟';
+
+  @override
+  String get rewards => 'انعامات';
+
+  @override
+  String get luckyWheel => 'قسمت کا پہیہ';
+
+  @override
+  String get freeSpin => 'روزانہ ایک مفت گھماؤ';
+
+  @override
+  String get spin => 'گھمائیں';
+
+  @override
+  String get comeTomorrow => 'کل دوبارہ آئیں';
+
+  @override
+  String wonPoints(int n) {
+    return 'آپ نے $n پوائنٹس جیتے!';
+  }
+
+  @override
+  String get noLuck => 'اس بار انعام نہیں نکلا۔';
+
+  @override
+  String get dailyTasks => 'روزانہ کے ٹاسک';
+
+  @override
+  String get claim => 'حاصل کریں';
+
+  @override
+  String plusPoints(int n) {
+    return '+$n پوائنٹس';
+  }
+
+  @override
+  String get taskCheckin => 'آج کی حاضری';
+
+  @override
+  String taskJoin(int n) {
+    return '$n کمروں میں جائیں';
+  }
+
+  @override
+  String taskMic(int n) {
+    return '$n منٹ مائیک پر گزاریں';
+  }
+
+  @override
+  String taskGift(int n) {
+    return '$n تحفہ بھیجیں';
+  }
+
+  @override
+  String taskReceive(int n) {
+    return '$n تحفے وصول کریں';
+  }
+
+  @override
+  String get games => 'گیمز';
+
+  @override
+  String get ludo => 'لوڈو';
+
+  @override
+  String get rangCards => 'رنگ کارڈز';
+
+  @override
+  String get domino => 'ڈومینو';
+
+  @override
+  String get truthDare => 'سچ یا ہمت';
+
+  @override
+  String get gamesOpenHint => 'میز بنائیں یا نیچے سے شامل ہوں۔ تمام گیمز مفت ہیں۔';
+
+  @override
+  String get gamesRoomHint => 'صرف اس کمرے کے لوگ ان میزوں پر آ سکتے ہیں۔';
+
+  @override
+  String get openTables => 'کھلی میزیں';
+
+  @override
+  String get noTables => 'کوئی میز کھلی نہیں۔';
+
+  @override
+  String waitingPlayers(int n, int max) {
+    return '$max میں سے $n کھلاڑی آ چکے ہیں';
+  }
+
+  @override
+  String get startGame => 'گیم شروع کریں';
+
+  @override
+  String get gameOver => 'یہ گیم ختم ہو چکی ہے۔';
+
+  @override
+  String get gameDraw => 'اس بار کوئی فاتح نہیں';
+
+  @override
+  String winner(String name) {
+    return '$name جیت گئے!';
+  }
+
+  @override
+  String get leaveGameTitle => 'ابھی نکلنا ہے؟ گیم ختم ہو جائے گی۔';
+
+  @override
+  String get yourTurn => 'آپ کی باری';
+
+  @override
+  String turnOf(String name) {
+    return '$name کی باری';
+  }
+
+  @override
+  String get skipPlayer => 'باری چھوڑیں';
+
+  @override
+  String get roll => 'پانسہ پھینکیں';
+
+  @override
+  String get pickToken => 'گوٹی چنیں';
+
+  @override
+  String get stock => 'باقی ٹائلیں';
+
+  @override
+  String get drawTile => 'ٹائل اٹھائیں';
+
+  @override
+  String get drawCard => 'کارڈ اٹھائیں';
+
+  @override
+  String get pass => 'پاس';
+
+  @override
+  String get whichEnd => 'کس سرے پر؟';
+
+  @override
+  String get firstEnd => 'بایاں';
+
+  @override
+  String get lastEnd => 'دایاں';
+
+  @override
+  String get chooseColor => 'رنگ چنیں';
+
+  @override
+  String get chooseTruthDare => 'سچ یا ہمت؟';
+
+  @override
+  String get truth => 'سچ';
+
+  @override
+  String get dare => 'ہمت';
+
+  @override
+  String get profile => 'پروفائل';
+
+  @override
+  String get editProfile => 'پروفائل بدلیں';
+
+  @override
+  String get displayName => 'ظاہری نام';
+
+  @override
+  String get username => 'یوزر نیم';
+
+  @override
+  String get bio => 'تعارف';
+
+  @override
+  String get gender => 'جنس';
+
+  @override
+  String get male => 'مرد';
+
+  @override
+  String get female => 'خاتون';
+
+  @override
+  String get other => 'دیگر';
+
+  @override
+  String get notSay => 'بتانا نہیں چاہتے';
+
+  @override
+  String get country => 'ملک';
+
+  @override
+  String get copied => 'آئی ڈی کاپی ہو گئی';
+
+  @override
+  String get addFriend => 'دوست بنائیں';
+
+  @override
+  String get message => 'پیغام';
+
+  @override
+  String get block => 'بلاک کریں';
+
+  @override
+  String get unblock => 'بلاک ہٹائیں';
+
+  @override
+  String blockTitle(String name) {
+    return '$name کو بلاک کریں؟';
+  }
+
+  @override
+  String get blockBody =>
+      'وہ آپ کو پیغام، فالو یا دوستی کی درخواست نہیں بھیج سکیں گے اور آپ کو ان کے پیغام نظر نہیں آئیں گے۔';
+
+  @override
+  String get settings => 'سیٹنگز';
+
+  @override
+  String get language => 'زبان';
+
+  @override
+  String get blockedUsers => 'بلاک کیے گئے لوگ';
+
+  @override
+  String get noBlocked => 'آپ نے کسی کو بلاک نہیں کیا۔';
+
+  @override
+  String get privacyPolicy => 'پرائیویسی';
+
+  @override
+  String get privacySummary =>
+      'ایپ چلانے کے لیے ہم آپ کی پروفائل، کمرے، پیغامات، لمحات اور کوائن کا ریکارڈ رکھتے ہیں۔ کمروں کی آواز براہِ راست ہوتی ہے، ہم ریکارڈ نہیں کرتے۔ نجی پیغامات تک صرف آپ، دوسرا شخص اور سرور پہنچ سکتے ہیں۔ رقم نکلوانے کی تفصیل صرف آپ، متعلقہ سیلر اور ایڈمن دیکھتے ہیں۔ اکاؤنٹ حذف کرنے پر پروفائل، پوسٹس، گفتگو اور تصاویر ختم ہو جاتی ہیں؛ مالی ریکارڈ آپ کے نام کے بغیر رہتا ہے۔';
+
+  @override
+  String get communityRules => 'کمیونٹی کے اصول';
+
+  @override
+  String get rulesText =>
+      'سب کا احترام کریں۔ ہراسانی، نفرت، جنسی مواد، دھمکی، دھوکہ دہی اور جوا منع ہے۔ او ٹی پی یا پن کسی کو نہ دیں۔ صرف وہی موسیقی چلائیں جس کا آپ کو حق ہو۔ عمر 18 سال یا زیادہ ہونا ضروری ہے۔ کوئی بھی غیر محفوظ چیز رپورٹ کریں۔';
+
+  @override
+  String get readFull => 'مکمل متن پڑھیں';
+
+  @override
+  String get licenses => 'اوپن سورس لائسنس';
+
+  @override
+  String get deleteAccount => 'اکاؤنٹ حذف کریں';
+
+  @override
+  String get deleteBody => 'آپ کی پروفائل، پوسٹس، گفتگو، کوائنز اور ہیرے ہمیشہ کے لیے ختم ہو جائیں گے۔';
+
+  @override
+  String get typeDelete => 'تصدیق کے لیے DELETE لکھیں';
+
+  @override
+  String get admin => 'ایڈمن ڈیش بورڈ';
+
+  @override
+  String get users => 'صارفین';
+
+  @override
+  String get reports => 'رپورٹس';
+
+  @override
+  String get rooms => 'کمرے';
+
+  @override
+  String get auditLog => 'آڈٹ لاگ';
+
+  @override
+  String get searchUserHint => 'صارف آئی ڈی یا یوزر نیم';
+
+  @override
+  String get adjustWallet => 'والٹ میں تبدیلی';
+
+  @override
+  String get amountSigned => 'مقدار (کمی کے لیے منفی لکھیں)';
+
+  @override
+  String setRole(String role) {
+    return 'کردار: $role';
+  }
+
+  @override
+  String get noReports => 'کوئی کھلی رپورٹ نہیں۔';
+
+  @override
+  String get hidePost => 'پوسٹ چھپائیں';
+
+  @override
+  String get actionTaken => 'کارروائی ہو گئی';
+
+  @override
+  String get prepareSalaries => 'تنخواہیں تیار کریں';
+
+  @override
+  String get monthFormat => 'مہینہ (YYYY-MM)';
+
+  @override
+  String get loadDefaults => 'بنیادی تحفے شامل کریں';
+
+  @override
+  String get addTrack => 'لائسنس یافتہ گانا شامل کریں';
+
+  @override
+  String get trackTitle => 'گانے کا نام';
+
+  @override
+  String get artist => 'فنکار';
+
+  @override
+  String get audioUrl => 'آڈیو کا لنک (https)';
+
+  @override
+  String get licenceProof => 'لائسنس اور ثبوت';
+
+  @override
+  String get paymentMode => 'ادائیگی کا موڈ';
+
+  @override
+  String get legalApproved => 'قانونی اور مرچنٹ منظوری درج ہے';
+
+  @override
+  String get coinTrading => 'سیلر کے ذریعے لین دین';
+
+  @override
+  String get rates => 'ریٹس اور حدود';
+
+  @override
+  String get riskTitle => 'اصل رقم والی سہولت کھولیں؟';
+
+  @override
+  String get riskBody => 'یہ صرف قانونی جائزے، مرچنٹ منظوری اور ادائیگیوں کے لیے کافی رقم ہونے کے بعد کریں۔';
+
+  @override
+  String get economyNote =>
+      '2,000,000 کوائن = 1 ڈالر = 280 روپے صرف ایک تجویز ہے، وعدہ نہیں۔ میزبان کا حصہ، ایجنسی کمیشن، ادائیگی کی فیس اور ریٹ کی تبدیلی سب اسی ایک ڈالر سے نکلتے ہیں۔';
+}

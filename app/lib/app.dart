@@ -1,0 +1,98 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/env.dart';
+import 'core/providers.dart';
+import 'core/theme.dart';
+import 'core/widgets.dart';
+import 'features/admin/admin.dart';
+import 'features/auth/login.dart';
+import 'features/family/family.dart';
+import 'features/family/host_center.dart';
+import 'features/games/games.dart';
+import 'features/games/rewards.dart';
+import 'features/home/home.dart';
+import 'features/home/rankings.dart';
+import 'features/profile/profile.dart';
+import 'features/profile/settings.dart';
+import 'features/room/room_screen.dart';
+import 'features/social/chat.dart';
+import 'features/wallet/sellers.dart';
+import 'features/wallet/wallet.dart';
+import 'features/wallet/withdraw.dart';
+import 'l10n/gen/app_localizations.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final changed = ValueNotifier(0);
+  ref.listen(uidProvider, (_, _) => changed.value++);
+  final r = GoRouter(
+    refreshListenable: changed,
+    redirect: (_, s) {
+      final uid = ref.read(uidProvider);
+      if (!uid.hasValue) return s.matchedLocation == '/splash' ? null : '/splash';
+      final open = s.matchedLocation == '/login' || s.matchedLocation == '/splash';
+      if (uid.value == null) return s.matchedLocation == '/login' ? null : '/login';
+      return open ? '/' : null;
+    },
+    routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const Splash()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/', builder: (_, _) => const Shell()),
+      GoRoute(path: '/room/:id', builder: (_, s) => RoomScreen(roomId: s.pathParameters['id']!, password: s.extra as String?)),
+      GoRoute(path: '/user/:id', builder: (_, s) => UserScreen(uid: s.pathParameters['id']!)),
+      GoRoute(path: '/edit-profile', builder: (_, _) => const EditProfile()),
+      GoRoute(path: '/chat/:uid', builder: (_, s) => ChatScreen(other: s.pathParameters['uid']!)),
+      GoRoute(path: '/friends', builder: (_, _) => const FriendsScreen()),
+      GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
+      GoRoute(path: '/wallet', builder: (_, _) => const WalletScreen()),
+      GoRoute(path: '/sellers', builder: (_, _) => const SellersScreen()),
+      GoRoute(path: '/trades', builder: (_, _) => const TradesScreen()),
+      GoRoute(path: '/withdraw', builder: (_, _) => const WithdrawScreen()),
+      GoRoute(path: '/rankings', builder: (_, _) => const RankingsScreen()),
+      GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
+      GoRoute(path: '/families', builder: (_, _) => const FamiliesScreen()),
+      GoRoute(path: '/family/:id', builder: (_, s) => FamilyScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/host', builder: (_, _) => const HostCenter()),
+      GoRoute(path: '/games', builder: (_, s) => GamesLobby(roomId: s.uri.queryParameters['room'])),
+      GoRoute(path: '/game/:id', builder: (_, s) => GameScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
+    ],
+  );
+  ref.onDispose(r.dispose);
+  return r;
+});
+
+class MehfilApp extends ConsumerWidget {
+  const MehfilApp({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
+    return MaterialApp.router(
+      onGenerateTitle: (c) => c.t.appName,
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(locale),
+      locale: locale,
+      supportedLocales: L.supportedLocales,
+      localizationsDelegates: const [L.delegate, ...GlobalMaterialLocalizations.delegates],
+      routerConfig: ref.watch(routerProvider),
+      builder: (c, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: Env.preview
+            ? Column(children: [
+                // A strip, not a ribbon: it must never cover a button.
+                Material(color: C.purple, child: SafeArea(bottom: false, child: SizedBox(width: double.infinity, height: 20, child: Center(child: Text(c.t.preview, style: const TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600)))))),
+                Expanded(child: MediaQuery.removePadding(context: c, removeTop: true, child: child!)),
+              ])
+            : child!,
+      ),
+    );
+  }
+}
+
+class Splash extends StatelessWidget {
+  const Splash({super.key});
+  @override
+  Widget build(BuildContext context) => const MehfilPage(body: Center(child: Logo(size: 120)));
+}
