@@ -1,0 +1,432 @@
+{
+ "indexes": [
+  {
+   "collectionGroup": "rooms",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "heat",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "rooms",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "category",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "heat",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "rooms",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "rooms",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "titleLower",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "rooms",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "hostId",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "transactions",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "uid",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "payments",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "uid",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "coin_sellers",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "online",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "coin_requests",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "parties",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "coin_requests",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "userId",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "open",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "coin_requests",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "parties",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "open",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "withdrawal_requests",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "uid",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "withdrawal_requests",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "sellerId",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "withdrawal_requests",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "withdrawal_requests",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "uid",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "open",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "moments",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "hidden",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "moments",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "uid",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "hidden",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "messages",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "users",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "updatedAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "friendships",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "users",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "games",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "roomId",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "reports",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "salary_records",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "month",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "salary_records",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "uid",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "month",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "host_stats",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "agencyId",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "month",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "agencies",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "code",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "music_tracks",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "enabled",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "title",
+     "order": "ASCENDING"
+    }
+   ]
+  }
+ ],
+ "fieldOverrides": [
+  {
+   "collectionGroup": "members",
+   "fieldPath": "lastSeen",
+   "indexes": [
+    {
+     "order": "ASCENDING",
+     "queryScope": "COLLECTION"
+    },
+    {
+     "order": "DESCENDING",
+     "queryScope": "COLLECTION"
+    },
+    {
+     "arrayConfig": "CONTAINS",
+     "queryScope": "COLLECTION"
+    },
+    {
+     "order": "ASCENDING",
+     "queryScope": "COLLECTION_GROUP"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "idempotency",
+   "fieldPath": "expiresAt",
+   "ttl": true,
+   "indexes": []
+  },
+  {
+   "collectionGroup": "rate_windows",
+   "fieldPath": "resetAt",
+   "ttl": true,
+   "indexes": []
+  }
+ ]
+}

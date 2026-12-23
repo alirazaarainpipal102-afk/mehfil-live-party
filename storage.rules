@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function image(mb) { return request.resource.contentType.matches('image/(jpeg|png|webp)') && request.resource.size < mb * 1024 * 1024; }
+    function audio(mb) { return request.resource.contentType.matches('audio/(mp4|aac|mpeg|x-m4a|webm|ogg)') && request.resource.size < mb * 1024 * 1024; }
+    match /{folder}/{uid}/{file} {
+      allow read: if signedIn() && folder in ['avatars', 'rooms', 'moments'];
+      allow create: if signedIn() && request.auth.uid == uid && folder in ['avatars', 'rooms', 'moments'] && image(5);
+      allow delete: if signedIn() && request.auth.uid == uid && folder in ['avatars', 'rooms', 'moments'];
+    }
+    // chat/{uidA_uidB}/{sender}/{file}: only the two participants.
+    match /chat/{cid}/{uid}/{file} {
+      allow read: if signedIn() && request.auth.uid in cid.split('_');
+      allow create: if signedIn() && request.auth.uid == uid && uid in cid.split('_') && (image(5) || audio(3));
+    }
+  }
+}

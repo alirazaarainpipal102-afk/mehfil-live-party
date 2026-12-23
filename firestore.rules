@@ -1,0 +1,171 @@
+rules_version = '2';
+// Clients may read what they need and write only non-financial content.
+// Balances, seats, roles, levels and every status field are written by Cloud Functions (Admin SDK).
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function profile() { return get(/databases/$(db)/documents/users/$(me())).data; }
+    function active() { return signedIn() && profile().status == 'active'; }
+    function role() { return request.auth.token.get('role', 'user'); }
+    function isStaff() { return signedIn() && role() in ['admin', 'moderator'] && profile().role == role(); }
+    function isAdmin() { return signedIn() && role() == 'admin' && profile().role == 'admin'; }
+    function inRoom(r) { return exists(/databases/$(db)/documents/room_members/$(r)/members/$(me())); }
+    function inFamily(f) { return exists(/databases/$(db)/documents/families/$(f)/members/$(me())); }
+    function blockedBy(u) { return exists(/databases/$(db)/documents/users/$(u)/blocks/$(me())); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    // Anti-spam: each write must move rate_limits/{uid}.at to now, and the previous value must be old enough.
+    function limitDoc() { return /databases/$(db)/documents/rate_limits/$(me()); }
+    function paced(ms) {
+      return getAfter(limitDoc()).data.at == request.time
+        && (!exists(limitDoc()) || request.time > get(limitDoc()).data.at + duration.value(ms, 'ms'));
+    }
+    function ownMessage() {
+      return request.resource.data.uid == me() && request.resource.data.createdAt == request.time;
+    }
+
+    match /rate_limits/{uid} {
+      allow read: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      match /blocks/{other} {
+        allow read, delete: if signedIn() && me() == uid;
+        allow create: if signedIn() && me() == uid && other != uid && request.resource.data.keys().hasOnly(['at', 'name']) && str(request.resource.data.name, 40);
+      }
+      match /notifications/{n} {
+        allow read, delete: if signedIn() && me() == uid;
+        allow update: if signedIn() && me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) && request.resource.data.read is bool;
+      }
+    }
+
+    match /rooms/{rid} {
+      function visible() {
+        return resource.data.type != 'private' || resource.data.hostId == me() || isStaff();
+      }
+      allow get: if signedIn() && (visible() || inRoom(rid) || exists(/databases/$(db)/documents/rooms/$(rid)/invites/$(me())));
+      allow list: if signedIn() && (resource.data.type in ['public', 'password'] || resource.data.hostId == me() || isStaff());
+      match /messages/{m} {
+        allow read: if signedIn() && (inRoom(rid) || isStaff());
+        allow create: if active() && inRoom(rid) && ownMessage() && request.resource.data.type == 'text'
+          && request.resource.data.keys().hasOnly(['type', 'uid', 'name', 'photo', 'level', 'vip', 'text', 'createdAt'])
+          && request.resource.data.name == profile().displayName && request.resource.data.level == profile().level
+          && request.resource.data.vip == profile().vipLevel && request.resource.data.photo == profile().photoUrl
+          && str(request.resource.data.text, 500) && request.resource.data.text.size() > 0 && paced(700);
+      }
+      match /karaoke_queue/{q} { allow read: if signedIn() && inRoom(rid); }
+      match /bans/{u} { allow read: if signedIn() && (get(/databases/$(db)/documents/rooms/$(rid)).data.hostId == me() || isStaff()); }
+    }
+    match /room_seats/{rid} { allow get: if signedIn() && (inRoom(rid) || isStaff()); }
+    match /room_members/{rid}/members/{uid} {
+      allow read: if signedIn() && (me() == uid || inRoom(rid) || isStaff());
+      // Presence heartbeat is the only thing a member may write.
+      allow update: if signedIn() && me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen'])
+        && request.resource.data.lastSeen == request.time;
+    }
+
+    match /gifts/{g} { allow read: if signedIn(); }
+    match /music_tracks/{t} { allow read: if signedIn() && (resource.data.enabled == true || isAdmin()); }
+    match /app_settings/public { allow get: if true; }
+    match /leaderboards/{b}/entries/{e} { allow read: if signedIn(); }
+
+    match /wallets/{uid} { allow get: if signedIn() && (me() == uid || isAdmin()); }
+    match /transactions/{t} { allow read: if signedIn() && (resource.data.uid == me() || isAdmin()); }
+    match /payments/{p} { allow read: if signedIn() && (resource.data.uid == me() || isAdmin()); }
+    match /coin_sellers/{uid} { allow read: if signedIn(); }
+    match /seller_applications/{uid} { allow read: if signedIn() && (me() == uid || isAdmin()); }
+    match /coin_requests/{r} { allow read: if signedIn() && (me() in resource.data.parties || isAdmin()); }
+    match /withdrawal_requests/{r} { allow read: if signedIn() && (resource.data.uid == me() || resource.data.sellerId == me() || isAdmin()); }
+    match /daily_progress/{d} { allow get: if signedIn() && (d.matches(me() + '_.*')); }
+
+    match /families/{f} {
+      allow read: if signedIn();
+      match /members/{u} { allow read: if signedIn(); }
+      match /events/{e} { allow read: if signedIn(); }
+      match /requests/{u} { allow read: if signedIn() && (me() == u || inFamily(f)); }
+      match /claims/{c} { allow get: if signedIn() && inFamily(f); }
+      match /messages/{m} {
+        allow read: if signedIn() && inFamily(f);
+        allow create: if active() && inFamily(f) && ownMessage() && request.resource.data.type == 'text'
+          && request.resource.data.keys().hasOnly(['type', 'uid', 'name', 'photo', 'text', 'createdAt'])
+          && request.resource.data.name == profile().displayName && request.resource.data.photo == profile().photoUrl
+          && str(request.resource.data.text, 500) && request.resource.data.text.size() > 0 && paced(700);
+      }
+    }
+
+    match /friendships/{f} { allow read: if signedIn() && me() in resource.data.users; }
+    match /follows/{f} {
+      allow get: if signedIn();
+      allow list: if signedIn() && (resource.data.follower == me() || resource.data.target == me());
+    }
+
+    // messages/{uidA_uidB} is the conversation; items hold the messages.
+    match /messages/{cid} {
+      function pair() { return cid.split('_'); }
+      function other() { return pair()[0] == me() ? pair()[1] : pair()[0]; }
+      function mine() { return signedIn() && pair().size() == 2 && me() in pair(); }
+      allow get: if mine();
+      allow list: if signedIn() && me() in resource.data.users;
+      allow update: if mine() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unread'])
+        && request.resource.data.unread.diff(resource.data.unread).affectedKeys().hasOnly([me()])
+        && request.resource.data.unread[me()] == 0;
+      match /items/{m} {
+        allow read: if mine();
+        allow create: if active() && mine() && pair()[0] < pair()[1] && !blockedBy(other())
+          && exists(/databases/$(db)/documents/users/$(other())) && ownMessage()
+          && request.resource.data.keys().hasOnly(['uid', 'type', 'text', 'url', 'seconds', 'createdAt'])
+          && ((request.resource.data.type == 'text' && str(request.resource.data.text, 1000) && request.resource.data.text.size() > 0 && !('url' in request.resource.data))
+            || (request.resource.data.type in ['photo', 'voice'] && str(request.resource.data.url, 1000) && request.resource.data.url.matches('https?://.*')))
+          && paced(500);
+      }
+    }
+
+    match /moments/{m} {
+      allow read: if signedIn() && (resource.data.hidden == false || resource.data.uid == me() || isStaff());
+      allow create: if active() && ownMessage()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'photo', 'text', 'imageUrl', 'likes', 'comments', 'hidden', 'createdAt'])
+        && request.resource.data.name == profile().displayName && request.resource.data.photo == profile().photoUrl
+        && str(request.resource.data.text, 1000) && str(request.resource.data.imageUrl, 1000)
+        && request.resource.data.text.size() + request.resource.data.imageUrl.size() > 0
+        && request.resource.data.likes == 0 && request.resource.data.comments == 0 && request.resource.data.hidden == false && paced(5000);
+      allow delete: if signedIn() && (resource.data.uid == me() || isStaff());
+      match /likes/{u} { allow get: if signedIn() && me() == u; }
+      match /comments/{c} {
+        allow read: if signedIn();
+        allow create: if active() && ownMessage() && exists(/databases/$(db)/documents/moments/$(m))
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'photo', 'text', 'createdAt'])
+          && request.resource.data.name == profile().displayName && request.resource.data.photo == profile().photoUrl
+          && str(request.resource.data.text, 300) && request.resource.data.text.size() > 0 && paced(1500);
+        allow delete: if signedIn() && (resource.data.uid == me() || isStaff());
+      }
+    }
+
+    match /agencies/{a} {
+      allow read: if signedIn() && (resource.data.ownerId == me() || resource.data.status == 'approved' || isAdmin());
+      match /private/{d} { allow read: if isAdmin(); }
+    }
+    match /hosts/{h} { allow read: if signedIn(); }
+    match /host_applications/{u} { allow read: if signedIn() && (me() == u || isAdmin()); }
+    match /host_stats/{s} { allow read: if signedIn() && (resource.data.uid == me() || resource.data.agencyId == me() || isAdmin()); }
+    match /salary_records/{s} { allow read: if signedIn() && (resource.data.uid == me() || resource.data.agencyId == me() || isAdmin()); }
+
+    match /games/{g} {
+      allow read: if signedIn();
+      match /hands/{u} { allow get: if signedIn() && me() == u; }
+    }
+
+    match /reports/{r} {
+      allow read: if isStaff();
+      allow create: if active() && ownMessage()
+        && request.resource.data.keys().hasOnly(['uid', 'kind', 'targetId', 'reason', 'detail', 'status', 'createdAt'])
+        && request.resource.data.kind in ['user', 'room', 'moment', 'message'] && str(request.resource.data.targetId, 200)
+        && request.resource.data.reason in ['spam', 'abuse', 'sexual', 'fraud', 'minor', 'other']
+        && str(request.resource.data.detail, 500) && request.resource.data.status == 'open' && paced(5000);
+    }
+    match /audit_logs/{l} { allow read: if isAdmin(); }
+    // Everything not listed (idempotency, secrets, bans, rate_windows, payment_refs ...) is denied.
+  }
+}

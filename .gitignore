@@ -1,0 +1,15 @@
+node_modules/
+functions/lib/
+*.log
+.firebase/
+.firebaserc
+.env
+.env.*
+!.env.example
+.secret.local
+google-services.json
+*service-account*.json
+*.jks
+*.keystore
+key.properties
+.DS_Store
