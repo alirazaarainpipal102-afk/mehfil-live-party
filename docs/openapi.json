@@ -1,0 +1,617 @@
+{
+ "openapi": "3.0.0",
+ "paths": {
+  "/health": {
+   "get": {
+    "operationId": "HealthController_health",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Health"
+    ]
+   }
+  },
+  "/v1/auth/methods": {
+   "get": {
+    "operationId": "AuthController_methods",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sign-in"
+    ]
+   }
+  },
+  "/v1/auth/otp/request": {
+   "post": {
+    "operationId": "AuthController_request",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sign-in"
+    ]
+   }
+  },
+  "/v1/auth/otp/verify": {
+   "post": {
+    "operationId": "AuthController_verify",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sign-in"
+    ]
+   }
+  },
+  "/v1/auth/google": {
+   "post": {
+    "operationId": "AuthController_google",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sign-in"
+    ]
+   }
+  },
+  "/v1/auth/refresh": {
+   "post": {
+    "operationId": "AuthController_refresh",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Sign-in"
+    ]
+   }
+  },
+  "/v1/auth/logout": {
+   "post": {
+    "operationId": "AuthController_logout",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Sign-in"
+    ]
+   }
+  },
+  "/v1/me": {
+   "get": {
+    "operationId": "MeController_me",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "My account"
+    ]
+   },
+   "patch": {
+    "operationId": "MeController_update",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "My account"
+    ]
+   },
+   "delete": {
+    "operationId": "MeController_remove",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "My account"
+    ]
+   }
+  },
+  "/v1/me/sessions": {
+   "get": {
+    "operationId": "MeController_sessions",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "My account"
+    ]
+   }
+  },
+  "/v1/me/sessions/{id}": {
+   "delete": {
+    "operationId": "MeController_endSession",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "My account"
+    ]
+   }
+  },
+  "/v1/me/wallet": {
+   "get": {
+    "operationId": "MeController_wallet",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "My account"
+    ]
+   }
+  },
+  "/v1/me/ledger": {
+   "get": {
+    "operationId": "MeController_ledger",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "My account"
+    ]
+   }
+  },
+  "/v1/admin/auth/login": {
+   "post": {
+    "operationId": "AdminAuthController_login",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: sign-in"
+    ]
+   }
+  },
+  "/v1/admin/auth/setup": {
+   "post": {
+    "operationId": "AdminAuthController_setup",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: sign-in"
+    ]
+   }
+  },
+  "/v1/admin/auth/me": {
+   "get": {
+    "operationId": "AdminAuthController_me",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: sign-in"
+    ]
+   }
+  },
+  "/v1/admin/auth/mfa/enrol": {
+   "post": {
+    "operationId": "AdminAuthController_enrol",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: sign-in"
+    ]
+   }
+  },
+  "/v1/admin/auth/mfa/verify": {
+   "post": {
+    "operationId": "AdminAuthController_verify",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: sign-in"
+    ]
+   }
+  },
+  "/v1/admin/auth/confirm": {
+   "post": {
+    "operationId": "AdminAuthController_confirm",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: sign-in"
+    ]
+   }
+  },
+  "/v1/admin/auth/logout": {
+   "post": {
+    "operationId": "AdminAuthController_logout",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: sign-in"
+    ]
+   }
+  },
+  "/v1/admin/auth/sessions": {
+   "get": {
+    "operationId": "AdminAuthController_sessions",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: sign-in"
+    ]
+   }
+  },
+  "/v1/admin/auth/sessions/{id}": {
+   "delete": {
+    "operationId": "AdminAuthController_end",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: sign-in"
+    ]
+   }
+  },
+  "/v1/admin/roles": {
+   "get": {
+    "operationId": "AdminsController_roles",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: administrators"
+    ]
+   }
+  },
+  "/v1/admin/admins": {
+   "get": {
+    "operationId": "AdminsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: administrators"
+    ]
+   },
+   "post": {
+    "operationId": "AdminsController_create",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: administrators"
+    ]
+   }
+  },
+  "/v1/admin/admins/{id}/roles": {
+   "put": {
+    "operationId": "AdminsController_changeRoles",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: administrators"
+    ]
+   }
+  },
+  "/v1/admin/admins/{id}/status": {
+   "put": {
+    "operationId": "AdminsController_changeStatus",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: administrators"
+    ]
+   }
+  },
+  "/v1/admin/admins/{id}/reset": {
+   "post": {
+    "operationId": "AdminsController_reset",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: administrators"
+    ]
+   }
+  },
+  "/v1/admin/login-events": {
+   "get": {
+    "operationId": "AdminsController_logins",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: administrators"
+    ]
+   }
+  },
+  "/v1/admin/audit": {
+   "get": {
+    "operationId": "AdminsController_audit",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: administrators"
+    ]
+   }
+  },
+  "/v1/admin/users": {
+   "get": {
+    "operationId": "AdminUsersController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: users"
+    ]
+   }
+  },
+  "/v1/admin/users/{id}": {
+   "get": {
+    "operationId": "AdminUsersController_detail",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: users"
+    ]
+   }
+  },
+  "/v1/admin/users/{id}/ledger": {
+   "get": {
+    "operationId": "AdminUsersController_ledger",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: users"
+    ]
+   }
+  },
+  "/v1/admin/users/{id}/moderation": {
+   "post": {
+    "operationId": "AdminUsersController_moderate",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: users"
+    ]
+   }
+  },
+  "/v1/admin/dashboard": {
+   "get": {
+    "operationId": "DashboardController_stats",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: dashboard"
+    ]
+   }
+  },
+  "/v1/admin/finance/adjustments": {
+   "post": {
+    "operationId": "FinanceController_adjust",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: finance"
+    ]
+   }
+  },
+  "/v1/admin/finance/approvals": {
+   "get": {
+    "operationId": "FinanceController_approvals",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: finance"
+    ]
+   }
+  },
+  "/v1/admin/finance/approvals/{id}": {
+   "post": {
+    "operationId": "FinanceController_decide",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: finance"
+    ]
+   }
+  },
+  "/v1/admin/finance/reconciliation": {
+   "get": {
+    "operationId": "FinanceController_reconcile",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: finance"
+    ]
+   }
+  }
+ },
+ "info": {
+  "title": "Mehfil Live API",
+  "description": "App routes use a bearer access token. Admin routes use the session cookie and, for changes, the header `x-mehfil-admin: 1`. Errors: `{\"error\": {\"code\", \"message\", \"requestId\"}}`.",
+  "version": "0.2.0",
+  "contact": {}
+ },
+ "tags": [],
+ "servers": [],
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "scheme": "bearer",
+    "bearerFormat": "JWT",
+    "type": "http"
+   }
+  },
+  "schemas": {}
+ }
+}
