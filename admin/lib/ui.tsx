@@ -7,17 +7,18 @@ export const AdminContext = createContext<Admin | null>(null);
 export const useAdmin = () => useContext(AdminContext)!;
 export const useCan = () => { const a = useAdmin(); return (p: string) => a.permissions.includes(p); };
 
-/** Loads on mount and whenever the path changes; a late answer to an old path is ignored. */
-export function useLoad<T = any>(path: string | null) {
+const adminGet = (path: string) => api('GET', path);
+/** Loads on mount and whenever the path changes; a late answer to an old path is ignored. `get` must keep its identity. */
+export function useLoad<T = any>(path: string | null, get: (path: string) => Promise<T> = adminGet) {
   const [state, set] = useState<{ data?: T; error?: string; loading: boolean }>({ loading: true });
   const latest = useRef(0);
   const reload = useCallback(async () => {
     if (!path) return;
     const n = ++latest.current;
     set((s) => ({ ...s, loading: true, error: undefined }));
-    try { const data = await api<T>('GET', path); if (n === latest.current) set({ data, loading: false }); }
+    try { const data = await get(path); if (n === latest.current) set({ data, loading: false }); }
     catch (e) { if (n === latest.current) set({ error: (e as Error).message, loading: false }); }
-  }, [path]);
+  }, [path, get]);
   useEffect(() => { void reload(); }, [reload]);
   return { ...state, reload };
 }
