@@ -76,7 +76,7 @@ export class Chats {
       await mayWrite(tx, me, b.body);
       const rule = await this.rule(tx, me, other, c);
       if (rule.left === 0) throw forbidden('wait_for_reply', 'Please wait until this person answers.');
-      if (b.pictureId && !rule.pictures) throw forbidden('pictures_later', 'You can send pictures after this person answers or becomes your friend.');
+      if ((b.pictureId || b.voiceId) && !rule.pictures) throw forbidden('pictures_later', 'You can send pictures and voice notes after this person answers or becomes your friend.');
       const m = await save(tx, 'conversation_id', c, me, b);
       // One waiting notification for each chat, however many messages arrive. It never shows the message itself.
       if (!(await tx.one(`SELECT 1 FROM notifications WHERE user_id = $1 AND kind = 'message' AND data = $2::jsonb AND read_at IS NULL LIMIT 1`, [other, { userId: me }]))) {

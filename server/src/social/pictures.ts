@@ -80,6 +80,7 @@ export class PicturesController {
     // Earlier ones that are not used anywhere are cleared on the way.
     await this.db.query(
       `DELETE FROM pictures x WHERE x.user_id = $1 AND x.created_at < now() - interval '1 day'
+         AND NOT EXISTS (SELECT 1 FROM moments m WHERE m.picture_id = x.id AND (m.removed_at IS NULL OR m.removed_at > now() - interval '30 days'))
          AND NOT EXISTS (SELECT 1 FROM profiles p WHERE p.user_id = $1 AND '${PATH}' || x.id IN (p.photo_url, p.cover_url))
          AND NOT EXISTS (SELECT 1 FROM rooms r WHERE r.status <> 'closed' AND '${PATH}' || x.id IN (r.cover_url, r.background_url))`, [me.id]);
     const id = (await this.db.one('INSERT INTO pictures (user_id, mime, bytes) VALUES ($1,$2,$3) RETURNING id', [me.id, p.mime, p.bytes]))!.id as string;

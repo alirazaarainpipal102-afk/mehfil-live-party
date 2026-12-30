@@ -14,6 +14,10 @@ export async function forget(tx: Sql, userId: string) {
   await tx.query(`DELETE FROM attachments x WHERE x.user_id = $1 AND x.message_id IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.evidence -> 'messages' @> jsonb_build_array(jsonb_build_object('pictureId', x.id)))`, [userId]);
 
+  await tx.query('DELETE FROM moments WHERE user_id = $1', [userId]);
+  await tx.query('DELETE FROM moment_comments WHERE user_id = $1', [userId]);
+  await tx.query('DELETE FROM moment_likes WHERE user_id = $1', [userId]);
+
   const mine = await tx.one('SELECT family_id FROM family_members WHERE user_id = $1', [userId]);
   if (!mine) return;
   const family = (await tx.one('SELECT id, name, owner_id FROM families WHERE id = $1 FOR UPDATE', [mine.family_id]))!;

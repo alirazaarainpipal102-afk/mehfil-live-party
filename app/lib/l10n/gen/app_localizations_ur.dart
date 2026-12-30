@@ -565,6 +565,9 @@ class LUr extends L {
   String get shareMoment => 'کوئی لمحہ شیئر کریں…';
 
   @override
+  String get deleteMoment => 'یہ لمحہ حذف کریں؟';
+
+  @override
   String get noMoments => 'ابھی کوئی لمحہ نہیں۔';
 
   @override

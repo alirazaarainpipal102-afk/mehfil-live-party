@@ -29,6 +29,7 @@ String? inboxTarget(Doc n) {
     'report' => '/reports',
     'follow' || 'friend_accepted' when data.s('userId').isNotEmpty => '/user/${data.s('userId')}',
     'game_invite' when data.s('gameId').isNotEmpty => '/game/${data.s('gameId')}',
+    'moment_like' || 'moment_comment' when data.s('momentId').isNotEmpty => '/moment/${data.s('momentId')}',
     'friend_request' => '/friends?tab=requests',
     'message' when data.s('userId').isNotEmpty => '/chat/${data.s('userId')}',
     'family' || 'family_request' || 'family_invite' when data.s('familyId').isNotEmpty => '/family/${data.s('familyId')}',
@@ -44,7 +45,7 @@ String? inboxTarget(Doc n) {
 
 IconData _icon(String kind) => switch (kind) {
   'room_invite' => Icons.mic, 'game_invite' => Icons.casino, 'support' => Icons.support_agent, 'report' => Icons.flag_outlined, 'warning' => Icons.warning_amber, 'golden_glory' => Icons.workspace_premium,
-  'recharge' || 'withdrawal' || 'seller' => Icons.payments_outlined, 'partner' => Icons.verified_outlined, 'follow' || 'friend_request' || 'friend_accepted' => Icons.group_outlined, 'message' => Icons.chat_bubble_outline, 'event' => Icons.emoji_events_outlined, 'family' || 'family_request' || 'family_invite' => Icons.diversity_3, _ => Icons.campaign_outlined,
+  'recharge' || 'withdrawal' || 'seller' => Icons.payments_outlined, 'partner' => Icons.verified_outlined, 'follow' || 'friend_request' || 'friend_accepted' => Icons.group_outlined, 'moment_like' => Icons.favorite_border, 'moment_comment' => Icons.mode_comment_outlined, 'message' => Icons.chat_bubble_outline, 'event' => Icons.emoji_events_outlined, 'family' || 'family_request' || 'family_invite' => Icons.diversity_3, _ => Icons.campaign_outlined,
 };
 
 class InboxScreen extends ConsumerStatefulWidget {

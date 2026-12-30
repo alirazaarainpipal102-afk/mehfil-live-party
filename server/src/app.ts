@@ -42,8 +42,9 @@ import { NotificationWorker } from './notifications/worker.js';
 import { AdminReportsController } from './reports/admin-reports.js';
 import { ReportsController } from './reports/reports.js';
 import { AdminSupportController } from './support/admin-support.js';
+import { AdminMomentsController, MomentsController } from './social/moments.js';
 import { PicturesController } from './social/pictures.js';
-import { AdminAttachmentsController, AttachmentsController } from './support/attachments.js';
+import { AdminAttachmentsController, AttachmentsController, VoiceNotesController } from './support/attachments.js';
 import { SupportController } from './support/support.js';
 import { AdminFilesController, FilesController } from './money/files.js';
 import { MoneyJobs, MoneySettingsController } from './money/settings.js';
@@ -82,7 +83,7 @@ export class AppModule {
         MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController,
         AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController,
         MembershipsController, AdminMembershipsController, AdminBagsController,
-        InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, PicturesController, SupportController, AdminSupportController,
+        InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, PicturesController, VoiceNotesController, MomentsController, AdminMomentsController, SupportController, AdminSupportController,
         FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController,
         PeopleController, ChatsController, FamiliesController, AdminFamiliesController,
         RankingsController, EventsController, AdminRankingsController, AdminEventsController,

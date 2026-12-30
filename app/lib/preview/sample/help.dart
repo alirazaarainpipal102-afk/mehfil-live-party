@@ -35,6 +35,7 @@ class SampleHelp {
         return null;
       })
       ..on('POST', '/v1/me/attachments', (a) => s.money.keep(a.bytes))
+      ..on('POST', '/v1/me/voice-notes', (a) => s.money.keep(a.bytes))
       ..on('GET', '/v1/me/attachments/:id', (a) => s.money.pictures[a['id']] ?? (throw missing));
   }
   final Sample s;
