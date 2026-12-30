@@ -45,6 +45,10 @@ String friendly(BuildContext c, Object e) {
     'muted_by_moderator' => c.t.errorMutedByModerator,
     'chat_muted' => c.t.errorChatMuted,
     'words_not_allowed' => c.t.errorWords,
+    'insufficient_balance' => c.t.errorCoins,
+    'price_changed' => c.t.errorPrice,
+    'gifts_closed' => c.t.giftsClosed,
+    'not_in_room' => c.t.errorNotInRoom,
     'already_reported' => c.t.errorReported,
     'own_account' => c.t.errorReportSelf,
     'too_many_tickets' => c.t.errorManyTickets,
@@ -280,7 +284,7 @@ class GiftArt extends StatelessWidget {
   static const builtIn = {'rose', 'chai', 'heart', 'lantern', 'crown', 'car', 'lion', 'palace'};
   @override
   Widget build(BuildContext context) => url.isNotEmpty
-      ? CachedNetworkImage(imageUrl: url, width: size, height: size)
+      ? CachedNetworkImage(imageUrl: url, width: size, height: size, errorWidget: (_, _, _) => Icon(Icons.card_giftcard, size: size * .8, color: C.gold))
       : SvgPicture.asset('assets/gifts/${builtIn.contains(id) ? id : 'heart'}.svg', width: size, height: size);
 }
 

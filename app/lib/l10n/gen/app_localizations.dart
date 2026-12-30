@@ -3124,6 +3124,60 @@ abstract class L {
   /// In en, this message translates to:
   /// **'This picture is too large.'**
   String get errorPictureLarge;
+
+  /// No description provided for @errorCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough balance.'**
+  String get errorCoins;
+
+  /// No description provided for @errorPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The price of this gift has changed. Please check it again.'**
+  String get errorPrice;
+
+  /// No description provided for @errorNotInRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Both people must be in the room.'**
+  String get errorNotInRoom;
+
+  /// No description provided for @giftsClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts are closed at the moment.'**
+  String get giftsClosed;
+
+  /// No description provided for @giftDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift sent'**
+  String get giftDone;
+
+  /// No description provided for @giftNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else is on a microphone. Tap a person in the people list to send a gift.'**
+  String get giftNobody;
+
+  /// No description provided for @sendGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a gift'**
+  String get sendGift;
+
+  /// No description provided for @goldenGlory.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden Glory'**
+  String get goldenGlory;
+
+  /// No description provided for @gloryComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden Glory complete'**
+  String get gloryComplete;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

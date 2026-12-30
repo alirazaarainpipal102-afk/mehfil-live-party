@@ -10,8 +10,10 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/voice.dart';
 import '../../core/widgets.dart';
+import '../room/gifts.dart' show GiftOverlay;
 import '../room/room_screen.dart' show SeatGrid;
 import '../help/reports.dart';
+import 'gifts.dart';
 import 'live_api.dart';
 import 'live_room.dart';
 import 'live_sheets.dart';
@@ -93,7 +95,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
         ),
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          body: SafeArea(child: Column(children: [
+          body: SafeArea(child: Stack(children: [Column(children: [
             _header(room, st, manager),
             if (!st.online) _Notice(t.liveReconnecting, icon: Icons.wifi_off) else if (st.voiceOff) _Notice(t.voiceOff, icon: Icons.volume_off, onTap: _ctl.retryVoice) else _VoiceNotice(onRetry: _ctl.retryVoice),
             if (room.announcement.isNotEmpty)
@@ -104,7 +106,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
             Flexible(flex: 6, child: SeatGrid(seats: st.seats, onTap: (s) => _seatTap(s, st, manager))),
             Expanded(flex: 5, child: _Chat(lines: st.lines, onPerson: _person, onHold: (l) => _lineMenu(l, manager))),
             _bar(room, st, mine, manager),
-          ])),
+          ]), Positioned.fill(child: GiftOverlay(events: _ctl.gifts))])),
         ),
       ),
     );
@@ -120,6 +122,12 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
     if (!mounted) return;
     if (op == 'delete') await run(context, () => ref.read(roomsApi).unsay(widget.id, l.id));
     if (op == 'report' && mounted) await openReport(context, ReportedMessage(l.id));
+  }
+
+  void _gift(LiveState st) {
+    final my = ref.read(myUid), people = {for (final s in st.seats) if (!s.empty && s.uid != my) s.uid: Person(Doc(s.uid, {'name': s.name, 'photoUrl': s.photo}))};
+    if (people.isEmpty) return toast(context, context.t.giftNobody);
+    unawaited(sheet<void>(context, LiveGifts(roomId: widget.id, people: people)));
   }
 
   Widget _header(Room room, LiveState st, bool manager) => Padding(
@@ -158,6 +166,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
           round(Icons.arrow_downward, t.leaveSeat, () => _act({'action': 'leave'})),
         ] else if (!manager && room.d.s('seatPermission') == 'request')
           round(Icons.pan_tool_outlined, st.asked ? t.cancelMicRequest : t.askMic, () => _act({'action': st.asked ? 'cancel_request' : 'request'}, done: st.asked ? null : t.micAsked), bg: st.asked ? C.gold : null, color: st.asked ? C.ink : Colors.white),
+        round(Icons.card_giftcard, t.gift, () => _gift(st), bg: C.gold, color: C.ink),
         if (manager) round(Icons.tune, t.roomSettings, () => unawaited(sheet<void>(context, LiveSettings(room: _room)))),
       ]),
     );
@@ -206,6 +215,9 @@ class _Chat extends StatelessWidget {
     itemBuilder: (c, i) {
       final l = lines[lines.length - 1 - i];
       if (l.joined) return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text(c.t.joined(l.from.name), style: const TextStyle(fontSize: 12, color: C.muted)));
+      if (l.gift case final g?) {
+        return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text(c.t.giftSent(l.from.name, g.s(c.urdu ? 'giftNameUr' : 'giftName'), g.i('count'), g.l('toNames').join('، ')), style: const TextStyle(fontSize: 12.5, color: C.gold)));
+      }
       return Align(
         key: ValueKey(l.id), alignment: AlignmentDirectional.centerStart,
         child: GestureDetector(

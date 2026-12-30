@@ -1591,4 +1591,31 @@ class LUr extends L {
 
   @override
   String get errorPictureLarge => 'یہ تصویر بہت بڑی ہے۔';
+
+  @override
+  String get errorCoins => 'بیلنس کافی نہیں ہے۔';
+
+  @override
+  String get errorPrice => 'اس تحفے کی قیمت بدل گئی ہے۔ دوبارہ دیکھ لیں۔';
+
+  @override
+  String get errorNotInRoom => 'دونوں کا کمرے میں ہونا ضروری ہے۔';
+
+  @override
+  String get giftsClosed => 'تحفے فی الحال بند ہیں۔';
+
+  @override
+  String get giftDone => 'تحفہ بھیج دیا گیا';
+
+  @override
+  String get giftNobody => 'مائیک پر کوئی اور نہیں۔ تحفہ بھیجنے کے لیے لوگوں کی فہرست میں کسی کو دبائیں۔';
+
+  @override
+  String get sendGift => 'تحفہ بھیجیں';
+
+  @override
+  String get goldenGlory => 'گولڈن گلوری';
+
+  @override
+  String get gloryComplete => 'گولڈن گلوری مکمل';
 }

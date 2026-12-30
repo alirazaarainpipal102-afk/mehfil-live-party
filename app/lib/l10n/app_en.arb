@@ -720,5 +720,14 @@
  "errorManyTickets": "You have 5 open requests. Please write in one of them.",
  "errorTicketClosed": "This request is closed. Please open a new one.",
  "errorPicture": "This picture could not be used. Please choose another.",
- "errorPictureLarge": "This picture is too large."
+ "errorPictureLarge": "This picture is too large.",
+ "errorCoins": "Not enough balance.",
+ "errorPrice": "The price of this gift has changed. Please check it again.",
+ "errorNotInRoom": "Both people must be in the room.",
+ "giftsClosed": "Gifts are closed at the moment.",
+ "giftDone": "Gift sent",
+ "giftNobody": "Nobody else is on a microphone. Tap a person in the people list to send a gift.",
+ "sendGift": "Send a gift",
+ "goldenGlory": "Golden Glory",
+ "gloryComplete": "Golden Glory complete"
 }

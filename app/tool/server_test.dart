@@ -9,6 +9,7 @@ import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/core/services.dart';
 import 'package:mehfil_live_party/features/help/help_api.dart';
 import 'package:mehfil_live_party/features/help/reports.dart';
+import 'package:mehfil_live_party/features/live/gifts.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/live/live_room.dart';
 
@@ -104,6 +105,21 @@ void main() {
     await until('Sana speaks', () => sv().seatOf(sana.uid) != null && sana.voice.speaker == true && sana.voice.muted == false);
     await ali.box.read(a.notifier).seat({'action': 'mute_user', 'userId': sana.uid});
     await until('Sana is muted', () => sana.voice.muted == true && sv().seatOf(sana.uid)!.hostMuted);
+
+    // Gifts: refused without coins, then charged once although it is sent twice, and shown on both phones.
+    final shelf = await sana.box.read(giftShelfProvider.future), gift = shelf.gifts.firstWhere((g) => g.i('goldenGloryPosition') == 1), wallet = sana.box.read(apiProvider);
+    expect(shelf.open, true);
+    Future<Object?> give(String request) => wallet.call('POST', '/v1/gifts/send', {'giftId': gift.id, 'receiverId': ali.uid, 'roomId': id, 'quantity': 2, 'priceCoins': gift.i('priceCoins'), 'requestId': request});
+    await expectLater(give(newRequestId()), throwsA(isA<AppError>().having((e) => e.code, 'code', 'insufficient_balance')));
+    final coins = await Process.run('node', ['../scripts/test-coins.mjs', sana.uid, '15000000']);
+    expect(coins.exitCode, 0, reason: '${coins.stderr}');
+    final shown = <Doc>[], request = newRequestId();
+    ali.box.read(a.notifier).gifts.listen(shown.add);
+    expect(await give(request), await give(request));
+    await until('the gift shows', () => shown.isNotEmpty && sv().lines.any((l) => l.gift != null));
+    expect((shown.single.s('name'), shown.single.i('count'), shown.single.s('effect')), ('Sana', 2, 'fullscreen'));
+    expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, containsPair('purchasedCoins', 5000000));
+    expect((await sana.box.read(gloryProvider(ali.uid).future)).collected, 1);
 
     // Reports: a message and a person, each only once.
     final help = sana.box.read(helpApi), line = sv().lines.firstWhere((l) => l.body == 'السلام علیکم');

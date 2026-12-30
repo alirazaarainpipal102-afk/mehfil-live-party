@@ -1587,4 +1587,31 @@ class LEn extends L {
 
   @override
   String get errorPictureLarge => 'This picture is too large.';
+
+  @override
+  String get errorCoins => 'Not enough balance.';
+
+  @override
+  String get errorPrice => 'The price of this gift has changed. Please check it again.';
+
+  @override
+  String get errorNotInRoom => 'Both people must be in the room.';
+
+  @override
+  String get giftsClosed => 'Gifts are closed at the moment.';
+
+  @override
+  String get giftDone => 'Gift sent';
+
+  @override
+  String get giftNobody => 'Nobody else is on a microphone. Tap a person in the people list to send a gift.';
+
+  @override
+  String get sendGift => 'Send a gift';
+
+  @override
+  String get goldenGlory => 'Golden Glory';
+
+  @override
+  String get gloryComplete => 'Golden Glory complete';
 }
