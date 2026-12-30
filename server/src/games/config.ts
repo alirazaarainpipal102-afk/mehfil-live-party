@@ -8,7 +8,7 @@ export const rankedParam = z.enum(RANKED);
 export type Game = (typeof GAMES)[number];
 export const gameParam = z.enum(GAMES);
 export const LEVELS = { mixed: [1, 5], easy: [1, 2], hard: [3, 5] } as const;
-export const MODES: Record<Game, readonly [string, ...string[]]> = { ludo: ['classic', 'quick'], trivia: ['mixed', 'easy', 'hard'], word: ['mixed', 'easy', 'hard'], mini: ['cards', 'domino', 'truth'], teenpatti: ['simple', 'pro', 'plus'] };
+export const MODES: Record<Game, readonly [string, ...string[]]> = { ludo: ['classic', 'quick'], trivia: ['mixed', 'easy', 'hard'], word: ['mixed', 'easy', 'hard'], mini: ['cards', 'domino', 'truth', 'carrom', 'snakes', 'tictac', 'four', 'rps', 'memory', 'numbers', 'tambola', 'draughts', 'shatranj'], teenpatti: ['simple', 'pro', 'plus'] };
 export const isQuiz = (g: string) => g === 'trivia' || g === 'word';
 
 const whole = (min: number, max: number) => z.number().int().min(min).max(max);

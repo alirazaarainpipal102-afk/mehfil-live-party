@@ -13402,6 +13402,65 @@
            "t": {
             "type": "string",
             "enum": [
+             "at"
+            ]
+           },
+           "i": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+           },
+           "to": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+           }
+          },
+          "required": [
+           "t",
+           "i"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "shoot"
+            ]
+           },
+           "x": {
+            "type": "integer",
+            "minimum": 170,
+            "maximum": 830
+           },
+           "a": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 1750
+           },
+           "p": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 100
+           }
+          },
+          "required": [
+           "t",
+           "x",
+           "a",
+           "p"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
              "chaal"
             ]
            },

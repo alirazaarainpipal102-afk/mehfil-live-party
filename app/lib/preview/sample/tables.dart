@@ -2,9 +2,13 @@ import 'dart:async';
 import 'dart:math';
 
 import '../../core/models.dart';
+import '../../features/games/board_games.dart' show snakeJumps;
+import '../../features/games/carrom.dart';
 import 'people.dart' show meId;
 import 'play.dart';
 import 'sample.dart';
+
+part 'tables_more.dart';
 
 /// The rules of `server/src/games/engines.ts`, short, for a table with sample friends. Seat 0 is the person with the phone.
 abstract class _Rules {
@@ -408,7 +412,7 @@ class SampleTables {
   final SamplePlay points;
   final void Function(Json) onEnd;
   static const _turn = Duration(seconds: 30);
-  static const games = <String, Map<String, (int, int)>>{'ludo': {'classic': (2, 4), 'quick': (2, 4)}, 'mini': {'cards': (2, 4), 'domino': (2, 4), 'truth': (2, 12)}, 'teenpatti': {'simple': (2, 5), 'pro': (2, 5), 'plus': (2, 5)}};
+  static const games = <String, Map<String, (int, int)>>{'ludo': {'classic': (2, 4), 'quick': (2, 4)}, 'mini': {'cards': (2, 4), 'domino': (2, 4), 'truth': (2, 12), 'carrom': (2, 2), 'snakes': (2, 4), 'tictac': (2, 2), 'four': (2, 2), 'rps': (2, 2), 'memory': (2, 4), 'numbers': (2, 6), 'tambola': (2, 12), 'draughts': (2, 2), 'shatranj': (2, 2)}, 'teenpatti': {'simple': (2, 5), 'pro': (2, 5), 'plus': (2, 5)}};
   static const _boots = {'simple': 10, 'pro': 50, 'plus': 200};
   Json? _at;
   _Rules? _rules;
@@ -425,7 +429,7 @@ class SampleTables {
     final game = '${a.body['game']}', mode = '${a.body['mode']}';
     if (game == 'teenpatti' && points.balance < _boots[mode]! * 100) throw const Refuse(409, 'few_points', 'You do not have enough play points.');
     leave();
-    _at = {'id': 'g${s.nextId()}', 'game': game, 'mode': mode, 'language': a.body['language'], 'roomId': a.body['roomId'], 'status': 'waiting', 'version': 1, 'players': [meId, 'bilal', 'zoya']};
+    _at = {'id': 'g${s.nextId()}', 'game': game, 'mode': mode, 'language': a.body['language'], 'roomId': a.body['roomId'], 'status': 'waiting', 'version': 1, 'players': [meId, 'bilal', if (games[game]![mode]!.$2 > 2) 'zoya']};
     return view();
   }
 
@@ -436,6 +440,16 @@ class SampleTables {
       'cards' => _Rang(players, s.random),
       'domino' => _Domino(players, s.random),
       'truth' => _Truth(players, s.random),
+      'carrom' => _Carrom(players, s.random),
+      'snakes' => _Snakes(players, s.random),
+      'tictac' => _TicTac(players, s.random),
+      'four' => _Four(players, s.random),
+      'rps' => _Rps(players, s.random),
+      'memory' => _Memory(players, s.random),
+      'numbers' => _Numbers(players, s.random),
+      'tambola' => _Tambola(players, s.random),
+      'draughts' => _Draughts(players, s.random),
+      'shatranj' => _Chess(players, s.random),
       final m => _Patti(players, s.random, _boots[m]!),
     };
     if (_rules!.buyIn > 0) points.add(-_rules!.buyIn);

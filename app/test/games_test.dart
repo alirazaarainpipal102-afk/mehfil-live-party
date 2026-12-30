@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show File;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,7 @@ import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/features/games/blind_box.dart';
 import 'package:mehfil_live_party/features/games/boards.dart';
+import 'package:mehfil_live_party/features/games/carrom.dart';
 import 'package:mehfil_live_party/features/games/more_chance.dart';
 import 'package:mehfil_live_party/features/games/patti.dart';
 import 'package:mehfil_live_party/features/games/patti_table.dart';
@@ -80,6 +82,8 @@ class GameServer extends EventServer {
     'totals': {...put, 'chai': 1200, 'a': 300}, 'mine': put, 'balance': points, 'past': g == 'lucky_wheel' ? ['red', 'gold'] : g == 'dice' ? ['small', 'triple'] : g == 'teen_haath' ? ['a', 'c', 'c'] : ['samosa', 'mango', 'chai'], 'won': roundOpen ? null : roundWon,
     'result': roundOpen ? null : g == 'lucky_wheel' ? {'win': ['green'], 'show': {'slot': 4}} : g == 'dice' ? {'win': ['big', 'odd'], 'show': {'dice': [6, 4, 3], 'total': 13}} : g == 'teen_haath' ? {'win': ['b'], 'show': {'hands': [['As', 'Td', '4c'], ['9h', '9s', '2d'], ['Kc', '7c', '3h']], 'names': ['high', 'pair', 'high']}} : {'win': [drawn], 'show': {'dish': drawn}},
   };
+  /// Real states of the ten newer table games, as `server/` sends them.
+  static final boards = Json.from(jsonDecode(File('test/data/boards.json').readAsStringSync()) as Map);
   static Json truth = {'players': ['u1', 'u2'], 'turn': 0, 'kind': 'dare', 'prompt': 5, 'rounds': 2};
 
   Json get table => {
@@ -106,7 +110,7 @@ class GameServer extends EventServer {
     List<Json> modes(List<String> m, int min, int max) => [for (final x in m) {'mode': x, 'min': min, 'max': max}];
     return switch (call) {
       'GET /games' => json({'blindBox': boxOpen, 'current': null, 'games': closed ? <Json>[] : [
-        {...free, 'game': 'ludo', 'modes': modes(['classic', 'quick'], 2, 4)}, {...free, 'game': 'trivia', 'modes': modes(['mixed', 'easy', 'hard'], 1, 8)}, {...free, 'game': 'word', 'modes': modes(['mixed', 'easy'], 1, 8)}, {...free, 'game': 'mini', 'modes': [...modes(['cards'], 2, 6), ...modes(['domino'], 2, 4), ...modes(['truth'], 2, 12)]},
+        {...free, 'game': 'ludo', 'modes': modes(['classic', 'quick'], 2, 4)}, {...free, 'game': 'trivia', 'modes': modes(['mixed', 'easy', 'hard'], 1, 8)}, {...free, 'game': 'word', 'modes': modes(['mixed', 'easy'], 1, 8)}, {...free, 'game': 'mini', 'modes': [...modes(['cards'], 2, 6), ...modes(['domino'], 2, 4), ...modes(['truth'], 2, 12), ...modes(['carrom', 'tictac', 'four', 'rps', 'draughts', 'shatranj'], 2, 2), ...modes(['snakes', 'memory'], 2, 4), ...modes(['numbers'], 2, 6), ...modes(['tambola'], 2, 12)]},
         {...free, 'game': 'teenpatti', 'modes': [for (final (m, b) in const [('simple', 10), ('pro', 50), ('plus', 200)]) {'mode': m, 'min': 2, 'max': 5, 'boot': b, 'buyIn': b * 100}]},
       ]}),
       'GET /games/tables' => json([{'id': 'g1', 'game': 'ludo', 'mode': 'quick', 'language': 'en', 'max': 4, 'createdAt': '2026-12-30T05:00:00Z', 'players': [ali]}, {'id': 'g2', 'game': 'word', 'mode': 'easy', 'language': 'ur', 'max': 8, 'createdAt': '2026-12-30T05:00:00Z', 'players': [zara, ali]}]),
@@ -608,10 +612,46 @@ void main() {
         await live(t, s);
         expect(t.takeException(), isNull, reason: 'teenpatti $m');
       }
+      for (final MapEntry(:key, :value) in GameServer.boards.entries) {
+        final st = Json.from((value as Map)['state'] as Map), hand = (value['hand'] as List?)?.cast<String>(), others = (st['players'] as List).skip(2);
+        // As the first and as the second player, on turn and waiting.
+        for (final players in [['u1', 'u2', ...others], ['u2', 'u1', ...others]]) {
+          for (final turn in [0, 1]) {
+            s.set('mini', key, {...st, 'players': players, 'turn': turn}, cards: hand);
+            await live(t, s);
+            expect(t.takeException(), isNull, reason: '$key $players $turn');
+          }
+        }
+      }
       s..tableStatus = 'finished'..version += 1..results = [for (var i = 0; i < 8; i++) (i + 1, i < 4 ? 30 : 0, 100)];
       await live(t, s);
       expect(t.takeException(), isNull, reason: 'result');
       await close(t);
     });
   }
+
+  test('a carrom shot ends in the app where it ended on the server', () {
+    List<Coin> coins(Object? v) => [for (final c in v as List) (x: ((c as List)[0] as num).toDouble(), y: (c[1] as num).toDouble(), kind: '${c[2]}')];
+    final shots = (jsonDecode(File('test/data/shots.json').readAsStringSync()) as List).cast<Map<String, dynamic>>();
+    expect(shots.expand((s) => s['in'] as List), contains(anyOf('w', 'b')));
+    for (final s in shots) {
+      final r = shoot(coins(s['before']), s['seat'] as int, s['x'] as int, s['a'] as int, s['p'] as int);
+      expect(r.pocketed, s['in']);
+      if (!r.pocketed.contains('s')) expect(r.coins, coins(s['coins']));
+    }
+  });
+
+  testWidgets('draughts from the other side: tap the piece, then a marked square', (t) async {
+    final s = GameServer()..people = [sana, ali], st = Json.from((GameServer.boards['draughts'] as Map)['state'] as Map), first = '${(st['moves'] as List).first}'.split('-');
+    s.set('mini', 'draughts', {...st, 'players': ['u2', 'u1'], 'turn': 1});
+    await start(t, s, open: '/game/g1');
+    await t.tap(find.byKey(ValueKey('square-${first[0]}')));
+    await settle(t);
+    await t.tap(find.byKey(ValueKey('square-${first[1]}')));
+    await settle(t);
+    expect(s.moves.last.$2, {'t': 'at', 'i': int.parse(first[0]), 'to': int.parse(first[1])});
+    // The own side is at the bottom: square 0 is at the bottom right.
+    expect(t.getCenter(find.byKey(const ValueKey('square-0'))).dy, greaterThan(t.getCenter(find.byKey(const ValueKey('square-63'))).dy));
+    await close(t);
+  });
 }

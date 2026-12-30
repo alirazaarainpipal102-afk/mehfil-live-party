@@ -15,7 +15,7 @@ List<Doc> _docs(Object? v) => [for (final x in v as List? ?? const []) _doc(x)];
 
 String gameName(BuildContext c, String game) => switch (game) { 'ludo' => c.t.ludo, 'trivia' => c.t.trivia, 'word' => c.t.wordGame, 'mini' => c.t.miniGames, 'teenpatti' => c.t.teenPatti, _ => c.t.games };
 String modeName(BuildContext c, String mode) => switch (mode) {
-  'classic' => c.t.modeClassic, 'quick' => c.t.modeQuick, 'easy' => c.t.modeEasy, 'hard' => c.t.modeHard, 'cards' => c.t.rangCards, 'domino' => c.t.domino, 'truth' => c.t.truthDare, 'simple' => c.t.modeSimple, 'pro' => c.t.modePro, 'plus' => c.t.modePlus, _ => c.t.modeMixed,
+  'classic' => c.t.modeClassic, 'quick' => c.t.modeQuick, 'easy' => c.t.modeEasy, 'hard' => c.t.modeHard, 'cards' => c.t.rangCards, 'domino' => c.t.domino, 'truth' => c.t.truthDare, 'carrom' => c.t.carrom, 'snakes' => c.t.snakes, 'tictac' => c.t.tictac, 'four' => c.t.four, 'rps' => c.t.rps, 'memory' => c.t.memoryGame, 'numbers' => c.t.numbersGame, 'tambola' => c.t.tambola, 'draughts' => c.t.draughts, 'shatranj' => c.t.shatranj, 'simple' => c.t.modeSimple, 'pro' => c.t.modePro, 'plus' => c.t.modePlus, _ => c.t.modeMixed,
 };
 
 /// "Ludo · Quick", or only the name of a mini game.

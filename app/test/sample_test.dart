@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mehfil_live_party/app.dart';
 import 'package:mehfil_live_party/core/api.dart';
 import 'package:mehfil_live_party/core/providers.dart';
+import 'package:mehfil_live_party/core/widgets.dart' show BusyButton;
 import 'package:mehfil_live_party/preview/sample/sample.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -60,6 +61,63 @@ void main() {
   }
 
   _tables();
+  for (final lang in ['en', 'ur']) {
+    testWidgets('the boards of the ten table games, played by touch ($lang)', (t) async {
+      await start(t, lang: lang);
+      t.view.physicalSize = const Size(340, 640);
+      for (final mode in ['carrom', 'snakes', 'tictac', 'four', 'rps', 'memory', 'numbers', 'tambola', 'draughts', 'shatranj']) {
+        final api = box.read(apiProvider), id = ((await api.call('POST', '/v1/games/quick', {'game': 'mini', 'mode': mode, 'language': lang}))! as Map)['id'];
+        await api.call('POST', '/v1/games/tables/$id/start');
+        unawaited(box.read(routerProvider).push('/game/$id'));
+        await settle(t);
+        Future<Map<String, dynamic>> now() async => Map<String, dynamic>.from((await api.call('GET', '/v1/games/tables/$id'))! as Map);
+        Future<void> tap(Finder f) async {
+          await t.ensureVisible(f);
+          await t.tap(f);
+          await settle(t);
+        }
+
+        for (var i = 0; i < 12; i++) {
+          final g = await now();
+          if (g['status'] != 'playing') break;
+          expect(t.takeException(), isNull, reason: '$mode $lang');
+          final st = g['state'] as Map, v = g['version'] as int;
+          if (st['turn'] == 0) {
+            // The last shot rolls to its end before the next one.
+            if (mode == 'carrom') {
+              for (var k = 0; k < 7; k++) {
+                await t.pump(const Duration(seconds: 1));
+              }
+              for (var k = 0; k < 9 && t.widget<BusyButton>(find.byType(BusyButton).last).onPressed == null; k++) {
+                await t.drag(find.byKey(const ValueKey('carrom-place')), Offset(k.isEven ? 12.0 + k * 6 : -12.0 - k * 6, 0));
+                await settle(t);
+              }
+            }
+            switch (mode) {
+              case 'tictac': await tap(find.byKey(ValueKey('cell-${(st['cells'] as List).indexOf(-1)}')));
+              case 'four': await tap(find.byKey(ValueKey('column-${(st['cells'] as List).indexOf(-1)}')));
+              case 'rps': await tap(find.byKey(const ValueKey('pick-1')));
+              case 'memory': await tap(find.byKey(ValueKey('card-${(st['cards'] as List).indexOf(-1)}')));
+              case 'draughts' || 'shatranj':
+                final m = '${(st['moves'] as List).last}'.split('-');
+                await tap(find.byKey(ValueKey('square-${m[0]}')));
+                await tap(find.byKey(ValueKey('square-${m[1]}')));
+              default:
+                await tap(find.byType(BusyButton).last);
+            }
+            expect((await now())['version'], greaterThan(v), reason: '$mode $lang: the touch made a move');
+          }
+          await t.pump(const Duration(seconds: 2));
+          await settle(t);
+        }
+        expect(t.takeException(), isNull, reason: '$mode $lang');
+        await api.call('POST', '/v1/games/tables/$id/leave');
+        box.read(routerProvider).go('/');
+        await settle(t);
+      }
+      await close(t);
+    });
+  }
 
   test('rooms, gifts, money, families and games keep what was done', () async {
     final s = Sample(lively: false), api = Api('https://x/api', SampleStore(signedIn: true), client: _Client(s));
@@ -100,7 +158,7 @@ void main() {
 
 /// Plays whole games on the sample server: my seat plays like a friend's when its time is over.
 void _tables() {
-  for (final (game, mode) in const [('ludo', 'quick'), ('mini', 'cards'), ('mini', 'domino'), ('mini', 'truth'), ('teenpatti', 'plus')]) {
+  for (final (game, mode) in [('ludo', 'quick'), ('mini', 'cards'), ('mini', 'domino'), ('mini', 'truth'), for (final m in ['carrom', 'snakes', 'tictac', 'four', 'rps', 'memory', 'numbers', 'tambola', 'draughts', 'shatranj']) ('mini', m), ('teenpatti', 'plus')]) {
     testWidgets('a whole game of $game $mode against the sample friends', (t) async {
       final s = Sample(lively: false), api = Api('https://x/api', SampleStore(signedIn: true), client: _Client(s));
       Future<Map<String, dynamic>> call(String m, String p, [Map<String, dynamic>? b]) async => Map<String, dynamic>.from((await api.call(m, p, b))! as Map);

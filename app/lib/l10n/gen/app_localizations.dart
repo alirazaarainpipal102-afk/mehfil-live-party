@@ -5483,6 +5483,294 @@ abstract class L {
   /// **'Pomegranate'**
   String get fruitPomegranate;
 
+  /// No description provided for @carrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrom'**
+  String get carrom;
+
+  /// No description provided for @snakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Saanp Seerhi'**
+  String get snakes;
+
+  /// No description provided for @tictac.
+  ///
+  /// In en, this message translates to:
+  /// **'Tic Tac Toe'**
+  String get tictac;
+
+  /// No description provided for @four.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaar Ki Line'**
+  String get four;
+
+  /// No description provided for @rps.
+  ///
+  /// In en, this message translates to:
+  /// **'Pathar Kaghaz Qainchi'**
+  String get rps;
+
+  /// No description provided for @memoryGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Yaad ke Card'**
+  String get memoryGame;
+
+  /// No description provided for @numbersGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Number Pakro'**
+  String get numbersGame;
+
+  /// No description provided for @tambola.
+  ///
+  /// In en, this message translates to:
+  /// **'Tambola'**
+  String get tambola;
+
+  /// No description provided for @draughts.
+  ///
+  /// In en, this message translates to:
+  /// **'Draughts'**
+  String get draughts;
+
+  /// No description provided for @shatranj.
+  ///
+  /// In en, this message translates to:
+  /// **'Shatranj'**
+  String get shatranj;
+
+  /// No description provided for @howCarrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag on the board to aim. Pocket your own nine coins first.'**
+  String get howCarrom;
+
+  /// No description provided for @howSnakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ladders take you up, snakes down. 100 wins.'**
+  String get howSnakes;
+
+  /// No description provided for @howTictac.
+  ///
+  /// In en, this message translates to:
+  /// **'Three in a row. Two rounds win.'**
+  String get howTictac;
+
+  /// No description provided for @howFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Four of your own in a line win.'**
+  String get howFour;
+
+  /// No description provided for @howRps.
+  ///
+  /// In en, this message translates to:
+  /// **'Stone, paper or scissors. Three rounds win.'**
+  String get howRps;
+
+  /// No description provided for @howMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the pairs. A pair gives another turn.'**
+  String get howMemory;
+
+  /// No description provided for @howNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'A number from 1 to 100 is hidden. Catch it.'**
+  String get howNumbers;
+
+  /// No description provided for @howTambola.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody has a ticket. Call numbers in turn; the server marks them.'**
+  String get howTambola;
+
+  /// No description provided for @howDraughts.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump over the other side. Taking is a must.'**
+  String get howDraughts;
+
+  /// No description provided for @howShatranj.
+  ///
+  /// In en, this message translates to:
+  /// **'Chess with all the rules. A pawn at the end becomes a queen.'**
+  String get howShatranj;
+
+  /// No description provided for @ladderUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} climbs up to {n}'**
+  String ladderUp(String name, int n);
+
+  /// No description provided for @snakeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'A snake takes {name} down to {n}'**
+  String snakeDown(String name, int n);
+
+  /// No description provided for @movedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on {n}'**
+  String movedTo(String name, int n);
+
+  /// No description provided for @roundTie.
+  ///
+  /// In en, this message translates to:
+  /// **'This round is a tie'**
+  String get roundTie;
+
+  /// No description provided for @roundWon.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wins the round'**
+  String roundWon(String name);
+
+  /// No description provided for @roundNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {n}'**
+  String roundNo(int n);
+
+  /// No description provided for @stone.
+  ///
+  /// In en, this message translates to:
+  /// **'Stone'**
+  String get stone;
+
+  /// No description provided for @paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get paper;
+
+  /// No description provided for @scissors.
+  ///
+  /// In en, this message translates to:
+  /// **'Scissors'**
+  String get scissors;
+
+  /// No description provided for @otherChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has chosen'**
+  String otherChosen(String name);
+
+  /// No description provided for @hiddenBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'The number is between these two.'**
+  String get hiddenBetween;
+
+  /// No description provided for @numberFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} caught it: {n}'**
+  String numberFound(String name, int n);
+
+  /// No description provided for @numberHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher than {n}'**
+  String numberHigher(int n);
+
+  /// No description provided for @numberLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower than {n}'**
+  String numberLower(int n);
+
+  /// No description provided for @sayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Say {n}'**
+  String sayNumber(int n);
+
+  /// No description provided for @numbersCalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers called: {n} of 90'**
+  String numbersCalled(int n);
+
+  /// No description provided for @callNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callNumber;
+
+  /// No description provided for @prizeFive.
+  ///
+  /// In en, this message translates to:
+  /// **'First five numbers'**
+  String get prizeFive;
+
+  /// No description provided for @prizeTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top line'**
+  String get prizeTop;
+
+  /// No description provided for @prizeMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle line'**
+  String get prizeMiddle;
+
+  /// No description provided for @prizeBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom line'**
+  String get prizeBottom;
+
+  /// No description provided for @prizeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full house'**
+  String get prizeFull;
+
+  /// No description provided for @check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check! Save the king.'**
+  String get check;
+
+  /// No description provided for @youAre.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youAre;
+
+  /// No description provided for @youAreWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coins are white'**
+  String get youAreWhite;
+
+  /// No description provided for @youAreBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coins are black'**
+  String get youAreBlack;
+
+  /// No description provided for @coinInWay.
+  ///
+  /// In en, this message translates to:
+  /// **'A coin is in the way. Move the striker.'**
+  String get coinInWay;
+
+  /// No description provided for @shoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot'**
+  String get shoot;
+
   /// No description provided for @teenHaath.
   ///
   /// In en, this message translates to:

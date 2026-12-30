@@ -204,6 +204,12 @@ void main() {
         await settle();
         await shot(name);
       }
+      for (final MapEntry(:key, :value) in GameServer.boards.entries) {
+        s.set('mini', key, {...Map<String, dynamic>.from((value as Map)['state'] as Map), 'turn': 0}, cards: (value['hand'] as List?)?.cast<String>());
+        mail.push({'type': 'game', 'table': s.table});
+        await settle();
+        await shot('game-$key');
+      }
       for (final m in ['simple', 'pro', 'plus']) {
         s.set('teenpatti', m, {...GameServer.patti, 'seen': [true, true, false], 'cost': 100, 'raise': 200, 'side': 1, if (m != 'pro') 'last': null}, cards: ['As', 'Ah', 'Td']);
         mail.push({'type': 'game', 'table': s.table});

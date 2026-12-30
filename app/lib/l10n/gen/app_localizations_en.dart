@@ -2906,6 +2906,172 @@ class LEn extends L {
   String get fruitPomegranate => 'Pomegranate';
 
   @override
+  String get carrom => 'Carrom';
+
+  @override
+  String get snakes => 'Saanp Seerhi';
+
+  @override
+  String get tictac => 'Tic Tac Toe';
+
+  @override
+  String get four => 'Chaar Ki Line';
+
+  @override
+  String get rps => 'Pathar Kaghaz Qainchi';
+
+  @override
+  String get memoryGame => 'Yaad ke Card';
+
+  @override
+  String get numbersGame => 'Number Pakro';
+
+  @override
+  String get tambola => 'Tambola';
+
+  @override
+  String get draughts => 'Draughts';
+
+  @override
+  String get shatranj => 'Shatranj';
+
+  @override
+  String get howCarrom => 'Drag on the board to aim. Pocket your own nine coins first.';
+
+  @override
+  String get howSnakes => 'Ladders take you up, snakes down. 100 wins.';
+
+  @override
+  String get howTictac => 'Three in a row. Two rounds win.';
+
+  @override
+  String get howFour => 'Four of your own in a line win.';
+
+  @override
+  String get howRps => 'Stone, paper or scissors. Three rounds win.';
+
+  @override
+  String get howMemory => 'Find the pairs. A pair gives another turn.';
+
+  @override
+  String get howNumbers => 'A number from 1 to 100 is hidden. Catch it.';
+
+  @override
+  String get howTambola => 'Everybody has a ticket. Call numbers in turn; the server marks them.';
+
+  @override
+  String get howDraughts => 'Jump over the other side. Taking is a must.';
+
+  @override
+  String get howShatranj => 'Chess with all the rules. A pawn at the end becomes a queen.';
+
+  @override
+  String ladderUp(String name, int n) {
+    return '$name climbs up to $n';
+  }
+
+  @override
+  String snakeDown(String name, int n) {
+    return 'A snake takes $name down to $n';
+  }
+
+  @override
+  String movedTo(String name, int n) {
+    return '$name is on $n';
+  }
+
+  @override
+  String get roundTie => 'This round is a tie';
+
+  @override
+  String roundWon(String name) {
+    return '$name wins the round';
+  }
+
+  @override
+  String roundNo(int n) {
+    return 'Round $n';
+  }
+
+  @override
+  String get stone => 'Stone';
+
+  @override
+  String get paper => 'Paper';
+
+  @override
+  String get scissors => 'Scissors';
+
+  @override
+  String otherChosen(String name) {
+    return '$name has chosen';
+  }
+
+  @override
+  String get hiddenBetween => 'The number is between these two.';
+
+  @override
+  String numberFound(String name, int n) {
+    return '$name caught it: $n';
+  }
+
+  @override
+  String numberHigher(int n) {
+    return 'Higher than $n';
+  }
+
+  @override
+  String numberLower(int n) {
+    return 'Lower than $n';
+  }
+
+  @override
+  String sayNumber(int n) {
+    return 'Say $n';
+  }
+
+  @override
+  String numbersCalled(int n) {
+    return 'Numbers called: $n of 90';
+  }
+
+  @override
+  String get callNumber => 'Call';
+
+  @override
+  String get prizeFive => 'First five numbers';
+
+  @override
+  String get prizeTop => 'Top line';
+
+  @override
+  String get prizeMiddle => 'Middle line';
+
+  @override
+  String get prizeBottom => 'Bottom line';
+
+  @override
+  String get prizeFull => 'Full house';
+
+  @override
+  String get check => 'Check! Save the king.';
+
+  @override
+  String get youAre => 'You';
+
+  @override
+  String get youAreWhite => 'Your coins are white';
+
+  @override
+  String get youAreBlack => 'Your coins are black';
+
+  @override
+  String get coinInWay => 'A coin is in the way. Move the striker.';
+
+  @override
+  String get shoot => 'Shoot';
+
+  @override
   String get teenHaath => 'Teen Haath';
 
   @override

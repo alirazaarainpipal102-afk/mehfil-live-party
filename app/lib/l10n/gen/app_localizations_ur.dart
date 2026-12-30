@@ -2905,6 +2905,172 @@ class LUr extends L {
   String get fruitPomegranate => 'انار';
 
   @override
+  String get carrom => 'کیرم';
+
+  @override
+  String get snakes => 'سانپ سیڑھی';
+
+  @override
+  String get tictac => 'ٹک ٹیک ٹو';
+
+  @override
+  String get four => 'چار کی لائن';
+
+  @override
+  String get rps => 'پتھر کاغذ قینچی';
+
+  @override
+  String get memoryGame => 'یاد کے کارڈ';
+
+  @override
+  String get numbersGame => 'نمبر پکڑو';
+
+  @override
+  String get tambola => 'تمبولا';
+
+  @override
+  String get draughts => 'ڈرافٹس';
+
+  @override
+  String get shatranj => 'شطرنج';
+
+  @override
+  String get howCarrom => 'نشانہ لینے کے لیے بورڈ پر انگلی گھمائیں۔ اپنی نو گوٹیاں پہلے ڈالیں۔';
+
+  @override
+  String get howSnakes => 'سیڑھی اوپر لے جاتی ہے، سانپ نیچے۔ 100 پر جیت۔';
+
+  @override
+  String get howTictac => 'ایک لائن میں تین۔ دو راؤنڈ جیتنے والا جیتا۔';
+
+  @override
+  String get howFour => 'ایک لائن میں اپنی چار گوٹیاں جیتتی ہیں۔';
+
+  @override
+  String get howRps => 'پتھر، کاغذ یا قینچی۔ تین راؤنڈ پر جیت۔';
+
+  @override
+  String get howMemory => 'جوڑے ڈھونڈیں۔ جوڑا ملے تو باری پھر آپ کی۔';
+
+  @override
+  String get howNumbers => '1 سے 100 تک ایک نمبر چھپا ہے۔ اسے پکڑیں۔';
+
+  @override
+  String get howTambola => 'سب کے پاس ٹکٹ ہے۔ باری باری نمبر نکالیں؛ نشان سرور لگاتا ہے۔';
+
+  @override
+  String get howDraughts => 'دوسرے کی گوٹی پھلانگیں۔ مارنا لازمی ہے۔';
+
+  @override
+  String get howShatranj => 'تمام اصولوں والی شطرنج۔ آخری خانے پر پیادہ وزیر بنتا ہے۔';
+
+  @override
+  String ladderUp(String name, int n) {
+    return '$name سیڑھی سے $n پر پہنچے';
+  }
+
+  @override
+  String snakeDown(String name, int n) {
+    return 'سانپ $name کو $n پر لے آیا';
+  }
+
+  @override
+  String movedTo(String name, int n) {
+    return '$name اب $n پر ہیں';
+  }
+
+  @override
+  String get roundTie => 'یہ راؤنڈ برابر رہا';
+
+  @override
+  String roundWon(String name) {
+    return '$name نے راؤنڈ جیتا';
+  }
+
+  @override
+  String roundNo(int n) {
+    return 'راؤنڈ $n';
+  }
+
+  @override
+  String get stone => 'پتھر';
+
+  @override
+  String get paper => 'کاغذ';
+
+  @override
+  String get scissors => 'قینچی';
+
+  @override
+  String otherChosen(String name) {
+    return '$name چن چکے ہیں';
+  }
+
+  @override
+  String get hiddenBetween => 'نمبر ان دونوں کے درمیان ہے۔';
+
+  @override
+  String numberFound(String name, int n) {
+    return '$name نے پکڑ لیا: $n';
+  }
+
+  @override
+  String numberHigher(int n) {
+    return '$n سے بڑا';
+  }
+
+  @override
+  String numberLower(int n) {
+    return '$n سے چھوٹا';
+  }
+
+  @override
+  String sayNumber(int n) {
+    return '$n بولیں';
+  }
+
+  @override
+  String numbersCalled(int n) {
+    return 'نکلے ہوئے نمبر: 90 میں سے $n';
+  }
+
+  @override
+  String get callNumber => 'نمبر نکالیں';
+
+  @override
+  String get prizeFive => 'پہلے پانچ نمبر';
+
+  @override
+  String get prizeTop => 'اوپر کی لائن';
+
+  @override
+  String get prizeMiddle => 'درمیان کی لائن';
+
+  @override
+  String get prizeBottom => 'نیچے کی لائن';
+
+  @override
+  String get prizeFull => 'فل ہاؤس';
+
+  @override
+  String get check => 'شہ! بادشاہ کو بچائیں۔';
+
+  @override
+  String get youAre => 'آپ';
+
+  @override
+  String get youAreWhite => 'آپ کی گوٹیاں سفید ہیں';
+
+  @override
+  String get youAreBlack => 'آپ کی گوٹیاں کالی ہیں';
+
+  @override
+  String get coinInWay => 'راستے میں گوٹی ہے۔ اسٹرائیکر ہٹائیں۔';
+
+  @override
+  String get shoot => 'ماریں';
+
+  @override
   String get teenHaath => 'تین ہاتھ';
 
   @override

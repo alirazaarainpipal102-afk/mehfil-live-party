@@ -282,3 +282,36 @@ class _Baaz extends CustomPainter {
     c.drawPath(Path()..moveTo(44, 34)..quadraticBezierTo(50, 30, 56, 34)..quadraticBezierTo(55, 42, 50, 47)..quadraticBezierTo(45, 42, 44, 34)..close(), fill(0xF0A32B));
   }
 }
+
+/// Stone, paper and scissors: 0, 1, 2.
+class PawPainter extends CustomPainter {
+  PawPainter(this.kind);
+  final int kind;
+  @override
+  bool shouldRepaint(PawPainter old) => old.kind != kind;
+  @override
+  void paint(Canvas c, Size s) {
+    c.scale(s.width / 100);
+    Paint fill(int v) => Paint()..color = Color(0xFF000000 | v);
+    Paint line(int v, double w) => fill(v)..style = PaintingStyle.stroke..strokeWidth = w..strokeCap = StrokeCap.round;
+    switch (kind) {
+      case 0:
+        c..drawPath(Path()..moveTo(12, 70)..lineTo(20, 38)..lineTo(44, 18)..lineTo(72, 24)..lineTo(90, 52)..lineTo(82, 80)..lineTo(46, 88)..close(), fill(0x7C8497))
+          ..drawPath(Path()..moveTo(20, 38)..lineTo(44, 18)..lineTo(72, 24)..lineTo(56, 44)..lineTo(34, 50)..close(), fill(0xB3BBCB))
+          ..drawPath(Path()..moveTo(56, 44)..lineTo(72, 24)..lineTo(90, 52)..lineTo(66, 66)..close(), fill(0x969EB0))
+          ..drawLine(const Offset(38, 62), const Offset(48, 74), line(0x5B6273, 3));
+      case 1:
+        c..drawPath(Path()..moveTo(22, 10)..lineTo(64, 10)..lineTo(80, 26)..lineTo(80, 90)..lineTo(22, 90)..close(), fill(0xFFFDF4))..drawPath(Path()..moveTo(64, 10)..lineTo(64, 26)..lineTo(80, 26)..close(), fill(0xCFC7B0));
+        for (final y in [40.0, 52.0, 64.0, 76.0]) {
+          c.drawLine(Offset(32, y), Offset(y == 76 ? 54 : 70, y), line(0x7FA8E8, 3.5));
+        }
+      default:
+        for (final k in [1.0, -1.0]) {
+          c..save()..translate(50, 0)..scale(k, 1)
+            ..drawPath(Path()..moveTo(-3, 52)..lineTo(17, 6)..quadraticBezierTo(24, 12, 20, 24)..lineTo(5, 58)..close(), fill(k > 0 ? 0xD5DCE8 : 0xB4BECE))
+            ..drawOval(const Rect.fromLTWH(6, 62, 26, 30), line(0xE0455C, 8))..drawLine(const Offset(2, 54), const Offset(12, 66), line(0xE0455C, 8))..restore();
+        }
+        c.drawCircle(const Offset(50, 52), 5, fill(0xF3C04B));
+    }
+  }
+}

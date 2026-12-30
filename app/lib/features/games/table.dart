@@ -12,6 +12,7 @@ import '../events/events_api.dart' show eventsApi;
 import '../help/reports.dart';
 import '../live/live_api.dart';
 import '../people/people_api.dart';
+import 'board_games.dart';
 import 'boards.dart';
 import 'games_api.dart';
 import 'patti_table.dart';
@@ -103,6 +104,7 @@ class _TableState extends ConsumerState<TableScreen> {
         ('ludo', _) => LudoTable(st, myTurn: mine, me: me, move: _move),
         ('mini', 'domino') => DominoTable(st, hand: g.hand, myTurn: mine, move: _move),
         ('mini', 'cards') => CardsTable(st, hand: g.hand, myTurn: mine, move: _move),
+        ('mini', final m) when m != 'truth' => BoardGame(g, me: me, myTurn: mine, move: _move),
         ('mini', _) => TruthTable(st, myTurn: mine, name: name, move: _move),
         _ => QuizTable(st, urdu: g.d.s('language') == 'ur', playing: g.sitting, move: _move),
       }),
@@ -178,7 +180,7 @@ class _Strip extends ConsumerWidget {
   final void Function(Person) onPerson;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final st = g.state, quiz = isQuiz(g.game), ludo = g.game == 'ludo', order = quiz ? [for (final p in g.players) p.person.id] : st.l('players'), scores = st.l('scores'), counts = st.l('counts'), colors = st.l('colors');
+    final st = g.state, quiz = isQuiz(g.game), ludo = g.game == 'ludo', order = quiz ? [for (final p in g.players) p.person.id] : st.l('players'), scores = st.l('scores'), counts = [for (final k in const ['counts', 'wins', 'got', 'marks', 'pos']) if (st.data[k] is List) st.l(k)].firstOrNull ?? const <String>[], colors = st.l('colors');
     final answered = st.l('answered'), right = st.l('right'), shown = st.s('phase') == 'reveal';
     return SizedBox(height: 92, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
       for (final (i, id) in order.indexed)

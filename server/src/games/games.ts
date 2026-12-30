@@ -37,6 +37,9 @@ const move = z.discriminatedUnion('t', [
   z.object({ t: z.enum(['roll', 'draw', 'pass', 'done', 'see', 'pack', 'show', 'side', 'accept', 'decline']) }).strict(),
   z.object({ t: z.literal('token'), i: z.number().int().min(0).max(3) }).strict(),
   z.object({ t: z.literal('play'), i: z.number().int().min(0).max(120), end: z.enum(['l', 'r']).optional(), color: z.enum(['r', 'g', 'b', 'y']).optional() }).strict(),
+  /** One place or number: a square, a column, a card, a guess. With `to`: a piece moves there. */
+  z.object({ t: z.literal('at'), i: z.number().int().min(0).max(100), to: z.number().int().min(0).max(63).optional() }).strict(),
+  z.object({ t: z.literal('shoot'), x: z.number().int().min(170).max(830), a: z.number().int().min(50).max(1750), p: z.number().int().min(5).max(100) }).strict(),
   z.object({ t: z.literal('chaal'), raise: z.boolean() }).strict(),
   z.object({ t: z.literal('choose'), kind: z.enum(['truth', 'dare']) }).strict(),
   z.object({ t: z.literal('answer'), index: z.number().int().min(0).max(50), answer: z.string().trim().min(1).max(200) }).strict(),
