@@ -20,6 +20,12 @@ import { AdminsController } from './admin/admins.js';
 import { AdminUsersController } from './admin/users.js';
 import { DashboardController } from './admin/dashboard.js';
 import { FinanceController } from './admin/finance.js';
+import { AdminFilesController, FilesController, IMAGE_TYPES, MAX_IMAGE } from './money/files.js';
+import { MoneyJobs, MoneySettingsController } from './money/settings.js';
+import { AdminRechargeController, RechargeController } from './money/recharge.js';
+import { AdminWithdrawalsController, Withdrawals, WithdrawalsController } from './money/withdrawals.js';
+import { CoinSellersController, SellerController } from './money/sellers.js';
+import { AdminSellersController } from './money/admin-sellers.js';
 
 @Controller('health')
 class HealthController {
@@ -38,10 +44,11 @@ export class AppModule {
   static with(config: Config, o: Overrides = {}): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController],
+      controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController,
+        FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Withdrawals, MoneyJobs,
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
         { provide: APP_GUARD, useClass: AccessGuard },
@@ -55,6 +62,8 @@ export async function createApp(config: Config, o: Overrides = {}) {
   const app = await NestFactory.create<NestFastifyApplication>(AppModule.with(config, o), adapter, { logger: config.NODE_ENV === 'test' ? ['error'] : ['error', 'warn', 'log'] });
   await app.register(cookie);
   await app.register(helmet);
+  // Payment pictures arrive as the raw request body; everything else stays within the small limit above.
+  app.useBodyParser(IMAGE_TYPES, { bodyLimit: MAX_IMAGE });
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   app.useGlobalFilters(new ErrorFilter());
   app.enableShutdownHooks();
