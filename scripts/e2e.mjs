@@ -349,7 +349,7 @@ await dialog.getByLabel('Who can have it').selectOption('event');
 await click('Save', dialog);
 await page.getByText('Saved: Rose Champion.').waitFor();
 await page.getByRole('link', { name: 'Events', exact: true }).click();
-await page.getByText('No events yet.').waitFor();
+await page.getByText('Lucky Champion of the day').waitFor(); // there from the start
 await click('New event');
 await dialog.getByLabel('Title', { exact: true }).fill('Gift Night');
 await dialog.getByLabel('Title in Urdu').fill('تحفوں کی رات');
