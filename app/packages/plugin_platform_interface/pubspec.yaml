@@ -1,0 +1,8 @@
+name: plugin_platform_interface
+description: Copy of plugin_platform_interface 2.1.8 (The Flutter Authors, see LICENSE) with one change, see ../README.md.
+version: 2.1.8
+publish_to: none
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  meta: ^1.3.0

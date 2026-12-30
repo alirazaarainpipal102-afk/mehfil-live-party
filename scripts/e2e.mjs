@@ -32,7 +32,7 @@ await shot('admin-two-step');
 let used = totpStep() - 2;
 const code = async () => {
   while (totpStep() + 1 <= used) await page.waitForTimeout(1000);
-  used = Math.max(used + 1, totpStep() - 1);
+  used = Math.max(used + 1, totpStep());
   return totp(secret, used);
 };
 await page.getByLabel('Authenticator code').fill(await code());
