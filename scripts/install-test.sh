@@ -5,12 +5,19 @@
 set -euo pipefail
 apk=$1 id=$2 image='system-images;android-30;google_apis;x86_64'
 bin=$ANDROID_HOME/cmdline-tools/latest/bin adb=$ANDROID_HOME/platform-tools/adb
-(yes || true) | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
+# The tool that makes the virtual phone and the emulator look in different folders unless told.
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
+(yes 2>/dev/null || true) | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
 echo no | "$bin/avdmanager" create avd --force -n phone -k "$image" >/dev/null
 "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >/tmp/emulator.log 2>&1 &
 emu=$!; trap 'kill $emu 2>/dev/null || true' EXIT
-timeout 300 "$adb" wait-for-device
-timeout 300 bash -c "until [ \"\$('$adb' shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 2; done"
+up=0
+for _ in $(seq 150); do
+  kill -0 $emu 2>/dev/null || break
+  [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { up=1; break; }
+  sleep 2
+done
+[ $up = 1 ] || { echo "::error::The virtual phone did not start"; tail -40 /tmp/emulator.log; exit 1; }
 echo "phone supports: $("$adb" shell getprop ro.product.cpu.abilist)"
 fail=0
 for abi in armeabi-v7a arm64-v8a; do
