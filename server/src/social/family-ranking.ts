@@ -13,7 +13,7 @@ export type Period = (typeof PERIODS)[number];
 export const period = z.object({ period: z.enum(PERIODS).default('week') });
 
 const start = (unit: string, back = '') => `((date_trunc('${unit}', now() AT TIME ZONE 'Asia/Karachi')${back}) AT TIME ZONE 'Asia/Karachi')`;
-const RANGE: Record<Period, [string, string]> = {
+export const RANGE: Record<Period, [string, string]> = {
   week: [start('week'), start('week', ` + interval '1 week'`)], last_week: [start('week', ` - interval '1 week'`), start('week')], month: [start('month'), start('month', ` + interval '1 month'`)],
 };
 /** Families in order of the coins their members spent on gifts while in the family. Suspended and closed families are left out. */

@@ -11757,6 +11757,707 @@
      "Admin: families"
     ]
    }
+  },
+  "/v1/rankings/{board}": {
+   "get": {
+    "operationId": "RankingsController_board",
+    "parameters": [
+     {
+      "name": "board",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "givers",
+        "receivers",
+        "rooms",
+        "hosts",
+        "families",
+        "agencies"
+       ]
+      }
+     },
+     {
+      "name": "period",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "week",
+       "type": "string",
+       "enum": [
+        "week",
+        "last_week",
+        "month"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Rankings"
+    ]
+   }
+  },
+  "/v1/events": {
+   "get": {
+    "operationId": "EventsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Events"
+    ]
+   }
+  },
+  "/v1/events/{id}": {
+   "get": {
+    "operationId": "EventsController_view",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Events"
+    ]
+   }
+  },
+  "/v1/admin/rankings/{board}": {
+   "get": {
+    "operationId": "AdminRankingsController_board",
+    "parameters": [
+     {
+      "name": "board",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "givers",
+        "receivers",
+        "rooms",
+        "hosts",
+        "families",
+        "agencies"
+       ]
+      }
+     },
+     {
+      "name": "period",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "week",
+       "type": "string",
+       "enum": [
+        "week",
+        "last_week",
+        "month"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: rankings"
+    ]
+   }
+  },
+  "/v1/admin/events": {
+   "get": {
+    "operationId": "AdminEventsController_list",
+    "parameters": [
+     {
+      "name": "state",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "draft",
+        "upcoming",
+        "running",
+        "finishing",
+        "ended",
+        "cancelled"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: events"
+    ]
+   },
+   "post": {
+    "operationId": "AdminEventsController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "titleUr": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "descriptionUr": {
+          "type": "string"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "daily",
+           "weekly",
+           "monthly",
+           "gift",
+           "room",
+           "family",
+           "host",
+           "seasonal",
+           "promotion"
+          ]
+         },
+         "board": {
+          "nullable": true,
+          "type": "string",
+          "enum": [
+           "givers",
+           "receivers",
+           "rooms",
+           "hosts",
+           "families",
+           "agencies"
+          ]
+         },
+         "startsAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "endsAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "repeats": {
+          "type": "boolean"
+         },
+         "rules": {
+          "type": "object",
+          "properties": {
+           "categories": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 40
+            }
+           },
+           "minAccountDays": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+           },
+           "minScore": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+           }
+          },
+          "additionalProperties": false
+         },
+         "rewards": {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "from": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 100
+            },
+            "to": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 100
+            },
+            "kind": {
+             "type": "string",
+             "enum": [
+              "frames",
+              "entrances",
+              "badges"
+             ]
+            },
+            "itemId": {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "days": {
+             "nullable": true,
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 3650
+            }
+           },
+           "required": [
+            "from",
+            "to",
+            "kind",
+            "itemId",
+            "days"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "bannerId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "title",
+         "titleUr",
+         "description",
+         "descriptionUr",
+         "kind",
+         "board",
+         "startsAt",
+         "endsAt",
+         "repeats",
+         "rules",
+         "rewards",
+         "bannerId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: events"
+    ]
+   }
+  },
+  "/v1/admin/events/options": {
+   "get": {
+    "operationId": "AdminEventsController_options",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: events"
+    ]
+   }
+  },
+  "/v1/admin/events/{id}": {
+   "get": {
+    "operationId": "AdminEventsController_detail",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: events"
+    ]
+   },
+   "put": {
+    "operationId": "AdminEventsController_update",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "titleUr": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "descriptionUr": {
+          "type": "string"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "daily",
+           "weekly",
+           "monthly",
+           "gift",
+           "room",
+           "family",
+           "host",
+           "seasonal",
+           "promotion"
+          ]
+         },
+         "board": {
+          "nullable": true,
+          "type": "string",
+          "enum": [
+           "givers",
+           "receivers",
+           "rooms",
+           "hosts",
+           "families",
+           "agencies"
+          ]
+         },
+         "startsAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "endsAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "repeats": {
+          "type": "boolean"
+         },
+         "rules": {
+          "type": "object",
+          "properties": {
+           "categories": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 40
+            }
+           },
+           "minAccountDays": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+           },
+           "minScore": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+           }
+          },
+          "additionalProperties": false
+         },
+         "rewards": {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "from": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 100
+            },
+            "to": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 100
+            },
+            "kind": {
+             "type": "string",
+             "enum": [
+              "frames",
+              "entrances",
+              "badges"
+             ]
+            },
+            "itemId": {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "days": {
+             "nullable": true,
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 3650
+            }
+           },
+           "required": [
+            "from",
+            "to",
+            "kind",
+            "itemId",
+            "days"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "bannerId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "title",
+         "titleUr",
+         "description",
+         "descriptionUr",
+         "kind",
+         "board",
+         "startsAt",
+         "endsAt",
+         "repeats",
+         "rules",
+         "rewards",
+         "bannerId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: events"
+    ]
+   }
+  },
+  "/v1/admin/events/{id}/publish": {
+   "post": {
+    "operationId": "AdminEventsController_publish",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: events"
+    ]
+   }
+  },
+  "/v1/admin/events/{id}/cancel": {
+   "post": {
+    "operationId": "AdminEventsController_cancel",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: events"
+    ]
+   }
+  },
+  "/v1/admin/events/{id}/awards/{award}/revoke": {
+   "post": {
+    "operationId": "AdminEventsController_revoke",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "award",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: events"
+    ]
+   }
   }
  },
  "info": {
