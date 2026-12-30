@@ -6,13 +6,14 @@ PostgreSQL. The exact definition is `server/migrations/*.sql`; apply with `npm r
 | 001 identity | users, profiles, user_identities, otp_codes, sessions, user_active_days, push_devices |
 | 002 admin | admin_accounts, admin_roles, admin_permissions, role and account links, admin_sessions, admin_setup_tokens, admin_recovery_codes, admin_login_events, audit_logs, approval_requests, app_settings |
 | 003 money | accounts (wallets), ledger_transactions, ledger_entries, views coin_ledger and earnings_ledger, idempotency_keys, recharge_packages, payment_methods, recharge_orders, payments, sellers, seller_transactions, withdrawals, withdrawal_events |
-| 004 rooms and social | seat_layouts, rooms, room_members, room_visits, microphone_seats, messages, conversations, friendships, follows, user_blocks, families, family_members, agencies, agency_members, hosts, host_activity, host_earnings, compensation_rules |
+| 004 rooms and social | seat_layouts, rooms, room_members, room_visits, microphone_seats, messages, conversations, friendships, follows, user_blocks, families, family_members, agencies, agency_members, hosts, compensation_rules |
 | 005 gifts and membership | gift_categories, gifts, gift_transactions, golden_glory_collections, golden_glory_completions, frames, entrance_effects, badges, banners, vip_levels, svip_levels, memberships, inventory |
 | 006 games and operations | games, game_questions, game_sessions, game_players, blind_box_rewards, game_rewards, rankings, events, event_scores, notification_campaigns, notifications, reports, moderation_actions, support_tickets, support_messages |
 | 007 reference data | roles, permissions, packages (PKR 300 = 1,000,000), seat layouts 8/12/16/32, gift categories, starter gifts, the ten Golden Glory gifts, VIP and SVIP levels |
 | 010 content | media_assets (uploaded pictures, kept in the database until object storage exists), golden_glory_rewards, guards on gift and Golden Glory records |
+| 030 hosts and agencies | agency_terms, agency_membership_history, agency_requests, payroll_months, payroll_lines; views host_days (from mic_sessions) and host_gifts. Replaces host_earnings and host_activity |
 
-Rules the database itself enforces: Golden Glory prices are fixed at 5 to 50 million, completion needs ten recorded gifts, its rewards need a completion, and a gift record changes only through a ledger reversal; one open withdrawal per person; a payment reference credits once; an order is "paid" only with a ledger transaction; an approver is never the requester. VIP and SVIP levels are disabled until the owner sets prices.
+Rules the database itself enforces: a paid host or agency line is final; Golden Glory prices are fixed at 5 to 50 million, completion needs ten recorded gifts, its rewards need a completion, and a gift record changes only through a ledger reversal; one open withdrawal per person; a payment reference credits once; an order is "paid" only with a ledger transaction; an approver is never the requester. VIP and SVIP levels are disabled until the owner sets prices.
 
 ---
 

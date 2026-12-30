@@ -24,6 +24,10 @@ import { AdminContentController, AdminGiftsController, AdminGoldenGloryControlle
 import { Gifts, GiftsController, GoldenGlory } from './content/gifts.js';
 import { acceptImages, Media, MediaController } from './content/media.js';
 import { StoreController } from './content/store.js';
+import { AdminAgenciesController, AdminHostsController, HostPayRulesController } from './admin/hosts.js';
+import { PayrollController } from './admin/payroll.js';
+import { Hosts } from './hosts/hosts.js';
+import { MyAgencyController, MyHostController } from './hosts/partner.controller.js';
 import { AdminRoomsController } from './admin/rooms.js';
 import { Live } from './rooms/live.js';
 import { RoomsController } from './rooms/rooms.controller.js';
@@ -47,10 +51,11 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController, RoomsController, AdminRoomsController,
-        MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController],
+        MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController,
+        AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts,
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
         { provide: APP_GUARD, useClass: AccessGuard },

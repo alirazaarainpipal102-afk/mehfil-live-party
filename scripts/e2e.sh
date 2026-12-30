@@ -6,14 +6,18 @@ cd "$(dirname "$0")/.."
 OWNER_URL=${OWNER_URL:-postgres://postgres:postgres@127.0.0.1:5432}
 NAME=mehfil_e2e_$$
 # New numbers each run: codes are limited to one a minute.
-SANA_PHONE=+92300$(shuf -i 1000000-4999999 -n 1) FRIEND_PHONE=+92300$(shuf -i 5000000-9999999 -n 1)
-export SANA_PHONE FRIEND_PHONE
+number() { echo "$1$(shuf -i 1000000-9999999 -n 1)"; }
+SANA=$(number 300) BILAL=$(number 301) SANA_PHONE=+92$(number 302) FRIEND_PHONE=+92$(number 303)
+export SANA BILAL SANA_PHONE FRIEND_PHONE
 psql -q "$OWNER_URL/postgres" -c "CREATE DATABASE $NAME"
-export NODE_ENV=production PORT=4100 HOST=127.0.0.1 REDIS_URL=${REDIS_URL:-redis://127.0.0.1:6379/8} DATABASE_URL="$OWNER_URL/$NAME" ADMIN_PANEL_URL=http://localhost:3100 TRUST_PROXY_HOPS=1 TEST_PHONES="$SANA_PHONE=731902,$FRIEND_PHONE=731902"
+export NODE_ENV=production PORT=4100 HOST=127.0.0.1 REDIS_URL=${REDIS_URL:-redis://127.0.0.1:6379/8} DATABASE_URL="$OWNER_URL/$NAME" ADMIN_PANEL_URL=http://localhost:3100 TRUST_PROXY_HOPS=1
+export TEST_PHONES="$SANA_PHONE=731902,$FRIEND_PHONE=731902,+92$SANA=731902,+92$BILAL=731902"
 JWT_SECRET=$(openssl rand -hex 32) OTP_SECRET=$(openssl rand -hex 32) MFA_ENCRYPTION_KEY=$(openssl rand -base64 32)
 export JWT_SECRET OTP_SECRET MFA_ENCRYPTION_KEY
 PIDS=()
-cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; wait 2>/dev/null || true; psql -q "$OWNER_URL/postgres" -c "DROP DATABASE IF EXISTS $NAME WITH (FORCE)"; }
+OWNER_FILE=$(mktemp)
+export OWNER_FILE
+cleanup() { rm -f "$OWNER_FILE"; for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; wait 2>/dev/null || true; psql -q "$OWNER_URL/postgres" -c "DROP DATABASE IF EXISTS $NAME WITH (FORCE)"; }
 trap cleanup EXIT
 (cd server && node dist/src/cli/migrate.js)
 LINK=$(cd server && node dist/src/cli/create-admin.js owner@example.com "Test Owner" | grep http)
@@ -27,3 +31,7 @@ node server/dist/src/main.js & PIDS+=($!)
 (cd admin && API_URL=http://127.0.0.1:4100 exec node node_modules/next/dist/bin/next start -p 3100) & PIDS+=($!)
 for _ in $(seq 60); do curl -sf http://127.0.0.1:4100/health >/dev/null && curl -sf http://localhost:3100/login >/dev/null && break; sleep 0.5; done
 LINK="$LINK" node scripts/e2e.mjs
+user() { psql -q "$DATABASE_URL" -c "WITH u AS (INSERT INTO users (username, phone) VALUES ('$1', '$2') RETURNING id) INSERT INTO profiles (user_id, display_name) SELECT id, '$3' FROM u"; }
+user host_sana "+92$SANA" 'Host Sana'
+user agent_bilal "+92$BILAL" 'Agent Bilal'
+node scripts/partner-e2e.mjs

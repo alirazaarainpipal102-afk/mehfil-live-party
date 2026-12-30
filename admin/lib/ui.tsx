@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, confirmation } from './api';
 
 export interface Admin { id: string; email: string; name: string; roles: string[]; permissions: string[] }
@@ -7,17 +7,18 @@ export const AdminContext = createContext<Admin | null>(null);
 export const useAdmin = () => useContext(AdminContext)!;
 export const useCan = () => { const a = useAdmin(); return (p: string) => a.permissions.includes(p); };
 
-/** Loads on mount and whenever the path changes; a late answer to an old path is ignored. */
-export function useLoad<T = any>(path: string | null) {
+const adminGet = (path: string) => api('GET', path);
+/** Loads on mount and whenever the path changes; a late answer to an old path is ignored. `get` must keep its identity. */
+export function useLoad<T = any>(path: string | null, get: (path: string) => Promise<T> = adminGet) {
   const [state, set] = useState<{ data?: T; error?: string; loading: boolean }>({ loading: true });
   const latest = useRef(0);
   const reload = useCallback(async () => {
     if (!path) return;
     const n = ++latest.current;
     set((s) => ({ ...s, loading: true, error: undefined }));
-    try { const data = await api<T>('GET', path); if (n === latest.current) set({ data, loading: false }); }
+    try { const data = await get(path); if (n === latest.current) set({ data, loading: false }); }
     catch (e) { if (n === latest.current) set({ error: (e as Error).message, loading: false }); }
-  }, [path]);
+  }, [path, get]);
   useEffect(() => { void reload(); }, [reload]);
   return { ...state, reload };
 }
@@ -72,10 +73,17 @@ export function ConfirmHost() {
   );
 }
 
-const good = ['active', 'approved', 'posted', 'signed_in', 'live', 'completed', 'showing', 'on'], bad = ['banned', 'suspended', 'rejected', 'locked', 'wrong_password', 'wrong_code', 'unknown_email', 'reversed'];
+const good = ['active', 'approved', 'posted', 'paid', 'signed_in', 'live', 'completed', 'resolved', 'sent', 'showing', 'on'];
+const bad = ['banned', 'suspended', 'rejected', 'held', 'locked', 'wrong_password', 'wrong_code', 'unknown_email', 'reversed', 'escalated', 'cancelled'];
 export const Status = ({ value }: { value: string }) => <span className={`status ${good.includes(value) ? 'ok' : bad.includes(value) ? 'no' : ''}`}>{value.replace(/_/g, ' ')}</span>;
+/** A heading takes the side of its column: right for number cells (class "n"). */
+type Cell = { className?: string; children?: ReactNode };
+const numeric = (rows: ReactNode[], i: number) => {
+  const cell = isValidElement<Cell>(rows[0]) ? Children.toArray(rows[0].props.children)[i] : null;
+  return isValidElement<Cell>(cell) && cell.props.className === 'n';
+};
 export const Table = ({ head, children, empty }: { head: string[]; children: ReactNode[]; empty: string }) => (
-  <div className="scroll"><table><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{children.length ? children : <tr><td colSpan={head.length} className="muted">{empty}</td></tr>}</tbody></table></div>
+  <div className="scroll"><table><thead><tr>{head.map((h, i) => <th key={h} className={numeric(children, i) ? 'n' : undefined}>{h}</th>)}</tr></thead><tbody>{children.length ? children : <tr><td colSpan={head.length} className="muted">{empty}</td></tr>}</tbody></table></div>
 );
 
 /** Shows a one-time link. It is never stored in the panel. */

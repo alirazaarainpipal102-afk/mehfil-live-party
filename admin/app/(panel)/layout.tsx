@@ -9,6 +9,7 @@ import { AdminContext, ConfirmHost, type Admin } from '../../lib/ui';
 const NAV: [string, string, string][] = [
   ['/', 'Dashboard', 'dashboard.read'], ['/users', 'Users', 'users.read'], ['/rooms', 'Rooms', 'rooms.read'],
   ['/gifts', 'Gifts', 'content.read'], ['/golden-glory', 'Golden Glory', 'golden_glory.read'], ['/decor', 'Frames and entrances', 'content.read'], ['/banners', 'Banners', 'content.read'],
+  ['/hosts', 'Hosts', 'hosts.read'], ['/agencies', 'Agencies', 'hosts.read'], ['/host-pay', 'Host pay', 'hosts.read'],
   ['/gift-transactions', 'Gift transactions', 'wallets.read'], ['/approvals', 'Approvals', 'wallets.read'],
   ['/reconciliation', 'Reconciliation', 'dashboard.finance'], ['/admins', 'Administrators', 'admins.manage'], ['/audit', 'Activity log', 'audit.read'],
 ];
