@@ -16,7 +16,7 @@ if (what === 'open') {
   await query(`INSERT INTO recharge_packages (name, coins, bonus_coins, price_paisa) VALUES ('Test', 1000000, 0, 30000)`);
 } else {
   const [account, system] = { coins: ['purchased_coins', 'sys_coins_issued'], earnings: ['eligible_earnings', 'sys_earnings_issued'] }[what];
-  await post(tx, { type: 'promotion', reference: `app-e2e:${what}:${user}`, reason: 'app-e2e', entries: [{ user, account, amount: +n }, { account: system, amount: -n }] });
+  await post(tx, { type: 'promotion', reference: `app-e2e:${what}:${user}:${n}`, reason: 'app-e2e', entries: [{ user, account, amount: +n }, { account: system, amount: -n }] });
 }
 await c.query('COMMIT');
 await c.end();
