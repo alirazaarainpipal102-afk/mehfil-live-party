@@ -14,6 +14,8 @@ PostgreSQL. The exact definition is `server/migrations/*.sql`; apply with `npm r
 | 020 recharge, withdrawals, sellers | private_files (receipts and payout proofs), seller_settlements, seller_complaints, and new columns on recharge_orders, payments, sellers, seller_transactions, withdrawals |
 | 030 hosts and agencies | agency_terms, agency_membership_history, agency_requests, payroll_months, payroll_lines; views host_days (from mic_sessions) and host_gifts. Replaces host_earnings and host_activity |
 | 040 notifications, reports, support | attachments (private screenshots), plus delivery, case and ticket columns on the 006 tables |
+| 050 memberships | rules and renewal on vip_levels and svip_levels, reminder columns on memberships (a paid period cannot be changed); view active_memberships, function coins_spent; checks on inventory |
+| 051 membership artwork | builtin_artwork: which pictures of `server/artwork` were loaded. `migrate` adds each once: moving emblems, and the frames, badges and entrances of the levels |
 | 060 families, friends, chat | family_requests, family_log (append-only), plus join rules, read marks, message request ids and chat pictures on the 004 and 040 tables |
 | 061 family ranking | family_stints, a view: who was in which family when |
 

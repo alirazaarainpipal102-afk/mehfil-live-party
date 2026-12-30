@@ -13,6 +13,7 @@ import 'package:mehfil_live_party/features/help/reports.dart';
 import 'package:mehfil_live_party/features/live/gifts.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/live/live_room.dart';
+import 'package:mehfil_live_party/features/membership/membership_api.dart';
 import 'package:mehfil_live_party/features/money/money.dart';
 import 'package:mehfil_live_party/features/people/people_api.dart';
 
@@ -153,6 +154,27 @@ void main() {
     expect((await till.payouts()).single.s('status'), 'cancelled');
     expect([await till.sellers(), await till.purchases(), await till.complaints()], everyElement(isEmpty));
 
+    // VIP: nothing for sale until the owner opens a level; then it is paid once, its items are worn, and the room shows them.
+    final club = sana.box.read(membershipApi);
+    var ladders = (await club.levels()).ladders;
+    expect([for (final l in ladders.values) (l.mine, l.levels.length)], [(null, 0), (null, 0)]);
+    expect([for (final kind in ['frames', 'entrances', 'badges']) ...await club.store(kind), ...await club.bag()], isEmpty);
+    await money(['level', 'vip', '1000000']);
+    await money(['level', 'svip', '2000000']);
+    ladders = (await club.levels()).ladders;
+    final joinId = newRequestId();
+    await club.join('vip', ladders['vip']!.levels.single, joinId);
+    await club.join('vip', ladders['vip']!.levels.single, joinId);
+    await club.join('svip', ladders['svip']!.levels.single, newRequestId());
+    expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, containsPair('purchasedCoins', 2000000));
+    ladders = (await club.levels()).ladders;
+    expect([for (final l in ladders.values) (l.mine!.i('level'), l.levels.single.s('state'))], [(1, 'renew'), (1, 'renew')]);
+    final bag = await club.bag(), frames = [for (final i in bag) if (i.s('kind') == 'frames') i];
+    expect((bag.length, frames.length), (5, 2), reason: 'a frame and a badge of each, and the SVIP entrance');
+    final look = frames.firstWhere((f) => f.s('name') == 'VIP 1 Frame');
+    await club.wear(look.id, true);
+    expect([for (final i in await club.bag()) if (i.s('kind') == 'frames' && i.b('equipped')) i.s('name')], ['VIP 1 Frame']);
+
     // Reports: a message and a person, each only once.
     final help = sana.box.read(helpApi), line = sv().lines.firstWhere((l) => l.body == 'السلام علیکم');
     await ali.box.read(helpApi).report(reportBody(ReportedMessage(line.id), 'spam', '', []));
@@ -213,7 +235,7 @@ void main() {
     await pa.read(Talk.family(home), int.parse(hello.id));
     expect((await pa.unread()).family, 0);
     expect((await pa.family(home)).data['week'], isNull);
-    await money(['coins', sana.uid, '5000000']);
+    await money(['coins', sana.uid, '8000000']);
     await give(newRequestId());
     final board = await ps.ranking('week'), mine = board.m('mine');
     expect((mine['familyId'], mine['rank'], mine['coins']), (home, 1, 2 * gift.i('priceCoins')));

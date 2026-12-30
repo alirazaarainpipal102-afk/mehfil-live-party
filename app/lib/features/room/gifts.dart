@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/services.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../membership/look.dart' show artLoader;
 
 class GiftPanel extends ConsumerStatefulWidget {
   const GiftPanel({super.key, required this.roomId, required this.targets, this.initial});
@@ -107,7 +108,7 @@ class _GiftPanelState extends ConsumerState<GiftPanel> {
   }
 }
 
-/// Plays gift messages one at a time above the room.
+/// Plays gifts and entrances one at a time above the room.
 class GiftOverlay extends StatefulWidget {
   const GiftOverlay({super.key, required this.events});
   final Stream<Doc> events;
@@ -159,19 +160,22 @@ class _GiftOverlayState extends State<GiftOverlay> with SingleTickerProviderStat
             final v = _anim.value, effect = g.s('effect'), w = box.maxWidth, h = box.maxHeight;
             final fade = (v < .12 ? v / .12 : v > .85 ? (1 - v) / .15 : 1.0).clamp(0.0, 1.0);
             final big = effect == 'fullscreen' || effect == 'drive';
-            final size = big ? w * .62 : effect == 'burst' ? 150.0 : 96.0;
+            final entrance = g.s('asset'); // The way in of a member: its picture brings its own light and movement.
+            final size = entrance.isNotEmpty ? min(w * .96, h * .6) : big ? w * .62 : effect == 'burst' ? 150.0 : 96.0;
             final pop = Curves.elasticOut.transform((v * 2.2).clamp(0.0, 1.0));
             final pos = switch (effect) {
               'drive' => Offset(-size + (w + size * 2) * Curves.easeInOut.transform(v) - size / 2 + size / 2, h * .38),
               'float' => Offset(w / 2 - size / 2 + sin(v * 9) * 18, h * (.62 - v * .3)),
-              _ => Offset(w / 2 - size / 2, h * .3),
+              _ => Offset(w / 2 - size / 2, entrance.isNotEmpty ? h * .18 : h * .3),
             };
             return Stack(children: [
               if (big) Positioned.fill(child: ColoredBox(color: C.ink.withValues(alpha: .6 * fade))),
-              if (effect != 'float') Positioned.fill(child: CustomPaint(painter: _Sparks(v, g.id.hashCode, Offset(w / 2, h * .3 + size / 2), big ? 70 : 34))),
-              Positioned(left: pos.dx, top: pos.dy, child: Opacity(opacity: effect == 'drive' ? 1 : fade, child: Transform.scale(scale: effect == 'drive' ? 1 : .4 + .6 * pop, child: GiftArt(g.s('giftId'), url: g.s('url'), size: size)))),
+              if (effect != 'float') Positioned.fill(child: CustomPaint(painter: _Sparks(v, g.id.hashCode, Offset(w / 2, pos.dy + size / 2), big ? 70 : 34))),
+              if (entrance.isNotEmpty)
+                Positioned(left: pos.dx, top: pos.dy, width: size, height: size, child: Consumer(builder: (_, ref, _) => ref.watch(artLoader)(entrance, const SizedBox.shrink())))
+              else Positioned(left: pos.dx, top: pos.dy, child: Opacity(opacity: effect == 'drive' ? 1 : fade, child: Transform.scale(scale: effect == 'drive' ? 1 : .4 + .6 * pop, child: GiftArt(g.s('giftId'), url: g.s('url'), size: size)))),
               Positioned(
-                left: 24, right: 24, top: big ? h * .3 + size + 14 : h * .2,
+                left: 24, right: 24, top: big ? pos.dy + size + 14 : h * .2,
                 child: Opacity(
                   opacity: fade,
                   child: Center(
@@ -179,7 +183,7 @@ class _GiftOverlayState extends State<GiftOverlay> with SingleTickerProviderStat
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                       decoration: BoxDecoration(gradient: C.royal, borderRadius: BorderRadius.circular(30), border: Border.all(color: C.gold)),
                       child: Text(
-                        context.t.giftSent(g.s('name'), context.urdu ? g.s('giftNameUr') : g.s('giftName'), g.i('count'), g.l('toNames').join('، ')),
+                        g.b('entrance') ? context.t.joined(g.s('name')) : context.t.giftSent(g.s('name'), context.urdu ? g.s('giftNameUr') : g.s('giftName'), g.i('count'), g.l('toNames').join('، ')),
                         maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ),

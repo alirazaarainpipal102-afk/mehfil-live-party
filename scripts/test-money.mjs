@@ -1,5 +1,6 @@
 // Test helper for scripts/app-e2e.sh, on the throwaway database only.
 //   coins <user> <n> | earnings <user> <n>   through the ledger
+//   level <vip|svip> <price>                puts level 1 on sale
 //   open                                     opens purchases and withdrawals and adds a package
 import pg from '../server/node_modules/pg/lib/index.js';
 import { post } from '../server/dist/src/ledger/ledger.js';
@@ -14,6 +15,9 @@ if (what === 'open') {
   await query(`UPDATE app_settings SET value = 'true' WHERE key IN ('payments_enabled','withdrawals_enabled','seller_trading_enabled')`);
   await query(`UPDATE payment_methods SET enabled = true, instructions = 'Test only: send nothing' WHERE key = 'easypaisa'`);
   await query(`INSERT INTO recharge_packages (name, coins, bonus_coins, price_paisa) VALUES ('Test', 1000000, 0, 30000)`);
+} else if (what === 'level') {
+  if (!['vip', 'svip'].includes(user)) throw new Error('vip or svip');
+  await query(`UPDATE ${user}_levels SET price_coins = $1, enabled = true WHERE level = 1`, [+n]);
 } else {
   const [account, system] = { coins: ['purchased_coins', 'sys_coins_issued'], earnings: ['eligible_earnings', 'sys_earnings_issued'] }[what];
   await post(tx, { type: 'promotion', reference: `app-e2e:${what}:${user}:${n}`, reason: 'app-e2e', entries: [{ user, account, amount: +n }, { account: system, amount: -n }] });

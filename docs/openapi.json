@@ -5748,6 +5748,468 @@
     ]
    }
   },
+  "/v1/memberships": {
+   "get": {
+    "operationId": "MembershipsController_overview",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "VIP and SVIP"
+    ]
+   }
+  },
+  "/v1/memberships/{track}/{level}/buy": {
+   "post": {
+    "operationId": "MembershipsController_buy",
+    "parameters": [
+     {
+      "name": "track",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "vip",
+        "svip"
+       ]
+      }
+     },
+     {
+      "name": "level",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "priceCoins": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+         }
+        },
+        "required": [
+         "priceCoins",
+         "requestId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "VIP and SVIP"
+    ]
+   }
+  },
+  "/v1/admin/memberships/levels": {
+   "get": {
+    "operationId": "AdminMembershipsController_levels",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: VIP and SVIP"
+    ]
+   }
+  },
+  "/v1/admin/memberships/levels/{track}/{level}": {
+   "put": {
+    "operationId": "AdminMembershipsController_update",
+    "parameters": [
+     {
+      "name": "track",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "vip",
+        "svip"
+       ]
+      }
+     },
+     {
+      "name": "level",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+         },
+         "enabled": {
+          "type": "boolean"
+         },
+         "priceCoins": {
+          "nullable": true,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+         },
+         "durationDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         },
+         "renewable": {
+          "type": "boolean"
+         },
+         "renewalPriceCoins": {
+          "nullable": true,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+         },
+         "renewalGraceDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+         },
+         "requiredSpend": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+         },
+         "requiresPrevious": {
+          "type": "boolean"
+         },
+         "frameId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "badgeId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "entranceId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "privileges": {
+          "type": "object",
+          "properties": {
+           "goldName": {
+            "default": false,
+            "type": "boolean"
+           },
+           "listFirst": {
+            "default": false,
+            "type": "boolean"
+           },
+           "enterFullRooms": {
+            "default": false,
+            "type": "boolean"
+           },
+           "extraModerators": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+           }
+          },
+          "additionalProperties": false
+         },
+         "eligibility": {
+          "type": "object",
+          "properties": {
+           "minVipLevel": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+           },
+           "goldenGlory": {
+            "default": false,
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "name",
+         "enabled",
+         "priceCoins",
+         "durationDays",
+         "renewable",
+         "renewalPriceCoins",
+         "renewalGraceDays",
+         "requiredSpend",
+         "requiresPrevious",
+         "frameId",
+         "badgeId",
+         "entranceId",
+         "privileges",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: VIP and SVIP"
+    ]
+   }
+  },
+  "/v1/admin/memberships/members": {
+   "get": {
+    "operationId": "AdminMembershipsController_members",
+    "parameters": [
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "",
+       "type": "string",
+       "maxLength": 60
+      }
+     },
+     {
+      "name": "track",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "vip",
+        "svip"
+       ]
+      }
+     },
+     {
+      "name": "level",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10
+      }
+     },
+     {
+      "name": "state",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "active",
+       "type": "string",
+       "enum": [
+        "active",
+        "ended",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: VIP and SVIP"
+    ]
+   }
+  },
+  "/v1/admin/inventory": {
+   "get": {
+    "operationId": "AdminBagsController_list",
+    "parameters": [
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "",
+       "type": "string",
+       "maxLength": 60
+      }
+     },
+     {
+      "name": "kind",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "frame",
+        "entrance",
+        "badge",
+        "banner"
+       ]
+      }
+     },
+     {
+      "name": "state",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "active",
+        "expired",
+        "removed"
+       ]
+      }
+     },
+     {
+      "name": "source",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "purchase",
+        "vip",
+        "svip",
+        "golden_glory",
+        "event",
+        "game",
+        "admin"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: bags"
+    ]
+   }
+  },
+  "/v1/admin/inventory/check": {
+   "get": {
+    "operationId": "AdminBagsController_check",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: bags"
+    ]
+   }
+  },
+  "/v1/admin/inventory/users/{id}": {
+   "get": {
+    "operationId": "AdminBagsController_person",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: bags"
+    ]
+   }
+  },
   "/v1/me/notifications": {
    "get": {
     "operationId": "InboxController_list",

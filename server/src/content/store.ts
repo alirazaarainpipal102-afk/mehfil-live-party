@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@ne
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Me, UserOnly, type UserCtx } from '../common/access.js';
-import { Db } from '../common/db.js';
+import { Db, type Sql } from '../common/db.js';
 import { conflict, forbidden, notFound } from '../common/errors.js';
 import { once, post } from '../ledger/ledger.js';
 import { requestId } from './gifts.js';
@@ -22,6 +22,8 @@ const buyBody = z.object({ priceCoins: z.number().int().positive(), requestId })
 const equipBody = z.object({ equipped: z.boolean() });
 const bannerQuery = z.object({ placement: z.enum(PLACEMENTS) });
 const uuid = z.uuid();
+/** One change to a person's items and memberships at a time. */
+export const lockBag = (tx: Sql, userId: string) => tx.query(`SELECT pg_advisory_xact_lock(hashtextextended('bag:' || $1::text, 0))`, [userId]);
 
 @ApiTags('Store and bag') @ApiBearerAuth()
 @Controller('v1')
@@ -41,7 +43,7 @@ export class StoreController {
   buy(@Me() me: UserCtx, @Param('kind', { schema: decorKind }) kind: DecorKind, @Param('id', { schema: uuid }) id: string, @Body({ schema: buyBody }) b: z.output<typeof buyBody>) {
     const { table, column } = DECOR[kind];
     return this.db.tx((tx) => once(tx, `user:${me.id}`, b.requestId, `buy:${kind}:${id}`, async () => {
-      await tx.query(`SELECT pg_advisory_xact_lock(hashtextextended('bag:' || $1::text, 0))`, [me.id]);
+      await lockBag(tx, me.id);
       const d = await tx.one(`SELECT d.price_coins, d.duration_days, ${ELIGIBLE} AS eligible FROM ${table} d WHERE d.id = $2 AND d.active AND d.price_coins IS NOT NULL AND d.eligibility <> 'event'`, [me.id, id]);
       if (!d) throw notFound('Item');
       if (!d.eligible) throw forbidden('not_eligible', 'This item needs a VIP, SVIP or Golden Glory status you do not have.');
@@ -77,10 +79,10 @@ export class StoreController {
   @Post('me/bag/:id') @UserOnly() @HttpCode(204)
   async equip(@Me() me: UserCtx, @Param('id', { schema: uuid }) id: string, @Body({ schema: equipBody }) b: z.output<typeof equipBody>) {
     await this.db.tx(async (tx) => {
-      await tx.query(`SELECT pg_advisory_xact_lock(hashtextextended('bag:' || $1::text, 0))`, [me.id]);
+      await lockBag(tx, me.id);
       const i = await tx.one(`SELECT frame_id, entrance_effect_id, coalesce(expires_at <= now(), false) AS expired FROM inventory WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL AND banner_id IS NULL`, [id, me.id]);
       if (!i) throw notFound('Item');
-      if (b.equipped && i.expired) throw conflict('expired', 'This item has expired.');
+      if (b.equipped && i.expired) throw conflict('item_expired', 'This item has expired.');
       const slot = i.frame_id ? 'frame_id' : i.entrance_effect_id ? 'entrance_effect_id' : null;
       if (b.equipped && slot) await tx.query(`UPDATE inventory SET equipped = false WHERE user_id = $1 AND ${slot} IS NOT NULL AND equipped`, [me.id]);
       await tx.query('UPDATE inventory SET equipped = $2 WHERE id = $1', [id, b.equipped]);

@@ -86,6 +86,7 @@ flutter:
   assets:
     - assets/brand/
     - assets/gifts/
+    - assets/levels/
     - assets/fonts/OFL-Poppins.txt
     - assets/fonts/OFL-Noto.txt
   fonts:

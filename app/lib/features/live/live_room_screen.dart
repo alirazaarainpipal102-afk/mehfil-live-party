@@ -48,7 +48,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
 
   Future<void> _seatTap(Seat s, LiveState st, bool manager) async {
     final t = context.t, position = s.index + 1;
-    if (!s.empty) return _person(Person(Doc(s.uid, {'name': s.name, 'photoUrl': s.photo, 'publicId': s.agoraUid})));
+    if (!s.empty) return _person(Person.of(s.d.data['person']));
     if (manager) {
       final op = await showModalBottomSheet<String>(context: context, builder: (c) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (!s.locked) ListTile(leading: const Icon(Icons.mic), title: Text(t.takeSeat), onTap: () => Navigator.pop(c, 'take')),
@@ -227,8 +227,8 @@ class _Chat extends StatelessWidget {
             decoration: BoxDecoration(color: Colors.black.withValues(alpha: .32), borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(mainAxisSize: MainAxisSize.min, children: [
-                LevelBadges(level: l.from.level), const SizedBox(width: 6),
-                Flexible(child: Text(l.from.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.violet, fontWeight: FontWeight.w600))),
+                LevelBadges(level: l.from.level, vip: l.from.vip, svip: l.from.svip), const SizedBox(width: 6),
+                Flexible(child: Text(l.from.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: l.from.goldName ? C.gold : C.violet, fontWeight: FontWeight.w600))),
               ]),
               const SizedBox(height: 2),
               UserText(l.body, style: const TextStyle(fontSize: 13.5)),

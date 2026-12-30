@@ -255,7 +255,7 @@ test('store: eligibility, buying, renewing and wearing', async () => {
   await wear(m.id);
   await t.owner.query(`UPDATE inventory SET expires_at = now() - interval '1 second' WHERE id = $1`, [m.id]);
   assert.equal(await worn(), 0, 'an expired frame is not shown');
-  assert.equal((await wear(m.id)).body.error.code, 'expired');
+  assert.equal((await wear(m.id)).body.error.code, 'item_expired');
   const other = await newUser(t);
   assert.equal((await by(other, 'POST', `/me/bag/${m.id}`, { equipped: true })).status, 404);
   await healthy();

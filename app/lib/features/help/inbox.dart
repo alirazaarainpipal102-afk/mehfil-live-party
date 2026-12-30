@@ -35,6 +35,8 @@ String? inboxTarget(Doc n) {
     'recharge' when data.s('orderId').isNotEmpty => '/recharge/${data.s('orderId')}',
     'recharge' => '/wallet',
     'withdrawal' => '/withdraw',
+    'membership' => '/vip',
+    'golden_glory' => '/bag',
     _ => null,
   };
 }

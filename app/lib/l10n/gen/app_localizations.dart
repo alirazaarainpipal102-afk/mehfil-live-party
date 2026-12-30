@@ -2576,7 +2576,7 @@ abstract class L {
   /// No description provided for @txMembership.
   ///
   /// In en, this message translates to:
-  /// **'VIP membership'**
+  /// **'VIP or SVIP membership'**
   String get txMembership;
 
   /// No description provided for @txItem.
@@ -3134,8 +3134,260 @@ abstract class L {
   /// No description provided for @errorPrice.
   ///
   /// In en, this message translates to:
-  /// **'The price of this gift has changed. Please check it again.'**
+  /// **'The price has changed. Please check it again.'**
   String get errorPrice;
+
+  /// No description provided for @vipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'VIP and SVIP'**
+  String get vipTitle;
+
+  /// No description provided for @store.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get store;
+
+  /// No description provided for @bag.
+  ///
+  /// In en, this message translates to:
+  /// **'My bag'**
+  String get bag;
+
+  /// No description provided for @levelsClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'No {track} level is on sale yet.'**
+  String levelsClosed(String track);
+
+  /// No description provided for @levelNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no {track} level'**
+  String levelNone(String track);
+
+  /// No description provided for @levelUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String levelUntil(String date);
+
+  /// No description provided for @forDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days'**
+  String forDays(int n);
+
+  /// No description provided for @forever.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent'**
+  String get forever;
+
+  /// No description provided for @join.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get join;
+
+  /// No description provided for @renew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get renew;
+
+  /// No description provided for @levelCost.
+  ///
+  /// In en, this message translates to:
+  /// **'{coins} coins are taken from your Purchased Coins for {n} days.'**
+  String levelCost(String coins, int n);
+
+  /// No description provided for @itemCostForever.
+  ///
+  /// In en, this message translates to:
+  /// **'{coins} coins are taken from your Purchased Coins. The item is yours for good.'**
+  String itemCostForever(String coins);
+
+  /// No description provided for @levelHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'The new level starts now at its full price. Time left on your present level keeps running beside it.'**
+  String get levelHigher;
+
+  /// No description provided for @levelDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your membership is active. Its items are in your bag.'**
+  String get levelDone;
+
+  /// No description provided for @levelOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'This level can be bought again after it ends.'**
+  String get levelOwned;
+
+  /// No description provided for @levelLower.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a higher level.'**
+  String get levelLower;
+
+  /// No description provided for @levelLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not meet the conditions yet.'**
+  String get levelLocked;
+
+  /// No description provided for @needCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend {coins} coins in the app. You have spent {spent}.'**
+  String needCoins(String coins, String spent);
+
+  /// No description provided for @needLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs {level}'**
+  String needLevel(String level);
+
+  /// No description provided for @needGlory.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a complete Golden Glory collection'**
+  String get needGlory;
+
+  /// No description provided for @givesGoldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold name in rooms'**
+  String get givesGoldName;
+
+  /// No description provided for @givesFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First among the guests in the room list'**
+  String get givesFirst;
+
+  /// No description provided for @givesFullRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter rooms that are full'**
+  String get givesFullRooms;
+
+  /// No description provided for @givesModerators.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} more moderators in your own room'**
+  String givesModerators(int n);
+
+  /// No description provided for @frame.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame'**
+  String get frame;
+
+  /// No description provided for @badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge'**
+  String get badge;
+
+  /// No description provided for @entrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance'**
+  String get entrance;
+
+  /// No description provided for @frames.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames'**
+  String get frames;
+
+  /// No description provided for @badges.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges'**
+  String get badges;
+
+  /// No description provided for @entrances.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrances'**
+  String get entrances;
+
+  /// No description provided for @storeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is for sale here yet.'**
+  String get storeEmpty;
+
+  /// No description provided for @itemDone.
+  ///
+  /// In en, this message translates to:
+  /// **'It is in your bag.'**
+  String get itemDone;
+
+  /// No description provided for @inBag.
+  ///
+  /// In en, this message translates to:
+  /// **'In your bag'**
+  String get inBag;
+
+  /// No description provided for @bagEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bag is empty.'**
+  String get bagEmpty;
+
+  /// No description provided for @wear.
+  ///
+  /// In en, this message translates to:
+  /// **'Wear'**
+  String get wear;
+
+  /// No description provided for @takeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Take off'**
+  String get takeOff;
+
+  /// No description provided for @expiredItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get expiredItems;
+
+  /// No description provided for @itemEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String itemEnded(String date);
+
+  /// No description provided for @itemBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get itemBought;
+
+  /// No description provided for @itemPrize.
+  ///
+  /// In en, this message translates to:
+  /// **'Prize'**
+  String get itemPrize;
+
+  /// No description provided for @errorOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'You already own this.'**
+  String get errorOwned;
+
+  /// No description provided for @errorItemExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This item has ended.'**
+  String get errorItemExpired;
 
   /// No description provided for @errorNotInRoom.
   ///

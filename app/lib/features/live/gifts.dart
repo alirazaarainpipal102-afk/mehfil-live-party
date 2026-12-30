@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/services.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../membership/look.dart';
 import 'live_api.dart';
 
 Doc _doc(Object? v, [String id = 'id']) => Doc('${(v! as Map)[id]}', Map<String, dynamic>.from(v as Map));
@@ -44,9 +45,9 @@ final giftShelfProvider = FutureProvider.autoDispose<({bool open, List<Doc> cate
 });
 
 /// Golden Glory of a person: how many of the ten gifts, and whether the set is complete.
-final gloryProvider = FutureProvider.autoDispose.family<({int collected, bool complete, List<Doc> gifts}), String>((ref, id) async {
+final gloryProvider = FutureProvider.autoDispose.family<({int collected, bool complete, List<Doc> gifts, List<Doc> badges}), String>((ref, id) async {
   final m = (await ref.watch(apiProvider).call('GET', '/v1/users/$id/showcase'))! as Map, g = m['goldenGlory'] as Map;
-  return (collected: g['collected'] as int, complete: m['goldenGloryTag'] == true, gifts: [for (final x in g['gifts'] as List) _doc(x)]);
+  return (collected: g['collected'] as int, complete: m['goldenGloryTag'] == true, gifts: [for (final x in g['gifts'] as List) _doc(x)], badges: [for (final x in m['wearing'] as List) if ((x as Map)['kind'] == 'badge') _doc(x)]);
 });
 
 class LiveGifts extends ConsumerStatefulWidget {
@@ -160,6 +161,20 @@ class _LiveGiftsState extends ConsumerState<LiveGifts> {
         ]);
       }),
     );
+  }
+}
+
+/// The badges a person wears.
+class BadgeRow extends ConsumerWidget {
+  const BadgeRow(this.uid, {super.key});
+  final String uid;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final badges = ref.watch(gloryProvider(uid)).value?.badges ?? const <Doc>[];
+    if (badges.isEmpty) return const SizedBox.shrink();
+    return Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [
+      for (final b in badges) b.s('assetUrl').isEmpty ? Pill(b.s('name'), icon: Icons.military_tech) : Tooltip(message: b.s('name'), child: DecorArt(b, 'badges', size: 34)),
+    ]));
   }
 }
 

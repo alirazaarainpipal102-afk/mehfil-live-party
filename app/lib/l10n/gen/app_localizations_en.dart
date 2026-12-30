@@ -1314,7 +1314,7 @@ class LEn extends L {
   String get txSellerStock => 'Seller stock';
 
   @override
-  String get txMembership => 'VIP membership';
+  String get txMembership => 'VIP or SVIP membership';
 
   @override
   String get txItem => 'Item purchase';
@@ -1593,7 +1593,154 @@ class LEn extends L {
   String get errorCoins => 'Not enough balance.';
 
   @override
-  String get errorPrice => 'The price of this gift has changed. Please check it again.';
+  String get errorPrice => 'The price has changed. Please check it again.';
+
+  @override
+  String get vipTitle => 'VIP and SVIP';
+
+  @override
+  String get store => 'Store';
+
+  @override
+  String get bag => 'My bag';
+
+  @override
+  String levelsClosed(String track) {
+    return 'No $track level is on sale yet.';
+  }
+
+  @override
+  String levelNone(String track) {
+    return 'You have no $track level';
+  }
+
+  @override
+  String levelUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String forDays(int n) {
+    return '$n days';
+  }
+
+  @override
+  String get forever => 'Permanent';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get renew => 'Renew';
+
+  @override
+  String levelCost(String coins, int n) {
+    return '$coins coins are taken from your Purchased Coins for $n days.';
+  }
+
+  @override
+  String itemCostForever(String coins) {
+    return '$coins coins are taken from your Purchased Coins. The item is yours for good.';
+  }
+
+  @override
+  String get levelHigher =>
+      'The new level starts now at its full price. Time left on your present level keeps running beside it.';
+
+  @override
+  String get levelDone => 'Your membership is active. Its items are in your bag.';
+
+  @override
+  String get levelOwned => 'This level can be bought again after it ends.';
+
+  @override
+  String get levelLower => 'You already have a higher level.';
+
+  @override
+  String get levelLocked => 'You do not meet the conditions yet.';
+
+  @override
+  String needCoins(String coins, String spent) {
+    return 'Spend $coins coins in the app. You have spent $spent.';
+  }
+
+  @override
+  String needLevel(String level) {
+    return 'Needs $level';
+  }
+
+  @override
+  String get needGlory => 'Needs a complete Golden Glory collection';
+
+  @override
+  String get givesGoldName => 'Gold name in rooms';
+
+  @override
+  String get givesFirst => 'First among the guests in the room list';
+
+  @override
+  String get givesFullRooms => 'Enter rooms that are full';
+
+  @override
+  String givesModerators(int n) {
+    return '$n more moderators in your own room';
+  }
+
+  @override
+  String get frame => 'Frame';
+
+  @override
+  String get badge => 'Badge';
+
+  @override
+  String get entrance => 'Entrance';
+
+  @override
+  String get frames => 'Frames';
+
+  @override
+  String get badges => 'Badges';
+
+  @override
+  String get entrances => 'Entrances';
+
+  @override
+  String get storeEmpty => 'Nothing is for sale here yet.';
+
+  @override
+  String get itemDone => 'It is in your bag.';
+
+  @override
+  String get inBag => 'In your bag';
+
+  @override
+  String get bagEmpty => 'Your bag is empty.';
+
+  @override
+  String get wear => 'Wear';
+
+  @override
+  String get takeOff => 'Take off';
+
+  @override
+  String get expiredItems => 'Ended';
+
+  @override
+  String itemEnded(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String get itemBought => 'Bought';
+
+  @override
+  String get itemPrize => 'Prize';
+
+  @override
+  String get errorOwned => 'You already own this.';
+
+  @override
+  String get errorItemExpired => 'This item has ended.';
 
   @override
   String get errorNotInRoom => 'Both people must be in the room.';

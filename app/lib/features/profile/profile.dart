@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../core/services.dart';
+import '../membership/look.dart';
 import '../social/moments.dart';
 import '../social/report.dart';
 
@@ -22,7 +23,7 @@ class ProfileHeader extends StatelessWidget {
     final t = context.t;
     Widget n(int v, String l) => Expanded(child: Column(children: [Text(compact(v), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)), Text(l, style: const TextStyle(fontSize: 12, color: C.muted))]));
     return Column(children: [
-      Avatar(u.photo, name: u.name, size: 92, ring: C.gold), const SizedBox(height: 10),
+      FramedAvatar(u.photo, frame: u.frame, name: u.name, size: 92, ring: C.gold), const SizedBox(height: 10),
       Text(u.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       InkWell(
         onTap: () { unawaited(Clipboard.setData(ClipboardData(text: '${u.publicId}'))); toast(context, t.copied); },
@@ -30,7 +31,7 @@ class ProfileHeader extends StatelessWidget {
       ),
       const SizedBox(height: 4),
       Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [
-        LevelBadges(level: u.level, vip: u.vip), if (u.isHost) Pill(t.host, icon: Icons.mic), if (u.isSeller) Pill(t.seller, icon: Icons.verified, gold: true), if (u.familyTag.isNotEmpty) Pill(u.familyTag, icon: Icons.diversity_3), if (u.country.isNotEmpty) Pill(u.country, icon: Icons.public),
+        LevelBadges(level: u.level, vip: u.vip, svip: u.svip), if (u.isHost) Pill(t.host, icon: Icons.mic), if (u.isSeller) Pill(t.seller, icon: Icons.verified, gold: true), if (u.familyTag.isNotEmpty) Pill(u.familyTag, icon: Icons.diversity_3), if (u.country.isNotEmpty) Pill(u.country, icon: Icons.public),
       ]),
       if (u.bio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text(u.bio, textAlign: TextAlign.center)), const SizedBox(height: 16),
       if (u.d.data.containsKey('followers')) Row(children: [n(u.d.i('followers'), t.followers), n(u.d.i('following'), t.following)]),
@@ -56,6 +57,7 @@ class MeTab extends ConsumerWidget {
         if (u.familyId.isNotEmpty) row(Icons.diversity_3, t.myFamily, '/family/${u.familyId}') else row(Icons.diversity_3, t.families, '/families'),
       row(Icons.redeem, t.rewards, '/rewards'), row(Icons.storefront_outlined, t.sellers, '/sellers'), row(Icons.mic_external_on_outlined, t.hostCenter, '/host'),
       ],
+      if (connected) ...[row(Icons.workspace_premium_outlined, t.vipTitle, '/vip'), row(Icons.storefront_outlined, t.store, '/store'), row(Icons.backpack_outlined, t.bag, '/bag')],
       if (connected) ...[row(Icons.group_outlined, t.friends, '/friends'), row(Icons.diversity_3, t.families, '/families'), row(Icons.support_agent, t.support, '/support'), row(Icons.flag_outlined, t.myReports, '/reports')],
       if (u.isStaff) row(Icons.admin_panel_settings_outlined, t.admin, '/admin', end: Pill(u.isAdmin ? 'ADMIN' : 'MOD', gold: true)), row(Icons.settings_outlined, t.settings, '/settings'),
     ]);

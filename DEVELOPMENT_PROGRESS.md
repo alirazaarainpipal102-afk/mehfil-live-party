@@ -11,23 +11,23 @@ Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished pr
 | 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. Recharge packages, orders, receipts, manual payment review and refunds built and tested on the server and in the panel; closed by default. In the app: packages, order, payment instructions, transaction number and receipt, progress. No payment company connected |
 | 6 Withdrawals and sellers | Built and tested on the server and in the panel, both channels; seller dashboard on the web at `/partner/seller`. Closed by default. In the app: withdrawal request, progress, cancel and confirm; seller list, purchases and complaints |
 | 7 Hosts and agencies | Built and tested on the server, in the panel (Hosts, Agencies, Host pay) and as web dashboards at `/partner` (English and Urdu). No pay rule, target or commission is set: the owner decides them. Not yet shown inside the Android app |
-| 8 VIP, SVIP, frames, Golden Glory | Golden Glory, frames, entrances, badges, bag and banners: server and admin pages built and tested. VIP and SVIP: tables only. No artwork; app screens not connected |
+| 8 VIP, SVIP, frames, Golden Glory | Built and tested: VIP 1 to 10 and SVIP 1 to 10 (price, days, renewal, conditions, items, privileges), store, bag, reminders before the end, admin pages for levels, members and bags. Each level has our own ray-traced 3D emblem that turns and sparkles, a frame with travelling light and a badge, each SVIP level also a moving entrance. **Every level is off and has no price.** Banners are not shown in the app; Golden Glory items have no artwork |
 | 9 Games, family, social | Friends, follows, blocking, private chat with pictures, families with chat, and the weekly and monthly family ranking: built and tested on the server, in the panel (Families) and in the app. Not built: voice notes, family logos, moments, games. Rankings of gifters, receivers, rooms, hosts, families and agencies, and events with rewards (specification 2.21): built and tested on the server, in the panel (Rankings, Events) and in the app |
-| 10 Super Admin Panel | Built: dashboard, users, moderation, rooms and microphones, families and family ranking, rankings, events, reports, support, notifications, gifts, gift transactions, Golden Glory, frames and entrances, banners, hosts, agencies, host pay, recharge, withdrawals, coin sellers, money settings, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
+| 10 Super Admin Panel | Built: dashboard, users, moderation, rooms and microphones, families and family ranking, rankings, events, reports, support, notifications, gifts, gift transactions, Golden Glory, frames and entrances, banners, VIP and SVIP, members, bags, hosts, agencies, host pay, recharge, withdrawals, coin sellers, money settings, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
 | 11 Security, reconciliation, QA | Continuous |
 | 12 Deployment and release | Not started |
 
 "Tables only" means the database is ready and nothing uses it.
 
 ## Next task
-Publish the branches: `claude/combined` (pull requests 1 to 6 in one), then `claude/app-screens` on top. After that: gift history, bag and store (frames, entrances, badges) and banners in the app, then hosts and agencies inside the app, then the games of phase 9.
-App screens on the new server: rooms and gifts (`app/lib/features/live`), notifications, reports and support (`features/help`), people, private chat and families (`features/people`), rankings and events (`features/events`), purchases, withdrawals and coin sellers (`features/money`). Push registration (`/v1/me/push-device`) waits for the Firebase project.
+Merge the open pull requests in this order: 8 (`claude/app-screens`), 9 (friends, chat, families), 11 (rankings, events), 10 (VIP, SVIP, store, bag). After that: gift history and banners in the app, then hosts and agencies inside the app, then the games of phase 9.
+App screens on the new server: rooms and gifts (`app/lib/features/live`), notifications, reports and support (`features/help`), people, private chat and families (`features/people`), rankings and events (`features/events`), VIP, SVIP, store and bag (`features/membership`), purchases, withdrawals and coin sellers (`features/money`). Push registration (`/v1/me/push-device`) waits for the Firebase project.
 
 ## Needs the owner
 1. A Google Cloud OAuth client (free) for Google sign-in; an SMS provider for phone codes.
 2. A host for the server (DEPLOYMENT_GUIDE.md, "Try it online"), then the GitHub variable `API_URL`.
 3. An Agora account for voice (API_SETUP.md, section 2).
-4. VIP and SVIP prices and benefits. Host pay rules, host targets and agency commission (panel: Host pay, Hosts, Agencies). The receiver's share of a gift: 50% is only a starting value (panel: Gifts, Change).
+4. VIP and SVIP prices, days, conditions and benefits (panel: VIP and SVIP, Set up). A higher level is bought at its full price; the lower one keeps running beside it. Host pay rules, host targets and agency commission (panel: Host pay, Hosts, Agencies). The receiver's share of a gift: 50% is only a starting value (panel: Gifts, Change).
 5. Artwork for the gifts, the Golden Glory frame, entrance and badge, and banners (upload in the panel).
 6. A Firebase project's service account key for push messages (API_SETUP.md). Until then messages appear inside the app only.
 7. How many PKR to pay per withdrawn US dollar. The server records the PKR really sent and sets no rate.
