@@ -442,14 +442,17 @@ await game(sana, `/${table.id}/start`, {});
 for (let i = 0; i < 3; i++) {
   let v = await game(sana, `/${table.id}`);
   for (let n = 0; n < 40 && (v.state.index !== i || v.state.phase !== 'question'); n++) { await page.waitForTimeout(500); v = await game(sana, `/${table.id}`); }
-  await game(sana, `/${table.id}/move`, { t: 'answer', index: i, answer: v.state.choices[0] });
-  await game(friend, `/${table.id}/move`, { t: 'answer', index: i, answer: v.state.choices[1] });
+  // Sana always knows the answer: with none right a player gets no points and is not in the ranking.
+  const right = execFileSync('psql', ['-qAt', '-v', 'ON_ERROR_STOP=1', process.env.DATABASE_URL, '-c', `SELECT answer FROM game_questions WHERE question = '${v.state.question.replaceAll("'", "''")}'`]).toString().trim();
+  assert.ok(v.state.choices.includes(right), v.state.question);
+  await game(sana, `/${table.id}/move`, { t: 'answer', index: i, answer: right });
+  await game(friend, `/${table.id}/move`, { t: 'answer', index: i, answer: v.state.choices.find((c) => c !== right) });
 }
 let last = await game(sana, `/${table.id}`);
 for (let n = 0; n < 40 && last.status !== 'finished'; n++) { await page.waitForTimeout(500); last = await game(sana, `/${table.id}`); }
 assert.equal(last.status, 'finished');
 await click('Refresh');
-await page.getByRole('row', { name: /1 Test Sana|2 Test Sana/ }).waitFor();
+await page.getByRole('row', { name: /1 Test Sana/ }).waitFor();
 await page.getByRole('columnheader', { name: 'Points' }).waitFor();
 await phoneApi('POST', '/reports', friend.accessToken, { kind: 'cheating', userId: sana.userId, gameId: table.id, details: 'Answers too fast' });
 await page.getByRole('link', { name: 'Reports', exact: true }).click();

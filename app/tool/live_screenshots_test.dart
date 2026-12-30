@@ -60,6 +60,7 @@ void main() {
       s
         ..coins = 1000000
         // Prices here are samples for the picture; the real ones are the owner's to set.
+        ..moving = true
         ..mine = {'level': 5, 'name': 'VIP 5', 'endsAt': '2027-03-05T05:00:00Z', 'privileges': <String, Object?>{}}
         ..vip = [for (final (n, state) in [(5, 'renew'), (6, 'open'), (7, 'locked')]) {...level(n, state, n * 100000, privileges: {'goldName': true, 'listFirst': n > 5}, missing: [if (n == 7) {'need': 'previous_level', 'level': 6}]), 'frame': art(item('f$n', 'VIP $n Frame'), 'frame_vip_$n'), 'badge': art(item('b$n', 'VIP $n Badge'), 'badge_vip_$n')}]
         ..svip = [for (final n in [9, 10]) {...level(n, 'open', n * 1000000, track: 'SVIP', privileges: {'goldName': true, 'listFirst': true, 'enterFullRooms': true, 'extraModerators': 10}), 'frame': art(item('f$n', 'SVIP $n Frame'), 'frame_svip_$n'), 'badge': art(item('b$n', 'SVIP $n Badge'), 'badge_svip_$n'), 'entrance': art(item('e$n', 'SVIP $n Entrance'), 'entrance_svip_$n')}]

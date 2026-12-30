@@ -50,7 +50,9 @@ async function later(u: U, days: number) {
 
 test('nothing is on sale until the owner opens a level with a price', async () => {
   const u = await person(1_000_000);
-  assert.deepEqual(ok(await by(u, 'GET', '/memberships')), { coinsSpent: 0, vip: { mine: null, levels: [] }, svip: { mine: null, levels: [] } });
+  const { coinsSpent, vip, svip } = ok(await by(u, 'GET', '/memberships'));
+  assert.deepEqual([coinsSpent, vip.mine, vip.levels, svip.mine, svip.levels], [0, null, [], null, []]);
+  assert.equal(new Set([...vip.emblems, ...svip.emblems].filter((e: string) => /^\/v1\/media\/[0-9a-f-]{36}$/.test(e))).size, 20, 'every level shows its own emblem');
   assert.equal((await buy(u, 'vip', 1)).status, 404);
   const all = ok(await as(vipAdmin, 'GET', '/memberships/levels'));
   assert.deepEqual([all.vip.length, all.svip.length], [10, 10]);
@@ -258,7 +260,7 @@ test('our own artwork is on every level, for no price, and is added only once', 
     const q = async (sql: string) => (await fresh.owner.query(sql)).rows;
     for (const [t, entrances] of [['vip', 0], ['svip', 10]] as const) {
       const [n] = await q(`SELECT count(f.id)::int AS f, count(b.id)::int AS b, count(e.id)::int AS e, bool_or(l.enabled OR l.price_coins IS NOT NULL) AS sale FROM ${t}_levels l
-        JOIN frames f ON f.id = l.frame_id AND f.name = l.name || ' Frame' AND f.min_level = l.level AND f.eligibility = '${t}' AND f.price_coins IS NULL
+        JOIN frames f ON f.id = l.frame_id AND f.name = l.name || ' Frame' AND f.min_level = l.level AND f.eligibility = '${t}' AND f.price_coins IS NULL AND f.animated
         JOIN badges b ON b.id = l.badge_id AND b.name = l.name || ' Badge' LEFT JOIN entrance_effects e ON e.id = l.entrance_effect_id AND e.animated AND e.min_level = l.level`);
       assert.deepEqual(n, { f: 10, b: 10, e: entrances, sale: false });
     }

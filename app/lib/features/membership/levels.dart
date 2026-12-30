@@ -57,12 +57,12 @@ class _LevelsScreenState extends ConsumerState<LevelsScreen> {
         final l = s.ladders[_track]!, name = _track.toUpperCase(), mine = l.mine;
         return ListView(padding: const EdgeInsets.all(16), children: [
           Choices(options: const {'vip': 'VIP', 'svip': 'SVIP'}, value: _track, onChanged: (v) => setState(() => _track = v)), const SizedBox(height: 12),
-          _Mine(track: _track, title: mine == null ? t.levelNone(name) : mine.s('name'), level: mine?.i('level') ?? 0, until: mine == null ? null : t.levelUntil(dayOf(mine, 'endsAt'))),
+          _Mine(track: _track, emblems: l.emblems, title: mine == null ? t.levelNone(name) : mine.s('name'), level: mine?.i('level') ?? 0, until: mine == null ? null : t.levelUntil(dayOf(mine, 'endsAt'))),
           const SizedBox(height: 14),
-          _Emblems(_track, mine?.i('level') ?? 0),
+          if (l.levels.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(t.levelsClosed(name), textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
+          _Emblems(_track, mine?.i('level') ?? 0, l.emblems, all: l.levels.isEmpty),
           const SizedBox(height: 14),
-          if (l.levels.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text(t.levelsClosed(name), textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
-          for (final x in l.levels) _LevelCard(x, track: _track, spent: s.spent, onJoin: () => _join(x, mine)),
+          for (final x in l.levels) _LevelCard(x, track: _track, emblems: l.emblems, spent: s.spent, onJoin: () => _join(x, mine)),
         ]);
       }),
     );
@@ -76,11 +76,12 @@ class _Luxury extends StatelessWidget {
   final Widget child;
   final EdgeInsets? margin;
   @override
-  Widget build(BuildContext context) => Container(
-    margin: margin, padding: const EdgeInsets.all(1.2),
-    decoration: BoxDecoration(gradient: C.goldGradient, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x33F3C04B), blurRadius: 18, offset: Offset(0, 4))]),
-    child: Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(gradient: track == 'svip' ? C.svip : C.vip, borderRadius: BorderRadius.circular(19)), child: child),
-  );
+  Widget build(BuildContext context) => Moving(seconds: 4, builder: (context, t, child) => Container(
+    margin: margin, padding: const EdgeInsets.all(1.4),
+    // Light runs along the gold edge.
+    decoration: BoxDecoration(gradient: SweepGradient(colors: const [Color(0xFFC98A1B), Color(0xFFF3C04B), Color(0xFFFFFFFF), Color(0xFFF3C04B), Color(0xFFC98A1B), Color(0xFF8A5A10), Color(0xFFC98A1B)], transform: GradientRotation(t * 6.28318)), borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x33F3C04B), blurRadius: 18, offset: Offset(0, 4))]),
+    child: child,
+  ), child: Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(gradient: track == 'svip' ? C.svip : C.vip, borderRadius: BorderRadius.circular(19)), child: child));
 }
 
 class _GoldText extends StatelessWidget {
@@ -93,46 +94,52 @@ class _GoldText extends StatelessWidget {
 
 /// What I hold now. Without a level, the highest emblem shows what there is to reach.
 class _Mine extends StatelessWidget {
-  const _Mine({required this.track, required this.title, required this.level, this.until});
+  const _Mine({required this.track, required this.emblems, required this.title, required this.level, this.until});
   final String track, title;
+  final List<String> emblems;
   final int level;
   final String? until;
   @override
   Widget build(BuildContext context) => _Luxury(
     track: track,
     child: Column(children: [
-      LevelEmblem(track, level == 0 ? 10 : level, size: 190), const SizedBox(height: 6),
+      MovingEmblem(track, level == 0 ? 10 : level, urls: emblems, size: 250, rays: true), const SizedBox(height: 6),
       Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: C.cream)),
       if (until != null) Text(until!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: C.cream)),
     ]),
   );
 }
 
-/// All ten emblems side by side; touching one shows it large.
+/// All ten emblems, in one row, or all at once with [all]; touching one shows it large.
 class _Emblems extends StatelessWidget {
-  const _Emblems(this.track, this.mine);
+  const _Emblems(this.track, this.mine, this.emblems, {required this.all});
+  final bool all;
   final String track;
   final int mine;
+  final List<String> emblems;
   @override
-  Widget build(BuildContext context) => SizedBox(height: 84, child: ListView(scrollDirection: Axis.horizontal, children: [
-    for (var n = 1; n <= 10; n++) Semantics(
+  Widget build(BuildContext context) => all
+      ? Wrap(alignment: WrapAlignment.center, runSpacing: 6, children: [for (var n = 1; n <= 10; n++) _one(context, n, 100)])
+      : SizedBox(height: 84, child: ListView(scrollDirection: Axis.horizontal, children: [for (var n = 1; n <= 10; n++) _one(context, n, 76)]));
+
+  Widget _one(BuildContext context, int n, double size) => Semantics(
       button: true, label: '${track.toUpperCase()} $n',
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => sheet<void>(context, Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 28), child: Center(heightFactor: 1, child: LevelEmblem(track, n, size: 280)))),
+        onTap: () => sheet<void>(context, Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 28), child: Center(heightFactor: 1, child: MovingEmblem(track, n, urls: emblems, size: 300, rays: true)))),
         child: Container(
           margin: const EdgeInsetsDirectional.only(end: 6), padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: n == mine ? C.gold : Colors.transparent)),
-          child: LevelEmblem(track, n, size: 76),
+          child: size > 80 ? MovingEmblem(track, n, urls: emblems, size: size) : LevelEmblem(track, n, size: size),
         ),
       ),
-    ),
-  ]));
+    );
 }
 
 class _LevelCard extends StatelessWidget {
-  const _LevelCard(this.l, {required this.track, required this.spent, required this.onJoin});
+  const _LevelCard(this.l, {required this.track, required this.emblems, required this.spent, required this.onJoin});
   final Doc l;
+  final List<String> emblems;
   final String track;
   final int spent;
   final Future<void> Function() onJoin;
@@ -147,7 +154,7 @@ class _LevelCard extends StatelessWidget {
       track: track, margin: const EdgeInsets.only(bottom: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          LevelEmblem(track, l.i('level'), size: 92), const SizedBox(width: 12),
+          MovingEmblem(track, l.i('level'), urls: emblems, size: 104), const SizedBox(width: 12),
           Expanded(child: _GoldText(l.s('name'), size: 20)), const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Amount(l.i('priceCoins'), exact: true, size: 15),
