@@ -17,3 +17,4 @@ google-services.json
 *.keystore
 key.properties
 .DS_Store
+app/assets/sample/*.webp
