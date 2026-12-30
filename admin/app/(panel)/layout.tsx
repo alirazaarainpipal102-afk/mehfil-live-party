@@ -11,7 +11,7 @@ const NAV: [string, string, string][] = [
   ['/', 'Dashboard', 'dashboard.read'], ['/users', 'Users', 'users.read'], ['/rooms', 'Rooms', 'rooms.read'], ['/families', 'Families', 'families.manage'],
   ['/rankings', 'Rankings', 'games.manage'], ['/events', 'Events', 'games.manage'], ['/games', 'Games', 'games.manage'],
   ['/reports', 'Reports', 'reports.review'], ['/support', 'Support', 'support.manage|support.escalated'], ['/notifications', 'Notifications', 'notifications.send'],
-  ['/gifts', 'Gifts', 'content.read'], ['/golden-glory', 'Golden Glory', 'golden_glory.read'], ['/decor', 'Frames and entrances', 'content.read'], ['/banners', 'Banners', 'content.read'],
+  ['/gifts', 'Gifts', 'content.read'], ['/golden-glory', 'Golden Glory', 'golden_glory.read'], ['/decor', 'Store', 'content.read'], ['/banners', 'Banners', 'content.read'],
   ['/memberships', 'VIP and SVIP', 'membership.manage'], ['/bags', 'Bags', 'inventory.read'],
   ['/hosts', 'Hosts', 'hosts.read'], ['/agencies', 'Agencies', 'hosts.read'], ['/host-pay', 'Host pay', 'hosts.read'],
   ['/recharge', 'Recharge', 'recharge.read'], ['/withdrawals', 'Withdrawals', 'withdrawals.read'], ['/sellers', 'Coin sellers', 'sellers.read'],
