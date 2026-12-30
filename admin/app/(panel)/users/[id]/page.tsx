@@ -77,7 +77,7 @@ export default function UserPage() {
             </dl></div>
             <div className="card"><h2>Activity</h2><dl>
               <dt>Level</dt><dd>{u.level}</dd><dt>VIP</dt><dd>{u.vipLevel ?? 'None'}</dd><dt>SVIP</dt><dd>{u.svipLevel ?? 'None'}</dd><dt>Family</dt><dd>{u.family ?? 'None'}</dd>
-              <dt>Gifts sent</dt><dd>{num(u.gifts.sent)}</dd><dt>Gifts received</dt><dd>{num(u.gifts.received)}</dd><dt>Golden Glory</dt><dd>{u.goldenGloryGifts} of 10{u.goldenGloryComplete && ' (complete)'}</dd><dt>Room visits</dt><dd>{num(u.roomVisits)}</dd>
+              <dt>Gifts sent</dt><dd>{num(u.gifts.sent)}</dd><dt>Gifts received</dt><dd>{num(u.gifts.received)}</dd><dt>Golden Glory</dt><dd>{can('golden_glory.read') ? <Link href={`/golden-glory/${id}`}>{u.goldenGloryGifts} of 10</Link> : `${u.goldenGloryGifts} of 10`}{u.goldenGloryComplete && ' (complete)'}</dd><dt>Room visits</dt><dd>{num(u.roomVisits)}</dd>
             </dl></div>
             {u.wallet && <div className="card"><h2>Wallet</h2><dl><dt>Purchased Coins</dt><dd>{num(u.wallet.purchasedCoins)}</dd><dt>Eligible Earnings</dt><dd>{num(u.wallet.eligibleEarnings)}</dd><dt>Pending Earnings</dt><dd>{num(u.wallet.pendingEarnings)}</dd><dt>Reserved for withdrawal</dt><dd>{num(u.wallet.reservedForWithdrawal)}</dd></dl></div>}
             {u.sessions && <div className="card"><h2>Signed-in devices</h2>{u.sessions.length ? <dl>{u.sessions.map((s: any) => <div key={s.id} style={{ display: 'contents' }}><dt>{s.deviceName || 'Unnamed device'}</dt><dd>{s.ip} · {when(s.lastUsedAt)}</dd></div>)}</dl> : <p className="muted">None.</p>}</div>}

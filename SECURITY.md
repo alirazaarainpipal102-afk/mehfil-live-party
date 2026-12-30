@@ -5,6 +5,8 @@
 - Password recovery goes through another Super Admin, or `npm run admin:create -- email "Name" --reset-mfa` on the server.
 - `TEST_PHONES` gives fixed codes to numbers the owner lists. Keep it short, use private codes, and never give such an account real value.
 - The app keeps its session in Android's encrypted storage, and release builds refuse an address without https.
+- Uploads: content administrators only; PNG, JPEG, WebP and GIF recognised from their bytes (no SVG), 2 MB still, 8 MB animated. Items accept only uploaded files, never outside addresses.
+- Reversing a gift follows the same dual-approval limit as a balance adjustment.
 - Keep two Super Admins. Keep `MFA_ENCRYPTION_KEY` backed up separately from the database.
 - New-device sign-ins are marked in the log; nobody is emailed about them yet.
 

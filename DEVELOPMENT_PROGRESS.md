@@ -11,7 +11,7 @@ Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished pr
 | 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. No purchases |
 | 6 Withdrawals and sellers | Tables only |
 | 7 Hosts and agencies | Tables only |
-| 8 VIP, SVIP, frames, Golden Glory | Tables; Golden Glory rules enforced by the database. No screens, no artwork |
+| 8 VIP, SVIP, frames, Golden Glory | Golden Glory, frames, entrances, badges, bag and banners: server and admin pages built and tested. VIP and SVIP: tables only. No artwork; app screens not connected |
 | 9 Games, family, social | Tables only |
 | 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, administrators and roles, activity log, rooms and microphones. The other modules of section 2 are not built |
 | 11 Security, reconciliation, QA | Continuous |

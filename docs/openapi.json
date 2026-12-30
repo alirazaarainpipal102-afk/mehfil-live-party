@@ -2958,6 +2958,1345 @@
      "Admin: rooms"
     ]
    }
+  },
+  "/v1/admin/media": {
+   "post": {
+    "operationId": "MediaController_upload",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "image/png": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      },
+      "image/jpeg": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      },
+      "image/webp": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      },
+      "image/gif": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Media"
+    ]
+   }
+  },
+  "/v1/media/{id}": {
+   "get": {
+    "operationId": "MediaController_file",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Media"
+    ]
+   }
+  },
+  "/v1/gifts": {
+   "get": {
+    "operationId": "GiftsController_catalogue",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Gifts"
+    ]
+   }
+  },
+  "/v1/gifts/send": {
+   "post": {
+    "operationId": "GiftsController_send",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "giftId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "receiverId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "roomId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+         },
+         "priceCoins": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+         }
+        },
+        "required": [
+         "giftId",
+         "receiverId",
+         "quantity",
+         "priceCoins",
+         "requestId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Gifts"
+    ]
+   }
+  },
+  "/v1/me/gifts": {
+   "get": {
+    "operationId": "GiftsController_history",
+    "parameters": [
+     {
+      "name": "direction",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "sent",
+        "received"
+       ]
+      }
+     },
+     {
+      "name": "before",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 30,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Gifts"
+    ]
+   }
+  },
+  "/v1/users/{id}/showcase": {
+   "get": {
+    "operationId": "GiftsController_showcase",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Gifts"
+    ]
+   }
+  },
+  "/v1/store/{kind}": {
+   "get": {
+    "operationId": "StoreController_list",
+    "parameters": [
+     {
+      "name": "kind",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "frames",
+        "entrances",
+        "badges"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Store and bag"
+    ]
+   }
+  },
+  "/v1/store/{kind}/{id}/buy": {
+   "post": {
+    "operationId": "StoreController_buy",
+    "parameters": [
+     {
+      "name": "kind",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "frames",
+        "entrances",
+        "badges"
+       ]
+      }
+     },
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "priceCoins": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+         }
+        },
+        "required": [
+         "priceCoins",
+         "requestId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Store and bag"
+    ]
+   }
+  },
+  "/v1/me/bag": {
+   "get": {
+    "operationId": "StoreController_bag",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Store and bag"
+    ]
+   }
+  },
+  "/v1/me/bag/{id}": {
+   "post": {
+    "operationId": "StoreController_equip",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "equipped": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "equipped"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Store and bag"
+    ]
+   }
+  },
+  "/v1/banners": {
+   "get": {
+    "operationId": "StoreController_banners",
+    "parameters": [
+     {
+      "name": "placement",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "home",
+        "event",
+        "profile",
+        "promotion",
+        "vip",
+        "svip",
+        "golden_glory"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Store and bag"
+    ]
+   }
+  },
+  "/v1/admin/gifts": {
+   "get": {
+    "operationId": "AdminGiftsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: gifts"
+    ]
+   },
+   "post": {
+    "operationId": "AdminGiftsController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+         },
+         "nameUr": {
+          "type": "string",
+          "maxLength": 40
+         },
+         "category": {
+          "type": "string",
+          "maxLength": 40
+         },
+         "priceCoins": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+         },
+         "imageUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/media\\/[0-9a-f-]{36})?$"
+         },
+         "animationUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/media\\/[0-9a-f-]{36})?$"
+         },
+         "animationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+         },
+         "enabled": {
+          "type": "boolean"
+         },
+         "availableFrom": {
+          "nullable": true,
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "availableUntil": {
+          "nullable": true,
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "sortOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+         }
+        },
+        "required": [
+         "name",
+         "nameUr",
+         "category",
+         "priceCoins",
+         "imageUrl",
+         "animationUrl",
+         "animationMs",
+         "enabled",
+         "availableFrom",
+         "availableUntil",
+         "sortOrder"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: gifts"
+    ]
+   }
+  },
+  "/v1/admin/gifts/settings": {
+   "put": {
+    "operationId": "AdminGiftsController_change",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "receiverShareBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+         },
+         "sendingEnabled": {
+          "type": "boolean"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "receiverShareBps",
+         "sendingEnabled",
+         "reason"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: gifts"
+    ]
+   }
+  },
+  "/v1/admin/gifts/analytics": {
+   "get": {
+    "operationId": "AdminGiftsController_analytics",
+    "parameters": [
+     {
+      "name": "from",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      }
+     },
+     {
+      "name": "to",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: gifts"
+    ]
+   }
+  },
+  "/v1/admin/gifts/transactions": {
+   "get": {
+    "operationId": "AdminGiftsController_transactions",
+    "parameters": [
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "",
+       "type": "string",
+       "maxLength": 60
+      }
+     },
+     {
+      "name": "view",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "all",
+       "type": "string",
+       "enum": [
+        "all",
+        "golden_glory",
+        "duplicates",
+        "reversed"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: gifts"
+    ]
+   }
+  },
+  "/v1/admin/gifts/transactions/{id}/reverse": {
+   "post": {
+    "operationId": "AdminGiftsController_reverse",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         },
+         "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+         }
+        },
+        "required": [
+         "reason",
+         "requestId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: gifts"
+    ]
+   }
+  },
+  "/v1/admin/gifts/{id}": {
+   "put": {
+    "operationId": "AdminGiftsController_update",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+         },
+         "nameUr": {
+          "type": "string",
+          "maxLength": 40
+         },
+         "category": {
+          "type": "string",
+          "maxLength": 40
+         },
+         "priceCoins": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+         },
+         "imageUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/media\\/[0-9a-f-]{36})?$"
+         },
+         "animationUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/media\\/[0-9a-f-]{36})?$"
+         },
+         "animationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+         },
+         "enabled": {
+          "type": "boolean"
+         },
+         "availableFrom": {
+          "nullable": true,
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "availableUntil": {
+          "nullable": true,
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "sortOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+         }
+        },
+        "required": [
+         "name",
+         "nameUr",
+         "category",
+         "priceCoins",
+         "imageUrl",
+         "animationUrl",
+         "animationMs",
+         "enabled",
+         "availableFrom",
+         "availableUntil",
+         "sortOrder"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: gifts"
+    ]
+   }
+  },
+  "/v1/admin/golden-glory": {
+   "get": {
+    "operationId": "AdminGoldenGloryController_overview",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: Golden Glory"
+    ]
+   }
+  },
+  "/v1/admin/golden-glory/collectors": {
+   "get": {
+    "operationId": "AdminGoldenGloryController_collectors",
+    "parameters": [
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "",
+       "type": "string",
+       "maxLength": 60
+      }
+     },
+     {
+      "name": "complete",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: Golden Glory"
+    ]
+   }
+  },
+  "/v1/admin/golden-glory/users/{id}": {
+   "get": {
+    "operationId": "AdminGoldenGloryController_person",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: Golden Glory"
+    ]
+   }
+  },
+  "/v1/admin/golden-glory/check": {
+   "get": {
+    "operationId": "AdminGoldenGloryController_check",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: Golden Glory"
+    ]
+   }
+  },
+  "/v1/admin/decor/{kind}": {
+   "get": {
+    "operationId": "AdminContentController_decor",
+    "parameters": [
+     {
+      "name": "kind",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "frames",
+        "entrances",
+        "badges"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: frames, entrances, badges and banners"
+    ]
+   },
+   "post": {
+    "operationId": "AdminContentController_addDecor",
+    "parameters": [
+     {
+      "name": "kind",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "frames",
+        "entrances",
+        "badges"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+         },
+         "assetUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/media\\/[0-9a-f-]{36})?$"
+         },
+         "priceCoins": {
+          "nullable": true,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+         },
+         "durationDays": {
+          "nullable": true,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         },
+         "eligibility": {
+          "type": "string",
+          "enum": [
+           "all",
+           "vip",
+           "svip",
+           "golden_glory",
+           "event"
+          ]
+         },
+         "minLevel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+         },
+         "active": {
+          "type": "boolean"
+         },
+         "animationMs": {
+          "default": 3000,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+         }
+        },
+        "required": [
+         "name",
+         "assetUrl",
+         "priceCoins",
+         "durationDays",
+         "eligibility",
+         "minLevel",
+         "active"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: frames, entrances, badges and banners"
+    ]
+   }
+  },
+  "/v1/admin/decor/{kind}/{id}": {
+   "put": {
+    "operationId": "AdminContentController_editDecor",
+    "parameters": [
+     {
+      "name": "kind",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "frames",
+        "entrances",
+        "badges"
+       ]
+      }
+     },
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+         },
+         "assetUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/media\\/[0-9a-f-]{36})?$"
+         },
+         "priceCoins": {
+          "nullable": true,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+         },
+         "durationDays": {
+          "nullable": true,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         },
+         "eligibility": {
+          "type": "string",
+          "enum": [
+           "all",
+           "vip",
+           "svip",
+           "golden_glory",
+           "event"
+          ]
+         },
+         "minLevel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+         },
+         "active": {
+          "type": "boolean"
+         },
+         "animationMs": {
+          "default": 3000,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+         }
+        },
+        "required": [
+         "name",
+         "assetUrl",
+         "priceCoins",
+         "durationDays",
+         "eligibility",
+         "minLevel",
+         "active"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: frames, entrances, badges and banners"
+    ]
+   }
+  },
+  "/v1/admin/banners": {
+   "get": {
+    "operationId": "AdminContentController_banners",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: frames, entrances, badges and banners"
+    ]
+   },
+   "post": {
+    "operationId": "AdminContentController_addBanner",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "placement": {
+          "type": "string",
+          "enum": [
+           "home",
+           "event",
+           "profile",
+           "promotion",
+           "vip",
+           "svip",
+           "golden_glory"
+          ]
+         },
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "imageUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/media\\/[0-9a-f-]{36})?$"
+         },
+         "destination": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^($|\\/(?!\\/)[^\\s\\\\]*$|https:\\/\\/[^\\s\\\\]+$)"
+         },
+         "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+         },
+         "active": {
+          "type": "boolean"
+         },
+         "startsAt": {
+          "nullable": true,
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "endsAt": {
+          "nullable": true,
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         }
+        },
+        "required": [
+         "placement",
+         "title",
+         "imageUrl",
+         "destination",
+         "priority",
+         "active",
+         "startsAt",
+         "endsAt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: frames, entrances, badges and banners"
+    ]
+   }
+  },
+  "/v1/admin/banners/{id}": {
+   "put": {
+    "operationId": "AdminContentController_editBanner",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "placement": {
+          "type": "string",
+          "enum": [
+           "home",
+           "event",
+           "profile",
+           "promotion",
+           "vip",
+           "svip",
+           "golden_glory"
+          ]
+         },
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "imageUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/media\\/[0-9a-f-]{36})?$"
+         },
+         "destination": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^($|\\/(?!\\/)[^\\s\\\\]*$|https:\\/\\/[^\\s\\\\]+$)"
+         },
+         "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+         },
+         "active": {
+          "type": "boolean"
+         },
+         "startsAt": {
+          "nullable": true,
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "endsAt": {
+          "nullable": true,
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         }
+        },
+        "required": [
+         "placement",
+         "title",
+         "imageUrl",
+         "destination",
+         "priority",
+         "active",
+         "startsAt",
+         "endsAt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: frames, entrances, badges and banners"
+    ]
+   }
   }
  },
  "info": {

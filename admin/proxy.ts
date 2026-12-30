@@ -2,10 +2,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  // Same-origin API: keeps the session cookie SameSite=Strict and needs no CORS. Only admin routes pass.
+  // Same-origin API: keeps the session cookie SameSite=Strict and needs no CORS. Only admin routes and uploaded pictures pass.
   if (pathname.startsWith('/api/')) {
     // With SERVE_APP_API this address also serves the phone app (one-service hosting, see deploy/start.sh).
-    if (!pathname.startsWith('/api/v1/admin/') && process.env.SERVE_APP_API !== 'true') return new NextResponse(null, { status: 404 });
+    if (!/^\/api\/v1\/(admin|media)\//.test(pathname) && process.env.SERVE_APP_API !== 'true') return new NextResponse(null, { status: 404 });
     return NextResponse.rewrite(new URL(pathname.slice(4) + search, process.env.API_URL ?? 'http://127.0.0.1:4000'));
   }
   const nonce = btoa(crypto.randomUUID());

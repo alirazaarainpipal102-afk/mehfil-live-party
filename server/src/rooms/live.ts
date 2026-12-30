@@ -24,7 +24,7 @@ const hello = z.object({ token: z.string().max(2000), roomId: z.uuid() });
 
 /**
  * Live connection of phones to their room, at /v1/live. The first message is {"token", "roomId"}; after that only the server
- * speaks: `room` (full state), `messages`, `message`, `message_deleted`, `joined`, `left`. Actions go through the HTTP API.
+ * speaks: `room` (full state), `messages`, `message`, `message_deleted`, `gift`, `joined`, `left`. Actions go through the HTTP API.
  * Close codes: 4401 sign in again, 4403 join the room first, 4400 bad first message.
  * Events travel through Redis, so several copies of the server can run side by side.
  */

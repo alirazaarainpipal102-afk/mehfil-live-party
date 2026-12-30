@@ -5,8 +5,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OWNER_URL=${OWNER_URL:-postgres://postgres:postgres@127.0.0.1:5432}
 NAME=mehfil_e2e_$$
+# New numbers each run: codes are limited to one a minute.
+SANA_PHONE=+92300$(shuf -i 1000000-4999999 -n 1) FRIEND_PHONE=+92300$(shuf -i 5000000-9999999 -n 1)
+export SANA_PHONE FRIEND_PHONE
 psql -q "$OWNER_URL/postgres" -c "CREATE DATABASE $NAME"
-export NODE_ENV=production PORT=4100 HOST=127.0.0.1 REDIS_URL=${REDIS_URL:-redis://127.0.0.1:6379/8} DATABASE_URL="$OWNER_URL/$NAME" ADMIN_PANEL_URL=http://localhost:3100 TRUST_PROXY_HOPS=1
+export NODE_ENV=production PORT=4100 HOST=127.0.0.1 REDIS_URL=${REDIS_URL:-redis://127.0.0.1:6379/8} DATABASE_URL="$OWNER_URL/$NAME" ADMIN_PANEL_URL=http://localhost:3100 TRUST_PROXY_HOPS=1 TEST_PHONES="$SANA_PHONE=731902,$FRIEND_PHONE=731902"
 JWT_SECRET=$(openssl rand -hex 32) OTP_SECRET=$(openssl rand -hex 32) MFA_ENCRYPTION_KEY=$(openssl rand -base64 32)
 export JWT_SECRET OTP_SECRET MFA_ENCRYPTION_KEY
 PIDS=()
@@ -14,7 +17,7 @@ cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; wait 
 trap cleanup EXIT
 (cd server && node dist/src/cli/migrate.js)
 LINK=$(cd server && node dist/src/cli/create-admin.js owner@example.com "Test Owner" | grep http)
-psql -q "$DATABASE_URL" -c "WITH u AS (INSERT INTO users (username, phone) VALUES ('test_sana', '+923001112233') RETURNING id) INSERT INTO profiles (user_id, display_name) SELECT id, 'Test Sana' FROM u"
+psql -q "$DATABASE_URL" -c "WITH u AS (INSERT INTO users (username, phone) VALUES ('test_sana', '$SANA_PHONE') RETURNING id) INSERT INTO profiles (user_id, display_name) SELECT id, 'Test Sana' FROM u"
 psql -q "$DATABASE_URL" -c "WITH u AS (INSERT INTO users (username) VALUES ('test_bilal') RETURNING id) INSERT INTO profiles (user_id, display_name) SELECT id, 'Test Bilal' FROM u"
 # A room with the owner on a microphone, as the app would leave it.
 psql -q "$DATABASE_URL" -c "WITH r AS (INSERT INTO rooms (title, owner_id, status, live_since) SELECT 'Test Mehfil', id, 'live', now() FROM users WHERE username = 'test_bilal' RETURNING id, owner_id),
