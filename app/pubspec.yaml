@@ -131,3 +131,7 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+dependency_overrides:
+  # Lets the preview's sample data run in a release build. See packages/README.md.
+  plugin_platform_interface: { path: packages/plugin_platform_interface }

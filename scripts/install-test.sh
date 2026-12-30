@@ -26,10 +26,19 @@ for abi in armeabi-v7a arm64-v8a; do
   "$adb" install --abi "$abi" "$apk"
   "$adb" shell dumpsys package "$id" | grep -m1 primaryCpuAbi
   "$adb" logcat -c
-  "$adb" shell am start -W -n "$id/com.mehfilparty.app.MainActivity"
-  sleep 25
-  if "$adb" shell pidof "$id" >/dev/null; then echo "$abi: open and running"
-  else echo "::error::$abi: installed, but it closed"; "$adb" logcat -d -b crash | tail -40; fail=1; fi
-  "$adb" logcat -d | grep -E "flutter +:|FATAL|Unhandled" | tail -8 || true
+  "$adb" shell am start -n "$id/com.mehfilparty.app.MainActivity"
+  sleep 30
+  log=$("$adb" logcat -d)
+  if grep -E "flutter +:.*(Unhandled Exception|#0 )" <<< "$log"; then
+    echo "::error::$abi: the app reported an error while opening"; grep -E "flutter +:" <<< "$log" | head -30; fail=1
+  elif ! "$adb" shell pidof "$id" >/dev/null; then
+    crash=$("$adb" logcat -d -b crash)
+    # The emulator's ARM translator does not know every 64-bit instruction. That is its limit, not the app's.
+    if [ "$abi" = arm64-v8a ] && grep -q "SIGILL" <<< "$crash" && grep -qE "#01 .*libndk_translation" <<< "$crash"; then
+      echo "::warning::$abi: installed; this emulator cannot run 64-bit ARM code, so opening it was not tested"
+    else echo "::error::$abi: installed, but it closed"; head -40 <<< "$crash"; fail=1; fi
+  elif ! grep -qE "(Displayed|Fully drawn) $id/" <<< "$log"; then
+    echo "::error::$abi: running, but no screen was drawn"; grep -iE "flutter|$id" <<< "$log" | tail -30; fail=1
+  else echo "$abi: open, and its first screen is drawn"; fi
 done
 exit $fail
