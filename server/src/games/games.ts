@@ -13,10 +13,11 @@ import { PERSON } from '../rooms/snapshot.js';
 import { areFriends, mayContact, nameOf } from '../social/people.js';
 import { configOf, gameParam, GAMES, isQuiz, LEVELS, MODES, type Game, type GameConfig } from './config.js';
 import { IllegalMove, playing, TURN_GAMES, type Base, type Ctx, type Engine } from './engines.js';
+import { playPoints, postPlay } from './play-points.js';
 import { advance, answer, dropQuiz, QUIZ, quizEnds, quizView, startQuiz, type QuizMove, type QuizState } from './quiz.js';
 
 /** Saved in game_sessions.state. `auto`: the table was opened by quick play and starts by itself. */
-interface Saved { core?: Base; config?: GameConfig; missed?: Record<string, number>; auto?: boolean }
+interface Saved { core?: Base; config?: GameConfig; missed?: Record<string, number>; auto?: boolean; /** Who already got their play points back. */ paidOut?: string[] }
 interface Table { tx: Sql; row: Row; saved: Saved; players: Row[]; now: number }
 
 const WAIT_MS = 10 * 60_000, GATHER_MS = 15_000, MISSES = 2, TICK_MS = 1000, OPEN_LIMIT = 30;
@@ -25,7 +26,7 @@ const REAL_MOVES = 3;
 const ctx = (now: number): Ctx => ({ now, rng: (n) => randomInt(n) });
 const name = (r: { game_key: string; mode: string }) => (isQuiz(r.game_key) ? 'quiz' : `${r.game_key}:${r.mode}`);
 const turnEngine = (r: Row) => TURN_GAMES[name(r as never)] as Engine<Base, unknown> | undefined;
-export const sizeOf = (game: Game, mode: string) => (isQuiz(game) ? QUIZ : (({ min, max }) => ({ min, max }))(TURN_GAMES[`${game}:${mode}`]));
+export const sizeOf = (game: Game, mode: string): { min: number; max: number; buyIn?: number; boot?: number } => (isQuiz(game) ? QUIZ : (({ min, max, buyIn, boot }) => ({ min, max, ...(buyIn && { buyIn, boot }) }))(TURN_GAMES[`${game}:${mode}`]));
 /** SQL: one of the two blocked the other. */
 const BLOCKS = (a: string, b: string) => `EXISTS (SELECT 1 FROM user_blocks k WHERE (k.blocker_id = ${a} AND k.blocked_id = ${b}) OR (k.blocker_id = ${b} AND k.blocked_id = ${a}))`;
 
@@ -33,9 +34,10 @@ const language = z.enum(['en', 'ur']);
 const pick = z.object({ game: gameParam, mode: z.string().max(20), language: language.default('en') }).strict().refine((p) => MODES[p.game].includes(p.mode), 'this game has no such mode');
 const open = z.object({ game: gameParam, mode: z.string().max(20), language: language.default('en'), roomId: z.uuid().optional() }).strict().refine((p) => MODES[p.game].includes(p.mode), 'this game has no such mode');
 const move = z.discriminatedUnion('t', [
-  z.object({ t: z.enum(['roll', 'draw', 'pass', 'done']) }).strict(),
+  z.object({ t: z.enum(['roll', 'draw', 'pass', 'done', 'see', 'pack', 'show', 'side', 'accept', 'decline']) }).strict(),
   z.object({ t: z.literal('token'), i: z.number().int().min(0).max(3) }).strict(),
   z.object({ t: z.literal('play'), i: z.number().int().min(0).max(120), end: z.enum(['l', 'r']).optional(), color: z.enum(['r', 'g', 'b', 'y']).optional() }).strict(),
+  z.object({ t: z.literal('chaal'), raise: z.boolean() }).strict(),
   z.object({ t: z.literal('choose'), kind: z.enum(['truth', 'dare']) }).strict(),
   z.object({ t: z.literal('answer'), index: z.number().int().min(0).max(50), answer: z.string().trim().min(1).max(200) }).strict(),
 ]);
@@ -96,7 +98,8 @@ export class Games implements OnModuleInit, OnModuleDestroy {
   private async inRoom(sql: Sql, roomId: string, me: string) {
     if (!(await sql.one('SELECT 1 FROM room_visits WHERE room_id = $1 AND user_id = $2 AND left_at IS NULL', [roomId, me]))) throw forbidden('not_in_room', 'Join the room first.');
   }
-  private async sit(tx: Sql, id: string, me: string) {
+  private async sit(tx: Sql, id: string, me: string, buyIn = 0) {
+    if (buyIn && await playPoints(tx, me) < buyIn) throw conflict('few_points', 'You do not have enough play points for this table.');
     try {
       await tx.query(`INSERT INTO game_players (session_id, user_id, seat) SELECT $1, $2, (SELECT min(n) FROM generate_series(0, 11) n WHERE n NOT IN (SELECT seat FROM game_players WHERE session_id = $1))
         ON CONFLICT (session_id, user_id) DO UPDATE SET active = true, left_at = NULL`, [id, me]);
@@ -109,7 +112,7 @@ export class Games implements OnModuleInit, OnModuleDestroy {
     const id = (await tx.one(
       `INSERT INTO game_sessions (game_key, mode, language, room_id, max_players, created_by, state, deadline) VALUES ($1,$2,$3,$4,$5,$6,$7,to_timestamp($8::float8 / 1000)) RETURNING id`,
       [p.game, p.mode, p.language, p.roomId ?? null, sizeOf(p.game, p.mode).max, me, { auto }, now + WAIT_MS]))!.id as string;
-    await this.sit(tx, id, me);
+    await this.sit(tx, id, me, sizeOf(p.game, p.mode).buyIn);
     return id;
   }
   async open(me: string, p: z.output<typeof open>) {
@@ -150,7 +153,7 @@ export class Games implements OnModuleInit, OnModuleDestroy {
       if (here.length >= t.row.max_players) throw conflict('game_full', 'This table is full.');
       if (t.row.room_id) await this.inRoom(t.tx, t.row.room_id, me);
       for (const p of here) await mayContact(t.tx, me, p.user_id);
-      await this.sit(t.tx, id, me);
+      await this.sit(t.tx, id, me, sizeOf(t.row.game_key, t.row.mode).buyIn);
       const n = here.length + 1;
       if (!t.saved.auto || n < Math.max(2, sizeOf(t.row.game_key, t.row.mode).min)) return;
       if (n >= t.row.max_players) { t.players = await this.playersOf(t.tx, id); await this.start(t); }
@@ -222,18 +225,38 @@ export class Games implements OnModuleInit, OnModuleDestroy {
       const m = engine.auto(t.saved.core!) as object;
       t.saved.core = engine.move(t.saved.core!, who, m, c);
       await this.record(t, who, m, true);
+      if ((m as { t: string }).t === 'pack') break; // the next hand may begin with the same player
     }
     await this.after(t);
   }
 
   private async start(t: Table) {
     const { game_key: game, mode } = t.row as { game_key: Game; mode: string }, config = await this.playable(t.tx, { game, mode }), c = ctx(t.now);
-    const players = t.players.filter((p) => p.active).map((p) => p.user_id as string), engine = turnEngine(t.row);
+    const engine = turnEngine(t.row);
+    if (engine?.buyIn && !await this.collect(t, engine.buyIn)) return;
+    const players = t.players.filter((p) => p.active).map((p) => p.user_id as string);
     if (engine) t.saved = { core: engine.init(players, c), config };
     else t.saved = { config, core: startQuiz(players, await this.questions(t.tx, game, mode, t.row.language, config.questions!, players), { seconds: config.seconds, perCorrect: config.perCorrect!, speedBonus: config.speedBonus! }, c) };
     t.row.status = 'playing';
     await t.tx.query('UPDATE game_sessions SET started_at = now() WHERE id = $1', [t.row.id]);
     await this.after(t);
+  }
+  /** Takes the play points to the table. Who has used them elsewhere in the meantime loses the seat; false: too few are left to start. */
+  private async collect(t: Table, amount: number) {
+    const here = t.players.filter((p) => p.active), able: Row[] = [];
+    for (const p of [...here].sort((a, b) => (a.user_id < b.user_id ? -1 : 1))) if (await playPoints(t.tx, p.user_id, true) >= amount) able.push(p);
+    for (const p of here) if (!able.includes(p)) { await this.remove(t, p.user_id); p.active = false; }
+    if (able.length < sizeOf(t.row.game_key, t.row.mode).min) { if (t.row.status === 'waiting') t.row.ends = t.now + WAIT_MS; return false; }
+    for (const p of able) await postPlay(t.tx, p.user_id, -amount, 'buy_in', t.row.game_key, t.row.id);
+    return true;
+  }
+  /** Gives players what they hold at the end, or when they leave. Once each. */
+  private async cashOut(t: Table, who: string[]) {
+    const core = t.saved.core!, engine = turnEngine(t.row);
+    if (!engine?.buyIn) return;
+    const stacks = engine.score(core)!, paid = t.saved.paidOut ?? [];
+    for (const p of who.filter((x) => !paid.includes(x)).sort()) { const n = stacks[core.players.indexOf(p)]; if (n > 0) await postPlay(t.tx, p, n, 'cash_out', t.row.game_key, t.row.id); }
+    t.saved.paidOut = [...new Set([...paid, ...who])];
   }
   /** Random ones, first those these players have not just seen. */
   private async questions(tx: Sql, game: Game, mode: string, lang: string, n: number, players: string[]) {
@@ -264,6 +287,7 @@ export class Games implements OnModuleInit, OnModuleDestroy {
     t.saved.core = engine ? engine.drop(core, who, c) : dropQuiz(core as QuizState, who, c);
     await t.tx.query('UPDATE game_players SET active = false, left_at = now() WHERE session_id = $1 AND user_id = $2', [t.row.id, who]);
     await this.record(t, who, { t: 'left' });
+    if (!t.saved.core.over) await this.cashOut(t, [who]);
     // Somebody else leaving gives the player whose turn it is no extra time.
     await this.after(t, !engine || his || t.saved.core.over);
   }
@@ -276,6 +300,7 @@ export class Games implements OnModuleInit, OnModuleDestroy {
     t.row.ends = isQuiz(t.row.game_key) ? quizEnds(core as QuizState) : t.now + (t.row.mode === 'truth' ? s * 4 : s);
   }
   private async finish(t: Table) {
+    await this.cashOut(t, t.saved.core!.players);
     const core = t.saved.core!, scores = isQuiz(t.row.game_key) ? (core as QuizState).scores : turnEngine(t.row)!.score(core), stay = playing(core);
     const real = new Map((await t.tx.query('SELECT user_id, count(*)::int AS n FROM game_moves WHERE session_id = $1 AND NOT automatic AND move->>\'t\' <> \'left\' GROUP BY 1', [t.row.id])).map((r) => [r.user_id as string, r.n as number]));
     const played = (p: string) => (real.get(p) ?? 0) >= REAL_MOVES, counts = core.players.filter(played).length >= 2;
@@ -298,13 +323,15 @@ export class Games implements OnModuleInit, OnModuleDestroy {
     await t.tx.query('UPDATE game_players SET active = false WHERE session_id = $1 AND active', [t.row.id]);
     await t.tx.query('UPDATE game_sessions SET finished_at = now() WHERE id = $1', [t.row.id]);
   }
-  /** An administrator ends a running or waiting table. Nobody gets points. */
+  /** An administrator ends a running or waiting table. Nobody gets points; play points brought to a running table are given back. */
   async stop(tx: Sql, id: string): Promise<{ status: string; out: Outgoing[] }> {
     const row = await tx.one('SELECT * FROM game_sessions WHERE id = $1 FOR UPDATE', [id]);
     if (!row) throw notFound('Match');
     if (!['waiting', 'playing'].includes(row.status)) throw conflict('match_over', 'This match is already over.');
     const t: Table = { tx, row, saved: row.state, players: await this.playersOf(tx, id), now: Date.now() };
     const people = t.players.filter((p) => p.active).map((p) => p.user_id as string), before = row.status as string;
+    const buyIn = turnEngine(row)?.buyIn;
+    if (buyIn && before === 'playing') for (const p of t.saved.core!.players.filter((x) => !t.saved.paidOut?.includes(x)).sort()) await postPlay(tx, p, buyIn, 'refund', row.game_key, id);
     await this.close(t, 'cancelled');
     await tx.query(`UPDATE game_sessions SET status = 'cancelled', deadline = NULL, version = version + 1 WHERE id = $1`, [id]);
     return { status: before, out: await this.outgoing(tx, id, people) };
@@ -352,11 +379,11 @@ export class Games implements OnModuleInit, OnModuleDestroy {
     const waiting = players.filter((p) => p.active);
     return {
       id: row.id as string, version: row.version as number, game: row.game_key as Game, mode: row.mode as string, language: row.language as string, status: row.status as string, roomId: row.room_id as string | null,
-      min: size.min, max: row.max_players as number, startsByItself: row.status === 'waiting' && !!saved.auto, hostId: (row.status === 'waiting' ? waiting[0]?.user_id ?? null : null) as string | null,
+      min: size.min, max: row.max_players as number, buyIn: size.buyIn ?? null, startsByItself: row.status === 'waiting' && !!saved.auto, hostId: (row.status === 'waiting' ? waiting[0]?.user_id ?? null : null) as string | null,
       remainingMs: row.deadline && ['waiting', 'playing'].includes(row.status) ? Math.max(0, +row.deadline - Date.now()) : null, voided: !!row.voided_at,
       players: players.map((p) => ({ person: p.person, seat: p.seat as number, out: core ? core.out.includes(p.user_id) : false, place: over ? p.place as number | null : null, points: over ? p.points as number : null, score: over ? p.score as number : null })),
       sitting: players.some((p) => p.user_id === me && p.active),
-      state: !core ? null : engine ? engine.view(core) : quizView(core as QuizState, me), hand: core && engine ? engine.hand(core, me) : null,
+      state: !core ? null : engine ? engine.view(core) : quizView(core as QuizState, me), hand: core && engine ? engine.hand(core, me) : null, secret: core && engine?.secret ? engine.secret(core, me) : null,
     };
   }
 }
@@ -366,7 +393,7 @@ export const forgetGames = (tx: Sql, userId: string) => tx.query(`DELETE FROM ga
 
 const id = { schema: z.uuid() }, inRoom = z.object({ roomId: z.uuid().optional() }), guest = z.object({ userId: z.uuid() }).strict();
 
-/** Games are free and give points for the rankings, never coins. All rules, dice and cards are decided on the server. */
+/** Games give points for the rankings, never coins. All rules, dice and cards are decided on the server. */
 @ApiTags('Games') @ApiBearerAuth()
 @Controller('v1/games')
 export class GamesController {

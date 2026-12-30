@@ -2335,7 +2335,7 @@ class LUr extends L {
   String get howTruth => 'سوال کا جواب دیں یا چھوٹا سا کام کریں۔ کوئی ہار جیت نہیں، صرف ہنسی مذاق۔';
 
   @override
-  String get gamesFree => 'تمام گیمز مفت ہیں۔ جیتنے پر رینکنگ کے پوائنٹس ملتے ہیں، کوائنز نہیں۔';
+  String get gamesFree => 'گیمز میں آپ رینکنگ کے پوائنٹس جیتتے ہیں، کوائنز نہیں۔';
 
   @override
   String get gamesClosed => 'گیمز ابھی بند ہیں۔';
@@ -2555,4 +2555,327 @@ class LUr extends L {
 
   @override
   String get errorFriendsOnly => 'آپ صرف اپنے دوستوں کو بلا سکتے ہیں۔';
+
+  @override
+  String get dawat => 'گریڈی دعوت';
+
+  @override
+  String get dawatPro => 'گریڈی دعوت پرو';
+
+  @override
+  String get dawatLine => 'گریڈی دعوت لائن';
+
+  @override
+  String get howTeenPatti =>
+      'ہر کھلاڑی کو تین پتے۔ بلائنڈ کھیلیں یا پتے دیکھیں، کھیل میں رہیں یا پیک کریں۔ سب سے اچھے پتے پلے پوائنٹس کا پوٹ لے جاتے ہیں۔';
+
+  @override
+  String get howDawat => 'پہیہ کس کھانے پر رکے گا؟';
+
+  @override
+  String get howLine => 'ایک لائن پر تین ایک جیسے جیتتے ہیں۔';
+
+  @override
+  String get chanceGames => 'قسمت کے کھیل';
+
+  @override
+  String get playPoints => 'پلے پوائنٹس';
+
+  @override
+  String get playPointsNote =>
+      'پلے پوائنٹس مفت ہیں۔ یہ نہ خریدے جا سکتے ہیں، نہ بھیجے، نہ کوائنز میں بدلے، نہ نکالے جا سکتے ہیں۔';
+
+  @override
+  String takeDaily(String n) {
+    return 'آج کے $n لیں';
+  }
+
+  @override
+  String bringsPoints(String n) {
+    return 'ہر کھلاڑی میز پر $n پلے پوائنٹس لاتا ہے۔';
+  }
+
+  @override
+  String get boxChances0 => 'امکانات اور جیت';
+
+  @override
+  String get chanceFair =>
+      'سرور ہر نتیجہ بالکل انہی امکانات کے ساتھ نکالتا ہے، جب سب چن چکے ہوں۔ کوئی اسے بدل نہیں سکتا۔';
+
+  @override
+  String get chooseNow => 'ابھی چنیں';
+
+  @override
+  String get resultNow => 'نتیجہ';
+
+  @override
+  String get tapToPut => 'پلے پوائنٹس لگانے کے لیے کسی جگہ کو چھوئیں۔';
+
+  @override
+  String youPut(String n) {
+    return 'آپ نے $n لگائے';
+  }
+
+  @override
+  String youWon(String n) {
+    return 'آپ نے $n پلے پوائنٹس جیتے!';
+  }
+
+  @override
+  String get notThisTime => 'اس بار نہیں';
+
+  @override
+  String wonBy(String what) {
+    return '$what جیت گیا';
+  }
+
+  @override
+  String handLetter(String letter) {
+    return 'ہاتھ $letter';
+  }
+
+  @override
+  String get handTrail => 'ٹریل';
+
+  @override
+  String get handPure => 'پیور سیکوئنس';
+
+  @override
+  String get handSequence => 'سیکوئنس';
+
+  @override
+  String get handColor => 'کلر';
+
+  @override
+  String get handPair => 'جوڑی';
+
+  @override
+  String get handHigh => 'بڑا پتا';
+
+  @override
+  String handOf(int n, int total) {
+    return 'بازی $n از $total';
+  }
+
+  @override
+  String get pot => 'پوٹ';
+
+  @override
+  String get packed => 'پیک';
+
+  @override
+  String get seenCards => 'دیکھ چکے';
+
+  @override
+  String get blind => 'بلائنڈ';
+
+  @override
+  String get seeCards => 'پتے دیکھیں';
+
+  @override
+  String get pack => 'پیک';
+
+  @override
+  String get chaal => 'چال';
+
+  @override
+  String get raiseIt => 'بڑھائیں';
+
+  @override
+  String get showCards => 'شو';
+
+  @override
+  String get nextHandWait => 'آپ اس بازی سے باہر ہیں۔ اگلی جلد شروع ہوگی۔';
+
+  @override
+  String wonHand(String name, String n) {
+    return '$name نے $n جیتے';
+  }
+
+  @override
+  String endedWith(String n) {
+    return '$n پلے پوائنٹس';
+  }
+
+  @override
+  String linesOf(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n لائنیں', one: '1 لائن');
+    return '$_temp0';
+  }
+
+  @override
+  String get lineHow => 'ایک لائن پر تین ایک جیسے جیتتے ہیں۔';
+
+  @override
+  String spinFor(String n) {
+    return '$n میں گھمائیں';
+  }
+
+  @override
+  String threeOf(String dish) {
+    return 'تین $dish';
+  }
+
+  @override
+  String get dishSamosa => 'سموسہ';
+
+  @override
+  String get dishKarahi => 'کڑاہی';
+
+  @override
+  String get dishJalebi => 'جلیبی';
+
+  @override
+  String get dishKebab => 'کباب';
+
+  @override
+  String get dishChai => 'چائے';
+
+  @override
+  String get dishBiryani => 'بریانی';
+
+  @override
+  String get dishGulab => 'گلاب جامن';
+
+  @override
+  String get dishMango => 'آم';
+
+  @override
+  String get dishPakora => 'پکوڑا';
+
+  @override
+  String get dishBarfi => 'برفی';
+
+  @override
+  String get dishNaan => 'نان';
+
+  @override
+  String get dishKheer => 'کھیر';
+
+  @override
+  String get dishSajji => 'سجی';
+
+  @override
+  String get dishSweet => 'میٹھا';
+
+  @override
+  String get dishSavoury => 'نمکین';
+
+  @override
+  String get errorFewPoints => 'آپ کے پاس اتنے پلے پوائنٹس نہیں ہیں۔';
+
+  @override
+  String get errorRoundOver => 'یہ راؤنڈ ختم ہو گیا۔ اگلے میں چنیں۔';
+
+  @override
+  String get errorRoundLimit => 'ایک راؤنڈ میں ایک شخص اتنے پوائنٹس نہیں لگا سکتا۔';
+
+  @override
+  String get teenPatti => 'تین پتی';
+
+  @override
+  String get diceGame => 'پاسے';
+
+  @override
+  String get howWheel => 'پہیہ کس رنگ پر رکے گا؟';
+
+  @override
+  String get howDice => 'تین پاسے: چھوٹا، بڑا، طاق یا جفت؟';
+
+  @override
+  String get colorRed => 'لال';
+
+  @override
+  String get colorBlue => 'نیلا';
+
+  @override
+  String get colorGreen => 'ہرا';
+
+  @override
+  String get colorGold => 'سنہرا';
+
+  @override
+  String get diceSmall => 'چھوٹا';
+
+  @override
+  String get diceBig => 'بڑا';
+
+  @override
+  String get diceOdd => 'طاق';
+
+  @override
+  String get diceEven => 'جفت';
+
+  @override
+  String get diceTriple => 'تینوں ایک جیسے';
+
+  @override
+  String get tripleNote =>
+      '4 سے 10 چھوٹا ہے، 11 سے 17 بڑا۔ جب تینوں پاسے ایک جیسے ہوں تو صرف ”تینوں ایک جیسے“ جیتتا ہے۔';
+
+  @override
+  String get teenHaath => 'تین ہاتھ';
+
+  @override
+  String get howTeenHaath => 'تین ہاتھ۔ چنیں کہ کون سا جیتے گا۔';
+
+  @override
+  String get modeSimple => 'سمپل';
+
+  @override
+  String get modePro => 'پرو';
+
+  @override
+  String get modePlus => 'پلس';
+
+  @override
+  String get pattiSimpleHow => 'کافی ٹیبل، چھوٹا بوٹ';
+
+  @override
+  String get pattiProHow => 'کرسیوں والی میز، درمیانہ بوٹ';
+
+  @override
+  String get pattiPlusHow => 'کیک والی شاہی میز، بڑا بوٹ';
+
+  @override
+  String bootIs(String n) {
+    return 'بوٹ $n';
+  }
+
+  @override
+  String fewPointsFor(String n) {
+    return 'اس میز کے لیے $n پلے پوائنٹس چاہییں۔ نئے مفت پوائنٹس روز ملتے ہیں۔';
+  }
+
+  @override
+  String get blindBet => 'بلائنڈ';
+
+  @override
+  String get sideShow => 'سائیڈ شو';
+
+  @override
+  String sideAsked(String name) {
+    return '$name آپ سے سائیڈ شو مانگ رہے ہیں';
+  }
+
+  @override
+  String sideWaits(String a, String b) {
+    return '$a نے $b سے سائیڈ شو مانگا';
+  }
+
+  @override
+  String get sideYes => 'قبول';
+
+  @override
+  String get sideNo => 'انکار';
+
+  @override
+  String sideCards(String name) {
+    return 'سائیڈ شو میں $name کے پتے';
+  }
+
+  @override
+  String winsPot(String name) {
+    return '$name جیت گئے!';
+  }
 }

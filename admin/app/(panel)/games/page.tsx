@@ -11,14 +11,14 @@ const PLACES = ['1st', '2nd', '3rd', '4th'];
 const Whole = ({ name, label, value, min, max }: { name: string; label: string; value: number; min: number; max: number }) => <label>{label}<input name={name} type="number" required min={min} max={max} step={1} defaultValue={value} /></label>;
 
 function Settings({ item, onClose, onDone }: { item: any; onClose: () => void; onDone: (m: string) => void }) {
-  const c = item.config, quiz = c.questions !== undefined, name = GAMES[item.game];
+  const c = item.config, quiz = c.questions !== undefined, ranked = item.game !== 'teenpatti', name = GAMES[item.game];
   return (
     <Modal title={`${name}: settings`} onClose={onClose}>
       <ActionForm submit="Save" onCancel={onClose} onSubmit={async (f) => {
         const n = (k: string) => Number(f.get(k)), modes = f.getAll('mode') as string[];
         if (!modes.length) throw new Error('Choose at least one mode. To close the game, switch it off instead.');
         await api('PUT', `/games/settings/${item.game}`, { enabled: f.get('enabled') === 'on', config: {
-          modes, seconds: n('seconds'), points: PLACES.map((p) => n(p)), dailyCounted: n('dailyCounted'), ...(quiz && { questions: n('questions'), perCorrect: n('perCorrect'), speedBonus: n('speedBonus') }),
+          modes, seconds: n('seconds'), ...(ranked && { points: PLACES.map((p) => n(p)), dailyCounted: n('dailyCounted') }), ...(quiz && { questions: n('questions'), perCorrect: n('perCorrect'), speedBonus: n('speedBonus') }),
         } });
         onDone(`Saved: ${name}.`);
       }}>
@@ -27,9 +27,9 @@ function Settings({ item, onClose, onDone }: { item: any; onClose: () => void; o
         <Whole name="seconds" label={quiz ? 'Seconds for each question' : 'Seconds for each turn'} value={c.seconds} min={10} max={120} />
         {quiz && <><Whole name="questions" label="Questions in one game" value={c.questions} min={3} max={20} />
           <div className="pair"><Whole name="perCorrect" label="Score for a right answer" value={c.perCorrect} min={1} max={1000} /><Whole name="speedBonus" label="Most extra for speed" value={c.speedBonus} min={0} max={1000} /></div></>}
-        <fieldset><b>Ranking points for each place</b><div className="pair">{PLACES.map((p, i) => <Whole key={p} name={p} label={p} value={c.points[i]} min={0} max={1000} />)}</div></fieldset>
+        {ranked ? <><fieldset><b>Ranking points for each place</b><div className="pair">{PLACES.map((p, i) => <Whole key={p} name={p} label={p} value={c.points[i]} min={0} max={1000} />)}</div></fieldset>
         <Whole name="dailyCounted" label="Games a day that give a person points" value={c.dailyCounted} min={0} max={500} />
-        <p className="muted">Points only move people up the player ranking. They are not coins. Games that are being played now keep their old settings.</p>
+        <p className="muted">Points only move people up the player ranking. They are not coins. Games that are being played now keep their old settings.</p></> : <p className="muted">Played with free play points. It gives no ranking points and no coins.</p>}
       </ActionForm>
     </Modal>
   );

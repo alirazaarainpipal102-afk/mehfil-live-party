@@ -13,9 +13,9 @@ Json _map(Object? v) => Map<String, dynamic>.from(v! as Map);
 Doc _doc(Object? v) => Doc('${(v! as Map)['id'] ?? ''}', _map(v));
 List<Doc> _docs(Object? v) => [for (final x in v as List? ?? const []) _doc(x)];
 
-String gameName(BuildContext c, String game) => switch (game) { 'ludo' => c.t.ludo, 'trivia' => c.t.trivia, 'word' => c.t.wordGame, 'mini' => c.t.miniGames, _ => c.t.games };
+String gameName(BuildContext c, String game) => switch (game) { 'ludo' => c.t.ludo, 'trivia' => c.t.trivia, 'word' => c.t.wordGame, 'mini' => c.t.miniGames, 'teenpatti' => c.t.teenPatti, _ => c.t.games };
 String modeName(BuildContext c, String mode) => switch (mode) {
-  'classic' => c.t.modeClassic, 'quick' => c.t.modeQuick, 'easy' => c.t.modeEasy, 'hard' => c.t.modeHard, 'cards' => c.t.rangCards, 'domino' => c.t.domino, 'truth' => c.t.truthDare, _ => c.t.modeMixed,
+  'classic' => c.t.modeClassic, 'quick' => c.t.modeQuick, 'easy' => c.t.modeEasy, 'hard' => c.t.modeHard, 'cards' => c.t.rangCards, 'domino' => c.t.domino, 'truth' => c.t.truthDare, 'simple' => c.t.modeSimple, 'pro' => c.t.modePro, 'plus' => c.t.modePlus, _ => c.t.modeMixed,
 };
 
 /// "Ludo · Quick", or only the name of a mini game.
@@ -36,6 +36,7 @@ class GameTable {
   String get game => d.s('game');
   String get mode => d.s('mode');
   String get status => d.s('status');
+  int get buyIn => d.i('buyIn');
   bool get sitting => d.b('sitting');
   Doc get state => d.sub('state');
   List<String> get hand => d.l('hand');

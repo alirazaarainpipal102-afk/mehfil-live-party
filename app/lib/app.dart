@@ -13,7 +13,9 @@ import 'features/events/standings.dart';
 import 'features/family/family.dart';
 import 'features/family/host_center.dart';
 import 'features/games/blind_box.dart';
+import 'features/games/chance.dart';
 import 'features/games/games.dart';
+import 'features/games/patti_lobby.dart';
 import 'features/games/lobby.dart';
 import 'features/games/table.dart';
 import 'features/games/rewards.dart';
@@ -44,7 +46,7 @@ import 'l10n/gen/app_localizations.dart';
 
 /// Screens that work with server/ today. The others open again as their modules move there.
 const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/rankings', '/events', '/games', '/games/history', '/blind-box'};
-const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/', '/event/', '/game/'];
+const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/', '/event/', '/game/', '/play/', '/patti/'];
 
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
@@ -95,6 +97,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/games', builder: (_, s) => ref.read(connectedProvider) ? GamesScreen(roomId: s.uri.queryParameters['room']) : GamesLobby(roomId: s.uri.queryParameters['room'])),
       GoRoute(path: '/games/history', builder: (_, _) => const GameHistoryScreen()),
       GoRoute(path: '/blind-box', builder: (_, _) => const BlindBoxScreen()),
+      GoRoute(path: '/patti/:mode', builder: (_, s) => PattiLobbyScreen(mode: s.pathParameters['mode']!, roomId: s.uri.queryParameters['room'])),
+      GoRoute(path: '/play/:game', builder: (_, s) => ChanceScreen(game: s.pathParameters['game']!)),
       GoRoute(path: '/game/:id', builder: (_, s) => ref.read(connectedProvider) ? TableScreen(id: s.pathParameters['id']!) : GameScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),

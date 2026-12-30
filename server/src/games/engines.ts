@@ -1,3 +1,5 @@
+import { deck52, rate, type HandName } from './patti.js';
+
 /** Pure game rules: no database, no clock, no hidden randomness, so every rule can be tested alone. */
 export interface Ctx { /** A fair whole number in [0, n). */ rng: (n: number) => number; now: number }
 export interface Base { players: string[]; /** Players who left or were removed. */ out: string[]; turn: number; over: boolean }
@@ -15,6 +17,12 @@ export interface Engine<S extends Base, M> {
   drop(s: S, player: string, ctx: Ctx): S;
   /** How well each seat did; higher is better. Null: this game has no winner. */
   score(s: S): number[] | null;
+  /** Something more that only this player may see. */
+  secret?(s: S, player: string): object | null;
+  /** Play points each player brings to the table. What a player still holds is the score. */
+  buyIn?: number;
+  /** What everybody pays into the pot at the start of a hand. */
+  boot?: number;
 }
 export class IllegalMove extends Error {}
 export const must: (c: unknown, m: string) => asserts c = (c, m) => { if (!c) throw new IllegalMove(m); };
@@ -196,7 +204,130 @@ const truth: Engine<TruthState, TruthMove> = {
   score: () => null,
 };
 
+/* Teen Patti: three cards each, up to ten hands, with play points that every player brings to the table */
+export const PATTI_HANDS = 10;
+interface Shown { hand: number; winners: number[]; pot: number; why: 'show' | 'limit' | 'packed'; cards: (string[] | null)[]; names: (HandName | null)[] }
+export interface PattiState extends Base {
+  boot: number; stacks: number[]; hands: string[][]; seen: boolean[]; packed: boolean[]; paid: number[];
+  /** What a blind player pays now; a player who has seen the cards pays double. */
+  stake: number; pot: number;
+  /** Nobody can put more than this into one hand: the smallest stack at its start. So nobody ever has to pay what they do not have. */
+  limit: number; hand: number; dealer: number; last: Shown | null; did: string;
+  /** A side show that waits for an answer. */
+  ask: { from: number; to: number } | null;
+  /** The cards of the last side show of this hand, for these two only. */
+  peek: { a: number; b: number; lost: number } | null;
+}
+export type PattiMove = { t: 'see' | 'pack' | 'show' | 'side' | 'accept' | 'decline' } | { t: 'chaal'; raise: boolean };
+const inHand = (s: PattiState) => s.players.flatMap((_, i) => (s.packed[i] ? [] : [i]));
+const pattiCost = (s: PattiState, raise = false) => s.stake * (s.seen[s.turn] ? 2 : 1) * (raise ? 2 : 1);
+const pattiRoom = (s: PattiState) => s.limit - s.paid[s.turn];
+const pattiNext = (s: PattiState, from: number) => { let i = from; do i = (i + 1) % s.players.length; while (s.packed[i]); return i; };
+const pattiBefore = (s: PattiState, from: number) => { let i = from; do i = (i + s.players.length - 1) % s.players.length; while (s.packed[i]); return i; };
+/** Whom the player can ask for a side show: the one before, when both have seen their cards and at least three are in the hand. */
+const sideWith = (s: PattiState) => { const to = pattiBefore(s, s.turn); return inHand(s).length > 2 && s.seen[s.turn] && s.seen[to] && pattiCost(s) < pattiRoom(s) ? to : null; };
+const pattiPay = (s: PattiState, i: number, n: number) => { s.stacks[i] -= n; s.paid[i] += n; s.pot += n; };
+function pattiDeal(s: PattiState, rng: Ctx['rng']) {
+  const able = s.players.map((p, i) => !s.out.includes(p) && s.stacks[i] >= s.boot);
+  if (able.filter(Boolean).length < 2 || s.hand >= PATTI_HANDS) { s.over = true; return; }
+  const pack = shuffle(deck52(), rng);
+  s.hand++; s.pot = 0; s.ask = null; s.peek = null; s.stake = s.boot;
+  s.packed = able.map((x) => !x); s.seen = able.map(() => false); s.paid = able.map(() => 0);
+  s.hands = able.map((x) => (x ? pack.splice(0, 3) : []));
+  s.limit = Math.min(...inHand(s).map((i) => s.stacks[i]));
+  for (const i of inHand(s)) pattiPay(s, i, s.boot);
+  s.dealer = pattiNext(s, s.dealer); s.turn = pattiNext(s, s.dealer);
+}
+function pattiEnd(s: PattiState, winners: number[], why: Shown['why'], rng: Ctx['rng']) {
+  const open = why !== 'packed', left = inHand(s), share = Math.floor(s.pot / winners.length);
+  s.last = { hand: s.hand, winners, pot: s.pot, why, cards: s.hands.map((h, i) => (open && left.includes(i) ? h : null)), names: s.hands.map((h, i) => (open && left.includes(i) ? rate(h).name : null)) };
+  winners.forEach((i, n) => { s.stacks[i] += share + (n ? 0 : s.pot - share * winners.length); });
+  s.pot = 0;
+  pattiDeal(s, rng);
+}
+const best = (s: PattiState, among: number[]) => { const v = among.map((i) => rate(s.hands[i]).value), top = Math.max(...v); return among.filter((_, k) => v[k] === top); };
+const patti = (buyIn: number, boot: number): Engine<PattiState, PattiMove> => ({
+  min: 2, max: 5, buyIn, boot,
+  init(players, { rng }) {
+    const none = players.map(() => 0);
+    const s: PattiState = { players, out: [], over: false, turn: 0, boot, stacks: players.map(() => buyIn), hands: [], seen: [], packed: players.map(() => false), paid: none, stake: boot, pot: 0, limit: 0, hand: 0, dealer: rng(players.length), last: null, did: '', ask: null, peek: null };
+    pattiDeal(s, rng);
+    return s;
+  },
+  move(s0, p, m, { rng }) {
+    const s = copy(s0, p), me = s.turn, live = inHand(s);
+    s.did = `${p}:${m.t === 'chaal' && m.raise ? 'raise' : m.t}`;
+    if (s.ask) {
+      must(m.t === 'accept' || m.t === 'decline', 'Answer the side show first.');
+      const { from, to } = s.ask;
+      s.ask = null;
+      if (m.t === 'accept') {
+        // With equal cards the one who asked packs.
+        const lost = rate(s.hands[from]).value > rate(s.hands[to]).value ? to : from;
+        s.packed[lost] = true; s.peek = { a: from, b: to, lost };
+      }
+      s.turn = pattiNext(s, from);
+      return s;
+    }
+    must(m.t !== 'accept' && m.t !== 'decline', 'Nobody asked for a side show.');
+    if (m.t === 'side') {
+      const to = sideWith(s);
+      must(to !== null, 'A side show is not possible now.');
+      pattiPay(s, me, pattiCost(s)); s.ask = { from: me, to }; s.turn = to;
+      return s;
+    }
+    if (m.t === 'see') { must(!s.seen[me], 'You have already seen your cards.'); s.seen[me] = true; return s; }
+    if (m.t === 'pack') {
+      s.packed[me] = true;
+      const left = inHand(s);
+      if (left.length === 1) pattiEnd(s, left, 'packed', rng); else s.turn = pattiNext(s, me);
+      return s;
+    }
+    must(m.t === 'chaal' || m.t === 'show', 'Choose what to do.');
+    if (m.t === 'show') must(live.length === 2, 'A show needs exactly two players.');
+    const raise = m.t === 'chaal' && m.raise, cost = pattiCost(s, raise), room = pattiRoom(s);
+    if (raise) must(cost <= room, 'You cannot raise any further.');
+    pattiPay(s, me, Math.min(cost, room));
+    if (m.t === 'show') {
+      const top = best(s, live);
+      // With equal cards the one who asked for the show loses.
+      pattiEnd(s, top.length > 1 ? top.filter((i) => i !== me) : top, 'show', rng);
+    } else if (cost >= room) pattiEnd(s, best(s, live), 'limit', rng); // the most one can put in: all cards on the table
+    else { if (raise) s.stake *= 2; s.turn = pattiNext(s, me); }
+    return s;
+  },
+  view: (s) => ({
+    players: s.players, turn: s.turn, boot: s.boot, stacks: s.stacks, seen: s.seen, packed: s.packed, paid: s.paid, stake: s.stake, pot: s.pot, hand: s.hand, hands: PATTI_HANDS, dealer: s.dealer, last: s.last, did: s.did,
+    ask: s.ask, side: !s.over && !s.ask ? sideWith(s) : null,
+    cost: s.over ? 0 : Math.min(pattiCost(s), pattiRoom(s)), raise: !s.over && pattiCost(s, true) <= pattiRoom(s) ? pattiCost(s, true) : null, canShow: !s.over && !s.ask && inHand(s).length === 2,
+  }),
+  /** A blind player's own cards are not sent either. */
+  hand(s, p) { const i = s.players.indexOf(p); return s.seen[i] && !s.over ? s.hands[i] : null; },
+  secret(s, p) {
+    const i = s.players.indexOf(p), k = s.peek;
+    if (!k || s.over || (i !== k.a && i !== k.b)) return null;
+    const other = i === k.a ? k.b : k.a;
+    return { seat: other, cards: s.hands[other], name: rate(s.hands[other]).name, lost: k.lost };
+  },
+  auto: (s) => ({ t: s.ask ? 'decline' : 'pack' }),
+  drop(s0, p, { rng }) {
+    const s = structuredClone(s0), i = s.players.indexOf(p);
+    if (s.over || i < 0 || s.out.includes(p)) return s;
+    s.out.push(p);
+    if (!s.packed[i]) {
+      s.packed[i] = true;
+      const left = inHand(s);
+      const ask = s.ask;
+      if (left.length === 1) pattiEnd(s, left, 'packed', rng);
+      else if (ask && (ask.from === i || ask.to === i)) { s.ask = null; s.turn = pattiNext(s, ask.from); }
+      else if (s.turn === i) s.turn = pattiNext(s, i);
+    }
+    return s;
+  },
+  score: (s) => s.stacks,
+});
+
 /** Games where players take turns, by game and mode. */
 export const TURN_GAMES: Record<string, Engine<Base, unknown>> = Object.fromEntries(Object.entries({
-  'ludo:classic': ludo(false), 'ludo:quick': ludo(true), 'mini:cards': cards, 'mini:domino': domino, 'mini:truth': truth,
+  'ludo:classic': ludo(false), 'ludo:quick': ludo(true), 'mini:cards': cards, 'mini:domino': domino, 'mini:truth': truth, 'teenpatti:simple': patti(1000, 10), 'teenpatti:pro': patti(5000, 50), 'teenpatti:plus': patti(20_000, 200),
 }).map(([k, e]) => [k, e as unknown as Engine<Base, unknown>]));

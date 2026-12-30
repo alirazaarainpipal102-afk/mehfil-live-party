@@ -10,7 +10,12 @@ import '../../core/widgets.dart';
 import '../help/help_api.dart' show time;
 import '../help/help_widgets.dart';
 import '../live/live_api.dart';
+import 'chance.dart';
+import 'boards.dart' show DieFace;
+import 'dishes.dart';
 import 'games_api.dart';
+import 'patti_table.dart';
+import 'play_api.dart';
 
 /// Icon, colours and the rules in one sentence. Mini games are shown by their mode.
 ({IconData icon, List<Color> colors, String how}) playLook(BuildContext c, String game, String mode) => switch (game == 'mini' ? mode : game) {
@@ -19,6 +24,7 @@ import 'games_api.dart';
   'word' => (icon: Icons.abc, colors: const [Color(0xFF1F6B45), Color(0xFF0A2618)], how: c.t.howWord),
   'cards' => (icon: Icons.style, colors: const [Color(0xFF115E67), Color(0xFF0B2230)], how: c.t.howCards),
   'domino' => (icon: Icons.view_module, colors: const [Color(0xFF4A1D9E), Color(0xFF1C0B3D)], how: c.t.howDomino),
+  'teenpatti' => (icon: Icons.chair, colors: const [Color(0xFF17613F), Color(0xFF07261A)], how: c.t.howTeenPatti),
   _ => (icon: Icons.theater_comedy, colors: const [Color(0xFF7A2E5C), Color(0xFF2A0E26)], how: c.t.howTruth),
 };
 
@@ -47,6 +53,7 @@ class _GamesState extends ConsumerState<GamesScreen> {
 
   void _again() {
     ref.invalidate(gamesProvider);
+    ref.invalidate(playProvider);
     ref.invalidate(tablesProvider(widget.roomId));
   }
 
@@ -76,7 +83,7 @@ class _GamesState extends ConsumerState<GamesScreen> {
       final games = [for (final g in home.data['games'] as List? ?? const []) Doc('', Map<String, dynamic>.from(g as Map))];
       final cards = [
         for (final g in games)
-          if (g.s('game') == 'mini') for (final m in _modes(g)) (g.s('game'), [m]) else (g.s('game'), _modes(g)),
+          if (g.s('game') == 'mini') for (final m in _modes(g)) (g.s('game'), [m]) else if (g.s('game') != 'teenpatti') (g.s('game'), _modes(g)),
       ];
       return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
         Text(inRoom ? t.gamesRoomHint : t.gamesFree, style: const TextStyle(color: C.muted, fontSize: 13)), const SizedBox(height: 12),
@@ -90,14 +97,24 @@ class _GamesState extends ConsumerState<GamesScreen> {
             const Icon(Icons.redeem, color: C.cream, size: 30), const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t.blindBox, style: const TextStyle(fontWeight: FontWeight.w600)), Text(t.boxDaily, style: const TextStyle(fontSize: 12, color: C.cream))])),
           ])),
-        if (cards.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 40), child: Empty(t.gamesClosed, icon: Icons.casino)),
+        if (games.where((g) => g.s('game') == 'teenpatti').firstOrNull case final patti?) ...[
+          Section(t.teenPatti),
+          for (final m in _modes(patti)) PattiLobbyCard(m, onTap: () => _go('/patti/${m.id}${inRoom ? '?room=${widget.roomId}' : ''}')),
+        ],
+        if (games.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 40), child: Empty(t.gamesClosed, icon: Icons.casino)),
         GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.35, children: [
           for (final (game, modes) in cards) _Card(game, modes, onTap: () => _choose(game, modes, isQuiz(game))),
         ]),
+        if (ref.watch(playProvider).value case final play? when (play.data['games'] as List? ?? const []).isNotEmpty) ...[
+          Section(t.chanceGames), const PointsBar(), const SizedBox(height: 12),
+          GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.35, children: [
+            for (final x in play.data['games'] as List) _Chance('${(x as Map)['game']}', onTap: () => _go('/play/${x['game']}')),
+          ]),
+        ],
         Section(t.openTables),
         switch (tables) {
           AsyncValue(:final value?) when value.isEmpty => Text(t.noTables, style: const TextStyle(color: C.muted)),
-          AsyncValue(:final value?) => Column(children: [for (final x in value) _Waiting(x, onTap: () => _go('/game/${x.id}'))]),
+          AsyncValue(:final value?) => Column(children: [for (final x in value) WaitingTable(x, onTap: () => _go('/game/${x.id}'))]),
           AsyncValue(:final error?) => Text(friendly(context, error), style: const TextStyle(color: C.muted)),
           _ => const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator())),
         },
@@ -128,8 +145,28 @@ class _Card extends StatelessWidget {
   }
 }
 
-class _Waiting extends StatelessWidget {
-  const _Waiting(this.table, {required this.onTap});
+/// A game of chance, with its own picture.
+class _Chance extends StatelessWidget {
+  const _Chance(this.game, {required this.onTap});
+  final String game;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t, cafe = game == 'teen_haath', how = switch (game) { 'lucky_wheel' => t.howWheel, 'dice' => t.howDice, 'teen_haath' => t.howTeenHaath, 'dawat_line' => t.howLine, _ => t.howDawat };
+    return Panel(
+      gradient: LinearGradient(colors: cafe ? const [Color(0xFF17613F), Color(0xFF07261A)] : game == 'lucky_wheel' ? const [Color(0xFF3B3FA0), Color(0xFF12103A)] : game == 'dice' ? const [Color(0xFF8A1F4A), Color(0xFF2A0A18)] : const [Color(0xFF8A3A12), Color(0xFF2E1006)], begin: Alignment.topLeft, end: Alignment.bottomRight), onTap: onTap, padding: const EdgeInsets.all(12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        SizedBox(height: 36, child: cafe ? const Icon(Icons.style, size: 34, color: C.gold) : game == 'lucky_wheel' ? const Icon(Icons.attractions, size: 36, color: C.gold) : game == 'dice' ? const Row(mainAxisSize: MainAxisSize.min, children: [DieFace(5, size: 30), SizedBox(width: 6), DieFace(2, size: 30)]) : Row(mainAxisSize: MainAxisSize.min, children: [for (final d in switch (game) { 'dawat' => const ['mango', 'jalebi'], 'dawat_pro' => const ['sajji', 'biryani'], _ => const ['chai', 'chai', 'chai'] }) DishArt(d, size: 36)])),
+        Text(chanceName(context, game), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.3)),
+        Flexible(child: Text(how, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, height: 1.25, color: C.cream))),
+      ]),
+    );
+  }
+}
+
+/// A table that waits for players.
+class WaitingTable extends StatelessWidget {
+  const WaitingTable(this.table, {super.key, required this.onTap});
   final Doc table;
   final VoidCallback onTap;
   @override
@@ -159,11 +196,13 @@ class _NewGame extends ConsumerStatefulWidget {
 class _NewGameState extends ConsumerState<_NewGame> {
   late String _mode = widget.modes.first.id, _language = context.urdu ? 'ur' : 'en';
 
-  Future<void> _begin({required bool quick}) => run(context, top: true, () async {
-    final api = ref.read(gamesApi), nav = Navigator.of(context);
-    final table = quick ? await api.quick(widget.game, _mode, _language) : await api.open(widget.game, _mode, _language, roomId: widget.roomId);
-    if (mounted) nav.pop(table.id);
-  });
+  Future<void> _begin({required bool quick}) async {
+    await run(context, top: true, () async {
+      final api = ref.read(gamesApi), nav = Navigator.of(context);
+      final table = quick ? await api.quick(widget.game, _mode, _language) : await api.open(widget.game, _mode, _language, roomId: widget.roomId);
+      if (mounted) nav.pop(table.id);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

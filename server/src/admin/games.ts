@@ -7,8 +7,9 @@ import { bad, conflict, notFound } from '../common/errors.js';
 import { text } from '../common/text.js';
 import { DECOR, decorKind } from '../content/store.js';
 import { BlindBox, RESULT } from '../games/blind-box.js';
-import { CONFIG_OF, configOf, gameParam, GAMES, MODES, type Game } from '../games/config.js';
+import { LINE_CONFIG, POINTS_CONFIG, ROUND_CONFIG, CONFIG_OF, configOf, gameParam, GAMES, MODES, type Game } from '../games/config.js';
 import { Games, sizeOf } from '../games/games.js';
+import { chances, PLAY_KEYS, playConfig, playParam, type PlayKey } from '../games/play.js';
 import { plain } from '../games/quiz.js';
 import { Live } from '../rooms/live.js';
 import { audit } from './audit.js';
@@ -73,10 +74,41 @@ export class AdminGamesController {
   async configure(@Admin() a: AdminCtx, @Param('game', { schema: gameParam }) game: Game, @Body({ schema: settings }) b: z.output<typeof settings>) {
     const parsed = CONFIG_OF[game].safeParse(b.config);
     if (!parsed.success) throw bad('invalid_input', parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
+    await this.save(a, game, b.enabled, parsed.data);
+  }
+
+  // ---- Games of chance with play points
+
+  /** The published chances, and what people really staked and won. Nobody can choose a result. */
+  @Get('play') @Perm('games.manage')
+  async play() {
+    const day = `date_trunc('day', now() AT TIME ZONE 'Asia/Karachi') AT TIME ZONE 'Asia/Karachi'`;
+    const [rows, used, daily] = await Promise.all([
+      this.db.query('SELECT key, enabled, config FROM games'),
+      this.db.query(`SELECT game_key AS game, count(DISTINCT user_id)::int AS people, -coalesce(sum(amount) FILTER (WHERE amount < 0), 0)::bigint AS staked, coalesce(sum(amount) FILTER (WHERE amount > 0), 0)::bigint AS won
+        FROM play_entries WHERE created_at >= ${day} AND kind <> 'daily' GROUP BY 1`),
+      this.db.one(`SELECT count(*)::int AS n FROM play_entries WHERE created_at >= ${day} AND kind = 'daily'`),
+    ]);
+    const of = (k: string) => rows.find((r) => r.key === k)!;
+    return {
+      daily: POINTS_CONFIG.parse(of('play_points').config ?? {}).daily, takenToday: daily!.n as number,
+      games: PLAY_KEYS.map((game) => ({ game, enabled: of(game).enabled as boolean, config: playConfig(game, of(game).config), chances: chances(game), people: 0, staked: 0, won: 0, ...used.find((u) => u.game === game) })),
+    };
+  }
+  @Put('play/daily') @Perm('games.manage') @HttpCode(204)
+  setDaily(@Admin() a: AdminCtx, @Body({ schema: POINTS_CONFIG }) b: z.output<typeof POINTS_CONFIG>) { return this.save(a, 'play_points', true, b); }
+  /** A round that already has stakes ends as it began. */
+  @Put('play/:game') @Perm('games.manage') @HttpCode(204)
+  async configurePlay(@Admin() a: AdminCtx, @Param('game', { schema: playParam }) game: PlayKey, @Body({ schema: settings }) b: z.output<typeof settings>) {
+    const parsed = (game === 'dawat_line' ? LINE_CONFIG : ROUND_CONFIG).safeParse(b.config);
+    if (!parsed.success) throw bad('invalid_input', parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
+    await this.save(a, game, b.enabled, parsed.data);
+  }
+  private async save(a: AdminCtx, game: string, enabled: boolean, config: object) {
     await this.db.tx(async (tx) => {
       const before = (await tx.one('SELECT enabled, config FROM games WHERE key = $1 FOR UPDATE', [game]))!;
-      await tx.query('UPDATE games SET enabled = $2, config = $3, updated_at = now() WHERE key = $1', [game, b.enabled, parsed.data]);
-      await audit(tx, a, 'game.configured', { type: 'game', id: game }, { before, after: { enabled: b.enabled, config: parsed.data } });
+      await tx.query('UPDATE games SET enabled = $2, config = $3, updated_at = now() WHERE key = $1', [game, enabled, config]);
+      await audit(tx, a, 'game.configured', { type: 'game', id: game }, { before, after: { enabled, config } });
     });
   }
 

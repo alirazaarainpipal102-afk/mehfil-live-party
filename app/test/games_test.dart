@@ -12,6 +12,8 @@ import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/features/games/blind_box.dart';
 import 'package:mehfil_live_party/features/games/boards.dart';
+import 'package:mehfil_live_party/features/games/patti.dart';
+import 'package:mehfil_live_party/features/games/patti_table.dart';
 import 'package:mehfil_live_party/features/help/inbox.dart';
 import 'package:mehfil_live_party/features/help/reports.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
@@ -34,6 +36,7 @@ class GameServer extends EventServer {
   List<Json> people = [sana, ali];
   Json? state, today;
   List<String>? hand;
+  Json? secret;
   List<(int?, int, int)> results = const [];
   http.Response? refusal;
 
@@ -47,11 +50,30 @@ class GameServer extends EventServer {
   static Json ludo = {'players': ['u1', 'u2'], 'colors': [0, 2], 'tokens': {'0': [0, 12, -1, 56], '1': [-1, 30, 52, 5]}, 'dice': null, 'turn': 0, 'last': 'u2:4'};
   static Json cards = {'players': ['u1', 'u2', 'u3'], 'turn': 0, 'top': 'r7', 'color': 'r', 'dir': 1, 'drew': false, 'deck': 60, 'counts': [8, 7, 3]};
   static Json domino = {'players': ['u1', 'u2'], 'turn': 0, 'line': ['6-6', '6-3', '3-1'], 'stock': 12, 'counts': [5, 6]};
+  static Json patti = {
+    'players': ['u1', 'u2', 'u3'], 'turn': 0, 'boot': 50, 'stacks': [4650, 5100, 4800], 'seen': [false, true, false], 'packed': [false, false, false], 'paid': [50, 150, 50], 'stake': 50, 'pot': 450, 'hand': 3, 'hands': 10, 'dealer': 2, 'did': 'u3:chaal', 'ask': null, 'side': null, 'cost': 50, 'raise': 100, 'canShow': false,
+    'last': {'hand': 2, 'winners': [1], 'pot': 900, 'why': 'show', 'cards': [null, ['Ks', 'Kh', '4d'], ['Ts', '7h', '2c']], 'names': [null, 'pair', 'high']},
+  };
+  static List<Json> dawatSpots(bool pro) => [
+    for (final (id, pay, chance) in pro
+        ? const [('jalebi', 800, .12), ('samosa', 800, .12), ('karahi', 3000, .032), ('gulab', 800, .12), ('kebab', 1000, .096), ('mango', 2000, .048), ('pakora', 800, .12), ('barfi', 800, .12), ('biryani', 5000, .019), ('naan', 1000, .096), ('kheer', 1000, .096), ('sajji', 10000, .0096), ('sweet', 190, .5), ('savoury', 190, .49)]
+        : const [('samosa', 500, .194), ('karahi', 1500, .0648), ('jalebi', 500, .194), ('kebab', 1000, .0972), ('chai', 500, .194), ('biryani', 2500, .0389), ('gulab', 500, .194), ('mango', 4500, .0216)])
+      {'id': id, 'pay': pay, 'chance': chance},
+  ];
+  int points = 5000, roundNumber = 29000, roundLeft = 15000, roundWon = 0;
+  bool gotToday = true, roundOpen = true;
+  final put = <String, int>{};
+  String drawn = 'mango';
+  Json round(String g) => {
+    'game': g, 'number': roundNumber, 'phase': roundOpen ? 'open' : 'result', 'remainingMs': roundLeft, 'seconds': 20, 'minBet': 10, 'maxRound': 5000, 'spots': g == 'lucky_wheel' ? [for (final (id, n, c) in const [('red', 200, 10), ('blue', 400, 5), ('green', 500, 4), ('gold', 1000, 2)]) {'id': id, 'pay': n, 'chance': c / 21}] : g == 'dice' ? [for (final id in ['small', 'big', 'odd', 'even']) {'id': id, 'pay': 195, 'chance': 105 / 216}, {'id': 'triple', 'pay': 3400, 'chance': 1 / 36}] : g == 'teen_haath' ? [for (final s in ['a', 'b', 'c']) {'id': s, 'pay': 290, 'chance': 1 / 3}] : dawatSpots(g == 'dawat_pro'),
+    'totals': {...put, 'chai': 1200, 'a': 300}, 'mine': put, 'balance': points, 'past': g == 'lucky_wheel' ? ['red', 'gold'] : g == 'dice' ? ['small', 'triple'] : g == 'teen_haath' ? ['a', 'c', 'c'] : ['samosa', 'mango', 'chai'], 'won': roundOpen ? null : roundWon,
+    'result': roundOpen ? null : g == 'lucky_wheel' ? {'win': ['green'], 'show': {'slot': 4}} : g == 'dice' ? {'win': ['big', 'odd'], 'show': {'dice': [6, 4, 3], 'total': 13}} : g == 'teen_haath' ? {'win': ['b'], 'show': {'hands': [['As', 'Td', '4c'], ['9h', '9s', '2d'], ['Kc', '7c', '3h']], 'names': ['high', 'pair', 'high']}} : {'win': [drawn], 'show': {'dish': drawn}},
+  };
   static Json truth = {'players': ['u1', 'u2'], 'turn': 0, 'kind': 'dare', 'prompt': 5, 'rounds': 2};
 
   Json get table => {
     'id': 'g1', 'version': version, 'game': game, 'mode': mode, 'language': language, 'status': tableStatus, 'roomId': roomId.isEmpty ? null : roomId, 'min': game == 'trivia' || game == 'word' ? 1 : 2, 'max': 8, 'startsByItself': auto, 'hostId': tableStatus == 'waiting' ? people.first['id'] : null,
-    'remainingMs': tableStatus == 'waiting' || tableStatus == 'playing' ? left : null, 'voided': false, 'sitting': sitting, 'state': state, 'hand': hand,
+    'remainingMs': tableStatus == 'waiting' || tableStatus == 'playing' ? left : null, 'voided': false, 'sitting': sitting, 'state': state, 'hand': hand, 'secret': secret, 'buyIn': game == 'teenpatti' ? 5000 : null,
     'players': [for (final (i, p) in people.indexed) {'person': p, 'seat': i, 'out': false, 'place': results.elementAtOrNull(i)?.$1, 'points': results.elementAtOrNull(i)?.$2, 'score': results.elementAtOrNull(i)?.$3}],
   };
   void set(String g, String m, Json s, {List<String>? cards}) {
@@ -60,8 +82,8 @@ class GameServer extends EventServer {
 
   @override
   Future<http.Response> handle(http.Request r) async {
-    final call = '${r.method} ${r.url.path.replaceFirst('/api/v1', '')}', body = r.body.isEmpty || !call.contains('/games') ? <String, dynamic>{} : jsonDecode(r.body) as Json;
-    if (r.method != 'GET' && (call.contains('/games') || call.contains('/blind-box'))) {
+    final call = '${r.method} ${r.url.path.replaceFirst('/api/v1', '')}', body = r.body.isEmpty || !(call.contains('/games') || call.contains('/play')) ? <String, dynamic>{} : jsonDecode(r.body) as Json;
+    if (r.method != 'GET' && (call.contains('/games') || call.contains('/play') || call.contains('/blind-box'))) {
       moves.add((call, body));
       if (refusal case final no?) {
         refusal = null;
@@ -74,6 +96,7 @@ class GameServer extends EventServer {
     return switch (call) {
       'GET /games' => json({'blindBox': boxOpen, 'current': null, 'games': closed ? <Json>[] : [
         {...free, 'game': 'ludo', 'modes': modes(['classic', 'quick'], 2, 4)}, {...free, 'game': 'trivia', 'modes': modes(['mixed', 'easy', 'hard'], 1, 8)}, {...free, 'game': 'word', 'modes': modes(['mixed', 'easy'], 1, 8)}, {...free, 'game': 'mini', 'modes': [...modes(['cards'], 2, 6), ...modes(['domino'], 2, 4), ...modes(['truth'], 2, 12)]},
+        {...free, 'game': 'teenpatti', 'modes': [for (final (m, b) in const [('simple', 10), ('pro', 50), ('plus', 200)]) {'mode': m, 'min': 2, 'max': 5, 'boot': b, 'buyIn': b * 100}]},
       ]}),
       'GET /games/tables' => json([{'id': 'g1', 'game': 'ludo', 'mode': 'quick', 'language': 'en', 'max': 4, 'createdAt': '2026-12-30T05:00:00Z', 'players': [ali]}, {'id': 'g2', 'game': 'word', 'mode': 'easy', 'language': 'ur', 'max': 8, 'createdAt': '2026-12-30T05:00:00Z', 'players': [zara, ali]}]),
       'GET /games/history' => json([
@@ -81,6 +104,12 @@ class GameServer extends EventServer {
         {'id': 'g9', 'game': 'mini', 'mode': 'cards', 'finishedAt': '2026-12-27T15:00:00Z', 'place': 3, 'points': 8, 'score': 40, 'voided': true, 'players': 3},
       ]),
       'POST /games/tables' || 'POST /games/quick' => () { game = body['game'] as String; mode = body['mode'] as String; language = body['language'] as String; roomId = body['roomId'] as String? ?? ''; tableStatus = 'waiting'; results = const []; auto = call.endsWith('quick'); return now(); }(),
+      'GET /play' => json({'balance': points, 'daily': {'amount': 5000, 'taken': gotToday, 'nextAt': '2026-12-30T19:00:00Z'}, 'games': [for (final g in ['lucky_wheel', 'dice', 'teen_haath', 'dawat', 'dawat_pro', 'dawat_line']) if (!closed) {'game': g, 'seconds': 20, 'minBet': 10, 'maxRound': 5000}]}),
+      'POST /play/daily' => () { gotToday = true; points += 5000; return json({}); }(),
+      'GET /play/rounds/lucky_wheel' || 'GET /play/rounds/dice' || 'GET /play/rounds/teen_haath' || 'GET /play/rounds/dawat' || 'GET /play/rounds/dawat_pro' => json(round(r.url.pathSegments.last)),
+      'POST /play/rounds/lucky_wheel/bets' || 'POST /play/rounds/dice/bets' || 'POST /play/rounds/teen_haath/bets' || 'POST /play/rounds/dawat/bets' || 'POST /play/rounds/dawat_pro/bets' => () { final a = body['amount'] as int; put.update(body['spot'] as String, (n) => n + a, ifAbsent: () => a); points -= a; return json(round(r.url.pathSegments[r.url.pathSegments.length - 2])); }(),
+      'GET /play/line' => json({'minBet': 10, 'maxRound': 5000, 'balance': points, 'lines': [[3, 4, 5], [0, 1, 2], [6, 7, 8], [0, 4, 8], [6, 4, 2]], 'pays': [for (final (id, pay, c) in const [('chai', 800, .027), ('samosa', 1200, .0156), ('jalebi', 2500, .008), ('mango', 5500, .0034), ('biryani', 17000, .001)]) {'id': id, 'pay': pay, 'chance': c}]}),
+      'POST /play/line' => () { final a = body['amount'] as int, n = body['lines'] as int; points += a * 55 - a * n; return json({'grid': ['chai', 'jalebi', 'samosa', 'mango', 'mango', 'mango', 'chai', 'samosa', 'biryani'], 'wins': [{'line': 0, 'dish': 'mango', 'times': 55}], 'won': a * 55, 'balance': points}); }(),
       'GET /games/tables/g1' => json(table),
       'POST /games/tables/g1/join' => () { sitting = true; return now(); }(),
       'POST /games/tables/g1/start' => () { tableStatus = 'playing'; state = trivia(); return now(); }(),
@@ -159,7 +188,7 @@ void main() {
     await start(t, s);
     await tap(t, find.text('Games'));
     expect(at(), '/games');
-    expect(find.text('Rang Cards'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Rang Cards'), 100, scrollable: find.byType(Scrollable).first);
     await tap(t, find.text('Trivia'));
     await tap(t, find.text('Easy'));
     await tap(t, find.text('Play now'));
@@ -241,6 +270,159 @@ void main() {
     final tile = find.descendant(of: find.byType(DominoTable), matching: find.byWidgetPredicate((w) => w is CustomPaint && w.size == const Size(36, 70)));
     await tap(t, tile.at(1));
     expect(s.moves.last.$2, {'t': 'play', 'i': 1, 'end': 'r'});
+    await close(t);
+  });
+
+  testWidgets('Teen Patti: three lobbies, blind and seen, the side show, the winner', (t) async {
+    final s = GameServer();
+    await start(t, s, open: '/games');
+    await t.scrollUntilVisible(find.text('Teen Patti Plus'), 100, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Teen Patti Simple'), findsOneWidget);
+    await tap(t, find.text('Teen Patti Plus'));
+    expect(at(), '/patti/plus');
+    expect(find.text('Boot 200'), findsOneWidget);
+    await t.scrollUntilVisible(find.textContaining('You need 20,000 play points'), 80, scrollable: find.byType(Scrollable).last);
+    final before = s.moves.length;
+    await tap(t, find.text('Play now'));
+    expect(s.moves.length, before, reason: 'not without enough points');
+    expect(find.textContaining('echarge'), findsNothing);
+    box.read(routerProvider).pop();
+    await settle(t);
+    await t.scrollUntilVisible(find.text('Teen Patti Pro'), -60, scrollable: find.byType(Scrollable).first);
+    await tap(t, find.text('Teen Patti Pro'));
+    await tap(t, find.text('Play now'));
+    expect([s.moves.last.$1, s.moves.last.$2], ['POST /games/quick', {'game': 'teenpatti', 'mode': 'pro', 'language': 'en'}]);
+    expect(at(), '/game/g1');
+    s.people = [sana, ali, zara];
+    s.set('teenpatti', 'pro', {...GameServer.patti, 'last': null});
+    await live(t, s);
+    expect(find.byType(PattiTable), findsOneWidget);
+    await tap(t, find.text('Side show'));
+    await tap(t, find.text('Show'));
+    await tap(t, find.text('Chaal'));
+    expect(s.moves.last.$1, 'POST /games/quick', reason: 'a blind player can only play blind');
+    await tap(t, find.text('Blind').last);
+    expect(s.moves.last.$2, {'t': 'chaal', 'raise': false});
+    await tap(t, find.text('See cards'));
+    expect(s.moves.last.$2, {'t': 'see'});
+    s.set('teenpatti', 'pro', {...GameServer.patti, 'last': null, 'seen': [true, true, false], 'cost': 100, 'raise': null, 'side': 1}, cards: ['As', 'Kh', 'Td']);
+    await live(t, s);
+    expect(find.byWidgetPredicate((w) => w is PattiCard && w.code == 'Td'), findsOneWidget);
+    await tap(t, find.text('Side show'));
+    expect(s.moves.last.$2, {'t': 'side'});
+    s.set('teenpatti', 'pro', {...GameServer.patti, 'last': null, 'ask': {'from': 1, 'to': 0}}, cards: ['As', 'Kh', 'Td']);
+    await live(t, s);
+    expect(find.text('Ali Host asks you for a side show'), findsOneWidget);
+    await tap(t, find.text('Accept'));
+    expect(s.moves.last.$2, {'t': 'accept'});
+    s.secret = {'seat': 1, 'cards': ['2s', '7d', '9c'], 'name': 'high', 'lost': 1};
+    s.set('teenpatti', 'pro', {...GameServer.patti, 'last': null}, cards: ['As', 'Kh', 'Td']);
+    await live(t, s);
+    expect(find.text('Ali Host’s cards in the side show'), findsOneWidget);
+    s.secret = null;
+    s.set('teenpatti', 'pro', GameServer.patti);
+    await live(t, s);
+    expect(find.text('Ali Host wins!'), findsOneWidget);
+    await t.pump(const Duration(seconds: 4));
+    expect(find.text('Ali Host wins!'), findsNothing);
+    expect(find.text('Ali Host won 900 · Pair'), findsOneWidget);
+    s..tableStatus = 'finished'..version += 1..results = const [(2, 0, 4650), (1, 0, 5550), (3, 0, 4800)];
+    await live(t, s);
+    expect(find.text('5,550 play points'), findsOneWidget);
+    expect(find.textContaining('cannot be bought'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('Greedy Dawat: today’s free points, quick taps, the result, the chances', (t) async {
+    final s = GameServer()..gotToday = false..points = 100;
+    await start(t, s, open: '/games');
+    await t.scrollUntilVisible(find.text('Greedy Dawat'), 100, scrollable: find.byType(Scrollable).first);
+    await tap(t, find.text('Greedy Dawat'));
+    expect(at(), '/play/dawat');
+    await tap(t, find.text('Take today’s 5,000'));
+    expect(s.moves.single.$1, 'POST /play/daily');
+    expect(find.text('5,100'), findsOneWidget);
+    await tap(t, find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '100'));
+    final mango = find.byKey(const ValueKey('spot-mango'));
+    await t.ensureVisible(mango);
+    await t.tap(mango);
+    await t.tap(mango);
+    await settle(t);
+    final bets = s.moves.where((m) => m.$1 == 'POST /play/rounds/dawat/bets').map((m) => m.$2).toList();
+    expect([for (final b in bets) (b['number'], b['spot'], b['amount'])], [(29000, 'mango', 100), (29000, 'mango', 100)]);
+    expect(bets[0]['requestId'], isNot(bets[1]['requestId']));
+    expect(find.text('You put in 200'), findsOneWidget);
+    s..roundOpen = false..roundLeft = 9000..roundWon = 9000..points = s.points + 9000;
+    await t.pump(const Duration(seconds: 5));
+    await settle(t);
+    expect(find.text('You won 9,000 play points!'), findsNothing, reason: 'the wheel still turns');
+    await t.pump(const Duration(seconds: 2));
+    await settle(t);
+    expect(find.text('You won 9,000 play points!'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('13,900'), -100, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(mango);
+    await t.tap(mango);
+    await settle(t);
+    expect(s.moves.where((m) => m.$1.endsWith('/bets')).length, 2, reason: 'too late');
+    s..roundOpen = true..roundNumber = 58000..roundLeft = 20000..put.clear();
+    await t.pump(const Duration(seconds: 10));
+    await settle(t);
+    expect(find.text('Tap a place to put play points on it.'), findsOneWidget);
+    await t.tap(find.byTooltip('Chances and pay'));
+    await settle(t);
+    expect(find.textContaining('2.16%'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('Lucky Wheel and Dice, from the games menu of a room', (t) async {
+    final s = GameServer();
+    await start(t, s, open: '/games?room=r1');
+    await t.scrollUntilVisible(find.text('Dice'), 100, scrollable: find.byType(Scrollable).first);
+    await tap(t, find.text('Lucky wheel'));
+    expect(at(), '/play/lucky_wheel');
+    await tap(t, find.byKey(const ValueKey('spot-green')));
+    expect((s.moves.last.$1, s.moves.last.$2['spot'], s.moves.last.$2['amount']), ('POST /play/rounds/lucky_wheel/bets', 'green', 10));
+    s..roundOpen = false..roundLeft = 9000..roundWon = 50;
+    await t.pump(const Duration(seconds: 5));
+    await t.pump(const Duration(seconds: 3));
+    await settle(t);
+    expect(find.text('You won 50 play points!'), findsOneWidget);
+    s..roundOpen = true..roundNumber = 58000..roundLeft = 15000..roundWon = 0..put.clear();
+    box.read(routerProvider).pop();
+    await settle(t);
+    await tap(t, find.text('Dice'));
+    expect(at(), '/play/dice');
+    await t.ensureVisible(find.byKey(const ValueKey('spot-small')));
+    await tap(t, find.byKey(const ValueKey('spot-small')));
+    expect((s.moves.last.$1, s.moves.last.$2['spot']), ('POST /play/rounds/dice/bets', 'small'));
+    s..roundOpen = false..roundLeft = 9000;
+    await t.pump(const Duration(seconds: 5));
+    await t.pump(const Duration(seconds: 3));
+    await settle(t);
+    await t.scrollUntilVisible(find.text('13'), -100, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Not this time'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('Greedy Dawat Line and Teen Haath', (t) async {
+    final s = GameServer();
+    await start(t, s, open: '/play/dawat_line');
+    await t.scrollUntilVisible(find.text('Spin for 50'), 100, scrollable: find.byType(Scrollable).first);
+    await tap(t, find.text('Spin for 50'));
+    await t.pump(const Duration(seconds: 2));
+    await settle(t);
+    expect((s.moves.last.$2['amount'], s.moves.last.$2['lines']), (10, 5));
+    expect(find.text('You won 550 play points!'), findsOneWidget);
+    unawaited(box.read(routerProvider).push('/play/teen_haath'));
+    await settle(t);
+    await tap(t, find.byKey(const ValueKey('spot-b')));
+    expect(s.moves.last.$2['spot'], 'b');
+    s..roundOpen = false..roundLeft = 9000;
+    await t.pump(const Duration(seconds: 5));
+    await t.pump(const Duration(seconds: 3));
+    await settle(t);
+    expect(find.text('Pair'), findsOneWidget);
+    expect(find.text('Not this time'), findsOneWidget);
     await close(t);
   });
 
@@ -348,7 +530,7 @@ void main() {
     testWidgets('every page fits a small phone: $lang', (t) async {
       final s = GameServer();
       await start(t, s, lang: lang);
-      for (final page in ['/games', '/games?room=r1', '/games/history', '/blind-box', '/event/e5', '/rankings?board=players']) {
+      for (final page in ['/games', '/games?room=r1', '/games/history', '/blind-box', '/event/e5', '/rankings?board=players', '/patti/simple', '/patti/pro', '/patti/plus?room=r1', '/play/lucky_wheel', '/play/dice', '/play/teen_haath', '/play/dawat', '/play/dawat_pro', '/play/dawat_line']) {
         unawaited(box.read(routerProvider).push(page));
         await settle(t);
         expect(find.byIcon(Icons.cloud_off), findsNothing, reason: page);
@@ -369,6 +551,13 @@ void main() {
         s.set(g, m, st, cards: hand);
         await live(t, s);
         expect(t.takeException(), isNull, reason: '$g $m');
+      }
+      final five = {...GameServer.patti, 'players': ['u1', 'u2', 'u3', 'u4', 'u5'], 'stacks': [104650, 5100, 4800, 0, 99999], 'seen': [true, true, false, false, false], 'packed': [false, false, false, true, false], 'last': {'hand': 2, 'winners': [1, 2], 'pot': 123456, 'why': 'limit', 'cards': [for (var i = 0; i < 5; i++) ['Ks', 'Th', '4d']], 'names': [for (var i = 0; i < 5; i++) 'pure']}};
+      s.secret = {'seat': 1, 'cards': ['2s', '7d', '9c'], 'name': 'high', 'lost': 1};
+      for (final (m, st) in [('simple', five), ('pro', {...five, 'side': 1, 'raise': 10000, 'cost': 20000}), ('plus', {...five, 'ask': {'from': 1, 'to': 0}}), ('plus', {...five, 'turn': 1, 'ask': {'from': 2, 'to': 1}})]) {
+        s.set('teenpatti', m, st, cards: ['As', 'Th', 'Td']);
+        await live(t, s);
+        expect(t.takeException(), isNull, reason: 'teenpatti $m');
       }
       s..tableStatus = 'finished'..version += 1..results = [for (var i = 0; i < 8; i++) (i + 1, i < 4 ? 30 : 0, 100)];
       await live(t, s);

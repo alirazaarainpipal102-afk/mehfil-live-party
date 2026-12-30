@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { api } from '../../../lib/api';
 import { BOARDS, ofGames } from '../../../lib/boards';
 import { Check, DateField, fromField } from '../../../lib/content';
-import { GAMES } from '../../../lib/games';
+import { RANKED } from '../../../lib/games';
 import { ActionForm, Loaded, Modal, useLoad } from '../../../lib/ui';
 
 export const KINDS: Record<string, string> = {
@@ -51,7 +51,7 @@ export function EventForm({ item, onClose, onDone }: { item: any; onClose: () =>
             {REPEATS.includes(kind) && <Check name="repeats" label="Start again by itself after it ends" value={e.repeats} />}
             <label>Banner<select name="bannerId" defaultValue={e.bannerId ?? ''}><option value="">None</option>{o.banners.map((b: any) => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
             {!fixed && board && <>
-              {ofGames(board) ? <fieldset className="gap-s"><b>Games that count</b> <span className="muted">(none ticked: every game)</span>{Object.entries(GAMES).map(([k, l]) => <label key={k} className="inline"><input type="checkbox" name="game" value={k} defaultChecked={e.rules.games?.includes(k)} />{l}</label>)}</fieldset>
+              {ofGames(board) ? <fieldset className="gap-s"><b>Games that count</b> <span className="muted">(none ticked: every game)</span>{Object.entries(RANKED).map(([k, l]) => <label key={k} className="inline"><input type="checkbox" name="game" value={k} defaultChecked={e.rules.games?.includes(k)} />{l}</label>)}</fieldset>
                 : <fieldset className="gap-s"><b>Gifts that count</b> <span className="muted">(none ticked: every gift)</span>{o.categories.map((c: any) => <label key={c.key} className="inline"><input type="checkbox" name="category" value={c.key} defaultChecked={e.rules.categories.includes(c.key)} />{c.name}</label>)}</fieldset>}
               {PERSONAL.includes(board) && <label>Account must be this many days old at the start<input name="minAccountDays" type="number" required min={0} max={365} step={1} defaultValue={e.rules.minAccountDays} /></label>}
               <label>{ofGames(board) ? 'Points' : 'Coins'} needed for a reward<input name="minScore" type="number" required min={0} max={1e12} step={1} defaultValue={e.rules.minScore} /></label>

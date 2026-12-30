@@ -55,7 +55,7 @@ const cardGame = async (winner: U, ...others: U[]) => {
 
 test('ludo at a public table: one table at a time, turns, a hidden result until it happens, leaving', async () => {
   const [ali, sana, zara] = [await person('Ali'), await person('Sana'), await person('Zara')];
-  assert.deepEqual((await ok(ali, 'GET', '/games')).games.map((g: any) => [g.game, g.modes.length]), [['ludo', 2], ['trivia', 3], ['word', 3], ['mini', 3]]);
+  assert.deepEqual((await ok(ali, 'GET', '/games')).games.map((g: any) => [g.game, g.modes.length]), [['ludo', 2], ['trivia', 3], ['word', 3], ['mini', 3], ['teenpatti', 3]]);
   const { id } = await table(ali, 'ludo', 'classic');
   await no('at_a_table', ali, 'POST', '/games/tables', { game: 'ludo', mode: 'quick' });
   await no('few_players', ali, 'POST', `/games/tables/${id}/start`);

@@ -6,7 +6,7 @@ import { CONFIG, type Config } from '../common/config.js';
 import { Db, type Row, type Sql } from '../common/db.js';
 import { notFound } from '../common/errors.js';
 import { DECOR, decorKind } from '../content/store.js';
-import { gameParam, type Game } from '../games/config.js';
+import { rankedParam, type Game } from '../games/config.js';
 import { notify } from '../notifications/notify.js';
 import { period, RANGE, type Period } from '../social/family-ranking.js';
 import { boardSql, BOARDS, mineOn, myPlace, rowOf, top, type Board, type Mine, type Span } from './boards.js';
@@ -22,13 +22,13 @@ export const rules = z.object({
   /** Empty: every gift counts. */
   categories: z.array(z.string().max(40)).max(20).default([]),
   /** For players: only these games count. Empty or missing: every game. */
-  games: z.array(gameParam).max(10).optional(),
+  games: z.array(rankedParam).max(10).optional(),
   minAccountDays: z.number().int().min(0).max(365).default(0),
   /** Coins, or points of the games, needed for a reward. */
   minScore: z.number().int().min(0).max(1e12).default(0),
 }).strict();
 export type Rules = z.output<typeof rules>;
-export const rankingQuery = period.extend({ game: gameParam.optional() });
+export const rankingQuery = period.extend({ game: rankedParam.optional() });
 
 /** After the end, gifts that were already on their way are still saved. Results are fixed a minute later. */
 const SETTLE_AFTER = `interval '1 minute'`, EVERY_MS = 20_000, SHOWN = 100;

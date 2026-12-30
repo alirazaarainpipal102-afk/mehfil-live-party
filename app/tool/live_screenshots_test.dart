@@ -178,6 +178,8 @@ void main() {
       unawaited(box.read(routerProvider).push('/games'));
       await settle();
       await shot('games');
+      await t.ensureVisible(find.text(lang == 'en' ? 'Trivia' : 'معلوماتی سوال').first);
+      await settle();
       await t.tap(find.text(lang == 'en' ? 'Trivia' : 'معلوماتی سوال').first);
       await settle();
       await shot('game-choose');
@@ -201,6 +203,31 @@ void main() {
         mail.push({'type': 'game', 'table': s.table});
         await settle();
         await shot(name);
+      }
+      for (final m in ['simple', 'pro', 'plus']) {
+        s.set('teenpatti', m, {...GameServer.patti, 'seen': [true, true, false], 'cost': 100, 'raise': 200, 'side': 1, if (m != 'pro') 'last': null}, cards: ['As', 'Ah', 'Td']);
+        mail.push({'type': 'game', 'table': s.table});
+        await settle();
+        await t.pump(const Duration(seconds: 4));
+        await shot('patti-$m');
+      }
+      s.set('teenpatti', 'plus', {...GameServer.patti, 'last': {...GameServer.patti['last'] as Map, 'hand': 4}});
+      mail.push({'type': 'game', 'table': s.table});
+      await t.pump(const Duration(milliseconds: 50));
+      for (var i = 0; i < 14; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await shot('patti-winner');
+      await t.pump(const Duration(seconds: 4));
+      for (final p in ['patti/plus', 'play/lucky_wheel', 'play/dice', 'play/teen_haath', 'play/dawat', 'play/dawat_pro', 'play/dawat_line']) {
+        if (p == 'play/lucky_wheel') s.roundOpen = false;
+        if (p == 'play/dawat') s..roundOpen = true..put['mango'] = 100;
+        unawaited(box.read(routerProvider).push('/$p'));
+        await settle();
+        await t.pump(const Duration(seconds: 3));
+        await shot(p.replaceAll('/', '-').replaceAll('_', '-'));
+        box.read(routerProvider).pop();
+        await settle();
       }
       s..set('trivia', 'mixed', question)..tableStatus = 'finished'..results = const [(1, 30, 1240), (2, 15, 980), (3, 8, 610)];
       mail.push({'type': 'game', 'table': s.table});

@@ -2337,7 +2337,7 @@ class LEn extends L {
   String get howTruth => 'Answer a question or do a small task. Nobody wins, everybody laughs.';
 
   @override
-  String get gamesFree => 'All games are free. You win points for the ranking, not coins.';
+  String get gamesFree => 'In games you win points for the ranking, not coins.';
 
   @override
   String get gamesClosed => 'The games are closed at the moment.';
@@ -2557,4 +2557,326 @@ class LEn extends L {
 
   @override
   String get errorFriendsOnly => 'You can invite only your friends.';
+
+  @override
+  String get dawat => 'Greedy Dawat';
+
+  @override
+  String get dawatPro => 'Greedy Dawat Pro';
+
+  @override
+  String get dawatLine => 'Greedy Dawat Line';
+
+  @override
+  String get howTeenPatti =>
+      'Three cards each. Play blind or look, stay in or pack. The best hand takes the pot of play points.';
+
+  @override
+  String get howDawat => 'Which dish will the wheel stop at?';
+
+  @override
+  String get howLine => 'Three of the same on a line win.';
+
+  @override
+  String get chanceGames => 'Games of chance';
+
+  @override
+  String get playPoints => 'Play points';
+
+  @override
+  String get playPointsNote => 'Play points are free. They cannot be bought, sent, exchanged for coins or withdrawn.';
+
+  @override
+  String takeDaily(String n) {
+    return 'Take today’s $n';
+  }
+
+  @override
+  String bringsPoints(String n) {
+    return 'Everybody brings $n play points to the table.';
+  }
+
+  @override
+  String get boxChances0 => 'Chances and pay';
+
+  @override
+  String get chanceFair =>
+      'The server draws every result with exactly these chances, after everybody has chosen. Nobody can change it.';
+
+  @override
+  String get chooseNow => 'Choose now';
+
+  @override
+  String get resultNow => 'Result';
+
+  @override
+  String get tapToPut => 'Tap a place to put play points on it.';
+
+  @override
+  String youPut(String n) {
+    return 'You put in $n';
+  }
+
+  @override
+  String youWon(String n) {
+    return 'You won $n play points!';
+  }
+
+  @override
+  String get notThisTime => 'Not this time';
+
+  @override
+  String wonBy(String what) {
+    return '$what wins';
+  }
+
+  @override
+  String handLetter(String letter) {
+    return 'Hand $letter';
+  }
+
+  @override
+  String get handTrail => 'Trail';
+
+  @override
+  String get handPure => 'Pure sequence';
+
+  @override
+  String get handSequence => 'Sequence';
+
+  @override
+  String get handColor => 'Colour';
+
+  @override
+  String get handPair => 'Pair';
+
+  @override
+  String get handHigh => 'High card';
+
+  @override
+  String handOf(int n, int total) {
+    return 'Hand $n of $total';
+  }
+
+  @override
+  String get pot => 'Pot';
+
+  @override
+  String get packed => 'Packed';
+
+  @override
+  String get seenCards => 'Seen';
+
+  @override
+  String get blind => 'Blind';
+
+  @override
+  String get seeCards => 'See cards';
+
+  @override
+  String get pack => 'Pack';
+
+  @override
+  String get chaal => 'Chaal';
+
+  @override
+  String get raiseIt => 'Raise';
+
+  @override
+  String get showCards => 'Show';
+
+  @override
+  String get nextHandWait => 'You are out of this hand. The next one starts soon.';
+
+  @override
+  String wonHand(String name, String n) {
+    return '$name won $n';
+  }
+
+  @override
+  String endedWith(String n) {
+    return '$n play points';
+  }
+
+  @override
+  String linesOf(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n lines', one: '1 line');
+    return '$_temp0';
+  }
+
+  @override
+  String get lineHow => 'Three of the same on a line win.';
+
+  @override
+  String spinFor(String n) {
+    return 'Spin for $n';
+  }
+
+  @override
+  String threeOf(String dish) {
+    return 'Three $dish';
+  }
+
+  @override
+  String get dishSamosa => 'Samosa';
+
+  @override
+  String get dishKarahi => 'Karahi';
+
+  @override
+  String get dishJalebi => 'Jalebi';
+
+  @override
+  String get dishKebab => 'Kebab';
+
+  @override
+  String get dishChai => 'Chai';
+
+  @override
+  String get dishBiryani => 'Biryani';
+
+  @override
+  String get dishGulab => 'Gulab jamun';
+
+  @override
+  String get dishMango => 'Mango';
+
+  @override
+  String get dishPakora => 'Pakora';
+
+  @override
+  String get dishBarfi => 'Barfi';
+
+  @override
+  String get dishNaan => 'Naan';
+
+  @override
+  String get dishKheer => 'Kheer';
+
+  @override
+  String get dishSajji => 'Sajji';
+
+  @override
+  String get dishSweet => 'Sweets';
+
+  @override
+  String get dishSavoury => 'Savoury';
+
+  @override
+  String get errorFewPoints => 'You do not have enough play points.';
+
+  @override
+  String get errorRoundOver => 'This round is over. Choose in the next one.';
+
+  @override
+  String get errorRoundLimit => 'That is more than one person can use in a round.';
+
+  @override
+  String get teenPatti => 'Teen Patti';
+
+  @override
+  String get diceGame => 'Dice';
+
+  @override
+  String get howWheel => 'Which colour will the wheel stop at?';
+
+  @override
+  String get howDice => 'Three dice: small, big, odd or even?';
+
+  @override
+  String get colorRed => 'Red';
+
+  @override
+  String get colorBlue => 'Blue';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get colorGold => 'Gold';
+
+  @override
+  String get diceSmall => 'Small';
+
+  @override
+  String get diceBig => 'Big';
+
+  @override
+  String get diceOdd => 'Odd';
+
+  @override
+  String get diceEven => 'Even';
+
+  @override
+  String get diceTriple => 'Three alike';
+
+  @override
+  String get tripleNote =>
+      '4 to 10 is small, 11 to 17 is big. When all three dice are the same, only “Three alike” wins.';
+
+  @override
+  String get teenHaath => 'Teen Haath';
+
+  @override
+  String get howTeenHaath => 'Three hands. Choose the one that will win.';
+
+  @override
+  String get modeSimple => 'Simple';
+
+  @override
+  String get modePro => 'Pro';
+
+  @override
+  String get modePlus => 'Plus';
+
+  @override
+  String get pattiSimpleHow => 'Coffee table, small boot';
+
+  @override
+  String get pattiProHow => 'Table with chairs, medium boot';
+
+  @override
+  String get pattiPlusHow => 'Royal table with cakes, high boot';
+
+  @override
+  String bootIs(String n) {
+    return 'Boot $n';
+  }
+
+  @override
+  String fewPointsFor(String n) {
+    return 'You need $n play points for this table. New free points come every day.';
+  }
+
+  @override
+  String get blindBet => 'Blind';
+
+  @override
+  String get sideShow => 'Side show';
+
+  @override
+  String sideAsked(String name) {
+    return '$name asks you for a side show';
+  }
+
+  @override
+  String sideWaits(String a, String b) {
+    return '$a asked $b for a side show';
+  }
+
+  @override
+  String get sideYes => 'Accept';
+
+  @override
+  String get sideNo => 'Decline';
+
+  @override
+  String sideCards(String name) {
+    return '$name’s cards in the side show';
+  }
+
+  @override
+  String winsPot(String name) {
+    return '$name wins!';
+  }
 }
