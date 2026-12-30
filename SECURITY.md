@@ -3,6 +3,8 @@
 - Phone codes: 5 minutes, five guesses, limits per number and per address, stored only as a keyed hash. Refresh tokens rotate; reuse of an old one ends the session.
 - Administrators: password (scrypt) plus authenticator code for everyone, ten one-time recovery codes, lock after five failures, 30-minute idle limit, one-time setup links that expire in an hour, sign-in history with new-device marking.
 - Password recovery goes through another Super Admin, or `npm run admin:create -- email "Name" --reset-mfa` on the server.
+- `TEST_PHONES` gives fixed codes to numbers the owner lists. Keep it short, use private codes, and never give such an account real value.
+- The app keeps its session in Android's encrypted storage, and release builds refuse an address without https.
 - Keep two Super Admins. Keep `MFA_ENCRYPTION_KEY` backed up separately from the database.
 - New-device sign-ins are marked in the log; nobody is emailed about them yet.
 

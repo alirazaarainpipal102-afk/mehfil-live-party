@@ -18,6 +18,8 @@ Read DEVELOPMENT_PROGRESS.md first: it holds the exact stopping point and the ne
 ## Map
 - `app/lib/core` services, models, theme, voice; `app/lib/features/*` screens; `app/lib/preview` in-memory sample backend.
 - `server/src`: `common` (config, db, access, limits), `auth`, `ledger`, `admin`, `cli`. `server/migrations`: the schema. `admin/`: Next.js panel. `docs/openapi.json`: generated API documentation.
+- App modes (`core/env.dart`): `API_URL` = connected to `server/` (`core/api.dart`; only routes in `_onServer` in `app.dart` open), `FIREBASE_*` = old backend, neither = preview.
+- `render.yaml` and `deploy/start.sh`: one-service hosting.
 - `functions/src` (old): core, settings, ledger, users, rooms, gifts, payments, withdrawals, groups, admin, games.
 - Flutter 3.50 ships Material separately: import `package:material_ui/material_ui.dart`.
 
@@ -26,6 +28,7 @@ Read DEVELOPMENT_PROGRESS.md first: it holds the exact stopping point and the ne
 cd server && npm test && npm run openapi      # needs PostgreSQL and Redis, see TESTING_REPORT.md
 cd admin && npm run build && npm run check
 scripts/e2e.sh                                # drives the admin panel in a browser
+scripts/app-e2e.sh                            # app client code against the real server
 cd app && flutter analyze && flutter test
 cd functions && npm run build && npm run test:unit
 firebase emulators:exec --only firestore --project demo-mehfil "npm --prefix functions run test:emulator"

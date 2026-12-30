@@ -2464,6 +2464,150 @@ abstract class L {
   /// In en, this message translates to:
   /// **'2,000,000 coins = 1 USD = 280 PKR is a proposal, not a promise. Host share, agency commission, payment fees and exchange rate changes all come out of the same dollar.'**
   String get economyNote;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your internet connection.'**
+  String get errorOffline;
+
+  /// No description provided for @errorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or has expired.'**
+  String get errorCode;
+
+  /// No description provided for @errorUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is taken.'**
+  String get errorUsername;
+
+  /// No description provided for @errorWithdrawalOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or cancel your withdrawal first.'**
+  String get errorWithdrawalOpen;
+
+  /// No description provided for @connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the server. The first time can take a minute.'**
+  String get connecting;
+
+  /// No description provided for @noSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is not set up on this server yet.'**
+  String get noSignIn;
+
+  /// No description provided for @purchasedCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased Coins'**
+  String get purchasedCoins;
+
+  /// No description provided for @eligibleEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible Earnings'**
+  String get eligibleEarnings;
+
+  /// No description provided for @pendingEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Earnings'**
+  String get pendingEarnings;
+
+  /// No description provided for @reservedWithdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved for withdrawal'**
+  String get reservedWithdrawal;
+
+  /// No description provided for @coinsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'For gifts and purchases in the app. They cannot be withdrawn.'**
+  String get coinsNote;
+
+  /// No description provided for @earningsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned from approved activity. Kept apart from coins.'**
+  String get earningsNote;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get loadMore;
+
+  /// No description provided for @welcomeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Salam, {value}'**
+  String welcomeName(String value);
+
+  /// No description provided for @roomsComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice rooms are being built and will open here.'**
+  String get roomsComing;
+
+  /// No description provided for @txRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get txRefund;
+
+  /// No description provided for @txRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings released'**
+  String get txRelease;
+
+  /// No description provided for @txHostReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Host reward'**
+  String get txHostReward;
+
+  /// No description provided for @txSellerStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller stock'**
+  String get txSellerStock;
+
+  /// No description provided for @txMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'VIP membership'**
+  String get txMembership;
+
+  /// No description provided for @txItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item purchase'**
+  String get txItem;
+
+  /// No description provided for @txGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game reward'**
+  String get txGame;
+
+  /// No description provided for @txEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event reward'**
+  String get txEvent;
+
+  /// No description provided for @txPromo.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion'**
+  String get txPromo;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

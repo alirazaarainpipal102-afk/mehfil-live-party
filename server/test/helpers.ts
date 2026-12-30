@@ -37,7 +37,7 @@ export async function setup(google?: (c: Config) => GoogleVerifier) {
   const url = new URL(owner); url.username = 'mehfil_app'; url.password = 'test';
   const config = loadConfig({
     NODE_ENV: 'test', DATABASE_URL: url.href, REDIS_URL: process.env.TEST_REDIS_URL ?? 'redis://127.0.0.1:6379/9', JWT_SECRET: 'j'.repeat(40), OTP_SECRET: 'o'.repeat(40),
-    MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'), GOOGLE_CLIENT_IDS: 'test-client',
+    MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'), GOOGLE_CLIENT_IDS: 'test-client', TEST_PHONES: '+923009999999=482913',
   });
   const sms = new TestSms();
   const app = await createApp(config, { sms, google: google?.(config) });

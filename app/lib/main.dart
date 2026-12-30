@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/api.dart';
 import 'core/env.dart';
 import 'core/providers.dart';
 import 'core/services.dart';
@@ -25,8 +26,16 @@ Future<void> main() async {
   if (!kIsWeb) await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final prefs = await SharedPreferences.getInstance();
   // Env.preview is a compile-time constant, so preview code is removed from configured builds.
-  final overrides = Env.preview ? await previewOverrides() : await _firebase();
+  final overrides = Env.connected ? _server(prefs) : Env.preview ? await previewOverrides() : await _firebase();
   runApp(ProviderScope(retry: (n, e) => n < 3 && e is! AppError ? Duration(seconds: 1 << n) : null, overrides: [prefsProvider.overrideWithValue(prefs), ...overrides], child: const MehfilApp()));
+}
+
+List<Override> _server(SharedPreferences prefs) {
+  if (!Env.apiUrl.startsWith('https://') && !kDebugMode) throw StateError('API_URL must use https');
+  // A random id for this installation, so signing in again replaces its old session.
+  final device = prefs.getString('device') ?? newRequestId();
+  unawaited(prefs.setString('device', device));
+  return apiOverrides(Api(Env.apiUrl, SecureSessionStore()), device);
 }
 
 Future<List<Override>> _firebase() async {

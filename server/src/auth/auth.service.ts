@@ -17,16 +17,17 @@ export class AuthService {
     @Inject(Tokens) private readonly tokens: Tokens, @Inject(GoogleVerifier) private readonly googleVerifier: GoogleVerifier, @Inject(SmsSender) private readonly sms: SmsSender,
   ) {}
 
-  methods() { return { phone: this.sms.enabled, google: this.googleVerifier.enabled }; }
+  methods() { return { phone: this.sms.enabled || this.config.TEST_PHONES.size > 0, google: this.googleVerifier.enabled }; }
 
   async requestCode(phone: string, client: Client) {
-    if (!this.sms.enabled) throw new AppError(503, 'not_configured', 'Phone sign-in is not set up yet.');
+    const fixed = this.config.TEST_PHONES.get(phone);
+    if (!fixed && !this.sms.enabled) throw new AppError(503, 'not_configured', 'Phone sign-in is not set up yet.');
     await this.limiter.hit(`otp:ip:${client.ip}`, 20, 3600);
     await this.limiter.hit(`otp:minute:${phone}`, 1, 60);
     await this.limiter.hit(`otp:day:${phone}`, 8, 86400);
-    const code = digits(6);
+    const code = fixed ?? digits(6);
     await this.db.query(`INSERT INTO otp_codes (phone, code_hash, expires_at) VALUES ($1, $2, now() + interval '5 minutes')`, [phone, hmac(this.config.OTP_SECRET, `${phone}:${code}`)]);
-    await this.sms.sendCode(phone, code);
+    if (!fixed) await this.sms.sendCode(phone, code);
     return { expiresInSeconds: 300 };
   }
 

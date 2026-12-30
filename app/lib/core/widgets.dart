@@ -25,6 +25,11 @@ String friendly(BuildContext c, Object e) {
   if (e is! AppError) return c.t.errorGeneric;
   if (!c.urdu) return e.message;
   return switch (e.code) {
+    'offline' => c.t.errorOffline,
+    'account_blocked' => c.t.accountSuspended,
+    'wrong_code' => c.t.errorCode,
+    'username_taken' => c.t.errorUsername,
+    'withdrawal_open' => c.t.errorWithdrawalOpen,
     'unauthenticated' => c.t.errorSignIn,
     'permission-denied' => c.t.errorNotAllowed,
     'resource-exhausted' || 'too-many-requests' => c.t.errorSlowDown,

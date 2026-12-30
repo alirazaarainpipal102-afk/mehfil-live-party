@@ -12,6 +12,7 @@ import 'features/family/family.dart';
 import 'features/family/host_center.dart';
 import 'features/games/games.dart';
 import 'features/games/rewards.dart';
+import 'features/home/connected_shell.dart';
 import 'features/home/home.dart';
 import 'features/home/rankings.dart';
 import 'features/profile/profile.dart';
@@ -19,9 +20,13 @@ import 'features/profile/settings.dart';
 import 'features/room/room_screen.dart';
 import 'features/social/chat.dart';
 import 'features/wallet/sellers.dart';
+import 'features/wallet/api_wallet.dart';
 import 'features/wallet/wallet.dart';
 import 'features/wallet/withdraw.dart';
 import 'l10n/gen/app_localizations.dart';
+
+/// Screens that work with server/ today. The others open again as their modules move there.
+const _onServer = {'/', '/wallet', '/edit-profile', '/settings'};
 
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
@@ -33,19 +38,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!uid.hasValue) return s.matchedLocation == '/splash' ? null : '/splash';
       final open = s.matchedLocation == '/login' || s.matchedLocation == '/splash';
       if (uid.value == null) return s.matchedLocation == '/login' ? null : '/login';
+      if (ref.read(connectedProvider) && !_onServer.contains(s.matchedLocation)) return '/';
       return open ? '/' : null;
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const Splash()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/', builder: (_, _) => const Shell()),
+      GoRoute(path: '/', builder: (_, _) => ref.read(connectedProvider) ? const ConnectedShell() : const Shell()),
       GoRoute(path: '/room/:id', builder: (_, s) => RoomScreen(roomId: s.pathParameters['id']!, password: s.extra as String?)),
       GoRoute(path: '/user/:id', builder: (_, s) => UserScreen(uid: s.pathParameters['id']!)),
       GoRoute(path: '/edit-profile', builder: (_, _) => const EditProfile()),
       GoRoute(path: '/chat/:uid', builder: (_, s) => ChatScreen(other: s.pathParameters['uid']!)),
       GoRoute(path: '/friends', builder: (_, _) => const FriendsScreen()),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
-      GoRoute(path: '/wallet', builder: (_, _) => const WalletScreen()),
+      GoRoute(path: '/wallet', builder: (_, _) => ref.read(connectedProvider) ? const ApiWalletScreen() : const WalletScreen()),
       GoRoute(path: '/sellers', builder: (_, _) => const SellersScreen()),
       GoRoute(path: '/trades', builder: (_, _) => const TradesScreen()),
       GoRoute(path: '/withdraw', builder: (_, _) => const WithdrawScreen()),

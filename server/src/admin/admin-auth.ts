@@ -108,6 +108,19 @@ export class AdminAuthService {
     return `${this.config.ADMIN_PANEL_URL.replace(/\/$/, '')}/setup#${raw}`;
   }
 
+  /** Makes this address a Super Admin and returns a setup link. Only for the server itself, never for a request. */
+  superAdminLink(email: string, name: string, resetMfa: boolean, onlyFirst = false) {
+    return this.db.tx(async (tx) => {
+      await tx.query('SELECT pg_advisory_xact_lock(727002)');
+      if (onlyFirst && await tx.one(`SELECT 1 FROM admin_accounts WHERE status <> 'invited' LIMIT 1`)) return null;
+      const a = (await tx.one('INSERT INTO admin_accounts (email, name) VALUES ($1, $2) ON CONFLICT (email) DO UPDATE SET email = excluded.email RETURNING id, status', [email, name]))!;
+      if (a.status === 'suspended') throw new Error('This account is suspended.');
+      await tx.query(`INSERT INTO admin_account_roles (admin_id, role_key) VALUES ($1, 'super_admin') ON CONFLICT DO NOTHING`, [a.id]);
+      await tx.query(`INSERT INTO audit_logs (action, target_type, target_id, reason, detail) VALUES ('admin.server_link', 'admin', $1, 'created on the server itself', $2)`, [a.id, { email, resetMfa }]);
+      return this.setupLink(tx, a.id, { resetMfa });
+    });
+  }
+
   async setPassword(rawToken: string, password: string, c: Client) {
     await this.limiter.hit(`admin:setup:${c.ip}`, 20, 900);
     const hash = await hashPassword(password);

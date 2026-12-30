@@ -4,7 +4,7 @@ Android app (Flutter) ──HTTPS──► server/ (NestJS) ──► PostgreSQL
 Admin panel (Next.js) ──HTTPS──►        │         ──► Redis        rate limits, later live events
                                         └─ later: voice tokens, push, SMS, file storage
 ```
-The product moves from Firebase to this stack as the master specification requires. **Today the new server has sign-in, accounts, the ledger and the first admin modules. The Android app still uses the old Firebase design described at the end.**
+The product moves from Firebase to this stack as the master specification requires. **Today the new server has sign-in, accounts, the ledger and the first admin modules. The Android app, built with `API_URL`, uses the new server for sign-in, profile, wallet and settings, and hides everything else. Built without it, it is the preview or the old Firebase app.**
 
 ## Decisions
 - **PostgreSQL is the authority for money.** Double-entry ledger: every transaction sums to zero in coins and, separately, in earnings. Triggers reject direct balance edits, overdrafts, reused references and changes to history. The server's database role owns no tables, so it cannot switch the triggers off.

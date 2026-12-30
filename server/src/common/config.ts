@@ -17,6 +17,20 @@ const schema = z.object({
   GOOGLE_CLIENT_IDS: z.string().default(''),
   /** "log" prints codes to the server log and is refused in production. */
   SMS_PROVIDER: z.enum(['none', 'log']).default('none'),
+  /**
+   * Phone numbers with a fixed code, as "+923001112233=482913,...". No SMS is sent to them.
+   * For trying the app before an SMS provider exists, and for store reviewers. Use numbers you own.
+   */
+  TEST_PHONES: z.string().default('').transform((v, ctx) => {
+    const m = new Map<string, string>();
+    for (const part of v.split(',').map((s) => s.trim()).filter(Boolean)) {
+      const r = /^(\+[1-9]\d{8,14})=(\d{6})$/.exec(part);
+      if (r) m.set(r[1], r[2]); else ctx.addIssue('must look like +923001112233=482913');
+    }
+    return m;
+  }),
+  /** While no administrator exists, starting the server prints a one-time setup link for this address. */
+  BOOTSTRAP_ADMIN_EMAIL: z.union([z.literal(''), z.email()]).default(''),
   ADMIN_PANEL_URL: z.url().default('http://localhost:3000'),
   /** See .env.example: a wrong value lets clients fake their IP address. */
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),

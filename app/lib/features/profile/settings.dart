@@ -11,7 +11,7 @@ class SettingsScreen extends ConsumerWidget {
   static const _site = String.fromEnvironment('LEGAL_BASE_URL');
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t, lang = ref.watch(localeProvider).languageCode;
+    final t = context.t, lang = ref.watch(localeProvider).languageCode, connected = ref.watch(connectedProvider);
     void info(String title, String body) => sheet<void>(context, Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 28), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)), const SizedBox(height: 10), Text(body),
       if (_site.isNotEmpty) TextButton(onPressed: () => launchUrl(Uri.parse(_site)), child: Text(t.readFull)),
@@ -20,7 +20,7 @@ class SettingsScreen extends ConsumerWidget {
       title: t.settings,
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Section(t.language), Choices(options: const {'en': 'English', 'ur': 'اردو'}, value: lang, onChanged: ref.read(localeProvider.notifier).set), const SizedBox(height: 14),
-        ListTile(leading: const Icon(Icons.block), title: Text(t.blockedUsers), onTap: () => sheet<void>(context, const _Blocked(), tall: true)),
+        if (!connected) ListTile(leading: const Icon(Icons.block), title: Text(t.blockedUsers), onTap: () => sheet<void>(context, const _Blocked(), tall: true)),
         ListTile(leading: const Icon(Icons.privacy_tip_outlined), title: Text(t.privacyPolicy), onTap: () => info(t.privacyPolicy, t.privacySummary)),
         ListTile(leading: const Icon(Icons.rule), title: Text(t.communityRules), onTap: () => info(t.communityRules, t.rulesText)),
         ListTile(leading: const Icon(Icons.article_outlined), title: Text(t.licenses), onTap: () => showLicensePage(context: context, applicationName: t.appName)),

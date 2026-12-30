@@ -1259,4 +1259,78 @@ class LUr extends L {
   @override
   String get economyNote =>
       '2,000,000 کوائن = 1 ڈالر = 280 روپے صرف ایک تجویز ہے، وعدہ نہیں۔ میزبان کا حصہ، ایجنسی کمیشن، ادائیگی کی فیس اور ریٹ کی تبدیلی سب اسی ایک ڈالر سے نکلتے ہیں۔';
+
+  @override
+  String get errorOffline => 'سرور سے رابطہ نہیں ہو سکا۔ اپنا انٹرنیٹ چیک کریں۔';
+
+  @override
+  String get errorCode => 'کوڈ غلط ہے یا اس کی مدت ختم ہو گئی ہے۔';
+
+  @override
+  String get errorUsername => 'یہ یوزر نیم پہلے سے لیا جا چکا ہے۔';
+
+  @override
+  String get errorWithdrawalOpen => 'پہلے اپنی رقم نکالنے کی درخواست مکمل یا منسوخ کریں۔';
+
+  @override
+  String get connecting => 'سرور سے رابطہ ہو رہا ہے۔ پہلی بار ایک منٹ لگ سکتا ہے۔';
+
+  @override
+  String get noSignIn => 'اس سرور پر سائن اِن ابھی تیار نہیں۔';
+
+  @override
+  String get purchasedCoins => 'خریدے ہوئے کوائنز';
+
+  @override
+  String get eligibleEarnings => 'قابلِ وصول کمائی';
+
+  @override
+  String get pendingEarnings => 'زیرِ التوا کمائی';
+
+  @override
+  String get reservedWithdrawal => 'نکالنے کے لیے محفوظ';
+
+  @override
+  String get coinsNote => 'ایپ میں تحفوں اور خریداری کے لیے۔ یہ نکالے نہیں جا سکتے۔';
+
+  @override
+  String get earningsNote => 'منظور شدہ سرگرمی کی کمائی۔ کوائنز سے الگ رکھی جاتی ہے۔';
+
+  @override
+  String get loadMore => 'مزید دکھائیں';
+
+  @override
+  String welcomeName(String value) {
+    return 'سلام، $value';
+  }
+
+  @override
+  String get roomsComing => 'آواز والے کمرے تیار ہو رہے ہیں اور یہیں کھلیں گے۔';
+
+  @override
+  String get txRefund => 'رقم کی واپسی';
+
+  @override
+  String get txRelease => 'کمائی جاری ہوئی';
+
+  @override
+  String get txHostReward => 'میزبان کا انعام';
+
+  @override
+  String get txSellerStock => 'سیلر اسٹاک';
+
+  @override
+  String get txMembership => 'وی آئی پی ممبرشپ';
+
+  @override
+  String get txItem => 'آئٹم کی خریداری';
+
+  @override
+  String get txGame => 'گیم کا انعام';
+
+  @override
+  String get txEvent => 'ایونٹ کا انعام';
+
+  @override
+  String get txPromo => 'پروموشن';
 }

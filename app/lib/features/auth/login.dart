@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -63,7 +64,8 @@ class _LoginState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t, auth = ref.read(authProvider), locale = ref.watch(localeProvider);
+    final t = context.t, auth = ref.read(authProvider), locale = ref.watch(localeProvider), offered = ref.watch(signInMethodsProvider);
+    final methods = offered.value ?? (phone: false, google: false);
     return MehfilPage(
       body: Center(
         child: SingleChildScrollView(
@@ -79,14 +81,18 @@ class _LoginState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 4),
               Text(t.tagline, textAlign: TextAlign.center, style: const TextStyle(color: C.muted)),
               const SizedBox(height: 28),
-              if (_verification == null) ...[
+              if (!offered.hasValue) ...[
+                if (offered.hasError) ...[Text(friendly(context, offered.error!), textAlign: TextAlign.center), TextButton(onPressed: () => ref.invalidate(signInMethodsProvider), child: Text(t.retry))]
+                else ...[const Center(child: CircularProgressIndicator()), const SizedBox(height: 12), Text(t.connecting, textAlign: TextAlign.center, style: const TextStyle(color: C.muted))],
+              ] else if (!methods.phone && !methods.google) Text(t.noSignIn, textAlign: TextAlign.center),
+              if (methods.phone && _verification == null) ...[
                 TextField(
                   controller: _phone, keyboardType: TextInputType.phone, textDirection: TextDirection.ltr, autofillHints: const [AutofillHints.telephoneNumber],
                   decoration: InputDecoration(hintText: '0300 1234567', labelText: t.phoneNumber, prefixIcon: const Icon(Icons.phone_iphone)),
                 ),
                 const SizedBox(height: 14),
                 BusyButton(label: t.sendCode, onPressed: _agreed ? _send : null),
-              ] else ...[
+              ] else if (methods.phone) ...[
                 Text(t.codeSentTo(_phone.text), textAlign: TextAlign.center),
                 const SizedBox(height: 12),
                 TextField(
@@ -99,9 +105,9 @@ class _LoginState extends ConsumerState<LoginScreen> {
                 TextButton(onPressed: () => setState(() => _verification = null), child: Text(t.changeNumber)),
               ],
               const SizedBox(height: 14),
-              BusyButton(label: t.googleSignIn, icon: Icons.account_circle_outlined, outlined: true, onPressed: _agreed ? () => run(context, auth.google) : null),
+              if (methods.google) BusyButton(label: t.googleSignIn, icon: Icons.account_circle_outlined, outlined: true, onPressed: _agreed ? () => run(context, auth.google) : null),
               const SizedBox(height: 14),
-              CheckboxListTile(
+              if (methods.phone || methods.google) CheckboxListTile(
                 value: _agreed, onChanged: (v) => setState(() => _agreed = v ?? false), controlAffinity: ListTileControlAffinity.leading, contentPadding: EdgeInsets.zero,
                 title: Text(t.agreeTerms, style: const TextStyle(fontSize: 12.5, color: C.muted)),
               ),

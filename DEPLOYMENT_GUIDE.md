@@ -1,4 +1,20 @@
 # Deployment guide
+## Try it online (Render, free plan)
+`render.yaml` was checked against Render's documentation but has never been run there. Prices seen 30 December 2026 on [Render](https://render.com/pricing.md).
+1. Open an account at render.com with GitHub, then **New → Blueprint** and choose this repository.
+2. Fill in two values. `BOOTSTRAP_ADMIN_EMAIL`: your email. `TEST_PHONES`: your own number and a 6-digit code you choose, such as `+923001234567=` followed by the code. Everything else is created by itself. Do not share these values in a chat.
+3. When it is live, open **Logs** and use the one-time link to choose the administrator password. If an hour has passed, restart the service for a new link. Anyone who can read the log can use the link, so use it at once.
+4. In GitHub → Settings → Secrets and variables → Actions → Variables, add `API_URL` = `https://<your address>.onrender.com/api`, then run **Android build** (section 1 below).
+5. Check in the activity log that the IP address shown for your sign-in is your own. If not, `TRUST_PROXY_HOPS` is wrong for this host.
+
+| | Free, for trying | Paid, for real users |
+|---|---|---|
+| Service (server and panel) | $0; sleeps after 15 quiet minutes, about a minute to wake | from $7 a month |
+| PostgreSQL | $0; **deleted about 30 days after creation**, no backups | from $6 a month plus $0.30 per GB |
+| Redis | $0 | $0 is enough at first |
+
+On Render the server uses the database owner account, so the extra protection of `sql/app_role.sql` is missing until it is set up by hand. Do that before real money.
+
 ## New server and admin panel
 Tested on a development machine only; not deployed anywhere yet. Needs Node 22, PostgreSQL 16+, Redis 7+, and one HTTPS proxy in front of both services.
 1. In `server/`: copy `.env.example` to `.env` and fill it in, then `npm ci && npm run build`.

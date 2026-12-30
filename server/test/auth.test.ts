@@ -104,3 +104,21 @@ test('account deletion removes personal data and frees the phone number', async 
   const { rows } = await t.owner.query('SELECT phone, email, status FROM users WHERE id = $1', [u.userId]);
   assert.deepEqual(rows[0], { phone: null, email: null, status: 'deleted' });
 });
+
+test('a test number uses its fixed code and never sends an SMS', async () => {
+  const p = '+923009999999';
+  await http(t.app, 'POST', '/v1/auth/otp/request', { body: { phone: p } });
+  assert.equal(t.sms.codes.has(p), false);
+  assert.equal((await http(t.app, 'POST', '/v1/auth/otp/verify', { body: { phone: p, code: '123456', ...device } })).status, 400);
+  assert.equal((await http(t.app, 'POST', '/v1/auth/otp/verify', { body: { phone: p, code: '482913', ...device } })).status, 200);
+});
+
+test('the first-administrator link is offered only while nobody has used one', async () => {
+  const { AdminAuthService } = await import('../src/admin/admin-auth.js');
+  const auth = t.app.get(AdminAuthService), offer = () => auth.superAdminLink('owner@example.com', 'Owner', false, true);
+  const old = (await offer())!, link = (await offer())!;
+  const set = (l: string) => http(t.app, 'POST', '/v1/admin/auth/setup', { body: { token: l.split('#')[1], password: 'a long password' } });
+  assert.equal((await set(old)).status, 400, 'a newer link replaces the older');
+  assert.equal((await set(link)).status, 204);
+  assert.equal(await offer(), null);
+});

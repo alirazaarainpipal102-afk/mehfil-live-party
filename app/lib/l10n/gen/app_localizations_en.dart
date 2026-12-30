@@ -1255,4 +1255,78 @@ class LEn extends L {
   @override
   String get economyNote =>
       '2,000,000 coins = 1 USD = 280 PKR is a proposal, not a promise. Host share, agency commission, payment fees and exchange rate changes all come out of the same dollar.';
+
+  @override
+  String get errorOffline => 'Could not reach the server. Check your internet connection.';
+
+  @override
+  String get errorCode => 'The code is wrong or has expired.';
+
+  @override
+  String get errorUsername => 'That username is taken.';
+
+  @override
+  String get errorWithdrawalOpen => 'Finish or cancel your withdrawal first.';
+
+  @override
+  String get connecting => 'Connecting to the server. The first time can take a minute.';
+
+  @override
+  String get noSignIn => 'Sign-in is not set up on this server yet.';
+
+  @override
+  String get purchasedCoins => 'Purchased Coins';
+
+  @override
+  String get eligibleEarnings => 'Eligible Earnings';
+
+  @override
+  String get pendingEarnings => 'Pending Earnings';
+
+  @override
+  String get reservedWithdrawal => 'Reserved for withdrawal';
+
+  @override
+  String get coinsNote => 'For gifts and purchases in the app. They cannot be withdrawn.';
+
+  @override
+  String get earningsNote => 'Earned from approved activity. Kept apart from coins.';
+
+  @override
+  String get loadMore => 'Show more';
+
+  @override
+  String welcomeName(String value) {
+    return 'Salam, $value';
+  }
+
+  @override
+  String get roomsComing => 'Voice rooms are being built and will open here.';
+
+  @override
+  String get txRefund => 'Refund';
+
+  @override
+  String get txRelease => 'Earnings released';
+
+  @override
+  String get txHostReward => 'Host reward';
+
+  @override
+  String get txSellerStock => 'Seller stock';
+
+  @override
+  String get txMembership => 'VIP membership';
+
+  @override
+  String get txItem => 'Item purchase';
+
+  @override
+  String get txGame => 'Game reward';
+
+  @override
+  String get txEvent => 'Event reward';
+
+  @override
+  String get txPromo => 'Promotion';
 }

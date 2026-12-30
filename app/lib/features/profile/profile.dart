@@ -32,7 +32,8 @@ class _Header extends StatelessWidget {
         LevelBadges(level: u.level, vip: u.vip), if (u.isHost) Pill(t.host, icon: Icons.mic), if (u.isSeller) Pill(t.seller, icon: Icons.verified, gold: true), if (u.familyTag.isNotEmpty) Pill(u.familyTag, icon: Icons.diversity_3), if (u.country.isNotEmpty) Pill(u.country, icon: Icons.public),
       ]),
       if (u.bio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text(u.bio, textAlign: TextAlign.center)), const SizedBox(height: 16),
-      Row(children: [n(u.d.i('followers'), t.followers), n(u.d.i('following'), t.following)]),
+      // The new server does not count followers yet, so no zero is shown in their place.
+      if (u.d.data.containsKey('followers')) Row(children: [n(u.d.i('followers'), t.followers), n(u.d.i('following'), t.following)]),
     ]);
   }
 }
@@ -41,18 +42,20 @@ class MeTab extends ConsumerWidget {
   const MeTab({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t, u = ref.watch(me), w = ref.watch(walletProvider);
+    final t = context.t, u = ref.watch(me), w = ref.watch(walletProvider), connected = ref.watch(connectedProvider);
     Widget row(IconData i, String l, String path, {Widget? end}) => ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 8), leading: Icon(i), title: Text(l), trailing: end ?? const Icon(Icons.chevron_right, color: C.muted), onTap: () => context.push(path));
     return ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 90), children: [
       Stack(children: [_Header(u), PositionedDirectional(end: 0, top: 0, child: IconButton(tooltip: t.editProfile, onPressed: () => context.push('/edit-profile'), icon: const Icon(Icons.edit_outlined)))]), const SizedBox(height: 14),
       Row(children: [Text('Lv.${u.level}', style: const TextStyle(fontSize: 12, color: C.gold)), const SizedBox(width: 8), Expanded(child: LinearProgressIndicator(value: u.levelProgress, color: C.gold, backgroundColor: C.line, borderRadius: BorderRadius.circular(6))), const SizedBox(width: 8), Text('Lv.${u.level + 1}', style: const TextStyle(fontSize: 12, color: C.muted))]), const SizedBox(height: 16),
       Panel(
         gradient: C.royal, onTap: () => context.push('/wallet'),
-        child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t.coins, style: const TextStyle(fontSize: 12)), Amount(w.i('coins'), size: 18)])), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t.diamonds, style: const TextStyle(fontSize: 12)), Amount(w.i('diamonds'), diamond: true, size: 18)])), const Icon(Icons.chevron_right)]),
+        child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(connected ? t.purchasedCoins : t.coins, style: const TextStyle(fontSize: 12)), Amount(w.i('coins'), size: 18)])), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(connected ? t.eligibleEarnings : t.diamonds, style: const TextStyle(fontSize: 12)), Amount(w.i('diamonds'), diamond: true, size: 18)])), const Icon(Icons.chevron_right)]),
       ),
       const SizedBox(height: 10),
-      if (u.familyId.isNotEmpty) row(Icons.diversity_3, t.myFamily, '/family/${u.familyId}') else row(Icons.diversity_3, t.families, '/families'),
+      if (!connected) ...[
+        if (u.familyId.isNotEmpty) row(Icons.diversity_3, t.myFamily, '/family/${u.familyId}') else row(Icons.diversity_3, t.families, '/families'),
       row(Icons.redeem, t.rewards, '/rewards'), row(Icons.storefront_outlined, t.sellers, '/sellers'), row(Icons.mic_external_on_outlined, t.hostCenter, '/host'),
+      ],
       if (u.isStaff) row(Icons.admin_panel_settings_outlined, t.admin, '/admin', end: Pill(u.isAdmin ? 'ADMIN' : 'MOD', gold: true)), row(Icons.settings_outlined, t.settings, '/settings'),
     ]);
   }
@@ -120,7 +123,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
     return MehfilPage(
       title: t.editProfile,
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        Center(child: GestureDetector(
+        if (ref.watch(connectedProvider)) Center(child: Avatar(_photo, name: _u.name, size: 96, ring: C.gold)) else Center(child: GestureDetector(
           onTap: () => run(context, () async {
             final f = await pickPhoto(max: 640);
             if (f == null) return;

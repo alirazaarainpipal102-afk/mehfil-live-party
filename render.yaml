@@ -1,0 +1,39 @@
+# One-click hosting on Render: New > Blueprint > choose this repository. See DEPLOYMENT_GUIDE.md.
+# Everything here is on the free plan, for trying the app. Free limits: the service sleeps after 15 quiet
+# minutes, and the free database is DELETED about 30 days after creation. Never keep real users on it.
+services:
+  - type: web
+    runtime: node
+    name: mehfil-live
+    plan: free
+    region: singapore
+    buildCommand: npm --prefix server ci --include=dev && npm --prefix server run build && npm --prefix admin ci --include=dev && npm --prefix admin run build
+    startCommand: bash deploy/start.sh
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - { key: NODE_VERSION, value: '22' }
+      - { key: NODE_ENV, value: production }
+      - { key: TRUST_PROXY_HOPS, value: '1' }
+      - key: DATABASE_URL
+        fromDatabase: { name: mehfil-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: mehfil-redis, property: connectionString }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: OTP_SECRET, generateValue: true }
+      - { key: MFA_ENCRYPTION_KEY, generateValue: true }
+      - { key: BOOTSTRAP_ADMIN_EMAIL, sync: false }
+      - { key: TEST_PHONES, sync: false }
+      - { key: GOOGLE_CLIENT_IDS, value: '' }
+  - type: keyvalue
+    name: mehfil-redis
+    plan: free
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+databases:
+  - name: mehfil-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: '16'
+    ipAllowList: []
