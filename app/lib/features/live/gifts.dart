@@ -12,6 +12,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../membership/look.dart';
 import 'live_api.dart';
+import 'lucky.dart';
 
 Doc _doc(Object? v, [String id = 'id']) => Doc('${(v! as Map)[id]}', Map<String, dynamic>.from(v as Map));
 String giftName(BuildContext c, Doc g) => c.urdu && g.s('nameUr').isNotEmpty ? g.s('nameUr') : g.s('name');
@@ -35,9 +36,16 @@ Doc giftShow(Json e, String base) {
   return Doc('${e['id']}', {
     'name': Person.of(e['sender']).name, 'toNames': [Person.of(e['receiver']).name], 'count': e['quantity'], 'giftId': g.s('code'), 'giftName': g.s('name'), 'giftNameUr': g.s('nameUr').isEmpty ? g.s('name') : g.s('nameUr'),
     'url': moving.isEmpty ? '' : '$base$moving', 'ms': g.s('animationUrl').isEmpty ? 0 : g.i('animationMs'),
+    if (e['lucky'] case final Map<Object?, Object?> l) ...{'luckyBest': l['best'], 'luckyPoints': l['points']},
     'effect': g.s('code') == 'car' ? 'drive' : total >= 1000000 ? 'fullscreen' : total >= 50000 ? 'burst' : 'float',
   });
 }
+
+/// Who sent what to whom, and what a lucky gift drew.
+String giftText(BuildContext c, Doc g) => [
+  c.t.giftSent(g.s('name'), g.s(c.urdu ? 'giftNameUr' : 'giftName'), g.i('count'), g.l('toNames').join('، ')),
+  if (g.i('luckyPoints') > 0) '\u2066×${g.i('luckyBest')}\u2069 ${c.t.luckyPoints(full(g.i('luckyPoints')))}',
+].join(' · ');
 
 final giftShelfProvider = FutureProvider.autoDispose<({bool open, List<Doc> categories, List<Doc> gifts})>((ref) async {
   final m = (await ref.watch(apiProvider).call('GET', '/v1/gifts'))! as Map;
@@ -51,19 +59,23 @@ final gloryProvider = FutureProvider.autoDispose.family<({int collected, bool co
 });
 
 class LiveGifts extends ConsumerStatefulWidget {
-  const LiveGifts({super.key, required this.roomId, required this.people, this.to});
+  const LiveGifts({super.key, required this.roomId, required this.people, this.to, this.category});
   final String roomId;
 
   /// Who can receive a gift: id -> person.
   final Map<String, Person> people;
   final String? to;
+
+  /// The category to open first.
+  final String? category;
   @override
   ConsumerState<LiveGifts> createState() => _LiveGiftsState();
 }
 
 class _LiveGiftsState extends ConsumerState<LiveGifts> {
   late final Set<String> _to = {widget.to ?? widget.people.keys.first};
-  String? _category, _gift;
+  late String? _category = widget.category;
+  String? _gift;
   int _count = 1;
 
   /// One request id for each receiver, kept across retries: an uncertain network failure can never charge twice.
@@ -76,18 +88,26 @@ class _LiveGiftsState extends ConsumerState<LiveGifts> {
 
   Future<void> _send(Doc gift) async {
     final api = ref.read(apiProvider), t = context.t, people = [..._to];
-    var stale = false;
+    var stale = false, points = 0, best = 0;
+    final won = <String>[];
     final ok = await run(context, () async {
       try {
         for (final id in people) {
-          await api.call('POST', '/v1/gifts/send', {'giftId': gift.id, 'receiverId': id, 'roomId': widget.roomId, 'quantity': _count, 'priceCoins': gift.i('priceCoins'), 'requestId': _ids[id] ??= newRequestId()});
+          final r = await api.call('POST', '/v1/gifts/send', {'giftId': gift.id, 'receiverId': id, 'roomId': widget.roomId, 'quantity': _count, 'priceCoins': gift.i('priceCoins'), 'requestId': _ids[id] ??= newRequestId()});
+          if ((r as Map?)?['lucky'] case final Map<Object?, Object?> l) {
+            points += l['points']! as int;
+            if ((l['best']! as int) > best) best = l['best']! as int;
+            won.addAll([for (final u in l['unlocked']! as List) '${(u as Map)['name']}']);
+          }
         }
       } on AppError catch (e) {
         stale = const {'price_changed', 'not-found', 'gifts_closed'}.contains(e.code);
         rethrow;
       }
-    }, done: t.giftDone);
+    }, done: null);
     if (!mounted) return;
+    if (ok) toast(context, points == 0 ? t.giftDone : ['\u2066×$best\u2069 ${t.luckyWon(full(points))}', for (final w in won) t.luckyUnlocked(w)].join('\n'));
+    if (points > 0) ref.invalidate(luckyProvider);
     ref.invalidate(apiWalletProvider);
     if (stale) ref.invalidate(giftShelfProvider);
     if (ok) _change(() {});
@@ -101,7 +121,7 @@ class _LiveGiftsState extends ConsumerState<LiveGifts> {
       child: shelf.hasError && !shelf.hasValue ? Empty(friendly(context, shelf.error!), icon: Icons.cloud_off, action: FilledButton(onPressed: () => ref.invalidate(giftShelfProvider), child: Text(t.retry))) : Async(shelf, (s) {
         final used = [for (final c in s.categories) if (s.gifts.any((g) => g.s('category') == c.id)) c];
         if (!s.open || used.isEmpty) return Empty(s.open ? t.noGifts : t.giftsClosed, icon: Icons.card_giftcard);
-        final category = _category ?? used.first.id, list = [for (final g in s.gifts) if (g.s('category') == category) g];
+        final category = used.any((c) => c.id == _category) ? _category! : used.first.id, list = [for (final g in s.gifts) if (g.s('category') == category) g];
         final gift = s.gifts.where((g) => g.id == _gift).firstOrNull, total = (gift?.i('priceCoins') ?? 0) * _count * _to.length;
         return Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(
@@ -145,6 +165,7 @@ class _LiveGiftsState extends ConsumerState<LiveGifts> {
                 ),
             ]),
           ),
+          if (category == 'lucky') const Padding(padding: EdgeInsets.only(top: 6), child: Align(alignment: AlignmentDirectional.centerStart, child: LuckyOdds())),
           const SizedBox(height: 8),
           Row(children: [
             for (final n in const [1, 5, 10, 99])

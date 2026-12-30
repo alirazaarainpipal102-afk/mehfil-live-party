@@ -65,7 +65,7 @@ Room roomOf(Object? v) {
 List<Seat> seatsFrom(Object? v) => [
   for (final s in (v as List? ?? const []).map(_map))
     Seat(Doc('${(s['position'] as int) - 1}', {
-      'locked': s['locked'], 'muted': s['muted'], 'hostMuted': s['mutedByModerator'],
+      'locked': s['locked'], 'muted': s['muted'], 'hostMuted': s['mutedByModerator'], 'giftCoins': s['giftCoins'],
       if (s['user'] != null) ...{'uid': Person.of(s['user']).id, 'name': Person.of(s['user']).name, 'photo': Person.of(s['user']).photo, 'publicId': Person.of(s['user']).publicId, 'frameUrl': Person.of(s['user']).frame, 'person': s['user']},
     })),
 ];

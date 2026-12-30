@@ -4852,6 +4852,132 @@ abstract class L {
   /// In en, this message translates to:
   /// **'You can invite only your friends.'**
   String get errorFriendsOnly;
+
+  /// No description provided for @luckyPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky play'**
+  String get luckyPlay;
+
+  /// No description provided for @luckyMine.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} lucky points'**
+  String luckyMine(String points);
+
+  /// No description provided for @luckyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String luckyPoints(String points);
+
+  /// No description provided for @luckyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} more points to unlock {name}'**
+  String luckyNext(String points, String name);
+
+  /// No description provided for @luckySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a lucky gift'**
+  String get luckySend;
+
+  /// No description provided for @luckyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky gifts are closed at the moment.'**
+  String get luckyClosed;
+
+  /// No description provided for @luckyFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free box of the day'**
+  String get luckyFree;
+
+  /// No description provided for @luckyChances.
+  ///
+  /// In en, this message translates to:
+  /// **'Chance of each result, for every lucky gift'**
+  String get luckyChances;
+
+  /// No description provided for @luckyRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Each lucky gift gives you its price ÷ 1,000, times the number drawn, in lucky points. Points are not coins. They cannot be spent, sent or withdrawn. They only unlock the rewards below.'**
+  String get luckyRule;
+
+  /// No description provided for @luckyRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get luckyRewards;
+
+  /// No description provided for @luckyWinners.
+  ///
+  /// In en, this message translates to:
+  /// **'Big draws this week'**
+  String get luckyWinners;
+
+  /// No description provided for @luckyWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You got {points} lucky points'**
+  String luckyWon(String points);
+
+  /// No description provided for @luckyUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked: {name}. It is in your bag.'**
+  String luckyUnlocked(String name);
+
+  /// No description provided for @roomEarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Room earning'**
+  String get roomEarning;
+
+  /// No description provided for @roomToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get roomToday;
+
+  /// No description provided for @roomAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get roomAllTime;
+
+  /// No description provided for @roomEarningNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The coins spent on gifts in this room. It is a total to look at, not a balance. A new day starts at midnight, Pakistan time.'**
+  String get roomEarningNote;
+
+  /// No description provided for @roomTopSenders.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent the most today'**
+  String get roomTopSenders;
+
+  /// No description provided for @roomTopReceivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Received the most today'**
+  String get roomTopReceivers;
+
+  /// No description provided for @roomNoGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'No gifts yet today.'**
+  String get roomNoGifts;
+
+  /// No description provided for @seatReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts received here today'**
+  String get seatReceived;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

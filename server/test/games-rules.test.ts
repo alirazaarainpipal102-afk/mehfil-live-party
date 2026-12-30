@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { choose } from '../src/games/blind-box.js';
+import { choose } from '../src/common/chance.js';
 import { HOME, IllegalMove, ludoOptions, playing, TURN_GAMES, type Base, type CardsState, type Ctx, type DominoState, type LudoState } from '../src/games/engines.js';
 import { advance, answer, dropQuiz, mix, plain, quizEnds, quizView, REVEAL_MS, startQuiz } from '../src/games/quiz.js';
 

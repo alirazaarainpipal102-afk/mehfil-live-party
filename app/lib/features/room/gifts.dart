@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/services.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../live/gifts.dart' show giftText;
 import '../membership/look.dart' show artLoader;
 
 class GiftPanel extends ConsumerStatefulWidget {
@@ -183,7 +184,7 @@ class _GiftOverlayState extends State<GiftOverlay> with SingleTickerProviderStat
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                       decoration: BoxDecoration(gradient: C.royal, borderRadius: BorderRadius.circular(30), border: Border.all(color: C.gold)),
                       child: Text(
-                        g.b('entrance') ? context.t.joined(g.s('name')) : context.t.giftSent(g.s('name'), context.urdu ? g.s('giftNameUr') : g.s('giftName'), g.i('count'), g.l('toNames').join('، ')),
+                        g.b('entrance') ? context.t.joined(g.s('name')) : giftText(context, g),
                         maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ),

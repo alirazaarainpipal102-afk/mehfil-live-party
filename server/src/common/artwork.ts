@@ -19,17 +19,34 @@ export async function addArtwork(c: pg.Client): Promise<number> {
   for (const [track, label] of TRACKS) for (let level = 1; level <= 10; level++) for (const [kind, table, column, title] of KINDS) {
     const key = `${kind}_${track}_${level}`;
     if (have.has(key) || (kind === 'entrance' && track === 'vip')) continue; // only SVIP levels come with an entrance
-    const data = await readFile(`${DIR}${key}.webp`), sha = createHash('sha256').update(data).digest('hex'), moves = kind !== 'badge';
-    await c.query(`INSERT INTO media_assets (sha256, content_type, animated, bytes, data) VALUES ($1, 'image/webp', $2, $3, $4) ON CONFLICT (sha256) DO NOTHING`, [sha, moves, data.length, data]);
-    const media = (await c.query('SELECT id FROM media_assets WHERE sha256 = $1', [sha])).rows[0].id as string;
+    const moves = kind !== 'badge', media = await addPicture(c, key, moves);
     if (table) {
       const timed = kind === 'entrance';
       const item = (await c.query(`INSERT INTO ${table} (name, asset_url, animated, eligibility, min_level${timed ? ', animation_ms' : ''}) VALUES ($1, $2, $3, $4, $5${timed ? `, ${ENTRANCE_MS}` : ''}) RETURNING id`,
         [`${label} ${level} ${title}`, `/v1/media/${media}`, moves, track, level])).rows[0].id as string;
       await c.query(`UPDATE ${track}_levels SET ${column} = $2 WHERE level = $1 AND ${column} IS NULL`, [level, item]);
     }
-    await c.query('INSERT INTO builtin_artwork (key, media_id) VALUES ($1, $2)', [key, media]);
+    added++;
+  }
+  return added + await addLucky(c, have);
+}
+
+/** The badges and frames that lucky points open. */
+async function addLucky(c: pg.Client, have: Set<string>) {
+  let added = 0;
+  for (const [key, table, name] of [['badge_lucky_star', 'badges', 'Lucky Star'], ['badge_lucky_legend', 'badges', 'Lucky Legend'], ['frame_lucky_clover', 'frames', 'Lucky Clover Frame'], ['frame_lucky_legend', 'frames', 'Lucky Legend Frame']] as const) {
+    if (have.has(key)) continue;
+    const media = await addPicture(c, key, false), column = table === 'frames' ? 'frame_id' : 'badge_id';
+    await c.query(`UPDATE ${table} SET asset_url = $1 WHERE name = $2 AND asset_url = '' AND id IN (SELECT ${column} FROM lucky_milestones)`, [`/v1/media/${media}`, name]);
     added++;
   }
   return added;
+}
+
+async function addPicture(c: pg.Client, key: string, moves: boolean) {
+  const data = await readFile(`${DIR}${key}.webp`), sha = createHash('sha256').update(data).digest('hex');
+  await c.query(`INSERT INTO media_assets (sha256, content_type, animated, bytes, data) VALUES ($1, 'image/webp', $2, $3, $4) ON CONFLICT (sha256) DO NOTHING`, [sha, moves, data.length, data]);
+  const media = (await c.query('SELECT id FROM media_assets WHERE sha256 = $1', [sha])).rows[0].id as string;
+  await c.query('INSERT INTO builtin_artwork (key, media_id) VALUES ($1, $2)', [key, media]);
+  return media;
 }

@@ -152,6 +152,13 @@ class LiveRoom extends Notifier<LiveState> {
         final show = giftShow(e, ref.read(apiProvider).base);
         _gifts.add(show);
         _add(ChatLine(--_joinLine, Person.of(e['sender']), '', gift: show));
+        final room = state.room, to = Person.of(e['receiver']).id;
+        if (room != null && e['roomCoins'] != null) {
+          state = state.copy(
+            room: Room(Doc(room.id, {...room.d.data, 'giftCoins': e['roomCoins']})),
+            seats: [for (final s in state.seats) if (s.uid == to) Seat(Doc(s.d.id, {...s.d.data, 'giftCoins': e['receiverCoins']})) else s],
+          );
+        }
       case 'game_table':
         _add(ChatLine(--_joinLine, Person.of(e['person']), '', game: Doc('${e['id']}', e)));
       case 'left':

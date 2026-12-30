@@ -2557,4 +2557,79 @@ class LEn extends L {
 
   @override
   String get errorFriendsOnly => 'You can invite only your friends.';
+
+  @override
+  String get luckyPlay => 'Lucky play';
+
+  @override
+  String luckyMine(String points) {
+    return '$points lucky points';
+  }
+
+  @override
+  String luckyPoints(String points) {
+    return '$points points';
+  }
+
+  @override
+  String luckyNext(String points, String name) {
+    return '$points more points to unlock $name';
+  }
+
+  @override
+  String get luckySend => 'Send a lucky gift';
+
+  @override
+  String get luckyClosed => 'Lucky gifts are closed at the moment.';
+
+  @override
+  String get luckyFree => 'Free box of the day';
+
+  @override
+  String get luckyChances => 'Chance of each result, for every lucky gift';
+
+  @override
+  String get luckyRule =>
+      'Each lucky gift gives you its price ÷ 1,000, times the number drawn, in lucky points. Points are not coins. They cannot be spent, sent or withdrawn. They only unlock the rewards below.';
+
+  @override
+  String get luckyRewards => 'Rewards';
+
+  @override
+  String get luckyWinners => 'Big draws this week';
+
+  @override
+  String luckyWon(String points) {
+    return 'You got $points lucky points';
+  }
+
+  @override
+  String luckyUnlocked(String name) {
+    return 'Unlocked: $name. It is in your bag.';
+  }
+
+  @override
+  String get roomEarning => 'Room earning';
+
+  @override
+  String get roomToday => 'Today';
+
+  @override
+  String get roomAllTime => 'All time';
+
+  @override
+  String get roomEarningNote =>
+      'The coins spent on gifts in this room. It is a total to look at, not a balance. A new day starts at midnight, Pakistan time.';
+
+  @override
+  String get roomTopSenders => 'Sent the most today';
+
+  @override
+  String get roomTopReceivers => 'Received the most today';
+
+  @override
+  String get roomNoGifts => 'No gifts yet today.';
+
+  @override
+  String get seatReceived => 'Gifts received here today';
 }

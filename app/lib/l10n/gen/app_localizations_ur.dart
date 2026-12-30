@@ -2555,4 +2555,79 @@ class LUr extends L {
 
   @override
   String get errorFriendsOnly => 'آپ صرف اپنے دوستوں کو بلا سکتے ہیں۔';
+
+  @override
+  String get luckyPlay => 'لکی پلے';
+
+  @override
+  String luckyMine(String points) {
+    return '$points لکی پوائنٹس';
+  }
+
+  @override
+  String luckyPoints(String points) {
+    return '$points پوائنٹس';
+  }
+
+  @override
+  String luckyNext(String points, String name) {
+    return '$name کھولنے کے لیے مزید $points پوائنٹس';
+  }
+
+  @override
+  String get luckySend => 'لکی تحفہ بھیجیں';
+
+  @override
+  String get luckyClosed => 'لکی تحفے ابھی بند ہیں۔';
+
+  @override
+  String get luckyFree => 'آج کا مفت ڈبہ';
+
+  @override
+  String get luckyChances => 'ہر لکی تحفے پر ہر نتیجے کا امکان';
+
+  @override
+  String get luckyRule =>
+      'ہر لکی تحفے پر آپ کو قیمت ÷ 1,000 ضرب نکلنے والے نمبر کے برابر لکی پوائنٹس ملتے ہیں۔ پوائنٹس کوائنز نہیں ہیں۔ انہیں خرچ، منتقل یا نکالا نہیں جا سکتا۔ ان سے صرف نیچے والے انعام کھلتے ہیں۔';
+
+  @override
+  String get luckyRewards => 'انعامات';
+
+  @override
+  String get luckyWinners => 'اس ہفتے کے بڑے نتیجے';
+
+  @override
+  String luckyWon(String points) {
+    return 'آپ کو $points لکی پوائنٹس ملے';
+  }
+
+  @override
+  String luckyUnlocked(String name) {
+    return '$name کھل گیا۔ یہ آپ کے بیگ میں ہے۔';
+  }
+
+  @override
+  String get roomEarning => 'روم کی کمائی';
+
+  @override
+  String get roomToday => 'آج';
+
+  @override
+  String get roomAllTime => 'اب تک کل';
+
+  @override
+  String get roomEarningNote =>
+      'اس روم میں تحفوں پر خرچ ہونے والے کوائنز۔ یہ صرف مجموعہ ہے، بیلنس نہیں۔ نیا دن پاکستان کے وقت کے مطابق رات 12 بجے شروع ہوتا ہے۔';
+
+  @override
+  String get roomTopSenders => 'آج سب سے زیادہ بھیجنے والے';
+
+  @override
+  String get roomTopReceivers => 'آج سب سے زیادہ وصول کرنے والے';
+
+  @override
+  String get roomNoGifts => 'آج ابھی کوئی تحفہ نہیں آیا۔';
+
+  @override
+  String get seatReceived => 'آج یہاں ملنے والے تحفے';
 }

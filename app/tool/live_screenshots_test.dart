@@ -56,7 +56,13 @@ void main() {
       final s = MemberServer(owner: sana, count: seats, rule: 'request')
         ..taken.addAll({1: dressed(sana, 'svip', 10), 2: dressed(ali, 'vip', 7), 3: dressed(zara, 'svip', 4), 6: person('u4', 'Bilal Khan'), 7: person('u5', 'Hamza')})
         ..requests.add({'kind': 'request', 'user': person('u6', 'Zoya Shah')});
-      const looks = [('rose', 'Rose', 'گلاب', 2000), ('chai', 'Chai', 'چائے', 10000), ('heart', 'Dil', 'دل', 50000), ('lantern', 'Lantern', 'فانوس', 100000), ('crown', 'Crown', 'تاج', 500000), ('car', 'Royal Car', 'شاہی گاڑی', 1000000), ('lion', 'Lion', 'شیر', 4000000), ('palace', 'Sheesh Mahal', 'شیش محل', 10000000)];
+      const looks = [
+        ('lucky', 'lucky_clover', 'Lucky Clover', 'لکی پتا', 1000), ('lucky', 'lucky_coin', 'Lucky Coin', 'لکی سکہ', 5000), ('lucky', 'lucky_box', 'Lucky Box', 'لکی ڈبہ', 20000),
+        ('lucky', 'lucky_wheel', 'Lucky Wheel', 'لکی پہیہ', 50000), ('lucky', 'lucky_lamp', 'Lucky Lamp', 'لکی چراغ', 100000), ('lucky', 'lucky_diamond', 'Lucky Diamond', 'لکی ہیرا', 500000),
+        ('flowers', 'rose', 'Rose', 'گلاب', 2000), ('flowers', 'tulip', 'Tulip', 'ٹیولپ', 8000), ('flowers', 'chai', 'Chai', 'چائے', 10000), ('flowers', 'teddy', 'Teddy Bear', 'ٹیڈی بیئر', 25000),
+        ('flowers', 'rickshaw', 'Rickshaw', 'رکشہ', 40000), ('flowers', 'cake', 'Cake', 'کیک', 50000), ('flowers', 'dhol', 'Dhol', 'ڈھول', 120000), ('flowers', 'crown', 'Crown', 'تاج', 500000),
+        ('flowers', 'peacock', 'Peacock', 'مور', 900000), ('flowers', 'sports_car', 'Sports Car', 'اسپورٹس کار', 2500000), ('flowers', 'falcon', 'Falcon', 'شاہین', 3500000), ('flowers', 'private_jet', 'Private Jet', 'نجی جہاز', 8000000),
+      ];
       s
         ..coins = 1000000
         // Prices here are samples for the picture; the real ones are the owner's to set.
@@ -66,7 +72,12 @@ void main() {
         ..svip = [for (final n in [9, 10]) {...level(n, 'open', n * 1000000, track: 'SVIP', privileges: {'goldName': true, 'listFirst': true, 'enterFullRooms': true, 'extraModerators': 10}), 'frame': art(item('f$n', 'SVIP $n Frame'), 'frame_svip_$n'), 'badge': art(item('b$n', 'SVIP $n Badge'), 'badge_svip_$n'), 'entrance': art(item('e$n', 'SVIP $n Entrance'), 'entrance_svip_$n')}]
         ..shop = [for (final n in [3, 6, 8]) {...art(item('s$n', 'VIP $n Frame'), 'frame_vip_$n'), 'priceCoins': n * 50000, 'durationDays': 30, 'eligibility': 'vip', 'minLevel': n, 'eligible': n < 6}]
         ..bag = [for (final (n, on) in [(5, true), (4, false)]) art(owned('o$n', 'frames', 'VIP $n Frame', source: 'vip', equipped: on), 'frame_vip_$n'), art(owned('b5', 'badges', 'VIP 5 Badge', source: 'vip', equipped: true), 'badge_vip_5'), art(owned('e2', 'entrances', 'SVIP 2 Entrance', source: 'svip', expired: true, until: '2026-11-05T05:00:00Z'), 'entrance_svip_2')]
-        ..shelf = [for (final (c, n, u, p) in looks) gift(c, n, u, 'flowers', p)];
+        ..shelf = [for (final (k, c, n, u, p) in looks) gift(c, n, u, k, p)]
+        ..points = 3180
+        ..pictures = true
+        ..odds = [for (final (m, w) in [(1, 7000), (2, 2000), (5, 700), (10, 250), (50, 45), (500, 5)]) {'multiplier': m, 'weight': w}]
+        ..roomCoins = 12480000
+        ..coinsOf.addAll({1: 4210000, 2: 1040000, 3: 635000, 6: 20000});
       final api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(s.handle));
       final box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: voice), liveOpenProvider.overrideWithValue((_) async => link), artLoader.overrideWithValue((file, _) => Image.memory(File('../server/artwork/$file.webp').readAsBytesSync(), fit: BoxFit.contain))]);
       addTearDown(box.dispose);
@@ -82,14 +93,31 @@ void main() {
       voice.speaking.value = {ali['publicId'] as int};
       await settle();
       await shot('room');
+      await t.tap(find.text(lang == 'en' ? 'Room earning' : 'روم کی کمائی'));
+      await settle();
+      await shot('room-earning');
+      box.read(routerProvider).pop();
+      await settle();
+      await t.tap(find.byTooltip(lang == 'en' ? 'Lucky play' : 'لکی پلے'));
+      await settle();
+      await shot('lucky-play');
+      await t.tap(find.text(lang == 'en' ? 'Send a lucky gift' : 'لکی تحفہ بھیجیں'));
+      await settle();
+      await t.tap(find.text(lang == 'en' ? 'Lucky Wheel' : 'لکی پہیہ'));
+      await settle();
+      await shot('lucky-gifts');
+      box.read(routerProvider).pop();
+      await settle();
       await t.tap(find.byIcon(Icons.card_giftcard));
+      await settle();
+      await t.tap(find.text(lang == 'en' ? 'Flowers' : 'پھول'));
       await settle();
       await t.tap(find.text(lang == 'en' ? 'Crown' : 'تاج'));
       await settle();
       await shot('gifts');
       box.read(routerProvider).pop();
       await settle();
-      link.push({'type': 'gift', 'id': 'g', 'quantity': 1, 'gift': gift('lion', 'Lion', 'شیر', 'animals', 4000000), 'sender': ali, 'receiver': sana, 'goldenGloryCompleted': false});
+      link.push({'type': 'gift', 'id': 'g', 'quantity': 1, 'gift': gift('lion', 'Lion', 'شیر', 'animals', 4000000), 'sender': ali, 'receiver': sana, 'goldenGloryCompleted': false, 'roomCoins': 16480000, 'receiverCoins': 8210000});
       await settle();
       await shot('gift-playing');
       await t.pump(const Duration(seconds: 4));

@@ -32,7 +32,7 @@ export async function migrate(url: string, log: (s: string) => void = () => {}) 
     try {
       const n = await addArtwork(c);
       await c.query('COMMIT');
-      if (n) log(`added ${n} pictures for the membership levels`);
+      if (n) log(`added ${n} of our own pictures`);
     } catch (e) { await c.query('ROLLBACK'); throw e; }
   } finally { await c.end(); }
 }

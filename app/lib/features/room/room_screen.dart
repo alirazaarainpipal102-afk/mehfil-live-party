@@ -193,7 +193,7 @@ class SeatGrid extends ConsumerWidget {
     valueListenable: ref.read(voiceProvider).speaking,
     builder: (_, speaking, _) => GridView.builder(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: seats.length > 12 ? 5 : 4, mainAxisExtent: 92, crossAxisSpacing: 4),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: seats.length > 12 ? 5 : 4, mainAxisExtent: seats.any((s) => s.d.data['giftCoins'] != null) ? 104 : 92, crossAxisSpacing: 4),
       itemCount: seats.length,
       itemBuilder: (_, i) => SeatTile(seats[i], talking: !seats[i].empty && !seats[i].muted && speaking.contains(seats[i].agoraUid), onTap: () => onTap(seats[i])),
     ),
@@ -226,6 +226,8 @@ class SeatTile extends StatelessWidget {
           ]),
         ),
         Text(seat.empty ? '${seat.index + 1}' : seat.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, height: 1.4, color: seat.empty ? C.muted : Colors.white)),
+        // Coins of the gifts this person received here today.
+        if (!seat.empty && seat.d.data['giftCoins'] != null) Semantics(label: context.t.seatReceived, child: Amount(seat.d.i('giftCoins'), size: 10.5)),
       ]),
     ),
   );

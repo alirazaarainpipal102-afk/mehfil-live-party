@@ -58,6 +58,9 @@ export class RoomsController {
 
   @Get(':id/people') @UserOnly()
   people(@Me() me: UserCtx, @Param('id', id) room: string) { return this.rooms.people(room, me.id); }
+  /** Coin value of the gifts sent in this room, all time and today, and who sent and received the most today. */
+  @Get(':id/gifts') @UserOnly()
+  gifts(@Me() me: UserCtx, @Param('id', id) room: string) { return this.rooms.gifts(room, me.id); }
   @Get(':id/banned') @UserOnly()
   banned(@Me() me: UserCtx, @Param('id', id) room: string) { return this.rooms.banned(room, me.id); }
   @Post(':id/people/:userId') @UserOnly() @HttpCode(204)

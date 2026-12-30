@@ -8,8 +8,10 @@ import { audit } from '../admin/audit.js';
 import { LEVEL } from '../membership/levels.js';
 import { notify } from '../notifications/notify.js';
 import { Live, type Outgoing } from '../rooms/live.js';
-import { PERSON } from '../rooms/snapshot.js';
+import { COINS_TODAY, PERSON, ROOM_COINS } from '../rooms/snapshot.js';
 import { once, post, type Entry } from '../ledger/ledger.js';
+import { lockBag } from './bag.js';
+import { Lucky } from './lucky.js';
 
 export const requestId = z.string().regex(/^[A-Za-z0-9-]{8,64}$/);
 export const GIFT = `g.id, g.code, g.name, g.name_ur AS "nameUr", g.category, g.price_coins AS "priceCoins", g.image_url AS "imageUrl", g.animation_url AS "animationUrl", g.animation_ms AS "animationMs", g.golden_glory_position AS "goldenGloryPosition"`;
@@ -77,12 +79,13 @@ export class GoldenGlory {
 
 @Injectable()
 export class Gifts {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(GoldenGlory) private readonly glory: GoldenGlory, @Inject(Live) private readonly live: Live) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(GoldenGlory) private readonly glory: GoldenGlory, @Inject(Lucky) private readonly lucky: Lucky, @Inject(Live) private readonly live: Live) {}
 
   async settings(db: Sql = this.db) {
     const r = (await db.one(
-      `SELECT (SELECT value::text::int FROM app_settings WHERE key = 'gift_receiver_share_bps') AS "receiverShareBps", (SELECT value::text::boolean FROM app_settings WHERE key = 'gifts_enabled') AS "sendingEnabled"`))!;
-    return r as { receiverShareBps: number; sendingEnabled: boolean };
+      `SELECT (SELECT value::text::int FROM app_settings WHERE key = 'gift_receiver_share_bps') AS "receiverShareBps", (SELECT value::text::boolean FROM app_settings WHERE key = 'gifts_enabled') AS "sendingEnabled",
+         (SELECT value::text::boolean FROM app_settings WHERE key = 'lucky_gifts_enabled') AS "luckyEnabled"`))!;
+    return r as { receiverShareBps: number; sendingEnabled: boolean; luckyEnabled: boolean };
   }
 
   async catalogue() {
@@ -91,7 +94,7 @@ export class Gifts {
       this.db.query(`SELECT ${GIFT} FROM gifts g JOIN gift_categories c ON c.key = g.category WHERE ${AVAILABLE} ORDER BY c.sort_order, g.sort_order, g.price_coins, g.id`),
       this.settings(),
     ]);
-    return { sendingEnabled: s.sendingEnabled, categories, gifts };
+    return { sendingEnabled: s.sendingEnabled, categories, gifts: s.luckyEnabled ? gifts : gifts.filter((g) => g.category !== 'lucky') };
   }
 
   /** Everyone in the room gets one `gift` event, with what the phone needs to play the animation. */
@@ -101,8 +104,9 @@ export class Gifts {
     const result = await this.db.tx((tx) => { events = []; return once(tx, `user:${senderId}`, b.requestId, 'gift', async () => {
       const s = await this.settings(tx);
       if (!s.sendingEnabled) throw forbidden('gifts_closed', 'Gifts are closed at the moment.');
-      const gift = await tx.one(`SELECT g.id, g.name, g.price_coins, g.golden_glory_position FROM gifts g WHERE g.id = $1 AND ${AVAILABLE}`, [b.giftId]);
-      if (!gift) throw notFound('Gift');
+      const gift = await tx.one(`SELECT g.id, g.name, g.category, g.price_coins, g.golden_glory_position FROM gifts g WHERE g.id = $1 AND ${AVAILABLE}`, [b.giftId]);
+      if (!gift || (gift.category === 'lucky' && !s.luckyEnabled)) throw notFound('Gift');
+      if (gift.category === 'lucky' && b.quantity > 999) throw bad('too_many', 'At most 999 lucky gifts at once.');
       if (gift.price_coins !== b.priceCoins) throw conflict('price_changed', 'The price of this gift has changed. Please check it again.');
       const receiver = await tx.one(
         `SELECT ${BLOCKED} AS blocked, EXISTS (SELECT 1 FROM user_blocks x WHERE (x.blocker_id, x.blocked_id) IN (($1, $2), ($2, $1))) AS apart FROM users u WHERE u.id = $1`, [b.receiverId, senderId]);
@@ -112,6 +116,7 @@ export class Gifts {
         const here = await tx.one(`SELECT count(*)::int AS n FROM room_visits v JOIN rooms r ON r.id = v.room_id WHERE r.id = $1 AND r.status <> 'closed' AND v.left_at IS NULL AND v.user_id IN ($2, $3)`, [b.roomId, senderId, b.receiverId]);
         if (here!.n !== 2) throw conflict('not_in_room', 'Both people must be in the room.');
       }
+      if (gift.category === 'lucky') await lockBag(tx, senderId);
       const total = gift.price_coins * b.quantity, earnings = Math.floor((total * s.receiverShareBps) / 10_000);
       const entries: Entry[] = [{ user: senderId, account: 'purchased_coins', amount: -total }, { account: 'sys_coins_spent', amount: total }];
       if (earnings) entries.push({ user: b.receiverId, account: 'eligible_earnings', amount: earnings }, { account: 'sys_earnings_issued', amount: -earnings });
@@ -120,14 +125,15 @@ export class Gifts {
         `INSERT INTO gift_transactions (gift_id, sender_id, receiver_id, room_id, quantity, unit_coins, total_coins, receiver_earnings, ledger_transaction_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
         [gift.id, senderId, b.receiverId, b.roomId ?? null, b.quantity, gift.price_coins, total, earnings, ledgerId]))!.id as string;
       const goldenGlory = gift.golden_glory_position ? await this.glory.received(tx, b.receiverId, gift.id, id) : null;
+      const lucky = gift.category === 'lucky' ? await this.lucky.draw(tx, senderId, id, gift.price_coins, b.quantity) : null;
       const coins = (await tx.one(`SELECT balance FROM accounts WHERE user_id = $1 AND kind = 'purchased_coins'`, [senderId]))!.balance as number;
       if (b.roomId) {
         const shown = (await tx.one(
           `SELECT (SELECT to_jsonb(x) FROM (SELECT ${GIFT} FROM gifts g WHERE g.id = $1) x) AS gift, (SELECT ${PERSON} FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = $2) AS sender,
-             (SELECT ${PERSON} FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = $3) AS receiver`, [gift.id, senderId, b.receiverId]))!;
-        events = [{ roomId: b.roomId, event: { type: 'gift', id, quantity: b.quantity, ...shown, goldenGloryCompleted: !!goldenGlory?.completed } }];
+             (SELECT ${PERSON} FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = $3) AS receiver, ${ROOM_COINS('$4::uuid')} AS "roomCoins", ${COINS_TODAY('$4::uuid', '$3::uuid')} AS "receiverCoins"`, [gift.id, senderId, b.receiverId, b.roomId]))!;
+        events = [{ roomId: b.roomId, event: { type: 'gift', id, quantity: b.quantity, ...shown, goldenGloryCompleted: !!goldenGlory?.completed, ...(lucky && { lucky: { points: lucky.points, best: lucky.best } }) } }];
       }
-      return { id, totalCoins: total, purchasedCoins: coins, goldenGlory };
+      return { id, totalCoins: total, purchasedCoins: coins, goldenGlory, lucky };
     }); });
     await this.live.publish(events);
     return result;
@@ -147,13 +153,15 @@ export class Gifts {
     const t = await tx.one('SELECT t.*, g.golden_glory_position FROM gift_transactions t JOIN gifts g ON g.id = t.gift_id WHERE t.id = $1 FOR UPDATE OF t', [id]);
     if (!t) throw notFound('Gift transaction');
     if (t.status !== 'completed') throw conflict('already_reversed', 'This gift was already reversed.');
+    if (await tx.one('SELECT 1 FROM lucky_draws WHERE gift_transaction_id = $1', [id])) await lockBag(tx, t.sender_id);
     const entries: Entry[] = [{ user: t.sender_id, account: 'purchased_coins', amount: t.total_coins }, { account: 'sys_coins_spent', amount: -t.total_coins }];
     if (t.receiver_earnings) entries.push({ user: t.receiver_id, account: 'eligible_earnings', amount: -t.receiver_earnings }, { account: 'sys_earnings_issued', amount: t.receiver_earnings });
     const transactionId = await post(tx, { type: 'reversal', reference: by.approvalId ? `approval:${by.approvalId}` : `gift_reversal:${id}`, reverses: t.ledger_transaction_id, adminId: by.requestedBy, reason: by.reason, entries, detail: { giftTransactionId: id } })
       .catch((e) => { throw (e as { constraint?: string }).constraint === 'no_overdraft' ? conflict('earnings_used', 'The receiver no longer has these earnings, so the gift cannot be reversed.') : e; });
     await tx.query(`UPDATE gift_transactions SET status = 'reversed' WHERE id = $1`, [id]);
     const goldenGlory = t.golden_glory_position ? await this.glory.reversed(tx, t.receiver_id, t.gift_id, id) : null;
-    await audit(tx, a, 'gift.reversed', { type: 'user', id: t.receiver_id }, { giftTransactionId: id, transactionId, senderId: t.sender_id, coins: t.total_coins, earnings: t.receiver_earnings, goldenGlory, ...(by.approvalId && { approvalId: by.approvalId }) }, by.reason);
+    const luckyPoints = await this.lucky.reversed(tx, t.sender_id, id);
+    await audit(tx, a, 'gift.reversed', { type: 'user', id: t.receiver_id }, { giftTransactionId: id, transactionId, senderId: t.sender_id, coins: t.total_coins, earnings: t.receiver_earnings, goldenGlory, ...(luckyPoints && { luckyPoints }), ...(by.approvalId && { approvalId: by.approvalId }) }, by.reason);
     return { transactionId, goldenGlory };
   }
 }

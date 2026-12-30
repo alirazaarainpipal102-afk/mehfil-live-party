@@ -12,6 +12,7 @@ import 'package:mehfil_live_party/features/games/games_api.dart';
 import 'package:mehfil_live_party/features/help/help_api.dart';
 import 'package:mehfil_live_party/features/help/reports.dart';
 import 'package:mehfil_live_party/features/live/gifts.dart';
+import 'package:mehfil_live_party/features/live/lucky.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/live/live_room.dart';
 import 'package:mehfil_live_party/features/membership/membership_api.dart';
@@ -129,6 +130,19 @@ void main() {
     expect((shown.single.s('name'), shown.single.i('count'), shown.single.s('effect')), ('Sana', 2, 'fullscreen'));
     expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, containsPair('purchasedCoins', 5000000));
     expect((await sana.box.read(gloryProvider(ali.uid).future)).collected, 1);
+    // Both phones show the new totals, and the server's own list says the same.
+    final worth = 2 * gift.i('priceCoins');
+    await until('the totals show', () => sv().room!.d.i('giftCoins') == worth && ali.box.read(a).room!.d.i('giftCoins') == worth);
+    expect(sv().seatOf(ali.uid)?.d.i('giftCoins') ?? worth, worth);
+    final sums = await sana.box.read(roomGiftsProvider(id).future);
+    expect((sums.i('total'), sums.i('today'), ((sums.data['senders'] as List).single as Map)['coins'], Person.of(((sums.data['receivers'] as List).single as Map)['person']).id), (worth, worth, worth, ali.uid));
+    // A lucky gift: the chances are shown, and Sana gets points.
+    final clover = shelf.gifts.firstWhere((g) => g.s('code') == 'lucky_clover'), odds = await sana.box.read(luckyProvider.future);
+    expect((odds.b('open'), odds.i('points'), (odds.data['odds'] as List).length), (true, 0, 6));
+    await money(['coins', sana.uid, '5000']);
+    final won = (await wallet.call('POST', '/v1/gifts/send', {'giftId': clover.id, 'receiverId': ali.uid, 'quantity': 5, 'priceCoins': clover.i('priceCoins'), 'requestId': newRequestId()}))! as Map;
+    sana.box.invalidate(luckyProvider);
+    expect((await sana.box.read(luckyProvider.future)).i('points'), (won['lucky'] as Map)['points']);
 
     // Money is closed until the owner opens it.
     final till = sana.box.read(moneyApi);

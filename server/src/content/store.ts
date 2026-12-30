@@ -2,10 +2,13 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@ne
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Me, UserOnly, type UserCtx } from '../common/access.js';
-import { Db, type Sql } from '../common/db.js';
+import { Db } from '../common/db.js';
 import { conflict, forbidden, notFound } from '../common/errors.js';
 import { once, post } from '../ledger/ledger.js';
+import { lockBag } from './bag.js';
 import { requestId } from './gifts.js';
+
+export { lockBag };
 
 /** Frames, entrance effects and badges share one shape. Values are fixed here and safe to place in SQL. */
 export const DECOR = { frames: { table: 'frames', column: 'frame_id' }, entrances: { table: 'entrance_effects', column: 'entrance_effect_id' }, badges: { table: 'badges', column: 'badge_id' } } as const;
@@ -22,8 +25,6 @@ const buyBody = z.object({ priceCoins: z.number().int().positive(), requestId })
 const equipBody = z.object({ equipped: z.boolean() });
 const bannerQuery = z.object({ placement: z.enum(PLACEMENTS) });
 const uuid = z.uuid();
-/** One change to a person's items and memberships at a time. */
-export const lockBag = (tx: Sql, userId: string) => tx.query(`SELECT pg_advisory_xact_lock(hashtextextended('bag:' || $1::text, 0))`, [userId]);
 
 @ApiTags('Store and bag') @ApiBearerAuth()
 @Controller('v1')

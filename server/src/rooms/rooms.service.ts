@@ -9,7 +9,7 @@ import { EXTRA_MODERATORS, FULL_ROOM_EXTRA, HAS, ITEM } from '../membership/leve
 import { refuseWords } from '../common/text.js';
 import { notify } from '../notifications/notify.js';
 import { Live, type Outgoing } from './live.js';
-import { MESSAGE, PERSON, ROOM, ROOM_FROM, roomState } from './snapshot.js';
+import { MESSAGE, PERSON, ROOM, ROOM_FROM, roomGifts, roomState } from './snapshot.js';
 
 export const CATEGORIES = ['music', 'game', 'poetry', 'friendship', 'funny', 'family'] as const;
 export type LeaveReason = 'left' | 'elsewhere' | 'timeout' | 'kicked' | 'banned' | 'closed' | 'locked' | 'blocked';
@@ -246,6 +246,10 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
       `SELECT ${PERSON} AS person, coalesce(m.role, 'member') AS role, coalesce(m.chat_muted_until > now(), false) AS "chatMuted" FROM room_visits v JOIN users u ON u.id = v.user_id JOIN profiles p ON p.user_id = u.id
        LEFT JOIN room_members m ON m.room_id = v.room_id AND m.user_id = v.user_id
        WHERE v.room_id = $1 AND v.left_at IS NULL ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, ${HAS('u.id', 'listFirst')} DESC, v.joined_at LIMIT 200`, [roomId]);
+  }
+  async gifts(roomId: string, userId: string) {
+    await this.mustBePresent(this.db, roomId, userId);
+    return roomGifts(this.db, roomId);
   }
   async banned(roomId: string, userId: string) {
     const room = await this.db.one(`SELECT id, owner_id FROM rooms WHERE id = $1 AND status <> 'closed'`, [roomId]);

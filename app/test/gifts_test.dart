@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Directory, File;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:mehfil_live_party/app.dart';
 import 'package:mehfil_live_party/core/api.dart';
 import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
+import 'package:mehfil_live_party/core/widgets.dart' show GiftArt;
 import 'package:mehfil_live_party/features/live/gifts.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,15 +28,22 @@ class GiftServer extends HelpServer {
   GiftServer({super.owner, super.count, super.rule});
   List<Json> shelf = [rose];
   bool open = true;
-  int coins = 500000, collected = 3;
+  int coins = 500000, collected = 3, points = 0;
+  bool pictures = false;
+  List<Json> odds = [{'multiplier': 1, 'weight': 9995}, {'multiplier': 500, 'weight': 5}];
   final answers = <http.Response>[];
   final given = <Json>[];
   @override
   Future<http.Response> handle(http.Request r) async {
     switch ('${r.method} ${r.url.path.replaceFirst('/api/v1', '')}') {
       case 'GET /me/wallet': return json({'purchasedCoins': coins, 'eligibleEarnings': 0});
+      case 'GET /lucky':
+        return json({'open': true, 'points': points, 'total': 10000, 'odds': odds, 'winners': [{'person': zara, 'points': 50000, 'best': 500, 'gift': 'Lucky Box', 'giftUr': 'لکی ڈبہ'}],
+          'milestones': [for (final (n, at) in [('Lucky Star', 500), ('Lucky Clover Frame', 5000), ('Lucky Legend', 50000), ('Lucky Legend Frame', 250000)]) {'points': at, 'kind': n.endsWith('Frame') ? 'frames' : 'badges', 'name': n, 'assetUrl': !pictures ? '' : const {500: 'badge_lucky_star', 5000: 'frame_lucky_clover', 50000: 'badge_lucky_legend', 250000: 'frame_lucky_legend'}[at], 'animated': false, 'reached': points >= at}]});
+      case 'GET /rooms/r1/gifts':
+        return json({'total': roomCoins == 0 ? 1040000 : roomCoins, 'today': 40000, 'senders': [{'person': ali, 'coins': 30000}, {'person': zara, 'coins': 10000}], 'receivers': [{'person': sana, 'coins': 40000}]});
       case 'GET /gifts':
-        return json({'sendingEnabled': open, 'categories': [{'key': 'flowers', 'name': 'Flowers', 'nameUr': 'پھول'}, {'key': 'cute', 'name': 'Cute', 'nameUr': 'پیارے'}, {'key': 'golden_glory', 'name': 'Golden Glory', 'nameUr': 'گولڈن گلوری'}], 'gifts': [...shelf, throne]});
+        return json({'sendingEnabled': open, 'categories': [{'key': 'lucky', 'name': 'Lucky', 'nameUr': 'لکی'}, {'key': 'flowers', 'name': 'Flowers', 'nameUr': 'پھول'}, {'key': 'cute', 'name': 'Cute', 'nameUr': 'پیارے'}, {'key': 'golden_glory', 'name': 'Golden Glory', 'nameUr': 'گولڈن گلوری'}], 'gifts': [...shelf, throne]});
       case 'GET /users/u2/showcase':
         return json({'goldenGlory': {'collected': collected, 'completedAt': null, 'gifts': [for (var i = 1; i <= 10; i++) {...throne, 'id': '$i', 'receivedAt': i <= collected ? '2026-12-30T05:00:00Z' : null}]}, 'goldenGloryTag': collected == 10, 'wearing': <Json>[]});
       case 'POST /gifts/send':
@@ -146,5 +155,53 @@ void main() {
     await tap(t, find.byTooltip('Gift'));
     expect(find.text('Gifts are closed at the moment.'), findsOneWidget);
     await close(t);
+  });
+
+  testWidgets('lucky play: chances before sending, and points for the sender', (t) async {
+    final s = GiftServer()..taken.addAll({1: ali})..shelf = [rose, gift('lucky_box', 'Lucky Box', 'لکی ڈبہ', 'lucky', 20000)];
+    s.answers.add(json({'id': 't', 'totalCoins': 1, 'purchasedCoins': 1, 'goldenGlory': null, 'lucky': {'points': 520, 'best': 500, 'hits': <Json>[], 'total': 520, 'unlocked': [{'name': 'Lucky Star'}]}}));
+    await start(t, s);
+    await tap(t, find.byTooltip('Lucky play'));
+    expect(find.text('0 lucky points'), findsOneWidget);
+    expect(find.text('500 more points to unlock Lucky Star'), findsOneWidget);
+    expect(find.textContaining('99.95%', findRichText: true), findsOneWidget);
+    await tap(t, find.text('Send a lucky gift'));
+    expect(find.text('Rose'), findsNothing, reason: 'opens at the lucky gifts');
+    expect(find.textContaining('0.05%', findRichText: true), findsOneWidget, reason: 'the chances are beside the button');
+    await tap(t, find.text('Lucky Box'));
+    await tap(t, find.text('Send · 20K'));
+    expect(find.textContaining('You got 520 lucky points'), findsOneWidget);
+    expect(find.textContaining('Unlocked: Lucky Star'), findsOneWidget);
+    await t.pump(const Duration(seconds: 5));
+    await close(t);
+  });
+
+  for (final lang in ['en', 'ur']) {
+    testWidgets('$lang: the room and each person show what the gifts are worth', (t) async {
+      final s = GiftServer()..taken.addAll({1: ali, 2: zara})..points = 700;
+      await start(t, s, lang: lang);
+      expect(find.text('0'), findsNWidgets(3), reason: 'the room and two people');
+      link.push({'type': 'gift', 'id': 'x', 'quantity': 2, 'gift': gift('lucky_box', 'Lucky Box', 'لکی ڈبہ', 'lucky', 20000), 'sender': zara, 'receiver': ali, 'goldenGloryCompleted': false, 'roomCoins': 1040000, 'receiverCoins': 40000, 'lucky': {'points': 220, 'best': 10}});
+      await settle(t);
+      expect(find.text('40K'), findsOneWidget);
+      expect(find.textContaining(lang == 'en' ? '220 points' : '220 پوائنٹس'), findsNWidgets(2), reason: 'in the chat and over the room');
+      await t.pump(const Duration(seconds: 3));
+      await settle(t);
+      await tap(t, find.text(lang == 'en' ? 'Room earning' : 'روم کی کمائی'));
+      expect(find.text('1,040,000'), findsOneWidget);
+      expect(find.text('Ali Host'), findsWidgets);
+      await t.tapAt(const Offset(170, 20));
+      await settle(t);
+      await tap(t, find.byTooltip(lang == 'en' ? 'Lucky play' : 'لکی پلے'));
+      expect(find.textContaining('4,300'), findsOneWidget);
+      await close(t);
+    });
+  }
+
+  test('every picture the app names is there', () {
+    for (final c in GiftArt.builtIn) {
+      expect(File('assets/gifts/$c.svg').existsSync(), isTrue, reason: c);
+    }
+    expect(Directory('assets/gifts').listSync().length, GiftArt.builtIn.length);
   });
 }

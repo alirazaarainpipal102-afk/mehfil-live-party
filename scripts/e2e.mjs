@@ -147,6 +147,16 @@ await dialog.getByText('are fixed').waitFor();
 assert.equal(await dialog.getByLabel('Price in coins').count(), 0);
 await click('Cancel', dialog);
 await shot('admin-gifts');
+await click('Lucky settings');
+await dialog.getByText('0.05%').waitFor();
+await dialog.getByLabel('Weight 1').fill('6900');
+await click('Add a result', dialog);
+await dialog.getByLabel('Multiplier 7').fill('20');
+await dialog.getByLabel('Weight 7').fill('100');
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await shot('admin-lucky-gifts');
+await click('Save lucky gifts', dialog);
+await page.getByText('Lucky gifts saved.').waitFor();
 
 const phoneApi = async (method, path, token, data) => {
   const r = await fetch(`http://127.0.0.1:4100/v1${path}`, { method, headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: data && JSON.stringify(data) });
@@ -157,6 +167,8 @@ const phoneApi = async (method, path, token, data) => {
 const db = (sql) => execFileSync('psql', ['-q', '-v', 'ON_ERROR_STOP=1', process.env.DATABASE_URL, '-c', sql]);
 const signIn = async (phone) => { await phoneApi('POST', '/auth/otp/request', '', { phone }); return phoneApi('POST', '/auth/otp/verify', '', { phone, code: '731902', deviceId: `e2e-${phone}` }); };
 const sana = await signIn(process.env.SANA_PHONE), friend = await signIn(process.env.FRIEND_PHONE);
+const chances = await phoneApi('GET', '/lucky', sana.accessToken);
+assert.deepEqual([chances.total, chances.odds.find((o) => o.multiplier === 20).weight, chances.odds[0].weight], [10_000, 100, 6900]);
 const attar = (await phoneApi('GET', '/gifts', sana.accessToken)).gifts.find((g) => g.name === 'Attar');
 await phoneApi('POST', '/gifts/send', sana.accessToken, { giftId: attar.id, priceCoins: 30000, receiverId: friend.userId, quantity: 2, requestId: crypto.randomUUID() });
 await page.getByRole('link', { name: 'Gift transactions' }).click();
