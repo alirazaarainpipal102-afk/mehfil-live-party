@@ -2,15 +2,17 @@
 ## New server and admin panel (30 December 2026)
 | Check | Result |
 |---|---|
-| Server tests on real PostgreSQL 16 and Redis 7, using the restricted database role | 49 of 49 pass |
+| Server tests on real PostgreSQL 16 and Redis 7, using the restricted database role | 102 of 102 pass, all modules together |
 | App tests: 16 older, 20 for the connected app (English and Urdu, 340×640) | 36 of 36 pass |
 | The app's client code against the real server started with `deploy/start.sh`: sign-in with a test number, profile in Urdu, wallet, token renewal, deletion; then two phones' code in one password room: seats, chat, mic request, mute, voice pass, kick, closing | Pass |
-| Admin panel in Chromium against the production builds: first sign-in, two-step, search, ban, adjustments, approval, reconciliation, editing, muting, locking and creating rooms, new administrator, log, phone width, sign-out | Pass |
+| Admin panel in Chromium against the production builds: first sign-in, two-step, search, ban, adjustments, approval, reconciliation, rooms and microphones, support ticket, report case, notifications, gift upload and preview, a gift sent and reversed, Golden Glory check, frames, banners, new administrator, log, phone width, sign-out | Pass |
+| Hosts and agencies in Chromium: sign in, apply, approval, invitation; a month prepared, partly held and paid; Urdu; phone width. Hours and gifts were placed directly in the test database | Pass |
+| Recharge, withdrawals and coin sellers in Chromium: open the switches, package, order with receipt, approval, report, seller application, stock, sale, both withdrawal channels, settlement, complaint, Urdu, phone width | Pass |
 | Dump and restore | Tried once on a small database |
 
-Covered: twenty gifts racing for the same coins, gifts crossing in both directions, repeated requests, unbalanced postings, direct balance edits, stolen refresh tokens, guessed codes, forged Google tokens, each admin route without a session, role limits, dual approval, twenty people reaching for one microphone, joining two rooms at once, guessed room passwords, moderators acting above their rank, silent phones, live connections from strangers.
+Covered: twenty gifts racing for the same coins, gifts crossing in both directions, repeated requests, unbalanced postings, direct balance edits, stolen refresh tokens, guessed codes, forged Google tokens, each admin route without a session, role limits, dual approval, twenty people reaching for one microphone, joining two rooms at once, guessed room passwords, moderators acting above their rank, silent phones, live connections from strangers, a ban from a report ending a room visit, a repeated gift, the last two Golden Glory gifts arriving together, reversals that undo a collection, files that are not images, interrupted and repeated campaigns, report evidence after deletion, private screenshots, month boundaries in Pakistan time, a host changing agency mid-month, held and repeated host payment, three administrators approving one payment at once, one reference on two orders, overselling, refunds of spent coins.
 
-**Not tested:** real sound (voice passes were only read back with Agora's own library), the app on a real phone, real SMS, a real Google account, any deployment (`render.yaml` was never run on Render), load.
+**Not tested:** any real payment or payout, push through the real Firebase, real sound (voice passes were only read back with Agora's own library), the app on a real phone, real SMS, a real Google account, any deployment (`render.yaml` was never run on Render), load.
 
 To run: `cd server && npm ci && npm test` (`TEST_DATABASE_URL`, default `postgres://postgres:postgres@127.0.0.1:5432/postgres`; Redis on 6379), then build both parts and run `scripts/e2e.sh`.
 
