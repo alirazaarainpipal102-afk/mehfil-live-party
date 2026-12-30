@@ -11,6 +11,7 @@ import { Live, type Outgoing as Event } from '../rooms/live.js';
 import { PERSON } from '../rooms/snapshot.js';
 import { CHAT, CHAT_FROM, history, mayWrite, messageId, outgoing, save, sentBefore, upTo, type Outgoing } from './messages.js';
 import { mayContact, nameOf } from './people.js';
+import { FAMILY, FAMILY_FROM, period, placeOf, ranking, type Period } from './family-ranking.js';
 
 export const familyFields = {
   name: text(3, 30), tag: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,5}$/, '2 to 5 letters and digits'),
@@ -25,10 +26,6 @@ export type Actor = { user: string } | { admin: string };
 export interface Change { tx: Sql; family: Row; out: Event[] }
 
 const RANK: Record<string, number> = { member: 1, elder: 2, owner: 3 }, ELDER = 2, OWNER = 3, ADMIN = 4;
-/** SQL columns of a family. Needs families f, and the owner as u and p. */
-export const FAMILY = `f.id, f.public_id AS "publicId", f.name, f.tag, f.notice, f.join_mode AS "joinMode", f.status, f.created_at AS "createdAt", ${PERSON} AS owner,
-  (SELECT count(*)::int FROM family_members m WHERE m.family_id = f.id) AS members`;
-export const FAMILY_FROM = 'families f JOIN users u ON u.id = f.owner_id JOIN profiles p ON p.user_id = u.id';
 export const MEMBERS = `SELECT ${PERSON} AS person, m.role, m.joined_at AS "joinedAt" FROM family_members m JOIN users u ON u.id = m.user_id JOIN profiles p ON p.user_id = u.id
   WHERE m.family_id = $1 ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'elder' THEN 1 ELSE 2 END, m.joined_at, u.id`;
 
@@ -91,18 +88,25 @@ export class Families {
     ]);
     return { family: family ?? null, pending };
   }
+  /** The best 50, and my own family's place even when it is lower. */
+  async ranking(me: string, p: Period) {
+    const mine = (await this.db.one('SELECT family_id FROM family_members WHERE user_id = $1', [me]))?.family_id as string | undefined;
+    const [board, place] = await Promise.all([ranking(this.db, p, 50), mine ? placeOf(this.db, mine, p) : null]);
+    return { ...board, mine: mine ? { familyId: mine, rank: (place?.rank ?? null) as number | null, coins: (place?.coins ?? 0) as number } : null };
+  }
   async view(id: string, me: string) {
     const f = await this.db.one(
       `SELECT ${FAMILY}, (SELECT role FROM family_members WHERE family_id = f.id AND user_id = $2) AS "myRole", (SELECT kind FROM family_requests WHERE family_id = f.id AND user_id = $2) AS pending,
          EXISTS (SELECT 1 FROM family_members WHERE user_id = $2) AS "inFamily" FROM ${FAMILY_FROM} WHERE f.id = $1 AND f.status <> 'closed'`, [id, me]);
     // A suspended family is visible to its own members only.
     if (!f || (f.status === 'suspended' && !f.myRole)) throw notFound('Family');
-    const [people, waiting, most] = await Promise.all([
+    const [people, waiting, most, week] = await Promise.all([
       this.db.query(MEMBERS, [id]),
       RANK[f.myRole] >= ELDER ? this.db.one(`SELECT count(*)::int AS n FROM family_requests WHERE family_id = $1 AND kind = 'request'`, [id]) : null,
       setting<number>(this.db, 'family_max_members'),
+      placeOf(this.db, id, 'week'),
     ]);
-    return { ...f, maxMembers: most, people, requests: (waiting?.n ?? 0) as number };
+    return { ...f, maxMembers: most, week, people, requests: (waiting?.n ?? 0) as number };
   }
 
   // ---- Creating and changing
@@ -309,6 +313,9 @@ export class FamiliesController {
   /** Search by name, tag or ID number. Largest first. */
   @Get() @UserOnly()
   list(@Query({ schema: search }) q: z.output<typeof search>) { return this.families.list(q); }
+  /** Families by the coins their members spent on gifts while in the family. Weeks and months follow Pakistan time. */
+  @Get('ranking') @UserOnly()
+  ranking(@Me() me: UserCtx, @Query({ schema: period }) q: z.output<typeof period>) { return this.families.ranking(me.id, q.period); }
   @Get('mine') @UserOnly()
   mine(@Me() me: UserCtx) { return this.families.mine(me.id); }
   @Post() @UserOnly()

@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { Admin, Perm, type AdminCtx } from '../common/access.js';
 import { Db } from '../common/db.js';
 import { conflict, notFound } from '../common/errors.js';
-import { Families, FAMILY, FAMILY_FROM, familyFields, MEMBER_ACTIONS, type Change } from '../social/families.js';
+import { Families, familyFields, MEMBER_ACTIONS, type Change } from '../social/families.js';
+import { FAMILY, FAMILY_FROM, period, placeOf, ranking } from '../social/family-ranking.js';
 import { PERSON } from '../rooms/snapshot.js';
 import { audit } from './audit.js';
 
@@ -43,6 +44,10 @@ export class AdminFamiliesController {
     return { total: total!.n as number, page: s.page, families };
   }
 
+  /** As people see it in the app, with the number of members who sent gifts. */
+  @Get('ranking') @Perm('families.manage')
+  ranking(@Query({ schema: period }) q: z.output<typeof period>) { return ranking(this.db, q.period, 100); }
+
   @Get('settings') @Perm('families.manage')
   async settings() {
     const s = Object.fromEntries((await this.db.query('SELECT key, value FROM app_settings WHERE key = ANY($1)', [Object.values(KEYS)])).map((r) => [r.key, r.value]));
@@ -64,7 +69,7 @@ export class AdminFamiliesController {
   async detail(@Param('id', id) family: string) {
     const f = await this.db.one(`SELECT ${FAMILY}, f.status_reason AS "statusReason", ${REPORTS} AS "openReports" FROM ${FAMILY_FROM} WHERE f.id = $1`, [family]);
     if (!f) throw notFound('Family');
-    const [people, waiting, activity, log, reports] = await Promise.all([
+    const [people, waiting, activity, log, reports, week, month] = await Promise.all([
       this.db.query(
         `SELECT ${PERSON} AS person, m.role, m.joined_at AS "joinedAt", u.last_seen_at AS "lastSeenAt",
            (SELECT count(*)::int FROM messages x WHERE x.family_id = m.family_id AND x.sender_id = m.user_id AND x.created_at > ${SINCE}) AS messages,
@@ -81,8 +86,9 @@ export class AdminFamiliesController {
         `SELECT l.id, l.action, l.detail, l.at, x.name AS "adminName", (SELECT display_name FROM profiles WHERE user_id = l.actor_id) AS "actorName", (SELECT display_name FROM profiles WHERE user_id = l.user_id) AS "userName"
          FROM family_log l LEFT JOIN admin_accounts x ON x.id = l.admin_id WHERE l.family_id = $1 ORDER BY l.id DESC LIMIT 100`, [family]),
       this.db.query('SELECT id, number, status, outcome, created_at AS "createdAt" FROM reports WHERE target_family_id = $1 ORDER BY number DESC LIMIT 50', [family]),
+      placeOf(this.db, family, 'week'), placeOf(this.db, family, 'month'),
     ]);
-    return { ...f, people, waiting, activity, log, reports };
+    return { ...f, people, waiting, activity, log, reports, week, month };
   }
 
   @Put(':id') @Perm('families.manage') @HttpCode(204)

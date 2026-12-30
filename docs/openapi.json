@@ -10727,6 +10727,40 @@
     ]
    }
   },
+  "/v1/families/ranking": {
+   "get": {
+    "operationId": "FamiliesController_ranking",
+    "parameters": [
+     {
+      "name": "period",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "week",
+       "type": "string",
+       "enum": [
+        "week",
+        "last_week",
+        "month"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Families"
+    ]
+   }
+  },
   "/v1/families/mine": {
    "get": {
     "operationId": "FamiliesController_mine",
@@ -11419,6 +11453,35 @@
        "type": "integer",
        "minimum": 1,
        "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: families"
+    ]
+   }
+  },
+  "/v1/admin/families/ranking": {
+   "get": {
+    "operationId": "AdminFamiliesController_ranking",
+    "parameters": [
+     {
+      "name": "period",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "week",
+       "type": "string",
+       "enum": [
+        "week",
+        "last_week",
+        "month"
+       ]
       }
      }
     ],

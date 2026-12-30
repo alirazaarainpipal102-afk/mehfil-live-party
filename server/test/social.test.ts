@@ -332,3 +332,59 @@ test('administrators: search, reported families, suspend, reinstate, rename, own
   assert.deepEqual((await t.db.query(`SELECT action, reason FROM audit_logs WHERE target_type = 'family' AND target_id = $1 ORDER BY id`, [id])).map((r) => r.action), ['family.suspend', 'family.update', 'family.reinstate', 'family.make_owner', 'family.remove', 'family.close']);
   assert.equal((await notes(ali, 'family')).length, 3);
 });
+
+/** Test coins, posted straight to the ledger by the database owner. */
+async function fund(u: U, coins: number) {
+  await t.db.tx(async (tx) => {
+    await tx.query(`INSERT INTO accounts (user_id, kind) VALUES ($1, 'purchased_coins') ON CONFLICT DO NOTHING`, [u.userId]);
+    const id = (await tx.one(`INSERT INTO ledger_transactions (type, reference) VALUES ('promotion', $1) RETURNING id`, [`test:${randomUUID()}`]))!.id;
+    await tx.query(`INSERT INTO ledger_entries (transaction_id, account_id, amount) SELECT $1, id, CASE WHEN user_id IS NULL THEN -$3::bigint ELSE $3 END FROM accounts WHERE (user_id = $2 AND kind = 'purchased_coins') OR kind = 'sys_coins_issued'`, [id, u.userId, coins]);
+  });
+}
+
+test('family ranking: a gift counts for the family its sender was in at that moment', async () => {
+  const [ali, sana, zara, far] = [await person('Ali'), await person('Sana'), await person('Zara'), await person('Far')];
+  const make = async (u: U, name: string) => (await ok(u, 'POST', '/families', { name: `${name} ${u.publicId}`, tag: 'RNK', joinMode: 'open' })).id as string;
+  const [lions, stars] = [await make(ali, 'Lions'), await make(zara, 'Stars')];
+  await ok(sana, 'POST', `/families/${lions}/join`);
+  for (const u of [ali, sana, zara]) await fund(u, 10_000_000);
+  const shelf = (await ok(ali, 'GET', '/gifts')).gifts, g = shelf.find((x: any) => x.code === 'heart');
+  const give = (from: U, quantity = 1) => ok(from, 'POST', '/gifts/send', { giftId: g.id, priceCoins: g.priceCoins, receiverId: far.userId, quantity, requestId: randomUUID() });
+  const board = async (u: U, period = 'week') => { const r = await ok(u, 'GET', `/families/ranking?period=${period}`); return { ...r, families: r.families.filter((f: any) => [lions, stars].includes(f.id)).map((f: any) => [f.id, f.coins / g.priceCoins, f.givers]) }; };
+  assert.deepEqual((await board(ali)).mine, { familyId: lions, rank: null, coins: 0 });
+  assert.deepEqual((await board(ali)).families, [], 'nothing given, no place');
+  assert.equal((await board(far)).mine, null);
+  await give(ali); await give(sana, 2); await give(zara, 2);
+  assert.deepEqual((await board(ali)).families, [[lions, 3, 2], [stars, 2, 1]]);
+  // Sana changes sides: what was given for the Lions stays there, and only new gifts count for the Stars.
+  await ok(sana, 'POST', `/families/${lions}/leave`);
+  await give(sana, 5);
+  await ok(sana, 'POST', `/families/${stars}/join`);
+  assert.deepEqual((await board(ali)).families, [[lions, 3, 2], [stars, 2, 1]], 'a gift without a family counts for nobody');
+  await give(sana, 2);
+  const now = await board(ali);
+  assert.deepEqual(now.families, [[stars, 4, 2], [lions, 3, 2]]);
+  assert.equal((await ok(ali, 'GET', `/families/${lions}`)).week.coins, 3 * g.priceCoins);
+  assert.equal(now.mine.rank, (await ok(ali, 'GET', `/families/${lions}`)).week.rank);
+  // Weeks begin on Monday at midnight in Pakistan.
+  assert.equal(new Date(now.from).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', ''), 'Mon 00:00');
+  assert.equal(+new Date(now.until) - +new Date(now.from), 7 * 86_400_000);
+  const month = await board(ali, 'month');
+  assert.equal(new Date(month.from).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', day: 'numeric', hour: '2-digit', minute: '2-digit' }), '1, 00:00');
+  // The same history moved back by a week, past the rule that history cannot change.
+  await t.db.tx(async (tx) => {
+    await tx.query('SET LOCAL session_replication_role = replica');
+    await tx.query(`UPDATE family_log SET at = at - interval '7 days' WHERE family_id = ANY($1)`, [[lions, stars]]);
+    await tx.query(`UPDATE gift_transactions SET created_at = created_at - interval '7 days' WHERE receiver_id = $1`, [far.userId]);
+  });
+  assert.deepEqual((await board(ali)).families, []);
+  assert.deepEqual((await board(ali, 'last_week')).families, [[stars, 4, 2], [lions, 3, 2]]);
+  // A reversed gift and a suspended family drop out.
+  await t.db.tx(async (tx) => { await tx.query('SET LOCAL session_replication_role = replica'); await tx.query(`UPDATE gift_transactions SET status = 'reversed' WHERE sender_id = $1 AND receiver_id = $2`, [ali.userId, far.userId]); });
+  assert.equal((await as(staff, 'POST', `/families/${stars}/status`, { action: 'suspend', reason: 'Checking the ranking' })).status, 204);
+  assert.deepEqual((await board(ali, 'last_week')).families, [[lions, 2, 1]]);
+  const seen = await as(staff, 'GET', '/families/ranking?period=last_week');
+  assert.equal(seen.status, 200); assert.ok(seen.body.families.some((f: any) => f.id === lions && f.rank >= 1));
+  assert.equal((await as(moderator, 'GET', '/families/ranking')).status, 403);
+  assert.equal((await call(ali, 'GET', '/families/ranking?period=year')).status, 400);
+});
