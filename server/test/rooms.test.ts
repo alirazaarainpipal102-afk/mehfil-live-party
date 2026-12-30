@@ -17,7 +17,7 @@ const person = async (): Promise<U> => { await t.app.get(Limiter).redis.del('rl:
 const call = (u: U, method: string, path: string, body?: object) => http(t.app, method, `/v1/rooms${path}`, { token: u.accessToken, body });
 const ok = async (u: U, method: string, path: string, body?: object) => { const r = await call(u, method, path, body); assert.ok(r.status < 300, `${method} ${path}: ${JSON.stringify(r.body)}`); return r.body; };
 const refused = async (u: U, code: string, method: string, path: string, body?: object) => { const r = await call(u, method, path, body); assert.equal(r.body?.error?.code, code, `${r.status} ${JSON.stringify(r.body)}`); };
-const open = async (owner: U, o: object = {}) => { const { id } = await ok(owner, 'POST', '', { title: 'Shaam ki mehfil', category: 'poetry', visibility: 'public', seatCount: 8, ...o }); await ok(owner, 'POST', `/${id}/join`, {}); return id as string; };
+const open = async (owner: U, o: object = {}) => { const { id } = await ok(owner, 'POST', '', { title: 'Shaam ki mehfil', category: 'poetry', visibility: 'public', seatCount: 9, ...o }); await ok(owner, 'POST', `/${id}/join`, {}); return id as string; };
 const seats = async (id: string) => t.db.query('SELECT position, user_id, muted, muted_by_moderator, locked FROM microphone_seats WHERE room_id = $1 ORDER BY position', [id]);
 const seatOf = async (id: string, u: U) => (await seats(id)).find((s) => s.user_id === u.userId);
 
@@ -52,13 +52,13 @@ const connect = async (u: U, id: string) => { const p = await Phone.connect(u.ac
 
 test('a room opens, people enter and leave, and it goes quiet when empty', async () => {
   const [ali, sana, bilal] = [await person(), await person(), await person()];
-  assert.deepEqual(await ok(ali, 'GET', '/layouts'), [8, 12, 16, 32]);
-  const { id, publicId } = await ok(ali, 'POST', '', { title: '  شام کی محفل ', category: 'poetry', visibility: 'public', seatCount: 32 });
-  assert.equal((await seats(id)).length, 32);
-  await refused(ali, 'room_exists', 'POST', '', { title: 'Second', category: 'music', visibility: 'public', seatCount: 8 });
+  assert.deepEqual(await ok(ali, 'GET', '/layouts'), [9, 13, 17, 25]);
+  const { id, publicId } = await ok(ali, 'POST', '', { title: '  شام کی محفل ', category: 'poetry', visibility: 'public', seatCount: 25 });
+  assert.equal((await seats(id)).length, 25);
+  await refused(ali, 'room_exists', 'POST', '', { title: 'Second', category: 'music', visibility: 'public', seatCount: 9 });
   await refused(sana, 'room_not_open', 'POST', `/${id}/join`, {});
   const state = await ok(ali, 'POST', `/${id}/join`, {});
-  assert.deepEqual([state.title, state.status, state.online, state.owner.id, state.seats.length], ['شام کی محفل', 'live', 1, ali.userId, 32]);
+  assert.deepEqual([state.title, state.status, state.online, state.owner.id, state.seats.length], ['شام کی محفل', 'live', 1, ali.userId, 25]);
   await ok(sana, 'POST', `/${id}/join`, {});
   assert.deepEqual((await ok(bilal, 'GET', `?q=${publicId}`)).map((r: any) => [r.id, r.online]), [[id, 2]]);
   assert.deepEqual((await ok(sana, 'GET', `/${id}/people`)).map((p: any) => p.role), ['owner', 'member']);
@@ -75,12 +75,12 @@ test('a room opens, people enter and leave, and it goes quiet when empty', async
   await refused(sana, 'owner_only', 'DELETE', `/${other}`);
   await ok(bilal, 'DELETE', `/${other}`);
   await refused(sana, 'not_found', 'POST', `/${other}/join`, {});
-  await ok(bilal, 'POST', '', { title: 'New one', category: 'music', visibility: 'public', seatCount: 12 });
+  await ok(bilal, 'POST', '', { title: 'New one', category: 'music', visibility: 'public', seatCount: 13 });
 });
 
 test('password and invite-only rooms let in only the right people', async () => {
   const [ali, sana, bilal, zara] = [await person(), await person(), await person(), await person()];
-  await refused(ali, 'password_required', 'POST', '', { title: 'Locked', category: 'music', visibility: 'password', seatCount: 8 });
+  await refused(ali, 'password_required', 'POST', '', { title: 'Locked', category: 'music', visibility: 'password', seatCount: 9 });
   const id = await open(ali, { visibility: 'password', password: 'chai1234' });
   await refused(sana, 'wrong_room_password', 'POST', `/${id}/join`, {});
   await refused(sana, 'wrong_room_password', 'POST', `/${id}/join`, { password: 'nope' });
@@ -109,7 +109,7 @@ test('microphones: free places, reserved place, moving, locking, muting', async 
   await act(ali, { action: 'take', position: 1 });
   await act(sana, { action: 'take', position: 3 });
   await no(bilal, 'seat_taken', { action: 'take', position: 3 });
-  await no(bilal, 'not_found', { action: 'take', position: 9 });
+  await no(bilal, 'not_found', { action: 'take', position: 10 });
   await act(ali, { action: 'lock', position: 4 });
   await no(bilal, 'seat_locked', { action: 'take', position: 4 });
   await no(ali, 'seat_taken', { action: 'lock', position: 3 });
@@ -122,12 +122,12 @@ test('microphones: free places, reserved place, moving, locking, muting', async 
   await act(sana, { action: 'mute' }); await act(sana, { action: 'unmute' });
   assert.equal((await seatOf(id, sana))!.muted, false);
   await refused(ali, 'seat_count', 'PATCH', `/${id}`, { seatCount: 10 });
-  await ok(ali, 'PATCH', `/${id}`, { seatCount: 16 });
+  await ok(ali, 'PATCH', `/${id}`, { seatCount: 17 });
   await act(bilal, { action: 'take', position: 16 });
-  await refused(ali, 'seats_busy', 'PATCH', `/${id}`, { seatCount: 12 });
+  await refused(ali, 'seats_busy', 'PATCH', `/${id}`, { seatCount: 13 });
   await act(ali, { action: 'remove', userId: bilal.userId });
-  await ok(ali, 'PATCH', `/${id}`, { seatCount: 12 });
-  assert.equal((await seats(id)).length, 12);
+  await ok(ali, 'PATCH', `/${id}`, { seatCount: 13 });
+  assert.equal((await seats(id)).length, 13);
   await t.owner.query(`UPDATE microphone_seats SET taken_at = now() - interval '30 minutes' WHERE user_id = $1`, [sana.userId]);
   await ok(sana, 'POST', `/${id}/leave`);
   assert.equal(await seatOf(id, sana), undefined);
@@ -283,8 +283,8 @@ test('administrators control rooms, with a reason and a record', async () => {
   assert.equal((await http(t.app, 'GET', '/v1/admin/rooms', { cookie: finance.cookie })).status, 403);
   assert.equal((await http(t.app, 'POST', `/v1/admin/rooms/${id}/status`, { cookie: boss.cookie, body: { action: 'lock' } })).status, 400);
   assert.equal((await admin('GET', `?q=${ali.publicId}`)).rooms[0].id, id);
-  await admin('PUT', `/${id}`, { title: 'Changed', visibility: 'password', password: 'secret99', seatCount: 12, backgroundUrl: 'https://example.com/b.jpg', reason });
-  await phone.state('edit arrives', (r) => r.title === 'Changed' && r.seats.length === 12);
+  await admin('PUT', `/${id}`, { title: 'Changed', visibility: 'password', password: 'secret99', seatCount: 13, backgroundUrl: 'https://example.com/b.jpg', reason });
+  await phone.state('edit arrives', (r) => r.title === 'Changed' && r.seats.length === 13);
   assert.equal((await http(t.app, 'PUT', `/v1/admin/rooms/${id}`, { cookie: boss.cookie, body: { coverUrl: 'javascript:alert(1)', reason } })).status, 400);
   await admin('POST', `/${id}/people`, { publicId: zara.publicId, action: 'make_moderator', reason });
   await admin('PUT', `/${id}/owner`, { publicId: zara.publicId, reason });
@@ -298,14 +298,14 @@ test('administrators control rooms, with a reason and a record', async () => {
   await admin('POST', `/${id}/status`, { action: 'unlock', reason });
   await ok(zara, 'POST', `/${id}/join`, {});
   await admin('POST', `/${id}/status`, { action: 'close', reason });
-  await admin('POST', '', { ownerPublicId: sana.publicId, title: 'Made for Sana', category: 'music', visibility: 'public', seatCount: 16, reason });
+  await admin('POST', '', { ownerPublicId: sana.publicId, title: 'Made for Sana', category: 'music', visibility: 'public', seatCount: 17, reason });
 
-  await admin('PUT', '/layouts', { enabled: [8, 12, 16], reason });
-  assert.deepEqual(await ok(ali, 'GET', '/layouts'), [8, 12, 16]);
+  await admin('PUT', '/layouts', { enabled: [9, 13, 17], reason });
+  assert.deepEqual(await ok(ali, 'GET', '/layouts'), [9, 13, 17]);
   const s = await admin('GET', '/settings');
   delete s.layouts;
   await admin('PUT', '/settings', { ...s, publicRoomsEnabled: false, micMinLevel: 5, blockedWords: [], reason });
-  await refused(ali, 'room_type_disabled', 'POST', '', { title: 'Mine again', category: 'music', visibility: 'public', seatCount: 8 });
+  await refused(ali, 'room_type_disabled', 'POST', '', { title: 'Mine again', category: 'music', visibility: 'public', seatCount: 9 });
   await admin('PUT', '/settings', { ...s, micMinLevel: 5, blockedWords: [], reason });
   const again = await open(ali);
   await ok(zara, 'POST', `/${again}/join`, {});

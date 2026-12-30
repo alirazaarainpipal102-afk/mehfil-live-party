@@ -87,8 +87,9 @@ VoidCallback? _open(BuildContext context, WidgetRef ref, String board, Doc x) =>
   _ => null,
 };
 
-class _Face extends ConsumerWidget {
-  const _Face(this.board, this.x, {required this.size, this.ring});
+/// The picture of a person, room, family or agency on a ranking.
+class StandingPhoto extends ConsumerWidget {
+  const StandingPhoto(this.board, this.x, {super.key, required this.size, this.ring});
   final String board;
   final Doc x;
   final double size;
@@ -132,7 +133,7 @@ class Podium extends ConsumerWidget {
         if (i == 0) ShaderMask(shaderCallback: metal(1)!.createShader, child: const Icon(Icons.workspace_premium, size: 34, color: Colors.white)),
         DecoratedBox(
           decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: _metals[i][1].withValues(alpha: i == 0 ? .45 : .2), blurRadius: i == 0 ? 26 : 14)]),
-          child: _Face(board, three[i], size: i == 0 ? 78 : 60, ring: _metals[i][1]),
+          child: StandingPhoto(board, three[i], size: i == 0 ? 78 : 60, ring: _metals[i][1]),
         ),
         const SizedBox(height: 8),
         Container(
@@ -170,7 +171,7 @@ class PlaceRow extends ConsumerWidget {
         borderRadius: BorderRadius.circular(18), onTap: _open(context, ref, board, x),
         child: Padding(padding: const EdgeInsets.all(11), child: Row(children: [
           SizedBox(width: 34, child: FittedBox(fit: BoxFit.scaleDown, child: Text('$place', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: m == null ? C.muted : _metals[place - 1][1])))),
-          const SizedBox(width: 8), _Face(board, x, size: 42, ring: m == null ? null : _metals[place - 1][1]), const SizedBox(width: 10),
+          const SizedBox(width: 8), StandingPhoto(board, x, size: 42, ring: m == null ? null : _metals[place - 1][1]), const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(x.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)), Text(sized, maxLines: 1, style: const TextStyle(fontSize: 12, color: C.muted)),
           ])),

@@ -6,6 +6,7 @@ export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'
 const UPLOADS: Record<string, { max: number; by: 'user' | 'admin' }> = {
   '/v1/admin/media': { max: 8 * MB, by: 'admin' },
   '/v1/me/attachments': { max: 3 * MB, by: 'user' },
+  '/v1/me/pictures': { max: 3 * MB, by: 'user' },
   '/v1/files/receipt': { max: 2 * MB, by: 'user' },
   '/v1/files/payout-proof': { max: 2 * MB, by: 'user' },
   '/v1/admin/files/payout-proof': { max: 2 * MB, by: 'admin' },

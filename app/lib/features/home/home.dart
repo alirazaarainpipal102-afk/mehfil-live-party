@@ -47,17 +47,7 @@ class _ShellState extends ConsumerState<Shell> {
         backgroundColor: Colors.transparent,
         body: SafeArea(child: IndexedStack(index: _tab, children: const [HomeTab(), MomentsTab(), InboxTab(), MeTab()])),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: Semantics(
-          button: true, label: t.createRoom,
-          child: GestureDetector(
-            onTap: () => sheet<void>(context, const CreateRoom()),
-            child: Container(
-              width: 60, height: 60,
-              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: C.goldGradient, boxShadow: [BoxShadow(color: Color(0x66F3C04B), blurRadius: 18)]),
-              child: const Icon(Icons.mic, color: C.ink, size: 30),
-            ),
-          ),
-        ),
+        floatingActionButton: CreateRoomButton(onTap: () => sheet<void>(context, const CreateRoom())),
         bottomNavigationBar: BottomAppBar(
           color: C.night, padding: EdgeInsets.zero, height: 66, shape: const CircularNotchedRectangle(), notchMargin: 7,
           child: Row(children: [
@@ -79,6 +69,24 @@ class _ShellState extends ConsumerState<Shell> {
         Icon(_tab == i ? on : icon, color: _tab == i ? C.gold : C.muted, size: 24),
         Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, height: 1.5, color: _tab == i ? C.gold : C.muted)),
       ]),
+    ),
+  );
+}
+
+/// The gold microphone in the middle of the main bar.
+class CreateRoomButton extends StatelessWidget {
+  const CreateRoomButton({super.key, required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true, label: context.t.createRoom,
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 60, height: 60,
+        decoration: const BoxDecoration(shape: BoxShape.circle, gradient: C.goldGradient, boxShadow: [BoxShadow(color: Color(0x66F3C04B), blurRadius: 18)]),
+        child: const Icon(Icons.mic, color: C.ink, size: 30),
+      ),
     ),
   );
 }
@@ -221,7 +229,10 @@ class RoomCard extends ConsumerWidget {
             gradient: LinearGradient(colors: tone, begin: Alignment.topLeft, end: Alignment.bottomRight),
           ),
           child: Stack(children: [
-            PositionedDirectional(end: -14, top: 18, child: Icon(categoryIcons[room.category], size: 96, color: Colors.white.withValues(alpha: .08))),
+            if (room.d.s('coverUrl').isNotEmpty) ...[
+              Positioned.fill(child: Photo(room.d.s('coverUrl'), cacheWidth: 480)),
+              const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0x55000000), Color(0x22000000), Color(0xDD0A0612)], stops: [0, .4, 1], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
+            ] else PositionedDirectional(end: -14, top: 18, child: Icon(categoryIcons[room.category], size: 96, color: Colors.white.withValues(alpha: .08))),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -233,7 +244,7 @@ class RoomCard extends ConsumerWidget {
                   Text(compact(room.online), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                 ]),
                 const Spacer(),
-                if (!wide) Avatar(room.cover, name: room.hostName, size: 52, ring: C.gold),
+                if (!wide) Avatar(room.d.s('hostPhoto'), name: room.hostName, size: 52, ring: C.gold),
                 const SizedBox(height: 8),
                 Text(room.title, maxLines: wide ? 2 : 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.3)),
                 Row(children: [

@@ -2555,4 +2555,86 @@ class LUr extends L {
 
   @override
   String get errorFriendsOnly => 'آپ صرف اپنے دوستوں کو بلا سکتے ہیں۔';
+
+  @override
+  String get discover => 'دریافت';
+
+  @override
+  String get profileTab => 'پروفائل';
+
+  @override
+  String get hot => 'مقبول';
+
+  @override
+  String get newRooms => 'نئے';
+
+  @override
+  String get chatRooms => 'گپ شپ';
+
+  @override
+  String get seeAll => 'سب دیکھیں';
+
+  @override
+  String get topThisWeek => 'اس ہفتے سب سے زیادہ تحفے دینے والے';
+
+  @override
+  String get bannerRooms => 'آپ کی آواز، آپ کی محفل';
+
+  @override
+  String get bannerRoomsBody => 'اپنا روم کھولیں اور دوستوں کو بلائیں';
+
+  @override
+  String get bannerVip => 'شاہی انداز اپنائیں';
+
+  @override
+  String get bannerVipBody => 'فریم، نشان اور شاندار انٹری';
+
+  @override
+  String get bannerRank => 'سب سے اوپر آئیں';
+
+  @override
+  String get bannerRankBody => 'ہر پیر نئی درجہ بندی';
+
+  @override
+  String get hostSeat => 'میزبان';
+
+  @override
+  String micsAndHost(String n) {
+    return 'میزبان اور $n';
+  }
+
+  @override
+  String get emoji => 'ایموجی';
+
+  @override
+  String entered(String name) {
+    return '$name روم میں آئے';
+  }
+
+  @override
+  String get roomCover => 'روم کا کور';
+
+  @override
+  String get roomBackground => 'روم کا پس منظر';
+
+  @override
+  String get choosePhoto => 'تصویر چنیں';
+
+  @override
+  String get roomManage => 'روم کا انتظام';
+
+  @override
+  String get profileCover => 'کور تصویر';
+
+  @override
+  String get giftWall => 'تحفوں کی دیوار';
+
+  @override
+  String get giftWallEmpty => 'ابھی کوئی تحفہ نہیں';
+
+  @override
+  String get myRoom => 'میرا روم';
+
+  @override
+  String get receivedHere => 'اس روم میں ملے';
 }

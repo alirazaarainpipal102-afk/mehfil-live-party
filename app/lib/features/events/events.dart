@@ -15,10 +15,10 @@ class HomeDoors extends StatelessWidget {
   const HomeDoors({super.key});
   @override
   Widget build(BuildContext context) => Row(children: [
-    for (final (icon, name, page) in [(Icons.emoji_events, context.t.rankings, '/rankings'), (Icons.auto_awesome, context.t.events, '/events'), (Icons.casino, context.t.games, '/games')]) ...[
+    for (final (icon, name, page) in [(Icons.emoji_events, context.t.rankings, '/rankings'), (Icons.auto_awesome, context.t.events, '/events'), (Icons.casino, context.t.games, '/games'), (Icons.diversity_3, context.t.families, '/families')]) ...[
       if (page != '/rankings') const SizedBox(width: 8),
-      Expanded(child: Panel(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10), gradient: C.royal, onTap: () => context.push(page), child: Column(children: [
-        Icon(icon, color: C.gold), const SizedBox(height: 4), Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+      Expanded(child: Panel(padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 10), gradient: C.royal, onTap: () => context.push(page), child: Column(children: [
+        Icon(icon, color: C.gold), const SizedBox(height: 4), FittedBox(child: Text(name, maxLines: 1, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
       ]))),
     ],
   ]);

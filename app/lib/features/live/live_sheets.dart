@@ -8,6 +8,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../help/help_api.dart' show choosePicture;
 import '../help/reports.dart';
 import '../membership/look.dart';
 import 'gifts.dart';
@@ -45,6 +46,7 @@ class LivePersonSheet extends ConsumerWidget {
         Text('ID ${person.publicId}', style: const TextStyle(color: C.muted, fontSize: 12)),
         if (id == r.hostId || moderator) Padding(padding: const EdgeInsets.only(top: 6), child: Pill(id == r.hostId ? t.host : t.moderator, gold: true)),
         if (person.vip > 0 || person.svip > 0) Padding(padding: const EdgeInsets.only(top: 6), child: LevelBadges(level: person.level, vip: person.vip, svip: person.svip)),
+        if (seat != null) Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [Text(t.receivedHere, style: const TextStyle(fontSize: 12, color: C.muted)), Amount(seat.gifts, size: 13)])),
         BadgeRow(id), GloryRow(id), const SizedBox(height: 16),
         if (id != my) Padding(padding: const EdgeInsets.only(bottom: 10), child: FilledButton.icon(
           onPressed: () { final nav = Navigator.of(context); nav.pop(); unawaited(sheet<void>(nav.context, LiveGifts(roomId: r.id, people: {id: person}, to: id))); },
@@ -144,9 +146,27 @@ class LiveSettings extends ConsumerWidget {
     if (r == null) return const SizedBox(height: 80);
     final owner = r.hostId == ref.watch(myUid), layouts = ref.watch(layoutsProvider).value ?? const <int>[], rule = r.d.s('seatPermission');
     Future<void> up(Json change) => run(context, () => api.update(r.id, change), done: t.saved);
+    Widget picture(String key, IconData icon, String name) {
+      final now = r.d.s(key);
+      return ListTile(
+        leading: Icon(icon), title: Text(name), subtitle: Text(t.choosePhoto),
+        trailing: now.isEmpty ? null : Row(mainAxisSize: MainAxisSize.min, children: [
+          ClipRRect(borderRadius: BorderRadius.circular(8), child: SizedBox(width: 44, height: 44, child: Photo(now, cacheWidth: 128, missing: const ColoredBox(color: C.line)))),
+          IconButton(tooltip: t.remove, onPressed: () => up({key: ''}), icon: const Icon(Icons.close, size: 18)),
+        ]),
+        onTap: () => run(context, () async {
+          final bytes = await ref.read(choosePicture)();
+          if (bytes == null) return;
+          await api.update(r.id, {key: await api.picture(bytes)});
+          if (context.mounted) toast(context, t.saved);
+        }),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        picture('coverUrl', Icons.image_outlined, t.roomCover), picture('backgroundUrl', Icons.wallpaper, t.roomBackground),
         ListTile(leading: const Icon(Icons.campaign_outlined), title: Text(t.announcement), subtitle: Text(r.announcement, maxLines: 1, overflow: TextOverflow.ellipsis), onTap: () async {
           final v = await ask(context, t.announcement, initial: r.announcement, max: 500);
           if (v != null && context.mounted) await up({'announcement': v});
@@ -173,7 +193,7 @@ class LiveSettings extends ConsumerWidget {
             if ((v == 'password' && (pw ?? '').isEmpty) || !context.mounted) return;
             await up({'visibility': v, 'password': ?pw});
           }),
-          ListTile(leading: const Icon(Icons.event_seat_outlined), title: Text(t.micSeats), subtitle: Choices(options: {for (final n in {...layouts, r.seatCount}.toList()..sort()) '$n': '$n'}, value: '${r.seatCount}', onChanged: (v) => up({'seatCount': int.parse(v)}))),
+          ListTile(leading: const Icon(Icons.event_seat_outlined), title: Text(t.micSeats), subtitle: Choices(options: {for (final n in {...layouts, r.seatCount}.toList()..sort()) '$n': t.micsAndHost('${n - 1}')}, value: '${r.seatCount}', onChanged: (v) => up({'seatCount': int.parse(v)}))),
           ListTile(leading: const Icon(Icons.mic_none), title: Text(t.micPermission), subtitle: Choices(options: seatRules(context), value: rule, onChanged: (v) => up({'seatPermission': v}))),
           ListTile(leading: const Icon(Icons.power_settings_new, color: C.danger), title: Text(t.closeRoom, style: const TextStyle(color: C.danger)), onTap: () async {
             final nav = Navigator.of(context);

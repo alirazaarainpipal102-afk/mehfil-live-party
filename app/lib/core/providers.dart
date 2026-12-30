@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,8 @@ final uploaderProvider = Provider<Uploader>((_) => throw UnimplementedError());
 final voiceProvider = Provider<Voice>((_) => throw UnimplementedError());
 /// True when the app talks to server/. Screens hide what that server does not offer yet.
 final connectedProvider = Provider<bool>((_) => false);
+/// Turns the address of a photo into a picture. Our server gives paths, which start with a slash.
+final photos = Provider<ImageProvider Function(String url)>((_) => CachedNetworkImageProvider.new);
 final prefsProvider = Provider<SharedPreferences>((_) => throw UnimplementedError());
 
 final uidProvider = StreamProvider<String?>((ref) => ref.watch(authProvider).changes());

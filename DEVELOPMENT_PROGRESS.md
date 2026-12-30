@@ -5,8 +5,8 @@ Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished pr
 | Phase | State |
 |---|---|
 | 1 Architecture, design system, authentication | Built and tested. The Android app signs in to the new server; not yet tried on a phone |
-| 2 Home, profiles, navigation | Profile, edit, settings and account deletion connected. Home shows rooms; photo upload needs file storage |
-| 3 Voice rooms and microphones | Built and tested: rooms, 8/12/16/32 microphones, requests and invitations, moderation, live chat, room screens in the app, rooms in the admin panel. **Never tried with real sound or on a phone.** People, messages and rooms can be reported from inside. Shared music and karaoke: no app buttons yet |
+| 2 Home, profiles, navigation | Profile, edit, settings and account deletion connected. Five tabs: Home (banners, top gifters, hot and new rooms), Discover, Create Room, Messages, Profile. Profile photo and cover are uploaded to our own server and stripped of notes such as the place; gift wall |
+| 3 Voice rooms and microphones | Built and tested: rooms, a host seat and 8/12/16/24 microphones, coins received under each seat, emoji, entry banner, speaking waves, room cover and background, requests and invitations, moderation, live chat, room screens in the app, rooms in the admin panel. **Never tried with real sound or on a phone.** People, messages and rooms can be reported from inside. Shared music and karaoke: no app buttons yet |
 | 4 Gifts and animations | Server and admin pages built and tested: gift list, sending, room event, analytics, reversal, uploads. In the app: gift shelf, sending to several people, animation and chat line in the room, Golden Glory on a person. No artwork yet; gift history has no screen |
 | 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. Recharge packages, orders, receipts, manual payment review and refunds built and tested on the server and in the panel; closed by default. In the app: packages, order, payment instructions, transaction number and receipt, progress. No payment company connected |
 | 6 Withdrawals and sellers | Built and tested on the server and in the panel, both channels; seller dashboard on the web at `/partner/seller`. Closed by default. In the app: withdrawal request, progress, cancel and confirm; seller list, purchases and complaints |
@@ -21,7 +21,7 @@ Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished pr
 
 ## Next task
 The owner's master guide (30 December 2026) sets the order: Home and voice room; gifts and store; wallet, sellers and withdrawals; games; family, agency, ranking and admin.
-The preview app now opens the real screens on a sample server (`app/lib/preview/sample`), so every new screen can be seen on a phone before the server is hosted. Still to do in the first stage: five tabs, the new Home and Discover, the host seat and gift totals in rooms, room cover and background, emoji, profile photo and cover, gift wall, moments, voice notes.
+The preview app now opens the real screens on a sample server (`app/lib/preview/sample`), so every new screen can be seen on a phone before the server is hosted. The first stage has its screens. Still to do in it: moments, voice notes in private chat, and music in a room (only our own or licensed sound).
 App screens on the new server: rooms and gifts (`app/lib/features/live`), notifications, reports and support (`features/help`), people, private chat and families (`features/people`), rankings and events (`features/events`), games and the blind box (`features/games`; `games.dart` is the old preview), VIP, SVIP, store and bag (`features/membership`), purchases, withdrawals and coin sellers (`features/money`). Push registration (`/v1/me/push-device`) waits for the Firebase project.
 
 ## Needs the owner

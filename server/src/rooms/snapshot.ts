@@ -17,7 +17,8 @@ const PERSON_BY = (id: string) => `(SELECT ${PERSON} FROM users u JOIN profiles 
 export const roomState = (db: Sql, roomId: string) => db.one(
   `SELECT ${ROOM},
      ARRAY(SELECT user_id FROM room_members m WHERE m.room_id = r.id AND m.role = 'moderator') AS moderators,
-     (SELECT coalesce(json_agg(json_build_object('position', s.position, 'locked', s.locked, 'muted', s.muted, 'mutedByModerator', s.muted_by_moderator, 'user', ${PERSON_BY('s.user_id')}) ORDER BY s.position), '[]')
+     (SELECT coalesce(json_agg(json_build_object('position', s.position, 'locked', s.locked, 'muted', s.muted, 'mutedByModerator', s.muted_by_moderator,
+        'gifts', (SELECT coalesce(sum(g.total_coins), 0) FROM gift_transactions g WHERE g.room_id = r.id AND g.receiver_id = s.user_id AND g.status = 'completed' AND g.created_at >= r.live_since), 'user', ${PERSON_BY('s.user_id')}) ORDER BY s.position), '[]')
         FROM microphone_seats s WHERE s.room_id = r.id) AS seats,
      (SELECT coalesce(json_agg(json_build_object('kind', q.kind, 'user', ${PERSON_BY('q.user_id')}) ORDER BY q.created_at), '[]') FROM mic_requests q WHERE q.room_id = r.id) AS "micRequests"
    FROM ${ROOM_FROM} WHERE r.id = $1`, [roomId]);

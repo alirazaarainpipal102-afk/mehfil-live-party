@@ -9,8 +9,10 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/login.dart';
 import '../events/events.dart' show HomeDoors;
+import '../events/events_api.dart' show standingProvider;
 import '../help/help_api.dart' show unreadProvider;
 import '../help/inbox.dart';
+import '../home/banners.dart';
 import '../home/home.dart' show RoomCard, categoryIcons, categoryNames, openRoom;
 import 'live_api.dart';
 
@@ -22,15 +24,17 @@ class RoomsHome extends ConsumerStatefulWidget {
 }
 
 class _RoomsHomeState extends ConsumerState<RoomsHome> {
-  String _category = '';
+  /// hot, new, or a category.
+  String _shown = 'hot';
   late final Timer _tick;
+  ({String category, String q, bool newest}) get _key => (category: _shown == 'hot' || _shown == 'new' ? '' : _shown, q: '', newest: _shown == 'new');
 
   @override
   void initState() {
     super.initState();
     _tick = Timer.periodic(const Duration(seconds: 20), (_) {
       // Only while this page is the one on the screen.
-      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) unawaited(_reload());
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) unawaited(_reload(all: false));
     });
   }
 
@@ -40,10 +44,11 @@ class _RoomsHomeState extends ConsumerState<RoomsHome> {
     super.dispose();
   }
 
-  Future<void> _reload() async {
-    final key = liveRoomsProvider((category: _category, q: ''));
+  Future<void> _reload({bool all = true}) async {
+    final key = liveRoomsProvider(_key);
     ref.invalidate(unreadProvider);
     ref.invalidate(myRoomsProvider);
+    if (all) ref.invalidate(standingProvider); // counting a ranking is heavier, so not every 20 seconds
     ref.invalidate(key);
     try {
       await ref.read(key.future);
@@ -52,7 +57,7 @@ class _RoomsHomeState extends ConsumerState<RoomsHome> {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t, rooms = ref.watch(liveRoomsProvider((category: _category, q: ''))), mine = ref.watch(myRoomsProvider).value ?? const <Room>[];
+    final t = context.t, rooms = ref.watch(liveRoomsProvider(_key)), mine = ref.watch(myRoomsProvider).value ?? const <Room>[];
     return RefreshIndicator(
       onRefresh: _reload,
       child: CustomScrollView(physics: const AlwaysScrollableScrollPhysics(), slivers: [
@@ -67,20 +72,22 @@ class _RoomsHomeState extends ConsumerState<RoomsHome> {
             ]),
           ),
         ),
-        const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: HomeDoors())),
+        const SliverToBoxAdapter(child: HomeBanners()),
+        const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 0), child: HomeDoors())),
+        const SliverToBoxAdapter(child: TopThree()),
         if (mine.isNotEmpty) SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverList.list(children: [Section(t.myRooms), for (final r in mine) RoomRow(r)]),
         ),
-        SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Section(t.popular))),
+        SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Section(_shown == 'new' ? t.newRooms : t.popular))),
         SliverToBoxAdapter(
           child: SizedBox(
             height: 42,
             child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
-              for (final e in {'': t.all, ...categoryNames(context)}.entries)
+              for (final e in {'hot': t.hot, 'new': t.newRooms, 'music': t.catMusic, 'game': t.catGame, 'friendship': t.chatRooms, ...categoryNames(context)..remove('friendship')}.entries)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: ChoiceChip(label: Text(e.value, style: TextStyle(color: _category == e.key ? C.ink : Colors.white, fontWeight: FontWeight.w500)), selected: _category == e.key, onSelected: (_) => setState(() => _category = e.key)),
+                  child: ChoiceChip(label: Text(e.value, style: TextStyle(color: _shown == e.key ? C.ink : Colors.white, fontWeight: FontWeight.w500)), selected: _shown == e.key, onSelected: (_) => setState(() => _shown = e.key)),
                 ),
             ]),
           ),
@@ -110,7 +117,7 @@ class RoomRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Panel(
     margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), onTap: () => openRoom(context, ref, room),
     child: Row(children: [
-      Avatar(room.cover, name: room.hostName, size: 42, ring: room.live ? C.gold : C.line), const SizedBox(width: 12),
+      Avatar(room.d.s('coverUrl').isEmpty ? room.d.s('hostPhoto') : room.d.s('coverUrl'), name: room.hostName, size: 42, ring: room.live ? C.gold : C.line), const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         UserText(room.title, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600)),
         Text('ID ${room.d.i('publicId')} · ${room.live ? categoryNames(context)[room.category] : context.t.roomIdle}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)),
@@ -135,7 +142,7 @@ class _Search extends SearchDelegate<void> {
     final q = query.trim();
     if (q.isEmpty) return buildSuggestions(context);
     return Consumer(builder: (c, ref, _) {
-      final found = ref.watch(liveRoomsProvider((category: '', q: q)));
+      final found = ref.watch(liveRoomsProvider((category: '', q: q, newest: false)));
       if (found.hasError) return Empty(friendly(c, found.error!), icon: Icons.cloud_off);
       return Async(found, (list) => list.isEmpty ? Empty(c.t.noRooms, icon: Icons.mic_off) : ListView(padding: const EdgeInsets.all(16), children: [for (final r in list) RoomRow(r)]));
     });
@@ -211,7 +218,7 @@ class _CreateRoomState extends ConsumerState<_CreateRoom> {
         if (_who == 'password') Padding(padding: const EdgeInsets.only(top: 10), child: TextField(controller: _pw, maxLength: 20, decoration: InputDecoration(hintText: t.passwordRule, counterText: ''))),
         Section(t.micSeats),
         if (layouts.hasError) TextButton(onPressed: () => ref.invalidate(layoutsProvider), child: Text(t.retry))
-        else Choices(options: {for (final n in layouts.value ?? const <int>[]) '$n': '$n'}, value: '$seats', onChanged: (v) => setState(() => _seats = int.parse(v))),
+        else Choices(options: {for (final n in layouts.value ?? const <int>[]) '$n': t.micsAndHost('${n - 1}')}, value: '$seats', onChanged: (v) => setState(() => _seats = int.parse(v))),
         Section(t.micPermission),
         Choices(options: seatRules(context), value: _rule, onChanged: (v) => setState(() => _rule = v)),
         const SizedBox(height: 20),

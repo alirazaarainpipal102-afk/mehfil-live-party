@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { Me, UserOnly, type UserCtx } from '../common/access.js';
 import { Limiter } from '../common/limiter.js';
 import { text } from '../common/text.js';
-import { CATEGORIES, PERSON_ACTIONS, Rooms } from './rooms.service.js';
+import { picturePath } from '../social/pictures.js';
+import { CATEGORIES, EMOJI, PERSON_ACTIONS, Rooms } from './rooms.service.js';
 
 const uuid = z.uuid(), id = { schema: uuid };
 export const roomFields = {
@@ -12,8 +13,8 @@ export const roomFields = {
   password: z.string().min(4).max(20), seatCount: z.number().int().min(1).max(32), seatPermission: z.enum(['open', 'request', 'moderators']),
 };
 const create = z.object({ ...roomFields, announcement: roomFields.announcement.optional(), password: roomFields.password.optional(), seatPermission: roomFields.seatPermission.default('open') }).strict();
-const patch = z.object(roomFields).partial().strict();
-const search = z.object({ category: z.enum(CATEGORIES).optional(), q: z.string().trim().max(60).default(''), offset: z.coerce.number().int().min(0).max(2000).default(0), limit: z.coerce.number().int().min(1).max(50).default(30) });
+const patch = z.object({ ...roomFields, coverUrl: picturePath, backgroundUrl: picturePath }).partial().strict();
+const search = z.object({ category: z.enum(CATEGORIES).optional(), sort: z.enum(['hot', 'new']).default('hot'), q: z.string().trim().max(60).default(''), offset: z.coerce.number().int().min(0).max(2000).default(0), limit: z.coerce.number().int().min(1).max(50).default(30) });
 const join = z.object({ password: z.string().max(20).optional() }).strict();
 const position = z.number().int().min(1).max(32);
 const seat = z.discriminatedUnion('action', [
@@ -24,6 +25,7 @@ const seat = z.discriminatedUnion('action', [
 const person = z.object({ action: z.enum(PERSON_ACTIONS) }).strict();
 const invite = z.object({ publicId: z.number().int().positive() }).strict();
 const say = z.object({ body: text(1, 500) }).strict();
+const emoji = z.object({ emoji: z.enum(EMOJI) }).strict();
 const messageId = z.coerce.number().int().positive();
 
 @ApiTags('Rooms') @ApiBearerAuth()
@@ -31,7 +33,7 @@ const messageId = z.coerce.number().int().positive();
 export class RoomsController {
   constructor(@Inject(Rooms) private readonly rooms: Rooms, @Inject(Limiter) private readonly limiter: Limiter) {}
 
-  /** Open rooms, busiest first. */
+  /** Open rooms: the busiest first, or the newest. */
   @Get() @UserOnly()
   list(@Me() me: UserCtx, @Query({ schema: search }) q: z.output<typeof search>) { return this.rooms.list(me.id, q); }
   @Get('mine') @UserOnly()
@@ -76,6 +78,9 @@ export class RoomsController {
 
   @Post(':id/messages') @UserOnly()
   say(@Me() me: UserCtx, @Param('id', id) room: string, @Body({ schema: say }) b: z.output<typeof say>) { return this.rooms.say(room, me.id, b.body); }
+  /** Everybody in the room sees it for a moment as the live event `emoji`. */
+  @Post(':id/emoji') @UserOnly() @HttpCode(204)
+  emoji(@Me() me: UserCtx, @Param('id', id) room: string, @Body({ schema: emoji }) b: z.output<typeof emoji>) { return this.rooms.emoji(room, me.id, b.emoji); }
   @Delete(':id/messages/:messageId') @UserOnly() @HttpCode(204)
   unsay(@Me() me: UserCtx, @Param('id', id) room: string, @Param('messageId', { schema: messageId }) message: number) { return this.rooms.unsay(room, me.id, message); }
 }

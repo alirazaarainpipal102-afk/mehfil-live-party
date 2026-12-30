@@ -169,7 +169,7 @@ test('blocking ends contact in both directions and is not revealed', async () =>
   await no(sana, 'you_blocked', 'POST', `/chats/${ali.userId}/messages`, text('hey'));
   assert.deepEqual([(await ok(sana, 'GET', '/chats')).length, (await ok(ali, 'GET', '/chats')).length, (await ok(sana, 'GET', '/chats/unread')).private], [0, 1, 0]);
   assert.doesNotMatch(JSON.stringify(await ok(ali, 'GET', `/people/${sana.userId}`)), /blockedMe/);
-  const { id: room } = await ok(sana, 'POST', '/rooms', { title: 'My room', category: 'music', visibility: 'public', seatCount: 8 });
+  const { id: room } = await ok(sana, 'POST', '/rooms', { title: 'My room', category: 'music', visibility: 'public', seatCount: 9 });
   await ok(sana, 'POST', `/rooms/${room}/join`, {});
   await no(ali, 'room_banned', 'POST', `/rooms/${room}/join`, {});
   await ok(sana, 'DELETE', `/people/${ali.userId}/block`);
