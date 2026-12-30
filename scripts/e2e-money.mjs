@@ -197,7 +197,7 @@ await partner.reload();
 await click('Accept', partner);
 await pdialog.getByText('583,333 coins go from your stock').waitFor();
 await click('Accept', pdialog);
-await partner.getByText('583,333 coins').first().waitFor();
+await pdialog.waitFor({ state: 'hidden' });
 assert.equal((await call(customer, 'GET', `/withdrawals/${inCoins.id}`)).status, 'completed');
 await partner.reload();
 await partner.getByText('PKR 714').first().waitFor();
@@ -234,7 +234,7 @@ await click('Reverse the sale');
 await dialog.getByLabel(/What did you find/).fill('Seller returned the money');
 await click('Reverse the sale', dialog);
 await page.getByText('No complaints.').waitFor();
-assert.equal((await call(customer, 'GET', '/me/wallet')).purchasedCoins, 1_100_000);
+assert.equal((await call(customer, 'GET', '/me/wallet')).purchasedCoins, 1_683_333);
 await nav('Reconciliation');
 await page.getByText('Every balance matches').waitFor();
 

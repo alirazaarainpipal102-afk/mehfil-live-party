@@ -41,7 +41,9 @@ Seller commission has two parts: extra coins when a seller buys stock, and an ex
 None of these steps has been carried out yet. Steps 2 onward need the paid Blaze plan.
 
 ## 1. Get an APK without a computer
-GitHub → Actions → **Android build** → Run workflow. When it ends, open the run on the phone, signed in to GitHub, and download `mehfil-live-N.apk` at the bottom. `mehfil-android-N` holds the files for other phones, and the `.aab` for Google Play. The two versions differ: the APK sells coins through sellers, JazzCash, Easypaisa and bank transfer; the `.aab` is built with `PLAY_STORE=true`, sells coins only through Google Play and shows no sellers. Never upload the APK to Google Play. Without your own key it is signed with a temporary debug key: a later build may need the old one uninstalled first.
+GitHub → Actions → **Android build** → Run workflow. When it ends, open the run on the phone, signed in to GitHub, and download `mehfil-live-N.apk` at the bottom. That one file fits 32-bit and 64-bit phones and is called "Mehfil Test N" on the phone; each build installs next to earlier ones, so delete old ones when you like. The workflow installs and opens it on a virtual phone first. `mehfil-android-N` holds the `.aab` for Google Play, with the final app id.
+
+The two versions differ: the APK sells coins through sellers, JazzCash, Easypaisa and bank transfer; the `.aab` is built with `PLAY_STORE=true`, sells coins only through Google Play and shows no sellers. Never upload the APK to Google Play.
 
 ## 2. Server settings
 Copy `functions/.env.example` to `functions/.env`, fill in `AGORA_APP_ID` and `BOOTSTRAP_ADMIN_EMAIL` (your Google sign-in address). Then:

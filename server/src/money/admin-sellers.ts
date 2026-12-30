@@ -49,14 +49,14 @@ export class AdminSellersController {
        ORDER BY s.status = 'applied' DESC, s.created_at DESC, s.user_id LIMIT $4 OFFSET $5`, [s.status ?? null, s.q, `%${s.q.replace(/[\\%_]/g, '\\$&')}%`, s.limit, (s.page - 1) * s.limit]), s.page);
   }
 
-  /** Performance per seller, and whether the inventory in the ledger equals stock received minus stock sold. */
+  /** Performance per seller, and whether the inventory in the ledger equals stock received minus stock sold and coins given for withdrawals. */
   @Get('report') @Perm('sellers.read')
   report(@Query({ schema: reportQuery }) q: z.output<typeof reportQuery>) {
     const t = (what: string, where: string) => `coalesce(${what} FILTER (WHERE ${where} AND ${inPeriod('t.created_at', '$1', '$2')}), 0)`;
     return this.db.query(
-      `SELECT s.user_id AS id, s.seller_code AS code, s.business_name AS "businessName", s.status, x.*, coalesce(a.balance, 0) AS inventory, coalesce(a.balance, 0) = x."expectedInventory" AS reconciled,
+      `SELECT s.user_id AS id, s.seller_code AS code, s.business_name AS "businessName", s.status, x.*, coalesce(a.balance, 0) AS inventory, coalesce(a.balance, 0) = x."expectedInventory" - w.coins AS reconciled,
          (SELECT count(*)::int FROM seller_complaints c WHERE c.seller_id = s.user_id AND ${inPeriod('c.created_at', '$1', '$2')}) AS complaints,
-         w.paid AS "withdrawalsPaid", w.cents AS "withdrawalCents", w.hours AS "averageHours", w.owed AS "owedCents"
+         w.paid AS "withdrawalsPaid", w.cents AS "withdrawalCents", w.hours AS "averageHours", w.owed AS "owedCents", w.coins AS "coinsPaidOut"
        FROM sellers s LEFT JOIN accounts a ON a.user_id = s.user_id AND a.kind = 'seller_inventory'
        CROSS JOIN LATERAL (SELECT ${t('sum(t.coins)', `t.kind = 'stock_in'`)} AS "stockIn", ${t('sum(t.price_paisa)', `t.kind = 'stock_in'`)} AS "stockPaisa", ${t('sum(t.commission_coins)', `t.kind = 'stock_in'`)} AS "commissionCoins",
            ${t('sum(t.coins)', `t.kind = 'sale' AND t.status <> 'reversed'`)} AS "coinsSold", ${t('sum(t.price_paisa)', `t.kind = 'sale' AND t.status <> 'reversed'`)} AS "salesPaisa",
@@ -64,7 +64,7 @@ export class AdminSellersController {
            coalesce(sum(CASE WHEN t.kind = 'stock_in' THEN t.coins WHEN t.kind = 'stock_out' OR t.status <> 'reversed' THEN -t.coins ELSE 0 END), 0) AS "expectedInventory"
          FROM seller_transactions t WHERE t.seller_id = s.user_id) x
        CROSS JOIN LATERAL (SELECT count(*) FILTER (WHERE ${inPeriod('w.updated_at', '$1', '$2')})::int AS paid, coalesce(sum(usd_cents) FILTER (WHERE ${inPeriod('w.updated_at', '$1', '$2')}), 0) AS cents,
-           round((avg(extract(epoch FROM w.paid_at - w.created_at)) / 3600)::numeric, 1)::float8 AS hours, coalesce(sum(usd_cents + seller_commission_cents) FILTER (WHERE settlement_id IS NULL), 0) AS owed
+           round((avg(extract(epoch FROM w.paid_at - w.created_at)) / 3600)::numeric, 1)::float8 AS hours, coalesce(sum(usd_cents + seller_commission_cents) FILTER (WHERE settlement_id IS NULL), 0) AS owed, coalesce(sum(payout_coins), 0) AS coins
          FROM withdrawals w WHERE w.seller_id = s.user_id AND w.status = 'completed') w
        WHERE s.status IN ('approved','suspended') ORDER BY x."coinsSold" DESC, s.business_name LIMIT 1000`, [q.from ?? null, q.to ?? null]);
   }

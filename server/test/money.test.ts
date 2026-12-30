@@ -398,6 +398,7 @@ test('a seller pays a withdrawal in coins from their own stock, at once', async 
   assert.deepEqual([had - (await wallet(s)).sellerInventory, (await wallet(u)).purchasedCoins, (await wallet(u)).eligibleEarnings, (await wallet(u)).reservedForWithdrawal], [1_166_666, 1_166_666, 4_000_000, 0]);
   assert.equal((await by(u, 'GET', `/withdrawals/${w.id}`)).body.status, 'completed');
   assert.equal((await by(s, 'GET', '/seller')).body.owed.usdCents, 100, 'the office owes the seller the same as for money');
+  assert.equal((await as(sellerAdmin, 'GET', '/sellers/report')).body.find((z: any) => z.id === s.userId).reconciled, true);
   await healthy();
 });
 

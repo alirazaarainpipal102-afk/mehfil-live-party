@@ -9018,16 +9018,18 @@
           "enum": [
            "jazzcash",
            "easypaisa",
-           "bank_transfer"
+           "bank_transfer",
+           "coins"
           ]
          },
          "payoutAccount": {
+          "default": "",
           "type": "string",
           "maxLength": 40
          },
          "payoutName": {
+          "default": "",
           "type": "string",
-          "minLength": 3,
           "maxLength": 80
          },
          "requestId": {
@@ -9039,8 +9041,6 @@
          "channel",
          "earnings",
          "payoutMethod",
-         "payoutAccount",
-         "payoutName",
          "requestId"
         ]
        }
