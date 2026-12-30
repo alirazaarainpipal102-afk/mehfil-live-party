@@ -7,6 +7,11 @@ on:
     tags: ['v*']
     paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Put the phone APK on a public release, so it downloads without signing in
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -64,3 +69,18 @@ jobs:
             app/build/app/outputs/bundle/release/app-release.aab
       - if: always()
         run: rm -f android/key.properties "$RUNNER_TEMP/release.jks"
+
+  # Runs only when asked for by hand. The build itself never gets permission to write.
+  publish:
+    if: inputs.publish
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: 'mehfil-live-${{ github.run_number }}.apk', path: apk }
+      - env: { GH_TOKEN: '${{ github.token }}', TAG: 'test-${{ github.run_number }}' }
+        run: |
+          f="mehfil-live-$GITHUB_RUN_NUMBER.apk"; unzip -tq "apk/$f"
+          gh release create "$TAG" "apk/$f" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Mehfil Live test app $GITHUB_RUN_NUMBER" --notes "For testing only, not a finished product."
