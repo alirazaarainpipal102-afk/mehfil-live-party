@@ -23,7 +23,7 @@ export default function Withdrawal() {
       return (
         <>
           <p><Link href="/withdrawals">← Withdrawals</Link></p>
-          <div className="top"><div><h1>{usd(w.usdCents)} for @{w.username}</h1><span className="muted">{w.id}</span></div><div className="row">{actions.map((a) => <button key={a} className={a === 'reject' ? 'danger' : a === actions.at(-2) ? 'primary' : undefined} onClick={() => { setDone(''); setAction(a); }}>{LABEL[a]}</button>)}</div></div>
+          <div className="top"><div><h1>{w.payoutPaisa === null ? usd(w.usdCents) : pkr(w.payoutPaisa)} for @{w.username}</h1><span className="muted">{w.id}</span></div><div className="row">{actions.map((a) => <button key={a} className={a === 'reject' ? 'danger' : a === actions.at(-2) ? 'primary' : undefined} onClick={() => { setDone(''); setAction(a); }}>{LABEL[a]}</button>)}</div></div>
           {done && <p className="notice good" role="status">{done}</p>}
           {w.status === 'approved' && blocked && <p className="notice">You approved this large withdrawal, so a different administrator must send the payment.</p>}
           {seller && w.status === 'pending' && <p className="notice">{w.large ? 'Large amount: the seller can accept only after you approve.' : 'Waiting for the seller to accept.'}</p>}
@@ -33,7 +33,7 @@ export default function Withdrawal() {
             ...(w.checks.userStatus !== 'active' ? [`This account is ${w.checks.userStatus}.`] : []), ...(w.sources.some((s: any) => s.type === 'adjustment' && s.total > 0) ? ['Some of these earnings were added by an administrator.'] : []),
           ]} />}
           <div className="two gap">
-            <div className="card"><h2>Pay to</h2><dl><dt>Status</dt><dd><Status value={w.status} /></dd><dt>Account</dt><dd><code>{w.payoutAccount}</code></dd><dt>Name</dt><dd>{w.payoutName}</dd><dt>Method</dt><dd>{words(w.payoutMethod)}</dd><dt>Amount</dt><dd>{usd(w.usdCents)} ({num(w.earnings)} earnings at {num(w.earningsPerUsd)} per USD)</dd>
+            <div className="card"><h2>Pay to</h2><dl><dt>Status</dt><dd><Status value={w.status} /></dd><dt>Account</dt><dd><code>{w.payoutAccount}</code></dd><dt>Name</dt><dd>{w.payoutName}</dd><dt>Method</dt><dd>{words(w.payoutMethod)}</dd>{w.payoutPaisa !== null && <><dt>Send exactly</dt><dd><strong>{pkr(w.payoutPaisa)}</strong> (PKR {num(w.paisaPerUsd / 100)} per USD)</dd></>}<dt>Amount</dt><dd>{usd(w.usdCents)} ({num(w.earnings)} earnings at {num(w.earningsPerUsd)} per USD)</dd>
               <dt>Channel</dt><dd>{seller ? <>Seller <Link href={`/sellers/${w.sellerId}`}>{w.sellerCode} {w.sellerName}</Link></> : 'Official'}</dd><dt>Requested</dt><dd>{when(w.createdAt)}</dd><dt>Due</dt><dd>{when(w.dueAt)}</dd>
               {w.approvedBy && <><dt>Approved by</dt><dd>{w.approvedBy}</dd></>}{w.paidPaisa && <><dt>Paid</dt><dd>{pkr(w.paidPaisa)}, {when(w.paidAt)}</dd><dt>Reference</dt><dd>{w.paymentReference ?? '—'}</dd></>}{w.decisionReason && <><dt>Reason</dt><dd>{w.decisionReason}</dd></>}</dl></div>
             <div className="card"><h2>About the user</h2><dl><dt>User</dt><dd><Link href={`/users/${w.userId}`}>@{w.username}</Link> · {w.userPublicId}</dd><dt>Member since</dt><dd>{when(w.checks.userSince)}</dd><dt>Verified</dt><dd>{w.checks.verified ? 'Yes' : 'No'}</dd><dt>Completed withdrawals</dt><dd>{num(w.checks.completedBefore)}</dd></dl>
@@ -56,7 +56,7 @@ export default function Withdrawal() {
               const r = await api('POST', `/withdrawals/${id}/action`, body);
               setAction(null); setDone(`Now ${r.status.replace('_', ' ')}.`); void state.reload();
             }}>
-              {action === 'complete' && !seller && <><label>Payment reference<input name="reference" required minLength={6} maxLength={80} autoComplete="off" /></label><label>Amount sent, in PKR<input name="amount" type="number" min={1} step={0.01} required /></label><label>Proof (picture, optional, 2 MB)<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" /></label></>}
+              {action === 'complete' && !seller && <><label>Payment reference<input name="reference" required minLength={6} maxLength={80} autoComplete="off" /></label><label>Amount sent, in PKR<input name="amount" type="number" min={1} step={0.01} required defaultValue={w.payoutPaisa === null ? undefined : w.payoutPaisa / 100} /></label><label>Proof (picture, optional, 2 MB)<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" /></label></>}
               <label>{action === 'reject' ? 'Reason (the user sees this)' : action === 'complete' ? 'What did you check?' : 'Note (optional)'}<textarea name="note" rows={2} maxLength={500} required={action === 'reject' || action === 'complete'} minLength={action === 'reject' ? 5 : action === 'complete' ? 3 : undefined} /></label>
             </ActionForm>
           </Modal>}

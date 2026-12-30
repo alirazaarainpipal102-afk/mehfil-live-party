@@ -31,7 +31,7 @@ class MoneyServer extends GiftServer {
   };
   static Json payout(String status, {String channel = 'official', bool confirm = false}) => {
     'id': 'w1', 'channel': channel, 'sellerCode': channel == 'seller' ? 'MLP-7' : null, 'sellerName': channel == 'seller' ? 'Karachi Coins' : null, 'sellerContact': channel == 'seller' ? '0300-7654321' : null,
-    'earnings': 25000000, 'usdCents': 1250, 'payoutMethod': 'jazzcash', 'payoutAccount': '03001234567', 'payoutName': 'Sana Khan', 'status': status, 'paymentReference': confirm ? 'JC998877' : null, 'paidPaisa': confirm ? 350000 : null,
+    'earnings': 25000000, 'usdCents': 1250, 'payoutPaisa': 350000, 'payoutMethod': 'jazzcash', 'payoutAccount': '03001234567', 'payoutName': 'Sana Khan', 'status': status, 'paymentReference': confirm ? 'JC998877' : null, 'paidPaisa': confirm ? 350000 : null,
     'proofFileId': confirm ? 'f1' : null, 'decisionReason': null, 'createdAt': '2026-12-30T05:00:00Z', 'confirmReceipt': confirm, 'canCancel': status == 'pending',
   };
 
@@ -48,7 +48,7 @@ class MoneyServer extends GiftServer {
       'POST /recharge/orders/o1/payment' => () { order = 'under_review'; return json(_order); }(),
       'POST /files/receipt' => json({'id': 'r9'}, 201),
       'GET /files/f1' => http.Response.bytes(pixel, 200),
-      'GET /withdrawals/options' => json({'enabled': on, 'earningsPerUsd': 2000000, 'minimumEarnings': 10000000, 'officialHours': 48, 'sellers': [if (on) {'code': 'MLP-7', 'name': 'Karachi Coins', 'contact': '0300-7654321'}]}),
+      'GET /withdrawals/options' => json({'enabled': on, 'earningsPerUsd': 2000000, 'paisaPerUsd': 28000, 'minimumEarnings': 10000000, 'officialHours': 48, 'sellers': [if (on) {'code': 'MLP-7', 'name': 'Karachi Coins', 'contact': '0300-7654321'}]}),
       'GET /withdrawals' => json(payouts),
       'POST /withdrawals' => withdrawAnswer ?? () { payouts.add(payout('pending')); return json(payouts.last, 201); }(),
       'POST /withdrawals/w1/confirm' => () { payouts[0] = payout('completed', channel: 'seller'); return json(payouts[0]); }(),
@@ -177,6 +177,7 @@ void main() {
     await tap(t, find.text('Seller'));
     await refused('Choose a seller.');
     await tap(t, find.text('Karachi Coins'));
+    expect(find.textContaining('PKR 3,500'), findsOneWidget, reason: r'$12.50 at 280');
     for (var i = 0; i < 2; i++) {
       await tap(t, send.first);
       await tap(t, send.last);

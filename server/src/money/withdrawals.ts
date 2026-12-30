@@ -68,13 +68,17 @@ export class Withdrawals {
     await notify(tx, w.user_id, 'withdrawal', { en: ['Withdrawal completed', `Payment reference: ${paid.reference}`], ur: ['رقم بھیج دی گئی', `ادائیگی کا حوالہ: ${paid.reference}`] }, { withdrawalId: w.id });
     return settle;
   }
+  /** The person gets exactly the PKR amount promised when they asked. */
+  checkAmount(w: Row, paisa: number) {
+    if (w.payout_paisa !== null && paisa !== w.payout_paisa) throw conflict('wrong_amount', `Exactly PKR ${(w.payout_paisa / 100).toLocaleString('en')} must be sent for this withdrawal.`);
+  }
   /** The proof must be a payout picture from the same administrator or seller. */
   async checkProof(tx: Sql, id: string | undefined, by: By) {
     if (id && !await tx.one(`SELECT 1 FROM private_files WHERE id = $1 AND kind = 'payout_proof' AND (admin_id = $2 OR user_id = $3)`, [id, by.admin ?? null, by.user ?? null])) throw notFound('Proof picture');
   }
 }
 
-const MINE = `SELECT w.id, w.channel, s.seller_code AS "sellerCode", s.business_name AS "sellerName", s.contact AS "sellerContact", w.earnings, w.usd_cents AS "usdCents", w.payout_method AS "payoutMethod", w.payout_account AS "payoutAccount", w.payout_name AS "payoutName",
+const MINE = `SELECT w.id, w.channel, s.seller_code AS "sellerCode", s.business_name AS "sellerName", s.contact AS "sellerContact", w.earnings, w.usd_cents AS "usdCents", w.payout_paisa AS "payoutPaisa", w.payout_method AS "payoutMethod", w.payout_account AS "payoutAccount", w.payout_name AS "payoutName",
     w.status, w.payment_reference AS "paymentReference", w.paid_paisa AS "paidPaisa", w.paid_at AS "paidAt", w.proof_file_id AS "proofFileId", w.decision_reason AS "decisionReason", w.due_at AS "dueAt", w.created_at AS "createdAt",
     w.channel = 'seller' AND w.status = 'processing' AND w.paid_at IS NOT NULL AS "confirmReceipt", w.status IN ('pending','under_review') AS "canCancel"
   FROM withdrawals w LEFT JOIN sellers s ON s.user_id = w.seller_id WHERE w.user_id = $1`;
@@ -88,7 +92,7 @@ export class WithdrawalsController {
   async options(@Me() me: UserCtx) {
     const s = await moneySettings(this.db);
     return {
-      enabled: s.withdrawals_enabled, earningsPerUsd: s.earnings_per_usd, minimumEarnings: s.min_withdrawal_earnings, officialHours: s.official_withdrawal_hours,
+      enabled: s.withdrawals_enabled, earningsPerUsd: s.earnings_per_usd, paisaPerUsd: s.paisa_per_usd, minimumEarnings: s.min_withdrawal_earnings, officialHours: s.official_withdrawal_hours,
       sellers: s.withdrawals_enabled ? await this.db.query(`SELECT seller_code AS code, business_name AS name, contact FROM sellers WHERE status = 'approved' AND can_pay_withdrawals AND user_id <> $1 ORDER BY business_name LIMIT 200`, [me.id]) : [],
     };
   }
@@ -128,9 +132,9 @@ export class WithdrawalsController {
         entries: [{ user: me.id, account: 'eligible_earnings', amount: -b.earnings }, { user: me.id, account: 'reserved_withdrawal', amount: b.earnings }],
       });
       await tx.query(
-        `INSERT INTO withdrawals (id, user_id, channel, seller_id, earnings, earnings_per_usd, usd_cents, payout_method, payout_account, payout_name, reserve_transaction_id, large, due_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, now() + make_interval(hours => $13))`,
-        [id, me.id, b.channel, sellerId, b.earnings, s.earnings_per_usd, cents, b.payoutMethod, b.payoutAccount, b.payoutName, reserve, recent + cents >= s.withdrawal_dual_approval_cents, s.official_withdrawal_hours]);
+        `INSERT INTO withdrawals (id, user_id, channel, seller_id, earnings, earnings_per_usd, usd_cents, payout_method, payout_account, payout_name, reserve_transaction_id, large, due_at, paisa_per_usd, payout_paisa)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, now() + make_interval(hours => $13), $14, $15)`,
+        [id, me.id, b.channel, sellerId, b.earnings, s.earnings_per_usd, cents, b.payoutMethod, b.payoutAccount, b.payoutName, reserve, recent + cents >= s.withdrawal_dual_approval_cents, s.official_withdrawal_hours, s.paisa_per_usd, (cents * s.paisa_per_usd) / 100]);
       await this.service.event(tx, id, null, 'pending', { user: me.id });
       if (sellerId) await notify(tx, sellerId, 'seller', { en: ['New withdrawal request', 'A customer asked you to pay out a withdrawal.'], ur: ['رقم نکالنے کی نئی درخواست', 'ایک کسٹمر نے آپ سے رقم مانگی ہے۔'] }, { withdrawalId: id });
       return { id };
@@ -180,7 +184,7 @@ export class AdminWithdrawalsController {
 
   private find(s: ListQuery, limit: number, offset: number) {
     return this.db.query(
-      `SELECT w.id, w.user_id AS "userId", u.public_id AS "userPublicId", u.username, w.channel, s.seller_code AS "sellerCode", w.earnings, w.usd_cents AS "usdCents", w.payout_method AS "payoutMethod", w.payout_account AS "payoutAccount", w.payout_name AS "payoutName",
+      `SELECT w.id, w.user_id AS "userId", u.public_id AS "userPublicId", u.username, w.channel, s.seller_code AS "sellerCode", w.earnings, w.usd_cents AS "usdCents", w.payout_paisa AS "payoutPaisa", w.payout_method AS "payoutMethod", w.payout_account AS "payoutAccount", w.payout_name AS "payoutName",
          w.status, w.large, w.paid_at AS "paidAt", w.paid_paisa AS "paidPaisa", w.payment_reference AS "paymentReference", w.decision_reason AS "decisionReason", w.created_at AS "createdAt", w.due_at AS "dueAt",
          w.status = ANY($8) AND w.due_at < now() AS overdue, count(*) OVER ()::int AS total
        FROM withdrawals w JOIN users u ON u.id = w.user_id LEFT JOIN sellers s ON s.user_id = w.seller_id
@@ -203,7 +207,7 @@ export class AdminWithdrawalsController {
   @Get(':id') @Perm('withdrawals.read')
   async detail(@Param('id', { schema: uuid }) id: string) {
     const w = await this.db.one(
-      `SELECT w.id, w.user_id AS "userId", u.public_id AS "userPublicId", u.username, w.channel, s.seller_code AS "sellerCode", s.business_name AS "sellerName", w.seller_id AS "sellerId", w.earnings, w.earnings_per_usd AS "earningsPerUsd", w.usd_cents AS "usdCents",
+      `SELECT w.id, w.user_id AS "userId", u.public_id AS "userPublicId", u.username, w.channel, s.seller_code AS "sellerCode", s.business_name AS "sellerName", w.seller_id AS "sellerId", w.earnings, w.earnings_per_usd AS "earningsPerUsd", w.usd_cents AS "usdCents", w.paisa_per_usd AS "paisaPerUsd", w.payout_paisa AS "payoutPaisa",
          w.payout_method AS "payoutMethod", w.payout_account AS "payoutAccount", w.payout_name AS "payoutName", w.status, w.large, a.name AS "approvedBy", w.approved_by AS "approvedById", w.payment_reference AS "paymentReference",
          w.paid_paisa AS "paidPaisa", w.paid_at AS "paidAt", w.proof_file_id AS "proofFileId", w.decision_reason AS "decisionReason", w.due_at AS "dueAt", w.created_at AS "createdAt", w.reserve_transaction_id AS "reserveTransactionId", w.settle_transaction_id AS "settleTransactionId"
        FROM withdrawals w JOIN users u ON u.id = w.user_id LEFT JOIN sellers s ON s.user_id = w.seller_id LEFT JOIN admin_accounts a ON a.id = w.approved_by WHERE w.id = $1`, [id]);
@@ -243,6 +247,7 @@ export class AdminWithdrawalsController {
           const paid = seller ? { reference: w.payment_reference as string, paisa: w.paid_paisa as number, proof: w.proof_file_id as string | null }
             : { reference: b.paymentReference, paisa: b.paidPaisa, proof: b.proofFileId ?? null };
           if (!paid.reference || !paid.paisa) throw bad('payment_required', 'Enter the payment reference and the amount sent.');
+          this.service.checkAmount(w, paid.paisa);
           if (!seller) await this.service.checkProof(tx, b.proofFileId, by);
           await this.service.complete(tx, w, by, { reference: paid.reference, paisa: paid.paisa, proof: paid.proof }, b.note);
           await log('completed', { paymentReference: paid.reference, paidPaisa: paid.paisa }, b.note);

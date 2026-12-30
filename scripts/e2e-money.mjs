@@ -182,7 +182,7 @@ await click('I have paid', pdialog);
 await partner.getByText('Waiting for the customer').waitFor();
 await call(customer, 'POST', `/withdrawals/${viaSeller.id}/confirm`);
 await partner.reload();
-await partner.getByText('$2.04').first().waitFor();
+await partner.getByText('PKR 571.2').first().waitFor();
 await shot('seller-dashboard', partner);
 await click('اردو', partner);
 await partner.getByRole('button', { name: 'کوائنز بیچیں' }).waitFor();

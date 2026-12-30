@@ -19,8 +19,9 @@ const complaintBody = z.object({
   sellerCode: z.string().trim().toUpperCase().max(20).optional(), transactionId: uuid.optional(), withdrawalId: uuid.optional(), description: z.string().trim().min(5).max(1000),
 }).refine((b) => [b.sellerCode, b.transactionId, b.withdrawalId].filter(Boolean).length === 1, 'name one seller, purchase or withdrawal');
 
-/** What the platform owes a seller for withdrawals they paid out. */
-export const OWED = `SELECT count(*)::int AS withdrawals, coalesce(sum(usd_cents), 0) AS "usdCents", coalesce(sum(seller_commission_cents), 0) AS "commissionCents" FROM withdrawals WHERE seller_id = $1 AND status = 'completed' AND settlement_id IS NULL`;
+/** What the platform owes a seller for withdrawals they paid out; in PKR at the rate each customer was promised. */
+export const OWED = `SELECT count(*)::int AS withdrawals, coalesce(sum(usd_cents), 0) AS "usdCents", coalesce(sum(seller_commission_cents), 0) AS "commissionCents",
+  coalesce(sum((usd_cents + seller_commission_cents) * paisa_per_usd / 100), 0) AS "payoutPaisa" FROM withdrawals WHERE seller_id = $1 AND status = 'completed' AND settlement_id IS NULL`;
 
 @ApiTags('Coin seller dashboard') @ApiBearerAuth()
 @Controller('v1/seller')
@@ -103,7 +104,7 @@ export class SellerController {
   @Get('withdrawals') @UserOnly()
   payouts(@Me() me: UserCtx) {
     return this.db.query(
-      `SELECT w.id, u.public_id AS "userPublicId", u.username, w.usd_cents AS "usdCents", w.payout_method AS "payoutMethod", CASE WHEN w.status = 'processing' THEN w.payout_account END AS "payoutAccount", CASE WHEN w.status = 'processing' THEN w.payout_name END AS "payoutName",
+      `SELECT w.id, u.public_id AS "userPublicId", u.username, w.usd_cents AS "usdCents", w.payout_paisa AS "payoutPaisa", w.payout_method AS "payoutMethod", CASE WHEN w.status = 'processing' THEN w.payout_account END AS "payoutAccount", CASE WHEN w.status = 'processing' THEN w.payout_name END AS "payoutName",
          w.status, w.large AND w.status IN ('pending','under_review') AS "waitingForOffice", w.status = 'approved' OR (w.status = 'pending' AND NOT w.large) AS "canAccept", w.paid_at AS "paidAt", w.paid_paisa AS "paidPaisa", w.payment_reference AS "paymentReference",
          w.seller_commission_cents AS "commissionCents", w.settlement_id IS NOT NULL AS settled, w.decision_reason AS "decisionReason", w.created_at AS "createdAt"
        FROM withdrawals w JOIN users u ON u.id = w.user_id WHERE w.seller_id = $1 ORDER BY w.created_at DESC LIMIT 100`, [me.id]);
@@ -142,6 +143,7 @@ export class SellerController {
       const w = await this.payout(tx, me, id);
       if (w.status !== 'processing') throw conflict('wrong_status', 'Accept the request first.');
       if (w.paid_at) throw conflict('already_paid', 'You already reported this payment.');
+      this.withdrawals.checkAmount(w, b.paidPaisa);
       await this.withdrawals.checkProof(tx, b.proofFileId, { user: me.id });
       await tx.query('UPDATE withdrawals SET paid_at = now(), payment_reference = $2, paid_paisa = $3, proof_file_id = $4 WHERE id = $1', [id, b.paymentReference, b.paidPaisa, b.proofFileId ?? null]);
       await this.withdrawals.event(tx, id, 'processing', 'processing', { user: me.id }, `Seller reports payment ${b.paymentReference}`);

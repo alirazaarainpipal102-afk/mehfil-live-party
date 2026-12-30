@@ -11,6 +11,8 @@ import { moneySettings, reason } from './shared.js';
 const amount = z.number().int().min(1).max(1e12);
 const change = z.object({
   payments_enabled: z.boolean(), withdrawals_enabled: z.boolean(), seller_trading_enabled: z.boolean(),
+  /** Whole rupees, so a payout is always whole paisa. */
+  paisa_per_usd: z.number().int().min(10_000).max(100_000).multipleOf(100),
   official_withdrawal_hours: z.number().int().min(1).max(720),
   dual_approval_threshold: amount, recharge_dual_approval_coins: amount, withdrawal_dual_approval_cents: amount,
 }).partial().strict().refine((o) => Object.keys(o).length > 0, 'nothing to change');
@@ -23,7 +25,7 @@ export class MoneySettingsController {
   @Get() @Perm('dashboard.finance')
   read() { return moneySettings(this.db); }
 
-  /** The official rates (PKR 300 = 1,000,000 coins; 2,000,000 earnings = 1 USD) and the minimum withdrawal cannot be changed here. */
+  /** The official rates (PKR 300 = 1,000,000 coins; 2,000,000 earnings = 1 USD) and the minimum withdrawal cannot be changed here. A new PKR rate applies to new withdrawals only. */
   @Put() @Perm('settings.manage', { confirm: true }) @HttpCode(200)
   async update(@Admin() a: AdminCtx, @Body({ schema: body }) b: z.output<typeof body>) {
     await this.db.tx(async (tx) => {

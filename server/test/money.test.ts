@@ -173,7 +173,7 @@ test('withdrawals: limits, reservation, and only one at a time', async () => {
   const r = await Promise.all(Array.from({ length: 6 }, () => ask(u, 2_000_000)));
   assert.equal(r.filter((x) => x.status === 201).length, 1);
   const w = r.find((x) => x.status === 201)!.body;
-  assert.deepEqual([w.usdCents, w.status, w.payoutAccount], [100, 'pending', '03001234567']);
+  assert.deepEqual([w.usdCents, w.payoutPaisa, w.status, w.payoutAccount], [100, 28_000, 'pending', '03001234567']);
   let b = await wallet(u);
   assert.deepEqual([b.eligibleEarnings, b.reservedForWithdrawal], [4_000_000, 2_000_000]);
   fails(await ask(u, 2_000_000), 'withdrawal_open');
@@ -201,6 +201,7 @@ test('official withdrawal from request to payment', async () => {
   fails(await by(u, 'POST', `/withdrawals/${w.id}/cancel`), 'too_late');
   fails(await by(u, 'POST', `/withdrawals/${w.id}/confirm`), 'not_paid');
   fails(await act(finance, w.id, 'complete', { note: 'no details' }), 'payment_required');
+  for (const paidPaisa of [27_999, 28_001]) fails(await act(finance, w.id, 'complete', { ...PAID, paidPaisa, paymentReference: 'PAY600001' }), 'wrong_amount');
   const proof = ok(await upload({ cookie: finance.cookie, 'x-mehfil-admin': '1' }, '/admin/files/payout-proof', PNG(6))).id;
   const done = await Promise.all([1, 2].map(() => act(finance, w.id, 'complete', { ...PAID, paymentReference: 'PAY600001', proofFileId: proof })));
   assert.deepEqual(done.map((x) => x.status).sort(), [200, 409]);
@@ -218,6 +219,22 @@ test('official withdrawal from request to payment', async () => {
   ok(await act(finance, next.id, 'reject', { reason: 'account number is wrong' }));
   assert.equal((await wallet(u)).eligibleEarnings, 2_000_000);
   await healthy();
+});
+
+test('$1 is PKR 280, and a new rate does not touch earlier requests', async () => {
+  const u = await user(), v = await user();
+  await earn(u, 5_000_000); await earn(v, 5_000_000);
+  assert.equal((await by(u, 'GET', '/withdrawals/options')).body.paisaPerUsd, 28_000);
+  const old = ok(await ask(u, 2_500_000));
+  assert.equal((await by(u, 'GET', `/withdrawals/${old.id}`)).body.payoutPaisa, 35_000);
+  assert.equal((await set({ paisa_per_usd: 280 })).status, 400, 'rupees typed as paisa');
+  assert.equal((await as(finance, 'PUT', '/settings/money', { changes: { paisa_per_usd: 30_000 }, reason: 'new rate' })).status, 403);
+  ok(await set({ paisa_per_usd: 30_000 }));
+  const later = ok(await ask(v, 2_500_000));
+  assert.equal((await by(v, 'GET', `/withdrawals/${later.id}`)).body.payoutPaisa, 37_500);
+  assert.equal((await by(u, 'GET', `/withdrawals/${old.id}`)).body.payoutPaisa, 35_000);
+  ok(await set({ paisa_per_usd: 28_000 }));
+  for (const [x, w] of [[u, old], [v, later]] as const) ok(await by(x, 'POST', `/withdrawals/${w.id}/cancel`));
 });
 
 test('a large withdrawal needs two administrators', async () => {
@@ -320,12 +337,13 @@ test('withdrawal through a seller, confirmation, and paying the seller back', as
   assert.equal((await by(s, 'GET', '/seller/withdrawals')).body[0].payoutAccount, '03001234567');
   fails(await by(u, 'POST', `/withdrawals/${w.id}/confirm`), 'not_paid');
   fails(await act(finance, w.id, 'complete', { note: 'nothing sent' }), 'not_paid');
+  fails(await step(s, 'paid', { paymentReference: 'SP900001', paidPaisa: 50_000 }), 'wrong_amount');
   ok(await step(s, 'paid', { paymentReference: 'SP900001', paidPaisa: 56_000 }));
   fails(await step(s, 'decline', { reason: 'changed my mind' }), 'wrong_status');
   assert.equal((await by(s, 'GET', '/seller')).body.owed.usdCents, 0, 'nothing is owed before confirmation');
   const both = await Promise.all([by(u, 'POST', `/withdrawals/${w.id}/confirm`), act(finance, w.id, 'complete', { note: 'proof checked' })]);
   assert.deepEqual(both.map((x) => x.status).sort(), [200, 409]);
-  assert.deepEqual((await by(s, 'GET', '/seller')).body.owed, { withdrawals: 1, usdCents: 200, commissionCents: 4 });
+  assert.deepEqual((await by(s, 'GET', '/seller')).body.owed, { withdrawals: 1, usdCents: 200, commissionCents: 4, payoutPaisa: 57_120 });
 
   const settle = (expectedCents: number, a = finance) => as(a, 'POST', `/sellers/${s.userId}/settlements`, { expectedCents, paidPaisa: 57_120, paymentReference: 'SET900001', note: 'weekly payment' });
   assert.equal((await settle(204, sellerAdmin)).status, 403);

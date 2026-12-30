@@ -32,6 +32,9 @@ int? cents(String text) {
 bool goodAccount(String method, String account) => RegExp(method == 'bank_transfer' ? r'^PK\d{2}[A-Z]{4}\d{16}$' : r'^03\d{9}$').hasMatch(account);
 
 /// Eligible Earnings only. Purchased Coins never appear here.
+/// The PKR somebody gets for this many US cents, at the server's rate.
+String _rupees(Doc rules, int usd) => pkr(usd * rules.i('paisaPerUsd') ~/ 100);
+
 class PayoutsScreen extends ConsumerStatefulWidget {
   const PayoutsScreen({super.key});
   @override
@@ -67,7 +70,7 @@ class _PayoutsScreenState extends ConsumerState<PayoutsScreen> {
     if (!goodAccount(_method, account)) return toast(context, _method == 'bank_transfer' ? t.ibanWrong : t.mobileWrong);
     if (name.length < 3) return toast(context, t.nameWrong);
     if (_channel == 'seller' && _seller == null) return toast(context, t.chooseSeller);
-    if (!await confirm(context, '${dollars(usd)} · ${methodName(context, _method)}', body: '$account\n$name\n${full(earnings)} ${t.eligibleEarnings}', yes: t.requestWithdrawal) || !mounted) return;
+    if (!await confirm(context, '${_rupees(d.rules, usd)} · ${methodName(context, _method)}', body: '${dollars(usd)}\n$account\n$name\n${full(earnings)} ${t.eligibleEarnings}', yes: t.requestWithdrawal) || !mounted) return;
     final ok = await run(context, () => ref.read(moneyApi).withdraw({
       'channel': _channel, if (_channel == 'seller') 'sellerCode': _seller, 'earnings': earnings, 'payoutMethod': _method, 'payoutAccount': account, 'payoutName': name, 'requestId': _requestId,
     }), done: t.requestSent);
@@ -93,13 +96,13 @@ class _PayoutsScreenState extends ConsumerState<PayoutsScreen> {
         return SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Panel(gradient: C.royal, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t.eligibleEarnings, style: const TextStyle(color: C.cream)), Amount(have, diamond: true, size: 24, exact: true),
-            if (perCent > 0) Text(inOrder('≈ ${dollars(have ~/ perCent)}'), style: const TextStyle(fontSize: 13)),
+            if (perCent > 0) Text(inOrder('≈ ${dollars(have ~/ perCent)} = ${_rupees(d.rules, have ~/ perCent)}'), style: const TextStyle(fontSize: 13)),
           ])),
           const SizedBox(height: 12),
           if (!d.rules.b('enabled')) Empty(t.payoutsClosed, icon: Icons.lock_clock)
           else if (!busy) ...[
             TextField(controller: _amount, onChanged: (_) => _change(), keyboardType: const TextInputType.numberWithOptions(decimal: true), textDirection: TextDirection.ltr, decoration: InputDecoration(
-              labelText: t.amountUsd, prefixText: '\$ ', helperText: usd > 0 ? '= ${full(usd * perCent)} ${t.eligibleEarnings}' : t.minimum(inOrder(dollars((d.rules.i('minimumEarnings') / perCent).ceil()))),
+              labelText: t.amountUsd, prefixText: '\$ ', helperText: usd > 0 ? '${inOrder('= ${_rupees(d.rules, usd)}')} · ${full(usd * perCent)} ${t.eligibleEarnings}' : t.minimum(inOrder(dollars((d.rules.i('minimumEarnings') / perCent).ceil()))),
               suffixIcon: TextButton(onPressed: () => _change(() => _amount.text = dollars(have ~/ perCent).substring(1)), child: Text(t.all)),
             )),
             Section(t.payThroughSeller),
@@ -135,7 +138,7 @@ class _Payout extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text(dollars(w.i('usdCents')), textDirection: TextDirection.ltr, textAlign: context.urdu ? TextAlign.right : TextAlign.left, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+          Expanded(child: Text(w.i('payoutPaisa') > 0 ? '${pkr(w.i('payoutPaisa'))} (${dollars(w.i('usdCents'))})' : dollars(w.i('usdCents')), textDirection: TextDirection.ltr, textAlign: context.urdu ? TextAlign.right : TextAlign.left, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
           Pill(switch (status) { 'pending' => t.stPending, 'under_review' => t.stAdmin, 'approved' => t.stApproved, 'processing' => t.stSending, 'completed' => t.stCompleted, 'rejected' => t.stRejected, 'cancelled' => t.stCancelled, _ => status }, gold: _open.contains(status)),
         ]),
         const SizedBox(height: 6),

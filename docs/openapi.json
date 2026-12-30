@@ -8040,6 +8040,12 @@
            "seller_trading_enabled": {
             "type": "boolean"
            },
+           "paisa_per_usd": {
+            "type": "integer",
+            "minimum": 10000,
+            "maximum": 100000,
+            "multipleOf": 100
+           },
            "official_withdrawal_hours": {
             "type": "integer",
             "minimum": 1,

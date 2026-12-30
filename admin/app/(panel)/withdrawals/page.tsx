@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { num, usd, when, words } from '../../../lib/format';
+import { num, pkr, usd, when, words } from '../../../lib/format';
 import { Export, Pager, Tabs } from '../../../lib/money';
 import { Loaded, Status, Table, useLoad } from '../../../lib/ui';
 
@@ -19,7 +19,7 @@ export default function Withdrawals() {
         <>
           <Table head={['Requested', 'User', 'Amount', 'Pay to', 'Channel', 'Status', '']} empty="No withdrawals here.">
             {d.rows.map((w: any) => <tr key={w.id}><td>{when(w.createdAt)}<br />{w.overdue ? <span className="status no">Late</span> : <span className="muted">Due {when(w.dueAt)}</span>}</td><td><Link href={`/users/${w.userId}`}>@{w.username}</Link><br /><span className="muted">{w.userPublicId}</span></td>
-              <td className="n">{usd(w.usdCents)}<br /><span className="muted">{num(w.earnings)}</span></td><td>{w.payoutAccount}<br /><span className="muted">{words(w.payoutMethod)}, {w.payoutName}</span></td><td>{w.channel === 'seller' ? `Seller ${w.sellerCode}` : 'Official'}</td>
+              <td className="n">{w.payoutPaisa === null ? usd(w.usdCents) : pkr(w.payoutPaisa)}<br /><span className="muted">{w.payoutPaisa !== null && `${usd(w.usdCents)} · `}{num(w.earnings)}</span></td><td>{w.payoutAccount}<br /><span className="muted">{words(w.payoutMethod)}, {w.payoutName}</span></td><td>{w.channel === 'seller' ? `Seller ${w.sellerCode}` : 'Official'}</td>
               <td><Status value={w.status} />{w.large && <><br /><span className="muted">Large: two people</span></>}{w.status === 'processing' && w.paidAt && <><br /><span className="muted">Seller says paid</span></>}</td><td><Link href={`/withdrawals/${w.id}`}>Open</Link></td></tr>)}
           </Table>
           <Pager page={page} total={d.total} onPage={setPage} />

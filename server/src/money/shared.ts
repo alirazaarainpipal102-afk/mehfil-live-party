@@ -28,7 +28,7 @@ export const exportable = <T>(rows: T[]) => {
 /** Turns `count(*) OVER ()` rows into one page. */
 export const paged = (rows: Record<string, any>[], pageNo: number) => ({ total: (rows[0]?.total ?? 0) as number, page: pageNo, rows: rows.map(({ total: _, ...r }) => r) });
 
-const NUMBERS = ['earnings_per_usd', 'min_withdrawal_earnings', 'official_withdrawal_hours', 'dual_approval_threshold', 'recharge_dual_approval_coins', 'withdrawal_dual_approval_cents'] as const;
+const NUMBERS = ['earnings_per_usd', 'paisa_per_usd', 'min_withdrawal_earnings', 'official_withdrawal_hours', 'dual_approval_threshold', 'recharge_dual_approval_coins', 'withdrawal_dual_approval_cents'] as const;
 const SWITCHES = ['payments_enabled', 'withdrawals_enabled', 'seller_trading_enabled'] as const;
 export type MoneySettings = Record<(typeof NUMBERS)[number], number> & Record<(typeof SWITCHES)[number], boolean>;
 export async function moneySettings(sql: Sql): Promise<MoneySettings> {

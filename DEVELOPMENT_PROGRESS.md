@@ -30,7 +30,7 @@ App screens on the new server: rooms and gifts (`app/lib/features/live`), notifi
 4. VIP and SVIP prices, days, conditions and benefits (panel: VIP and SVIP, Set up). A higher level is bought at its full price; the lower one keeps running beside it. Host pay rules, host targets and agency commission (panel: Host pay, Hosts, Agencies). The receiver's share of a gift: 50% is only a starting value (panel: Gifts, Change).
 5. Artwork for the gifts, the Golden Glory frame, entrance and badge, and banners (upload in the panel).
 6. A Firebase project's service account key for push messages (API_SETUP.md). Until then messages appear inside the app only.
-7. How many PKR to pay per withdrawn US dollar. The server records the PKR really sent and sets no rate.
+7. Done 30 December 2026: $1 of withdrawn earnings is paid as PKR 280. The amount is fixed when the withdrawal is requested, and the office or the seller must send exactly that. The rate for new requests is changed in the panel (Money settings, Edit limits).
 8. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
 9. Event rewards: which frames, entrances and badges to give, for which places, and their artwork and banners. Events give no coins; coin prizes need the owner's decision on who pays for them.
 10. Games: which event items go into the Lucky Blind Box and with which chances (panel: Games, Lucky Blind Box), and more questions and words than the first set of about 43 each in English and Urdu (panel: Games, Questions and words). A box that costs coins, or coin prizes in games, is not built: it can count as gambling, so it needs legal advice and a check of Google Play's rules first.
