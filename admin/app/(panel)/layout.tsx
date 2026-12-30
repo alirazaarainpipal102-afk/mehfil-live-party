@@ -1,0 +1,36 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { api } from '../../lib/api';
+import { words } from '../../lib/format';
+import { AdminContext, ConfirmHost, type Admin } from '../../lib/ui';
+
+const NAV: [string, string, string][] = [
+  ['/', 'Dashboard', 'dashboard.read'], ['/users', 'Users', 'users.read'], ['/approvals', 'Approvals', 'wallets.read'],
+  ['/reconciliation', 'Reconciliation', 'dashboard.finance'], ['/admins', 'Administrators', 'admins.manage'], ['/audit', 'Activity log', 'audit.read'],
+];
+
+export default function PanelLayout({ children }: { children: ReactNode }) {
+  const [admin, setAdmin] = useState<Admin | null>(null), [error, setError] = useState(''), path = usePathname();
+  useEffect(() => {
+    api('GET', '/auth/me').then((m) => (m.mfa ? setAdmin(m) : location.assign('/login')), (e) => (e.status === 401 ? location.assign('/login') : setError(e.message)));
+  }, []);
+  if (error) return <main><p className="notice bad" role="alert">{error} <button className="link" onClick={() => location.reload()}>Try again</button></p></main>;
+  if (!admin) return <main><p className="muted" role="status">Loading…</p></main>;
+  const items = NAV.filter(([, , p]) => admin.permissions.includes(p)), here = NAV.find(([href]) => (href === '/' ? path === '/' : path.startsWith(href)));
+  return (
+    <AdminContext.Provider value={admin}>
+      <div className="shell">
+        <nav className="side" aria-label="Main">
+          <div className="brand"><img src="/logo.svg" alt="" width={38} height={38} /><div>Mehfil Live<small>Administration</small></div></div>
+          {items.map(([href, label]) => <Link key={href} href={href} aria-current={here?.[0] === href ? 'page' : undefined}>{label}</Link>)}
+          <div className="who"><div>{admin.name}<br /><span className="muted">{admin.roles.map(words).join(', ')}</span></div>
+            <button onClick={async () => { await api('POST', '/auth/logout', {}).catch(() => {}); location.assign('/login'); }}>Sign out</button></div>
+        </nav>
+        <main>{here && !admin.permissions.includes(here[2]) ? <p className="notice">Your role does not include this page.</p> : children}</main>
+      </div>
+      <ConfirmHost />
+    </AdminContext.Provider>
+  );
+}

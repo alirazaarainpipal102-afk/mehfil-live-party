@@ -2,8 +2,13 @@
 Read DEVELOPMENT_PROGRESS.md first: it holds the exact stopping point and the next task. Update it and TESTING_REPORT.md with every milestone.
 
 ## Rules that must not be broken
-- Only `functions/src/ledger.ts` changes balances. Clients never write wallets, gifts, payments, withdrawals, seats or roles.
-- Every callable uses `call()` from `core.ts`; money operations also use `once()` with a client `requestId`.
+- `server/` (PostgreSQL) replaces `functions/` (Firebase). Build new features only in `server/`; `functions/` stays until the app has moved.
+- Only `post()` in `server/src/ledger/ledger.ts` moves money; the database refuses anything else. (`functions/src/ledger.ts` in the old backend.)
+- Purchased Coins and Eligible Earnings are never combined or exchanged.
+- Every route in `server/` declares its access (`@Public`, `@UserOnly`, `@Perm(...)`); undeclared routes are refused. Admin changes write `audit()` in the same transaction.
+- Never edit an applied file in `server/migrations`; add a new one.
+- Clients never write wallets, gifts, payments, withdrawals, seats or roles.
+- In the old backend, every callable uses `call()` from `core.ts`; money operations also use `once()` with a client `requestId`.
 - No secret in `app/`, in the repository or in `.env.example`. Agora certificate and payment salts are Firebase secrets.
 - Payments, trading and withdrawals stay off by default. Never call them working without a real sandbox/live test.
 - Do not mark anything complete that was not run. Ask the owner before enabling a paid service.
@@ -12,11 +17,15 @@ Read DEVELOPMENT_PROGRESS.md first: it holds the exact stopping point and the ne
 
 ## Map
 - `app/lib/core` services, models, theme, voice; `app/lib/features/*` screens; `app/lib/preview` in-memory sample backend.
-- `functions/src`: core, settings, ledger, users, rooms, gifts, payments, withdrawals, groups, admin, games.
+- `server/src`: `common` (config, db, access, limits), `auth`, `ledger`, `admin`, `cli`. `server/migrations`: the schema. `admin/`: Next.js panel. `docs/openapi.json`: generated API documentation.
+- `functions/src` (old): core, settings, ledger, users, rooms, gifts, payments, withdrawals, groups, admin, games.
 - Flutter 3.50 ships Material separately: import `package:material_ui/material_ui.dart`.
 
 ## Checks before a commit
 ```bash
+cd server && npm test && npm run openapi      # needs PostgreSQL and Redis, see TESTING_REPORT.md
+cd admin && npm run build && npm run check
+scripts/e2e.sh                                # drives the admin panel in a browser
 cd app && flutter analyze && flutter test
 cd functions && npm run build && npm run test:unit
 firebase emulators:exec --only firestore --project demo-mehfil "npm --prefix functions run test:emulator"

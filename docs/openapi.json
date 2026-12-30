@@ -33,6 +33,25 @@
    "post": {
     "operationId": "AuthController_request",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "phone": {
+          "type": "string",
+          "pattern": "^\\+[1-9]\\d{8,14}$"
+         }
+        },
+        "required": [
+         "phone"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -47,6 +66,41 @@
    "post": {
     "operationId": "AuthController_verify",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "phone": {
+          "type": "string",
+          "pattern": "^\\+[1-9]\\d{8,14}$"
+         },
+         "code": {
+          "type": "string",
+          "pattern": "^\\d{6}$"
+         },
+         "deviceId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 100
+         },
+         "deviceName": {
+          "default": "",
+          "type": "string",
+          "maxLength": 100
+         }
+        },
+        "required": [
+         "phone",
+         "code",
+         "deviceId"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -61,6 +115,37 @@
    "post": {
     "operationId": "AuthController_google",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "idToken": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 5000
+         },
+         "deviceId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 100
+         },
+         "deviceName": {
+          "default": "",
+          "type": "string",
+          "maxLength": 100
+         }
+        },
+        "required": [
+         "idToken",
+         "deviceId"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -75,6 +160,26 @@
    "post": {
     "operationId": "AuthController_refresh",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "refreshToken": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "refreshToken"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -125,6 +230,59 @@
    "patch": {
     "operationId": "MeController_update",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "username": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.]{3,24}$"
+         },
+         "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+         },
+         "bio": {
+          "type": "string",
+          "maxLength": 300
+         },
+         "country": {
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+         },
+         "gender": {
+          "nullable": true,
+          "type": "string",
+          "enum": [
+           "male",
+           "female",
+           "other"
+          ]
+         },
+         "birthDate": {
+          "nullable": true,
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         "language": {
+          "type": "string",
+          "enum": [
+           "en",
+           "ur"
+          ]
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -179,7 +337,18 @@
   "/v1/me/sessions/{id}": {
    "delete": {
     "operationId": "MeController_endSession",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
     "responses": {
      "204": {
       "description": ""
@@ -217,7 +386,42 @@
   "/v1/me/ledger": {
    "get": {
     "operationId": "MeController_ledger",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "before",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "exclusiveMinimum": true,
+       "maximum": 9007199254740991
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 30,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "unit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "coin",
+        "earning"
+       ]
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": ""
@@ -237,6 +441,33 @@
    "post": {
     "operationId": "AdminAuthController_login",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 200,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -251,6 +482,32 @@
    "post": {
     "operationId": "AdminAuthController_setup",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 100
+         },
+         "password": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "token",
+         "password"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "204": {
       "description": ""
@@ -293,6 +550,26 @@
    "post": {
     "operationId": "AdminAuthController_verify",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 20
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -307,6 +584,26 @@
    "post": {
     "operationId": "AdminAuthController_confirm",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 20
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "204": {
       "description": ""
@@ -348,7 +645,18 @@
   "/v1/admin/auth/sessions/{id}": {
    "delete": {
     "operationId": "AdminAuthController_end",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
     "responses": {
      "204": {
       "description": ""
@@ -389,6 +697,42 @@
    "post": {
     "operationId": "AdminsController_create",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 200,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+         },
+         "roles": {
+          "minItems": 1,
+          "maxItems": 11,
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "email",
+         "name",
+         "roles"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "201": {
       "description": ""
@@ -402,7 +746,47 @@
   "/v1/admin/admins/{id}/roles": {
    "put": {
     "operationId": "AdminsController_changeRoles",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "roles": {
+          "minItems": 1,
+          "maxItems": 11,
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "roles",
+         "reason"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "204": {
       "description": ""
@@ -416,7 +800,46 @@
   "/v1/admin/admins/{id}/status": {
    "put": {
     "operationId": "AdminsController_changeStatus",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "active",
+           "suspended"
+          ]
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "status",
+         "reason"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "204": {
       "description": ""
@@ -430,7 +853,42 @@
   "/v1/admin/admins/{id}/reset": {
    "post": {
     "operationId": "AdminsController_reset",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "resetMfa": {
+          "type": "boolean"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "resetMfa",
+         "reason"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -444,7 +902,30 @@
   "/v1/admin/login-events": {
    "get": {
     "operationId": "AdminsController_logins",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "before",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "exclusiveMinimum": true,
+       "maximum": 9007199254740991
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 50,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": ""
@@ -458,7 +939,58 @@
   "/v1/admin/audit": {
    "get": {
     "operationId": "AdminsController_audit",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "before",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "exclusiveMinimum": true,
+       "maximum": 9007199254740991
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 50,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "action",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 60
+      }
+     },
+     {
+      "name": "targetId",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "adminId",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": ""
@@ -472,7 +1004,54 @@
   "/v1/admin/users": {
    "get": {
     "operationId": "AdminUsersController_list",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "",
+       "type": "string",
+       "maxLength": 60
+      }
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "active",
+        "suspended",
+        "banned",
+        "deleted"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": ""
@@ -486,7 +1065,18 @@
   "/v1/admin/users/{id}": {
    "get": {
     "operationId": "AdminUsersController_detail",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": ""
@@ -500,7 +1090,52 @@
   "/v1/admin/users/{id}/ledger": {
    "get": {
     "operationId": "AdminUsersController_ledger",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "before",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "exclusiveMinimum": true,
+       "maximum": 9007199254740991
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 30,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "unit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "coin",
+        "earning"
+       ]
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": ""
@@ -514,7 +1149,57 @@
   "/v1/admin/users/{id}/moderation": {
    "post": {
     "operationId": "AdminUsersController_moderate",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "warning",
+           "restrict_messaging",
+           "restrict_rooms",
+           "suspend",
+           "ban",
+           "lift",
+           "verify",
+           "unverify"
+          ]
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         },
+         "until": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         }
+        },
+        "required": [
+         "action",
+         "reason"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "204": {
       "description": ""
@@ -528,7 +1213,28 @@
   "/v1/admin/dashboard": {
    "get": {
     "operationId": "DashboardController_stats",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "from",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      }
+     },
+     {
+      "name": "to",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": ""
@@ -543,6 +1249,57 @@
    "post": {
     "operationId": "FinanceController_adjust",
     "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "userId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "account": {
+          "type": "string",
+          "enum": [
+           "purchased_coins",
+           "eligible_earnings"
+          ]
+         },
+         "amount": {
+          "type": "integer",
+          "minimum": -1000000000000,
+          "maximum": 1000000000000
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         },
+         "referenceTransaction": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+         },
+         "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+         }
+        },
+        "required": [
+         "userId",
+         "account",
+         "amount",
+         "reason",
+         "referenceTransaction",
+         "requestId"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""
@@ -556,7 +1313,23 @@
   "/v1/admin/finance/approvals": {
    "get": {
     "operationId": "FinanceController_approvals",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "pending",
+       "type": "string",
+       "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "cancelled"
+       ]
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": ""
@@ -570,7 +1343,42 @@
   "/v1/admin/finance/approvals/{id}": {
    "post": {
     "operationId": "FinanceController_decide",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "approve": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "approve",
+         "note"
+        ]
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": ""

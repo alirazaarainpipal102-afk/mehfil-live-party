@@ -8,7 +8,37 @@ permissions:
 env:
   FLUTTER_VERSION: 3.50.4
 jobs:
-  backend:
+  platform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: server
+      - run: npm test
+        working-directory: server
+      - name: API documentation matches the code
+        run: npm run openapi && git diff --exit-code ../docs/openapi.json
+        working-directory: server
+      - run: npm ci && npm run build && npm run check
+        working-directory: admin
+      - name: Admin panel in a browser
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" scripts/e2e.sh
+  old-backend: # Firebase; removed when the app has moved to server/
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:

@@ -1,4 +1,18 @@
 # Testing report
+## New server and admin panel (30 December 2026)
+| Check | Result |
+|---|---|
+| Server tests on real PostgreSQL 16 and Redis 7, using the restricted database role | 34 of 34 pass |
+| Admin panel in Chromium against the production builds: first sign-in, two-step, search, ban, adjustments, approval, reconciliation, new administrator, log, phone width, sign-out | Pass |
+| Dump and restore | Tried once on a small database |
+
+Covered: twenty gifts racing for the same coins, gifts crossing in both directions, repeated requests, unbalanced postings, direct balance edits, stolen refresh tokens, guessed codes, forged Google tokens, each admin route without a session, role limits, dual approval.
+
+**Not tested:** real SMS, a real Google account, any deployment, load, the Android app against this server (it is not connected yet).
+
+To run: `cd server && npm ci && npm test` (`TEST_DATABASE_URL`, default `postgres://postgres:postgres@127.0.0.1:5432/postgres`; Redis on 6379), then build both parts and run `scripts/e2e.sh`.
+
+# App and old Firebase backend
 Last full run: 23 December 2026, in a cloud Linux machine. No phone or Android emulator was available.
 
 | Check | Result |

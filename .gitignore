@@ -1,4 +1,8 @@
 node_modules/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 functions/lib/
 *.log
 .firebase/

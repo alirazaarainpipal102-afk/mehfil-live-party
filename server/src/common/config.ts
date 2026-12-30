@@ -18,7 +18,7 @@ const schema = z.object({
   /** "log" prints codes to the server log and is refused in production. */
   SMS_PROVIDER: z.enum(['none', 'log']).default('none'),
   ADMIN_PANEL_URL: z.url().default('http://localhost:3000'),
-  /** Number of reverse proxies in front of the server. Wrong values let clients fake their IP address. */
+  /** See .env.example: a wrong value lets clients fake their IP address. */
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 }).refine((c) => !(c.NODE_ENV === 'production' && c.SMS_PROVIDER === 'log'), { error: 'SMS_PROVIDER=log is not allowed in production' });
 

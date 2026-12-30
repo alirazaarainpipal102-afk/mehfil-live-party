@@ -1,5 +1,34 @@
 # Architecture
 ```
+Android app (Flutter) ──HTTPS──► server/ (NestJS) ──► PostgreSQL   all records and money
+Admin panel (Next.js) ──HTTPS──►        │         ──► Redis        rate limits, later live events
+                                        └─ later: voice tokens, push, SMS, file storage
+```
+The product moves from Firebase to this stack as the master specification requires. **Today the new server has sign-in, accounts, the ledger and the first admin modules. The Android app still uses the old Firebase design described at the end.**
+
+## Decisions
+- **PostgreSQL is the authority for money.** Double-entry ledger: every transaction sums to zero in coins and, separately, in earnings. Triggers reject direct balance edits, overdrafts, reused references and changes to history. The server's database role owns no tables, so it cannot switch the triggers off.
+- **Four separate balances per person**: Purchased Coins, Eligible Earnings, Pending Earnings, Reserved for withdrawal (plus seller stock). Nothing converts one unit to the other.
+- **Administrators are not app users.** Separate table, cookie sessions, password plus authenticator code, 11 roles. Permissions are read from the database on every request, so a change applies at once.
+- **Sensitive actions** need a code entered in the last five minutes. Adjustments that reach the limit (default 10 million in 24 hours per administrator) wait for a second administrator.
+- **Access is refused by default**: a route without a declared rule cannot be called.
+- **SQL is written by hand**, without an ORM, so locks and constraints are visible.
+
+### Third-party services and credentials
+| Service | For | Credential | State |
+|---|---|---|---|
+| PostgreSQL 16+, Redis 7+ | everything | `DATABASE_URL`, `REDIS_URL` | Required |
+| Google sign-in | user sign-in | `GOOGLE_CLIENT_IDS` (public ids) | Built; needs the owner's Google project |
+| SMS provider | phone codes | not chosen | Interface built; only a development logger exists |
+| LiveKit or Agora | voice | — | Phase 3 |
+| Firebase Cloud Messaging, object storage | push, uploads | — | Later phases |
+
+Libraries: server — NestJS, Fastify, pg, ioredis, jose, zod. Panel — Next.js, React, qrcode.
+
+---
+
+# Old Firebase design (still used by the app)
+```
 Android app (Flutter)
   ├─ reads live data ───────────► Firestore   (security rules)
   ├─ actions: join, gift, trade ► Cloud Functions ─► Firestore (transactions)

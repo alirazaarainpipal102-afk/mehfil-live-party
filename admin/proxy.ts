@@ -1,0 +1,19 @@
+import { NextResponse, type NextRequest } from 'next/server';
+
+export function proxy(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  // Same-origin API: keeps the session cookie SameSite=Strict and needs no CORS. Only admin routes pass.
+  if (pathname.startsWith('/api/')) {
+    if (!pathname.startsWith('/api/v1/admin/')) return new NextResponse(null, { status: 404 });
+    return NextResponse.rewrite(new URL(pathname.slice(4) + search, process.env.API_URL ?? 'http://127.0.0.1:4000'));
+  }
+  const nonce = btoa(crypto.randomUUID());
+  const dev = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
+  const csp = `default-src 'self'; script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
+  const headers = new Headers(req.headers);
+  headers.set('Content-Security-Policy', csp);
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set('Content-Security-Policy', csp);
+  return res;
+}
+export const config = { matcher: ['/((?!_next/static|_next/image|fonts/|logo.svg).*)'] };

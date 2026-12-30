@@ -1,5 +1,37 @@
 # Development progress
-Last updated: 23 December 2026 · version 0.1.0
+Last updated: 30 December 2026 · version 0.2.0 in progress. **Not a finished product and not live.**
+
+## Master plan (12 phases of the specification)
+| Phase | State |
+|---|---|
+| 1 Architecture, design system, authentication | Server and admin sign-in built and tested. The Android app is not connected to it yet |
+| 2 Home, profiles, navigation | Profile API built. App screens exist but read the old backend |
+| 3 Voice rooms and microphones | Tables only. Old backend has rooms; never tried with real voice |
+| 4 Gifts and animations | Tables and starter gifts only |
+| 5 Wallet and coin purchase | Ledger, wallet and history built and tested. No purchases |
+| 6 Withdrawals and sellers | Tables only |
+| 7 Hosts and agencies | Tables only |
+| 8 VIP, SVIP, frames, Golden Glory | Tables; Golden Glory rules enforced by the database. No screens, no artwork |
+| 9 Games, family, social | Tables only |
+| 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
+| 11 Security, reconciliation, QA | Continuous |
+| 12 Deployment and release | Not started |
+
+"Tables only" means the database is ready and nothing uses it.
+
+## Next task
+Phase 2: replace Firebase sign-in and data reading in `app/lib/core` (`services.dart`, `providers.dart`) with the new API, starting with login, profile and wallet. Then Phase 3: rooms over WebSocket in `server/`.
+
+## Needs the owner
+1. A Google Cloud OAuth client (free) for Google sign-in; an SMS provider for phone codes.
+2. A host for the server, PostgreSQL and Redis.
+3. LiveKit or Agora account for voice (Phase 3).
+4. VIP and SVIP prices and benefits.
+5. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
+
+---
+
+# State of the app and the old Firebase backend (23 December 2026)
 
 Meaning of the labels: **Tested** = automated tests ran and passed on emulators or in the widget test runner. It does **not** mean tried on a phone or on live services.
 
@@ -37,5 +69,3 @@ Meaning of the labels: **Tested** = automated tests ran and passed on emulators 
 1. Firebase project on the paid Blaze plan, and an Agora project (API_SETUP.md).
 2. Merchant contracts, legal advice and the Google Play billing decision (DEPLOYMENT_GUIDE.md, section 6).
 
-## Next task
-Open the preview APK on a phone (TESTING_REPORT.md, "First test on a phone") and fix what appears. Then connect Firebase and Agora test projects and try a two-phone voice call before adding features.

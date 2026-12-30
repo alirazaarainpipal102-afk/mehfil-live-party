@@ -1,4 +1,19 @@
 # Deployment guide
+## New server and admin panel
+Tested on a development machine only; not deployed anywhere yet. Needs Node 22, PostgreSQL 16+, Redis 7+, and one HTTPS proxy in front of both services.
+1. In `server/`: copy `.env.example` to `.env` and fill it in, then `npm ci && npm run build`.
+2. `npm run migrate` with `MIGRATE_DATABASE_URL` set to the owner account, then run `sql/app_role.sql` once (instructions inside) and use `mehfil_app` in `DATABASE_URL`.
+3. `npm start`. `GET /health` answers `{"ok":true}`.
+4. In `admin/`: set `API_URL`, then `npm ci && npm run build && npm start`.
+5. First Super Admin: `npm run admin:create -- you@example.com "Your Name"` in `server/`, and open the link it prints.
+
+The scripts read real environment variables; load the file with `set -a; . ./.env; set +a`.
+
+**Backup and recovery.** Every day: `pg_dump -Fc "$MIGRATE_DATABASE_URL" -f mehfil-$(date +%F).dump`, kept in a different place, plus point-in-time recovery from the database host before real money is used. Restore into an empty database with `pg_restore --no-owner -d "$NEW_URL" file.dump`, run `sql/app_role.sql`, then open Reconciliation in the panel. Dump and restore were tried once on a small database. Redis holds only rate limits and needs no backup. Practise a restore every month.
+
+---
+
+# Old Firebase guide
 None of these steps has been carried out yet. Steps 2 onward need the paid Blaze plan.
 
 ## 1. Get an APK without a computer

@@ -7,7 +7,7 @@ import { AppError } from './errors.js';
 export class Limiter implements OnModuleDestroy {
   readonly redis: Redis;
   constructor(@Inject(CONFIG) config: Config) {
-    this.redis = new Redis(config.REDIS_URL, { maxRetriesPerRequest: 2 });
+    this.redis = new Redis(config.REDIS_URL, { maxRetriesPerRequest: 2, lazyConnect: true });
     this.redis.on('error', (e: Error) => console.error('redis', e.message));
   }
   /** Fixed window. If Redis is down this throws, so sign-in limits can never be skipped. */
