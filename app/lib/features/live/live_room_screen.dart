@@ -1,0 +1,253 @@
+import 'dart:async';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/models.dart';
+import '../../core/providers.dart';
+import '../../core/theme.dart';
+import '../../core/voice.dart';
+import '../../core/widgets.dart';
+import '../room/room_screen.dart' show SeatGrid;
+import 'live_api.dart';
+import 'live_room.dart';
+import 'live_sheets.dart';
+
+class LiveRoomScreen extends ConsumerStatefulWidget {
+  const LiveRoomScreen({super.key, required this.id, this.password});
+  final String id;
+  final String? password;
+  @override
+  ConsumerState<LiveRoomScreen> createState() => _LiveRoomScreenState();
+}
+
+class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
+  late final _room = liveRoomProvider((id: widget.id, password: widget.password));
+  LiveRoom get _ctl => ref.read(_room.notifier);
+
+  /// The rooms on the home page are out of date after a visit.
+  void _back() {
+    ref.invalidate(liveRoomsProvider);
+    ref.invalidate(myRoomsProvider);
+    context.pop();
+  }
+
+  Future<void> _exit() async {
+    if (!await confirm(context, context.t.leaveRoomTitle, yes: context.t.leave) || !mounted) return;
+    unawaited(_ctl.leave());
+    _back();
+  }
+
+  Future<void> _act(Json action, {String? done}) => run(context, () => _ctl.seat(action), done: done);
+  void _person(Person p) => unawaited(sheet<void>(context, LivePersonSheet(room: _room, person: p)));
+
+  Future<void> _seatTap(Seat s, LiveState st, bool manager) async {
+    final t = context.t, position = s.index + 1;
+    if (!s.empty) return _person(Person(Doc(s.uid, {'name': s.name, 'photoUrl': s.photo, 'publicId': s.agoraUid})));
+    if (manager) {
+      final op = await showModalBottomSheet<String>(context: context, builder: (c) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (!s.locked) ListTile(leading: const Icon(Icons.mic), title: Text(t.takeSeat), onTap: () => Navigator.pop(c, 'take')),
+        ListTile(leading: Icon(s.locked ? Icons.lock_open : Icons.lock_outline), title: Text(s.locked ? t.unlockSeat : t.lockSeat), onTap: () => Navigator.pop(c, s.locked ? 'unlock' : 'lock')),
+      ])));
+      if (op != null && mounted) await _act({'action': op, 'position': position});
+      return;
+    }
+    final rule = st.room!.d.s('seatPermission'), seated = st.seatOf(ref.read(myUid)) != null;
+    if (seated || rule == 'open') return _act({'action': 'take', 'position': position});
+    if (rule == 'moderators') return toast(context, t.micChosen);
+    if (st.asked) return toast(context, t.micAsked);
+    await _act({'action': 'request'}, done: t.micAsked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t, st = ref.watch(_room), room = st.room, uid = ref.watch(myUid);
+    ref.listen(_room.select((s) => s.invited), (_, invited) async {
+      if (!invited) return;
+      final yes = await confirm(context, t.micInviteTitle, yes: t.takeSeat);
+      if (mounted) await _act({'action': yes ? 'accept_invite' : 'cancel_request'});
+    });
+    if (st.left != null) {
+      final why = switch (st.left) {
+        'kicked' || 'banned' => t.leftKicked, 'closed' => t.leftClosed, 'locked' => t.leftLocked, 'elsewhere' => t.leftElsewhere, 'blocked' => t.leftBlocked,
+        'error' => friendly(context, st.error!), _ => t.roomEnded,
+      };
+      return PopScope(
+        canPop: false, onPopInvokedWithResult: (did, _) => did ? null : _back(),
+        child: MehfilPage(title: '', body: Empty(why, icon: Icons.meeting_room_outlined, action: FilledButton(onPressed: _back, child: Text(t.back)))),
+      );
+    }
+    if (room == null) return MehfilPage(title: '', body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [const CircularProgressIndicator(), const SizedBox(height: 14), Text(t.joining)])));
+
+    final manager = room.manages(uid), mine = st.seatOf(uid), picture = room.d.s('backgroundUrl');
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (did, _) => did ? null : unawaited(_exit()),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFF35166F), Color(0xFF170A2E), C.ink], begin: Alignment.topCenter, end: Alignment.bottomCenter),
+          image: picture.isEmpty ? null : DecorationImage(image: CachedNetworkImageProvider(picture), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .55), BlendMode.darken), onError: (_, _) {}),
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(child: Column(children: [
+            _header(room, st, manager),
+            if (!st.online) _Notice(t.liveReconnecting, icon: Icons.wifi_off) else if (st.voiceOff) _Notice(t.voiceOff, icon: Icons.volume_off, onTap: _ctl.retryVoice) else _VoiceNotice(onRetry: _ctl.retryVoice),
+            if (room.announcement.isNotEmpty)
+              Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 0), child: Row(children: [
+                const Icon(Icons.campaign, size: 16, color: C.gold), const SizedBox(width: 6),
+                Expanded(child: UserText(room.announcement, maxLines: 2, style: const TextStyle(fontSize: 12.5, color: C.cream))),
+              ])),
+            Flexible(flex: 6, child: SeatGrid(seats: st.seats, onTap: (s) => _seatTap(s, st, manager))),
+            Expanded(flex: 5, child: _Chat(lines: st.lines, onPerson: _person, onHold: (l) => _deleteLine(l, manager))),
+            _bar(room, st, mine, manager),
+          ])),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteLine(ChatLine l, bool manager) async {
+    if (l.from.id != ref.read(myUid) && !manager) return;
+    if (await confirm(context, l.body.length > 80 ? '${l.body.substring(0, 80)}…' : l.body, yes: context.t.delete) && mounted) await run(context, () => ref.read(roomsApi).unsay(widget.id, l.id));
+  }
+
+  Widget _header(Room room, LiveState st, bool manager) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
+    child: Row(children: [
+      Avatar(room.cover, name: room.hostName, size: 44, ring: C.gold), const SizedBox(width: 10),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        UserText(room.title, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5)),
+        Text('ID ${room.d.i('publicId')}', style: const TextStyle(fontSize: 11, color: C.muted)),
+      ])),
+      if (manager && st.requests.isNotEmpty) Badge.count(count: st.requests.length, child: IconButton(tooltip: context.t.micRequests, onPressed: () => sheet<void>(context, MicRequestsSheet(room: _room), tall: true), icon: const Icon(Icons.pan_tool_outlined, color: C.gold))),
+      ActionChip(avatar: const Icon(Icons.groups, size: 17, color: C.violet), label: Text(compact(room.online)), onPressed: () => sheet<void>(context, PeopleSheet(id: widget.id, onTap: (p) { Navigator.pop(context); _person(p); }), tall: true)),
+      IconButton(tooltip: context.t.leave, onPressed: _exit, icon: const Icon(Icons.power_settings_new)),
+    ]),
+  );
+
+  Widget _bar(Room room, LiveState st, Seat? mine, bool manager) {
+    final t = context.t;
+    Widget round(IconData i, String tip, VoidCallback f, {Color? bg, Color color = Colors.white}) => Padding(
+      padding: const EdgeInsetsDirectional.only(start: 6),
+      child: IconButton(tooltip: tip, onPressed: f, icon: Icon(i, color: color), style: IconButton.styleFrom(backgroundColor: bg ?? C.card, minimumSize: const Size(44, 44))),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+      child: Row(children: [
+        Expanded(child: InkWell(
+          onTap: () => sheet<void>(context, _ChatInput(send: _ctl.say)),
+          child: Container(
+            height: 44, alignment: AlignmentDirectional.centerStart, padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(24)), child: Text(t.sayHi, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.muted)),
+          ),
+        )),
+        if (mine != null) ...[
+          round(mine.muted ? Icons.mic_off : Icons.mic, mine.muted ? t.unmute : t.mute, () => _act({'action': mine.muted ? 'unmute' : 'mute'}), bg: mine.muted ? C.danger : C.purple),
+          round(Icons.arrow_downward, t.leaveSeat, () => _act({'action': 'leave'})),
+        ] else if (!manager && room.d.s('seatPermission') == 'request')
+          round(Icons.pan_tool_outlined, st.asked ? t.cancelMicRequest : t.askMic, () => _act({'action': st.asked ? 'cancel_request' : 'request'}, done: st.asked ? null : t.micAsked), bg: st.asked ? C.gold : null, color: st.asked ? C.ink : Colors.white),
+        if (manager) round(Icons.tune, t.roomSettings, () => unawaited(sheet<void>(context, LiveSettings(room: _room)))),
+      ]),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice(this.text, {required this.icon, this.onTap});
+  final String text;
+  final IconData icon;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Container(
+      margin: const EdgeInsets.fromLTRB(16, 6, 16, 0), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(12)),
+      child: Row(children: [Icon(icon, size: 15, color: C.gold), const SizedBox(width: 8), Expanded(child: Text(text, style: const TextStyle(fontSize: 12)))]),
+    ),
+  );
+}
+
+class _VoiceNotice extends ConsumerWidget {
+  const _VoiceNotice({required this.onRetry});
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ValueListenableBuilder(
+    valueListenable: ref.read(voiceProvider).status,
+    builder: (c, s, _) => switch (s) {
+      VoiceStatus.connecting => _Notice(c.t.voiceConnecting, icon: Icons.wifi_tethering),
+      VoiceStatus.reconnecting => _Notice(c.t.voiceReconnecting, icon: Icons.wifi_tethering),
+      VoiceStatus.failed => _Notice(c.t.voiceFailed, icon: Icons.refresh, onTap: onRetry),
+      _ => const SizedBox.shrink(),
+    },
+  );
+}
+
+class _Chat extends StatelessWidget {
+  const _Chat({required this.lines, required this.onPerson, required this.onHold});
+  final List<ChatLine> lines;
+  final void Function(Person) onPerson;
+  final void Function(ChatLine) onHold;
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+    reverse: true, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), itemCount: lines.length,
+    itemBuilder: (c, i) {
+      final l = lines[lines.length - 1 - i];
+      if (l.joined) return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text(c.t.joined(l.from.name), style: const TextStyle(fontSize: 12, color: C.muted)));
+      return Align(
+        key: ValueKey(l.id), alignment: AlignmentDirectional.centerStart,
+        child: GestureDetector(
+          onTap: () => onPerson(l.from), onLongPress: () => onHold(l),
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 3), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(color: Colors.black.withValues(alpha: .32), borderRadius: BorderRadius.circular(16)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                LevelBadges(level: l.from.level), const SizedBox(width: 6),
+                Flexible(child: Text(l.from.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.violet, fontWeight: FontWeight.w600))),
+              ]),
+              const SizedBox(height: 2),
+              UserText(l.body, style: const TextStyle(fontSize: 13.5)),
+            ]),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _ChatInput extends StatefulWidget {
+  const _ChatInput({required this.send});
+  final Future<void> Function(String) send;
+  @override
+  State<_ChatInput> createState() => _ChatInputState();
+}
+
+class _ChatInputState extends State<_ChatInput> {
+  final _c = TextEditingController();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final text = _c.text.trim();
+    if (text.isEmpty) return;
+    _c.clear();
+    if (!await run(context, () => widget.send(text)) && mounted && _c.text.isEmpty) _c.text = text;
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+    child: Row(children: [
+      Expanded(child: TextField(controller: _c, autofocus: true, maxLength: 500, onSubmitted: (_) => _send(), textInputAction: TextInputAction.send, decoration: InputDecoration(hintText: context.t.sayHi, counterText: ''))),
+      const SizedBox(width: 8),
+      IconButton.filled(tooltip: context.t.send, onPressed: _send, icon: const Icon(Icons.send)),
+    ]),
+  );
+}

@@ -1,31 +1,31 @@
 # Development progress
-Last updated: 30 December 2026 · version 0.2.0 in progress. **Not a finished product and not live.**
+Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished product and not live.**
 
 ## Master plan (12 phases of the specification)
 | Phase | State |
 |---|---|
 | 1 Architecture, design system, authentication | Built and tested. The Android app signs in to the new server; not yet tried on a phone |
-| 2 Home, profiles, navigation | Profile, edit, settings and account deletion connected. Home waits for rooms; photo upload needs file storage |
-| 3 Voice rooms and microphones | Tables only. Old backend has rooms; never tried with real voice |
+| 2 Home, profiles, navigation | Profile, edit, settings and account deletion connected. Home shows rooms; photo upload needs file storage |
+| 3 Voice rooms and microphones | Built and tested: rooms, 8/12/16/32 microphones, requests and invitations, moderation, live chat, room screens in the app, rooms in the admin panel. **Never tried with real sound or on a phone.** Shared music and karaoke, reporting a room from the app: not on the new server yet |
 | 4 Gifts and animations | Tables and starter gifts only |
 | 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. No purchases |
 | 6 Withdrawals and sellers | Tables only |
 | 7 Hosts and agencies | Tables only |
 | 8 VIP, SVIP, frames, Golden Glory | Tables; Golden Glory rules enforced by the database. No screens, no artwork |
 | 9 Games, family, social | Tables only |
-| 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
+| 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, administrators and roles, activity log, rooms and microphones. The other modules of section 2 are not built |
 | 11 Security, reconciliation, QA | Continuous |
 | 12 Deployment and release | Not started |
 
 "Tables only" means the database is ready and nothing uses it.
 
 ## Next task
-Phase 3: rooms over WebSocket in `server/`, then open the room screens in the connected app (`_onServer` in `app.dart`, `ConnectedShell`).
+App screens for the modules built in other pull requests: notifications, reports and support, gifts, recharge, withdrawals and coin sellers. Room screens are in `app/lib/features/live`.
 
 ## Needs the owner
 1. A Google Cloud OAuth client (free) for Google sign-in; an SMS provider for phone codes.
 2. A host for the server (DEPLOYMENT_GUIDE.md, "Try it online"), then the GitHub variable `API_URL`.
-3. LiveKit or Agora account for voice (Phase 3).
+3. An Agora account for voice (API_SETUP.md, section 2).
 4. VIP and SVIP prices and benefits.
 5. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
 

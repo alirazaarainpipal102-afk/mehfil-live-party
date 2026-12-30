@@ -31,7 +31,8 @@ Sources: [Firebase pricing](https://firebase.google.com/pricing), [Agora voice p
 `FIREBASE_PROJECT_ID` is the switch: without it the build is the preview app.
 
 ## 2. Agora
-1. Create a project at https://console.agora.io in secure mode (App ID + certificate).
+1. Create a project at https://console.agora.io in secure mode (App ID + certificate), and turn on co-host authentication in it.
+   **New server:** put both values in the server's settings as `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` (on Render: the service's Environment page), then restart. The steps below are for the old Firebase backend.
 2. App ID goes in `functions/.env` as `AGORA_APP_ID`. The certificate goes only in a Firebase secret (DEPLOYMENT_GUIDE.md).
 3. Enable **co-host authentication** in the console.
 

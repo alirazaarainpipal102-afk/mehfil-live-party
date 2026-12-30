@@ -1,0 +1,71 @@
+// Renders the connected app's room screens to docs/screenshots with sample data. Run: flutter test tool/live_screenshots_test.dart --update-goldens
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mehfil_live_party/app.dart';
+import 'package:mehfil_live_party/core/api.dart';
+import 'package:mehfil_live_party/core/providers.dart';
+import 'package:mehfil_live_party/features/live/live_api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../test/api_test.dart' show MemoryStore, session;
+import '../test/live_room_test.dart' show FakeLink, FakeVoice, RoomServer, ali, person, sana, zara;
+
+void main() {
+  setUpAll(() async {
+    for (final f in jsonDecode(await rootBundle.loadString('FontManifest.json')) as List) {
+      final l = FontLoader(((f as Map)['family'] as String).replaceFirst('packages/cupertino_icons/', ''));
+      for (final a in f['fonts'] as List) {
+        l.addFont(rootBundle.load((a as Map)['asset'] as String));
+      }
+      await l.load();
+    }
+  });
+
+  for (final (lang, seats) in [('en', 12), ('ur', 32)]) {
+    testWidgets('$lang $seats', (t) async {
+      Future<void> settle() async {
+        for (var i = 0; i < 8; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+          await t.pump(const Duration(milliseconds: 200));
+        }
+      }
+
+      Future<void> shot(String n) => expectLater(find.byType(MehfilApp), matchesGoldenFile('../../docs/screenshots/live-$lang-$n.png'));
+      t.view.physicalSize = const Size(780, 1688);
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      // ignore: invalid_use_of_visible_for_testing_member
+      SharedPreferences.setMockInitialValues({'lang': lang});
+      final prefs = await SharedPreferences.getInstance(), link = FakeLink(), voice = FakeVoice();
+      final s = RoomServer(owner: sana, count: seats, rule: 'request')
+        ..taken.addAll({1: sana, 2: ali, 3: zara, 6: person('u4', 'Bilal Khan'), 7: person('u5', 'Hamza')})
+        ..requests.add({'kind': 'request', 'user': person('u6', 'Zoya Shah')});
+      final api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(s.handle));
+      final box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: voice), liveOpenProvider.overrideWithValue((_) async => link)]);
+      addTearDown(box.dispose);
+      await t.pumpWidget(UncontrolledProviderScope(container: box, child: const MehfilApp()));
+      await settle();
+      await shot('home');
+      unawaited(box.read(routerProvider).push('/room/r1'));
+      await settle();
+      link
+        ..push({'type': 'room', 'room': s.room})
+        ..push({'type': 'messages', 'messages': [{'id': 1, 'body': 'السلام علیکم سب کو', 'sender': ali}, {'id': 2, 'body': 'Wah wah! Ek aur ho jaye', 'sender': zara}]})
+        ..push({'type': 'joined', 'person': person('u6', 'Zoya Shah')});
+      voice.speaking.value = {ali['publicId'] as int};
+      await settle();
+      await shot('room');
+      await t.tap(find.byIcon(Icons.tune));
+      await settle();
+      await shot('settings');
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 1));
+    });
+  }
+}

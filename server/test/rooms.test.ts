@@ -97,7 +97,7 @@ test('password and invite-only rooms let in only the right people', async () => 
   await ok(ali, 'POST', `/${id}/invites`, { publicId: zara.publicId });
   await ok(ali, 'POST', `/${id}/invites`, { publicId: zara.publicId });
   assert.equal((await t.db.query(`SELECT 1 FROM notifications WHERE user_id = $1 AND kind = 'room_invite'`, [zara.userId])).length, 1);
-  assert.ok((await ok(zara, 'GET', '')).some((r: any) => r.id === id));
+  assert.equal((await ok(zara, 'GET', '')).find((r: any) => r.id === id).myRole, 'invited');
   await ok(zara, 'POST', `/${id}/join`, {});
 });
 

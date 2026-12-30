@@ -193,7 +193,8 @@ class _HomeTabState extends ConsumerState<HomeTab> {
 /// Opens a room, asking for its password when needed.
 Future<void> openRoom(BuildContext context, WidgetRef ref, Room r) async {
   String? pw;
-  if (r.type == 'password' && r.hostId != ref.read(myUid)) {
+  // myRole comes from the new server: owners, moderators and invited people need no password.
+  if (r.type == 'password' && r.hostId != ref.read(myUid) && r.d.s('myRole').isEmpty) {
     pw = await ask(context, context.t.roomPassword, max: 20, obscure: true);
     if (pw == null) return;
   }
@@ -238,7 +239,7 @@ class RoomCard extends ConsumerWidget {
                 Text(room.title, maxLines: wide ? 2 : 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.3)),
                 Row(children: [
                   Expanded(child: Text(room.hostName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xFFD6CBEA)))),
-                  Pill('Lv.${room.level}', gold: room.level >= 5),
+                  if (room.d.data['level'] != null) Pill('Lv.${room.level}', gold: room.level >= 5),
                 ]),
               ]),
             ),

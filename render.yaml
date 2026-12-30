@@ -25,6 +25,9 @@ services:
       - { key: BOOTSTRAP_ADMIN_EMAIL, sync: false }
       - { key: TEST_PHONES, sync: false }
       - { key: GOOGLE_CLIENT_IDS, value: '' }
+      # Voice (API_SETUP.md, section 2). Leave empty to try rooms without sound.
+      - { key: AGORA_APP_ID, sync: false }
+      - { key: AGORA_APP_CERTIFICATE, sync: false }
   - type: keyvalue
     name: mehfil-redis
     plan: free

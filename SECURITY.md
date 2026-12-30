@@ -21,7 +21,8 @@
 ## Secrets
 | Secret | Where |
 |---|---|
-| `AGORA_APP_CERTIFICATE`, `JAZZCASH_PASSWORD`, `JAZZCASH_INTEGRITY_SALT` | Firebase secrets |
+| `AGORA_APP_CERTIFICATE` | New server: environment. Old backend: Firebase secret |
+| `JAZZCASH_PASSWORD`, `JAZZCASH_INTEGRITY_SALT` | Firebase secrets |
 | Android keystore and passwords | GitHub Actions secrets, plus your own offline backup |
 | Firebase service account | Not needed in the app or repository |
 

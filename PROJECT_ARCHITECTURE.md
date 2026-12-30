@@ -20,10 +20,17 @@ The product moves from Firebase to this stack as the master specification requir
 | PostgreSQL 16+, Redis 7+ | everything | `DATABASE_URL`, `REDIS_URL` | Required |
 | Google sign-in | user sign-in | `GOOGLE_CLIENT_IDS` (public ids) | Built; needs the owner's Google project |
 | SMS provider | phone codes | not chosen | Interface built; only a development logger exists |
-| LiveKit or Agora | voice | — | Phase 3 |
+| Agora | voice | `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE` | Server side built; no real audio tried. Chosen over LiveKit because the app already contains Agora's library |
 | Firebase Cloud Messaging, object storage | push, uploads | — | Later phases |
 
-Libraries: server — NestJS, Fastify, pg, ioredis, jose, zod. Panel — Next.js, React, qrcode.
+Libraries: server — NestJS, Fastify, pg, ioredis, jose, zod, ws, agora-token. Panel — Next.js, React, qrcode.
+
+## Live rooms (`server/src/rooms`)
+- Every action is an ordinary HTTP request. `Rooms.change()` locks the room's row, so changes happen one at a time per room, and tells the phones only after everything is saved.
+- `/v1/live` is a WebSocket that only listens: after the first message (`{"token", "roomId"}`) the server sends the room's full state after each change, plus chat, arrivals and removals. A phone that missed something is repaired by the next state. Events go through Redis, so several servers can run side by side. Other modules send events with `Live.publish()`, after their transaction.
+- The connection proves presence. A phone silent for 60 seconds leaves by itself, which frees its microphone. `mic_sessions` records each stay on a microphone; host hours are added up from it.
+- A room is `idle` (nobody inside; only its owner and moderators can open it), `live`, `locked` (by an administrator) or `closed` for good.
+- Voice passes last 15 minutes. Removing a person from a room stops the official app's sound at once, but a modified app could use its old pass until it runs out.
 
 ---
 
