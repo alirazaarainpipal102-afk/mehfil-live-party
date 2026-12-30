@@ -907,7 +907,8 @@ class LEn extends L {
 
   @override
   String hostCount(int n) {
-    return '$n hosts';
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n hosts', one: '1 host');
+    return '$_temp0';
   }
 
   @override
@@ -1974,4 +1975,168 @@ class LEn extends L {
 
   @override
   String get noRankYet => 'Not ranked this week yet';
+
+  @override
+  String get topReceivers => 'Top receivers';
+
+  @override
+  String get agencies => 'Agencies';
+
+  @override
+  String get noteGivers => 'Ranked by the coins spent on gifts. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteReceivers => 'Ranked by the coins of the gifts received. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteRooms =>
+      'Ranked by the coins of the gifts sent in the room. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteHosts =>
+      'Ranked by the coins of the gifts hosts received. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteFamilies =>
+      'Ranked by the coins members spent on gifts while in the family. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteAgencies =>
+      'Ranked by the coins of the gifts hosts received while in the agency. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String placeMe(int n) {
+    return 'You are number $n';
+  }
+
+  @override
+  String placeRoom(int n) {
+    return 'Your room is number $n';
+  }
+
+  @override
+  String placeAgency(int n) {
+    return 'Your agency is number $n';
+  }
+
+  @override
+  String get placeNone => 'No place yet';
+
+  @override
+  String get noEventsNow => 'No events at the moment.';
+
+  @override
+  String get eventsNow => 'Now';
+
+  @override
+  String get eventsSoon => 'Coming soon';
+
+  @override
+  String get eventsPast => 'Finished';
+
+  @override
+  String get eventOne => 'Event';
+
+  @override
+  String eventStarts(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String eventEnds(String time) {
+    return 'Ends $time';
+  }
+
+  @override
+  String eventEnded(String time) {
+    return 'Ended $time';
+  }
+
+  @override
+  String get eventCounting => 'Ended. The results are being counted.';
+
+  @override
+  String get eventRules => 'Rules';
+
+  @override
+  String get eventRewards => 'Rewards';
+
+  @override
+  String get eventPlaces => 'Places now';
+
+  @override
+  String get eventResults => 'Results';
+
+  @override
+  String get ruleGivers => 'Send gifts. Every coin you spend on them counts.';
+
+  @override
+  String get ruleReceivers => 'Receive gifts. Their coins count for you.';
+
+  @override
+  String get ruleRooms => 'Gifts sent inside a room count for that room.';
+
+  @override
+  String get ruleHosts => 'For approved hosts. The coins of the gifts they receive count.';
+
+  @override
+  String get ruleFamilies => 'Gifts sent by members count for their family.';
+
+  @override
+  String get ruleAgencies => 'Gifts received by an agency\'s hosts count for the agency.';
+
+  @override
+  String eventGifts(String names) {
+    return 'Only these gifts count: $names';
+  }
+
+  @override
+  String eventAccountAge(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'The account must be at least $n days old at the start.',
+      one: 'The account must be at least 1 day old at the start.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventLeast(String coins) {
+    return 'A reward needs at least $coins coins of gifts.';
+  }
+
+  @override
+  String get eventTie => 'With equal coins, whoever got there first is ahead.';
+
+  @override
+  String get eventOwner => 'The owner receives the reward.';
+
+  @override
+  String eventPlace(int n) {
+    return 'Place $n';
+  }
+
+  @override
+  String eventPlaceRange(int from, int to) {
+    return 'Places $from to $to';
+  }
+
+  @override
+  String get itemFrame => 'Frame';
+
+  @override
+  String get itemEntrance => 'Entrance';
+
+  @override
+  String get itemBadge => 'Badge';
+
+  @override
+  String get itemForever => 'Permanent';
+
+  @override
+  String itemDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n days', one: '1 day');
+    return '$_temp0';
+  }
 }

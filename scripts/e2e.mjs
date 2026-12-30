@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { totp, totpStep } from '../server/dist/src/common/crypto.js';
 
@@ -152,6 +153,8 @@ const phoneApi = async (method, path, token, data) => {
   assert.ok(r.ok, `${path}: ${r.status}`);
   return r.json();
 };
+/** Stands in for time passing, on the throwaway database only. */
+const db = (sql) => execFileSync('psql', ['-q', '-v', 'ON_ERROR_STOP=1', process.env.DATABASE_URL, '-c', sql]);
 const signIn = async (phone) => { await phoneApi('POST', '/auth/otp/request', '', { phone }); return phoneApi('POST', '/auth/otp/verify', '', { phone, code: '731902', deviceId: `e2e-${phone}` }); };
 const sana = await signIn(process.env.SANA_PHONE), friend = await signIn(process.env.FRIEND_PHONE);
 const attar = (await phoneApi('GET', '/gifts', sana.accessToken)).gifts.find((g) => g.name === 'Attar');
@@ -285,6 +288,64 @@ await click('Remove', dialog);
 await page.getByText('Done: Remove', { exact: false }).waitFor();
 assert.equal((await phoneApi('GET', '/families/mine', sana.accessToken)).family, null);
 
+// Rankings and events: a prize, a draft, publishing, a gift that counts, and the end with its reward.
+await page.getByRole('link', { name: 'Rankings', exact: true }).click();
+await page.getByRole('row', { name: /1 Test Sana.*30,000/ }).waitFor();
+await click('Agencies');
+await page.getByText('No gifts count here in this time.').waitFor();
+await page.getByRole('link', { name: 'Frames and entrances' }).first().click();
+await click('Badges');
+await click('New badge');
+await dialog.getByLabel('Name').fill('Rose Champion');
+await dialog.getByLabel('Who can have it').selectOption('event');
+await click('Save', dialog);
+await page.getByText('Saved: Rose Champion.').waitFor();
+await page.getByRole('link', { name: 'Events', exact: true }).click();
+await page.getByText('No events yet.').waitFor();
+await click('New event');
+await dialog.getByLabel('Title', { exact: true }).fill('Gift Night');
+await dialog.getByLabel('Title in Urdu').fill('تحفوں کی رات');
+const pakistan = (minutes) => new Date(Math.ceil(Date.now() / 60_000) * 60_000 + minutes * 60_000 + 5 * 36e5).toISOString().slice(0, 16);
+await dialog.getByLabel('Starts').fill(pakistan(-3)); // started moments ago: allowed, so that it runs at once
+await dialog.getByLabel('Ends').fill(pakistan(60));
+await dialog.getByLabel('Coins needed for a reward').fill('1000');
+await click('Add reward', dialog);
+await dialog.getByLabel('Item').selectOption({ label: 'Badge: Rose Champion' });
+await dialog.getByLabel('Days (empty: permanent)').fill('30');
+await shot('admin-event-form');
+await click('Save as draft', dialog);
+await page.getByRole('heading', { name: 'Gift Night' }).waitFor();
+await page.getByText('draft', { exact: true }).waitFor();
+const eventPage = new URL(page.url()).pathname, eventId = eventPage.split('/').at(-1);
+assert.equal((await phoneApi('GET', '/events', sana.accessToken)).running.length, 0, 'a draft is not public');
+await click('Publish');
+await click('Publish event', dialog);
+await page.getByText('Published. People can see it in the app.').waitFor();
+await phoneApi('POST', '/gifts/send', sana.accessToken, { giftId: attar.id, priceCoins: 30000, receiverId: friend.userId, quantity: 1, requestId: crypto.randomUUID() });
+await click('Refresh');
+await page.getByRole('row', { name: /1 Test Sana/ }).waitFor();
+await click('Edit');
+await dialog.getByText('This event has started').waitFor();
+await dialog.getByLabel('Description', { exact: true }).fill('Every gift counts.');
+await click('Save event', dialog);
+await page.getByText('Event saved.').waitFor();
+assert.equal((await phoneApi('GET', `/events/${eventId}`, sana.accessToken)).description, 'Every gift counts.');
+db(`SET session_replication_role = replica; UPDATE events SET ends_at = now() - interval '2 minutes', starts_at = now() - interval '1 hour' WHERE id = '${eventId}'; UPDATE gift_transactions SET created_at = created_at - interval '3 minutes'`);
+for (let i = 0; i < 15 && !await page.getByText('Final results').count(); i++) { await page.waitForTimeout(2000); await click('Refresh'); await page.waitForTimeout(300); } // the server looks every 20 seconds
+await page.getByRole('heading', { name: 'Final results' }).waitFor();
+await shot('admin-event');
+assert.ok((await phoneApi('GET', '/me/bag', sana.accessToken)).some((i) => i.name === 'Rose Champion'));
+await click('Take back');
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Take back', dialog);
+await page.getByText('The reward was taken back.').waitFor();
+assert.equal((await phoneApi('GET', '/me/bag', sana.accessToken)).filter((i) => i.name === 'Rose Champion').length, 0);
+await page.getByRole('link', { name: 'Events', exact: true }).click();
+await page.getByRole('row', { name: /Gift Night/ }).getByText('ended', { exact: true }).waitFor();
+await page.getByRole('link', { name: 'Rankings', exact: true }).click();
+await page.getByRole('row', { name: /1 Test Sana.*60,000/ }).waitFor();
+await shot('admin-rankings');
+
 // Notifications: send to one person now, schedule one for everybody and cancel it.
 await page.getByRole('link', { name: 'Notifications' }).click();
 await page.getByText('Phone push is not set up yet').waitFor();
@@ -339,7 +400,7 @@ await page.getByText('signed in').first().waitFor();
 
 // Phone width: nothing may be wider than the screen.
 await page.setViewportSize({ width: 390, height: 844 });
-for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/families', '/families/ranking', familyPage, '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/banners', '/gift-transactions', '/approvals']) {
+for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/families', '/families/ranking', familyPage, '/rankings', '/events', eventPage, '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/banners', '/gift-transactions', '/approvals']) {
   await page.goto(base + path);
   await page.locator('h1').waitFor();
   await page.waitForTimeout(400);
