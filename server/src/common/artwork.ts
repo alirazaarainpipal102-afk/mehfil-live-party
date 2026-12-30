@@ -28,7 +28,7 @@ export async function addArtwork(c: pg.Client): Promise<number> {
     }
     added++;
   }
-  return added + await addLucky(c, have);
+  return added + await addLucky(c, have) + await addRankingBadges(c, have);
 }
 
 /** The badges and frames that lucky points open, and the badges the server gives itself. */
@@ -38,6 +38,18 @@ async function addLucky(c: pg.Client, have: Set<string>) {
     if (have.has(key)) continue;
     const media = await addPicture(c, key, false), column = table === 'frames' ? 'frame_id' : 'badge_id';
     await c.query(`UPDATE ${table} SET asset_url = $1 WHERE name = $2 AND asset_url = '' AND id IN (SELECT ${column} FROM lucky_milestones${table === 'badges' ? ' UNION SELECT badge_id FROM builtin_badges' : ''})`, [`/v1/media/${media}`, name]);
+    added++;
+  }
+  return added;
+}
+
+/** Gold, silver and bronze for every ranking, and for the winners of events. */
+async function addRankingBadges(c: pg.Client, have: Set<string>) {
+  let added = 0;
+  for (const r of (await c.query('SELECT board, place, badge_id FROM ranking_badges ORDER BY board, place')).rows) {
+    const key = `badge_top_${r.board}_${r.place}`;
+    if (have.has(key)) continue;
+    await c.query(`UPDATE badges SET asset_url = $1 WHERE id = $2 AND asset_url = ''`, [`/v1/media/${await addPicture(c, key, false)}`, r.badge_id]);
     added++;
   }
   return added;

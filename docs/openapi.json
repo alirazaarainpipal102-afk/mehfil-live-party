@@ -6774,6 +6774,97 @@
     ]
    }
   },
+  "/v1/admin/global-banners": {
+   "get": {
+    "operationId": "GlobalBannersController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: global banner"
+    ]
+   },
+   "post": {
+    "operationId": "GlobalBannersController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "body": {
+          "type": "string"
+         },
+         "bodyUr": {
+          "type": "string"
+         },
+         "eventId": {
+          "default": null,
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "minutes": {
+          "default": 10,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+         },
+         "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+         }
+        },
+        "required": [
+         "body",
+         "requestId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: global banner"
+    ]
+   }
+  },
+  "/v1/admin/global-banners/{id}/end": {
+   "post": {
+    "operationId": "GlobalBannersController_end",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: global banner"
+    ]
+   }
+  },
   "/v1/reports": {
    "get": {
     "operationId": "ReportsController_mine",
@@ -11324,9 +11415,11 @@
        "type": "string",
        "enum": [
         "today",
+        "yesterday",
         "week",
         "last_week",
-        "month"
+        "month",
+        "last_month"
        ]
       }
      }
@@ -12064,9 +12157,11 @@
        "type": "string",
        "enum": [
         "today",
+        "yesterday",
         "week",
         "last_week",
-        "month"
+        "month",
+        "last_month"
        ]
       }
      }
@@ -12376,9 +12471,11 @@
        "type": "string",
        "enum": [
         "today",
+        "yesterday",
         "week",
         "last_week",
-        "month"
+        "month",
+        "last_month"
        ]
       }
      },
@@ -12493,9 +12590,11 @@
        "type": "string",
        "enum": [
         "today",
+        "yesterday",
         "week",
         "last_week",
-        "month"
+        "month",
+        "last_month"
        ]
       }
      },
@@ -12516,6 +12615,125 @@
     ],
     "responses": {
      "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: rankings"
+    ]
+   }
+  },
+  "/v1/admin/rankings/{board}/badges": {
+   "get": {
+    "operationId": "AdminRankingsController_badges",
+    "parameters": [
+     {
+      "name": "board",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "givers",
+        "receivers",
+        "rooms",
+        "hosts",
+        "families",
+        "agencies",
+        "players",
+        "lucky",
+        "golden_glory"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: rankings"
+    ]
+   }
+  },
+  "/v1/admin/rankings/badges": {
+   "put": {
+    "operationId": "AdminRankingsController_badgesOn",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "on": {
+          "type": "boolean"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "on",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: rankings"
+    ]
+   }
+  },
+  "/v1/admin/rankings/awards/{award}/revoke": {
+   "post": {
+    "operationId": "AdminRankingsController_revoke",
+    "parameters": [
+     {
+      "name": "award",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
       "description": ""
      }
     },

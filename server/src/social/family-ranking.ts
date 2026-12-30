@@ -8,14 +8,14 @@ export const FAMILY = `f.id, f.public_id AS "publicId", f.name, f.tag, f.notice,
 export const FAMILY_FROM = 'families f JOIN users u ON u.id = f.owner_id JOIN profiles p ON p.user_id = u.id';
 
 /** Days start at midnight, weeks on Monday and months on the 1st, all in Pakistan. */
-export const PERIODS = ['today', 'week', 'last_week', 'month'] as const;
+export const PERIODS = ['today', 'yesterday', 'week', 'last_week', 'month', 'last_month'] as const;
 export type Period = (typeof PERIODS)[number];
 export const period = z.object({ period: z.enum(PERIODS).default('week') });
 
 const start = (unit: string, back = '') => `((date_trunc('${unit}', now() AT TIME ZONE 'Asia/Karachi')${back}) AT TIME ZONE 'Asia/Karachi')`;
 export const RANGE: Record<Period, [string, string]> = {
-  today: [start('day'), start('day', ` + interval '1 day'`)],
-  week: [start('week'), start('week', ` + interval '1 week'`)], last_week: [start('week', ` - interval '1 week'`), start('week')], month: [start('month'), start('month', ` + interval '1 month'`)],
+  today: [start('day'), start('day', ` + interval '1 day'`)], yesterday: [start('day', ` - interval '1 day'`), start('day')],
+  week: [start('week'), start('week', ` + interval '1 week'`)], last_week: [start('week', ` - interval '1 week'`), start('week')], month: [start('month'), start('month', ` + interval '1 month'`)], last_month: [start('month', ` - interval '1 month'`), start('month')],
 };
 /** Families in order of the coins their members spent on gifts while in the family. Suspended and closed families are left out. */
 const board = (p: Period) => `WITH scores AS (

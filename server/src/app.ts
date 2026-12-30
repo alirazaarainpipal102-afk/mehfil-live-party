@@ -59,6 +59,8 @@ import { AdminEventsController, AdminRankingsController } from './admin/events.j
 import { AdminGamesController } from './admin/games.js';
 import { BlindBox, BlindBoxController } from './games/blind-box.js';
 import { Games, GamesController } from './games/games.js';
+import { RankingBadges } from './events/ranking-badges.js';
+import { GlobalBannersController } from './notifications/global-banners.js';
 import { Events, EventsController, RankingsController } from './events/events.js';
 
 @Controller('health')
@@ -82,14 +84,14 @@ export class AppModule {
         MediaController, GiftsController, LuckyController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController,
         AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController,
         MembershipsController, AdminMembershipsController, AdminBagsController,
-        InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, SupportController, AdminSupportController,
+        InboxController, CampaignsController, GlobalBannersController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, SupportController, AdminSupportController,
         FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController,
         PeopleController, ChatsController, FamiliesController, AdminFamiliesController,
         RankingsController, EventsController, AdminRankingsController, AdminEventsController,
         GamesController, BlindBoxController, AdminGamesController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Lucky, Hosts, NotificationWorker, Withdrawals, MoneyJobs, Memberships, MembershipJobs, People, Chats, Families, Events, Games, BlindBox,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Lucky, Hosts, NotificationWorker, Withdrawals, MoneyJobs, Memberships, MembershipJobs, People, Chats, Families, RankingBadges, Events, Games, BlindBox,
         o.push ? { provide: PushSender, useValue: o.push } : { provide: PushSender, useClass: FcmSender },
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
