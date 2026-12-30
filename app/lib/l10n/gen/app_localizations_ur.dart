@@ -1447,4 +1447,148 @@ class LUr extends L {
 
   @override
   String get errorWords => 'براہ کرم دوسرے الفاظ لکھیں۔';
+
+  @override
+  String get support => 'مدد اور سپورٹ';
+
+  @override
+  String get askHelp => 'مدد مانگیں';
+
+  @override
+  String get noTickets => 'آپ نے ابھی تک مدد نہیں مانگی۔';
+
+  @override
+  String get ticketSubject => 'موضوع';
+
+  @override
+  String get ticketAbout => 'مسئلہ کس بارے میں ہے؟';
+
+  @override
+  String get ticketMessage => 'مسئلہ بیان کریں';
+
+  @override
+  String get ticketReference => 'ادائیگی کا حوالہ (اختیاری)';
+
+  @override
+  String get ticketWarning => 'پاس ورڈ یا سائن اِن کوڈ کبھی نہ بھیجیں۔ ہماری ٹیم یہ نہیں مانگتی۔';
+
+  @override
+  String get catGeneral => 'عام';
+
+  @override
+  String get catAccount => 'اکاؤنٹ';
+
+  @override
+  String get catRecharge => 'کوائنز کی خریداری';
+
+  @override
+  String get catWithdrawal => 'رقم نکالنا';
+
+  @override
+  String get catGifts => 'تحفے';
+
+  @override
+  String get catRooms => 'کمرے';
+
+  @override
+  String get catSeller => 'کوائن سیلر';
+
+  @override
+  String get catHostAgency => 'ہوسٹ یا ایجنسی';
+
+  @override
+  String get catTechnical => 'ایپ کا مسئلہ';
+
+  @override
+  String get addPicture => 'تصویر لگائیں';
+
+  @override
+  String get removePicture => 'تصویر ہٹائیں';
+
+  @override
+  String get picture => 'تصویر';
+
+  @override
+  String get ticketSent => 'بھیج دیا گیا۔ جواب یہیں ملے گا۔';
+
+  @override
+  String get stOpen => 'بھیجا گیا';
+
+  @override
+  String get stWorking => 'کام جاری ہے';
+
+  @override
+  String get stWaiting => 'آپ کے جواب کا انتظار';
+
+  @override
+  String get stResolved => 'حل ہو گیا';
+
+  @override
+  String get stClosed => 'بند';
+
+  @override
+  String get stReceived => 'موصول';
+
+  @override
+  String get stReview => 'جائزہ جاری ہے';
+
+  @override
+  String get stReviewed => 'جائزہ مکمل';
+
+  @override
+  String get supportTeam => 'محفل لائیو سپورٹ';
+
+  @override
+  String get problemSolved => 'میرا مسئلہ حل ہو گیا';
+
+  @override
+  String get ticketReopens => 'یہاں لکھنے سے درخواست دوبارہ کھل جائے گی۔';
+
+  @override
+  String get writeAnswer => 'پیغام لکھیں';
+
+  @override
+  String get myReports => 'میری رپورٹس';
+
+  @override
+  String get noReportsYet => 'آپ نے کوئی رپورٹ نہیں کی۔';
+
+  @override
+  String get reportDetails => 'مزید بتائیں (اختیاری)';
+
+  @override
+  String get reportPrivate => 'اس شخص کو نہیں بتایا جائے گا کہ رپورٹ کس نے کی۔';
+
+  @override
+  String get kindPerson => 'ایک شخص';
+
+  @override
+  String get kindRoom => 'ایک کمرہ';
+
+  @override
+  String get kindMessage => 'ایک پیغام';
+
+  @override
+  String get kindPayment => 'ادائیگی';
+
+  @override
+  String get kindFamily => 'ایک فیملی';
+
+  @override
+  String get errorReported => 'آپ پہلے ہی یہ رپورٹ کر چکے ہیں۔ ہم جائزہ لے رہے ہیں۔';
+
+  @override
+  String get errorReportSelf => 'آپ اپنی رپورٹ نہیں کر سکتے۔';
+
+  @override
+  String get errorManyTickets => 'آپ کی 5 درخواستیں کھلی ہیں۔ براہ کرم انہی میں سے کسی میں لکھیں۔';
+
+  @override
+  String get errorTicketClosed => 'یہ درخواست بند ہے۔ براہ کرم نئی درخواست بھیجیں۔';
+
+  @override
+  String get errorPicture => 'یہ تصویر استعمال نہیں ہو سکی۔ دوسری چنیں۔';
+
+  @override
+  String get errorPictureLarge => 'یہ تصویر بہت بڑی ہے۔';
 }

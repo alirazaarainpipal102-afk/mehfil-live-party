@@ -14,7 +14,8 @@ import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/api_test.dart' show MemoryStore, session;
-import '../test/live_room_test.dart' show FakeLink, FakeVoice, RoomServer, ali, person, sana, zara;
+import '../test/help_test.dart' show HelpServer;
+import '../test/live_room_test.dart' show FakeLink, FakeVoice, ali, person, sana, zara;
 
 void main() {
   setUpAll(() async {
@@ -43,7 +44,7 @@ void main() {
       // ignore: invalid_use_of_visible_for_testing_member
       SharedPreferences.setMockInitialValues({'lang': lang});
       final prefs = await SharedPreferences.getInstance(), link = FakeLink(), voice = FakeVoice();
-      final s = RoomServer(owner: sana, count: seats, rule: 'request')
+      final s = HelpServer(owner: sana, count: seats, rule: 'request')
         ..taken.addAll({1: sana, 2: ali, 3: zara, 6: person('u4', 'Bilal Khan'), 7: person('u5', 'Hamza')})
         ..requests.add({'kind': 'request', 'user': person('u6', 'Zoya Shah')});
       final api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(s.handle));
@@ -64,6 +65,13 @@ void main() {
       await t.tap(find.byIcon(Icons.tune));
       await settle();
       await shot('settings');
+      for (final (page, name) in [('/notifications', 'inbox'), ('/support/t1', 'support'), ('/support/new', 'ask')]) {
+        box.read(routerProvider).go('/');
+        await settle();
+        unawaited(box.read(routerProvider).push(page));
+        await settle();
+        await shot(name);
+      }
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 1));
     });

@@ -7,9 +7,12 @@ import 'package:mehfil_live_party/core/api.dart';
 import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/core/services.dart';
+import 'package:mehfil_live_party/features/help/help_api.dart';
+import 'package:mehfil_live_party/features/help/reports.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/live/live_room.dart';
 
+import '../test/help_test.dart' show pixel;
 import '../test/live_room_test.dart' show FakeVoice;
 
 class _Store implements SessionStore {
@@ -101,6 +104,27 @@ void main() {
     await until('Sana speaks', () => sv().seatOf(sana.uid) != null && sana.voice.speaker == true && sana.voice.muted == false);
     await ali.box.read(a.notifier).seat({'action': 'mute_user', 'userId': sana.uid});
     await until('Sana is muted', () => sana.voice.muted == true && sv().seatOf(sana.uid)!.hostMuted);
+
+    // Reports: a message and a person, each only once.
+    final help = sana.box.read(helpApi), line = sv().lines.firstWhere((l) => l.body == 'السلام علیکم');
+    await ali.box.read(helpApi).report(reportBody(ReportedMessage(line.id), 'spam', '', []));
+    final proof = await help.upload(pixel);
+    final person = reportBody(ReportedPerson(ali.uid, roomId: id), 'abuse', 'آزمائش', [proof]);
+    await help.report(person);
+    await expectLater(help.report({...person}..remove('attachmentIds')), throwsA(isA<AppError>().having((e) => e.code, 'code', 'already_reported')));
+    expect((await sana.box.read(reportsProvider.future)).single.s('status'), 'open');
+
+    // Support: a request with a picture, sent twice by a bad connection, stays one request.
+    final ask = {'subject': 'کوائنز نہیں آئے', 'category': 'recharge', 'message': 'رسید ساتھ ہے', 'transactionReference': 'E2E-1', 'attachmentIds': [await help.upload(pixel)], 'requestId': newRequestId()};
+    final ticket = await help.ask(ask);
+    expect(await help.ask(ask), ticket);
+    await help.write(ticket, {'message': 'کوئی جواب؟', 'requestId': newRequestId()});
+    final talk = await sana.box.read(ticketProvider(ticket).future), messages = (talk.data['messages'] as List).cast<Map<dynamic, dynamic>>();
+    expect(messages.map((m) => m['from']), ['me', 'me']);
+    expect(await sana.box.read(attachmentProvider((messages.first['attachmentIds'] as List).single as String).future), pixel);
+    await help.resolve(ticket);
+    expect((await sana.box.read(ticketsProvider.future)).single.s('status'), 'resolved');
+    expect((await help.inbox()).items, isEmpty);
 
     // Joining again, as after a lost connection, needs no password and keeps the place.
     await sana.box.read(roomsApi).join(id, null);

@@ -19,7 +19,8 @@ extension Ctx on BuildContext {
 String compact(num n) => NumberFormat.compact(locale: 'en').format(n);
 String full(num n) => NumberFormat.decimalPattern('en').format(n);
 String pkr(int paisa) => 'PKR ${NumberFormat('#,##0.##', 'en').format(paisa / 100)}';
-String when(DateTime? d) => d == null ? '' : DateFormat(DateUtils.isSameDay(d, DateTime.now()) ? 'h:mm a' : 'd MMM, h:mm a', 'en').format(d);
+/// Kept left to right inside Urdu text, where "29 Dec, 5:00 AM" would otherwise be shuffled.
+String when(DateTime? d) => d == null ? '' : '\u2066${DateFormat(DateUtils.isSameDay(d, DateTime.now()) ? 'h:mm a' : 'd MMM, h:mm a', 'en').format(d)}\u2069';
 
 String friendly(BuildContext c, Object e) {
   if (e is! AppError) return c.t.errorGeneric;
@@ -44,6 +45,12 @@ String friendly(BuildContext c, Object e) {
     'muted_by_moderator' => c.t.errorMutedByModerator,
     'chat_muted' => c.t.errorChatMuted,
     'words_not_allowed' => c.t.errorWords,
+    'already_reported' => c.t.errorReported,
+    'own_account' => c.t.errorReportSelf,
+    'too_many_tickets' => c.t.errorManyTickets,
+    'ticket_closed' => c.t.errorTicketClosed,
+    'not_an_image' || 'attachment_missing' => c.t.errorPicture,
+    'picture_too_large' => c.t.errorPictureLarge,
     'microphone' => c.t.voiceNoMic,
     'wrong_code' => c.t.errorCode,
     'username_taken' => c.t.errorUsername,
@@ -60,9 +67,53 @@ String friendly(BuildContext c, Object e) {
   };
 }
 
-void toast(BuildContext c, String text) => ScaffoldMessenger.of(c)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(text)));
+void toast(BuildContext c, String text) {
+  if (ModalRoute.of(c) is! PopupRoute) {
+    ScaffoldMessenger.of(c)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+    return;
+  }
+  // A sheet or dialog covers the bottom of the page, where the usual message appears.
+  late final OverlayEntry entry;
+  entry = OverlayEntry(builder: (_) => _TopMessage(text, onDone: () => entry.remove()));
+  Navigator.of(c, rootNavigator: true).overlay!.insert(entry);
+}
+
+class _TopMessage extends StatefulWidget {
+  const _TopMessage(this.text, {required this.onDone});
+  final String text;
+  final VoidCallback onDone;
+  @override
+  State<_TopMessage> createState() => _TopMessageState();
+}
+
+class _TopMessageState extends State<_TopMessage> {
+  late final _timer = Timer(const Duration(seconds: 4), widget.onDone);
+  @override
+  void initState() {
+    super.initState();
+    _timer;
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    top: 0, left: 12, right: 12,
+    child: IgnorePointer(child: SafeArea(child: Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Material(
+        color: Theme.of(context).colorScheme.inverseSurface, borderRadius: BorderRadius.circular(12), elevation: 6,
+        child: Padding(padding: const EdgeInsets.all(14), child: Semantics(liveRegion: true, child: Text(widget.text, style: TextStyle(color: Theme.of(context).colorScheme.onInverseSurface)))),
+      ),
+    ))),
+  );
+}
 
 /// Runs an operation, shows its error, and reports whether it worked.
 Future<bool> run(BuildContext c, Future<void> Function() f, {String? done}) async {

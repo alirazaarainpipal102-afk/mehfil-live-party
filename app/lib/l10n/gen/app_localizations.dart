@@ -2836,6 +2836,294 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Please choose different words.'**
   String get errorWords;
+
+  /// No description provided for @support.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and support'**
+  String get support;
+
+  /// No description provided for @askHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for help'**
+  String get askHelp;
+
+  /// No description provided for @noTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not asked for help yet.'**
+  String get noTickets;
+
+  /// No description provided for @ticketSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get ticketSubject;
+
+  /// No description provided for @ticketAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get ticketAbout;
+
+  /// No description provided for @ticketMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem'**
+  String get ticketMessage;
+
+  /// No description provided for @ticketReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reference (optional)'**
+  String get ticketReference;
+
+  /// No description provided for @ticketWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Never send a password or sign-in code. Our team will not ask for them.'**
+  String get ticketWarning;
+
+  /// No description provided for @catGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get catGeneral;
+
+  /// No description provided for @catAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get catAccount;
+
+  /// No description provided for @catRecharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying coins'**
+  String get catRecharge;
+
+  /// No description provided for @catWithdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get catWithdrawal;
+
+  /// No description provided for @catGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts'**
+  String get catGifts;
+
+  /// No description provided for @catRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get catRooms;
+
+  /// No description provided for @catSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin seller'**
+  String get catSeller;
+
+  /// No description provided for @catHostAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Host or agency'**
+  String get catHostAgency;
+
+  /// No description provided for @catTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'App problem'**
+  String get catTechnical;
+
+  /// No description provided for @addPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Add picture'**
+  String get addPicture;
+
+  /// No description provided for @removePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get removePicture;
+
+  /// No description provided for @picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get picture;
+
+  /// No description provided for @ticketSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. We will answer here.'**
+  String get ticketSent;
+
+  /// No description provided for @stOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get stOpen;
+
+  /// No description provided for @stWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get stWorking;
+
+  /// No description provided for @stWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer is needed'**
+  String get stWaiting;
+
+  /// No description provided for @stResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get stResolved;
+
+  /// No description provided for @stClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get stClosed;
+
+  /// No description provided for @stReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get stReceived;
+
+  /// No description provided for @stReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Being reviewed'**
+  String get stReview;
+
+  /// No description provided for @stReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get stReviewed;
+
+  /// No description provided for @supportTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Mehfil Live support'**
+  String get supportTeam;
+
+  /// No description provided for @problemSolved.
+  ///
+  /// In en, this message translates to:
+  /// **'My problem is solved'**
+  String get problemSolved;
+
+  /// No description provided for @ticketReopens.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing here opens the request again.'**
+  String get ticketReopens;
+
+  /// No description provided for @writeAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get writeAnswer;
+
+  /// No description provided for @myReports.
+  ///
+  /// In en, this message translates to:
+  /// **'My reports'**
+  String get myReports;
+
+  /// No description provided for @noReportsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not reported anything.'**
+  String get noReportsYet;
+
+  /// No description provided for @reportDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more (optional)'**
+  String get reportDetails;
+
+  /// No description provided for @reportPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'The person will not be told who reported them.'**
+  String get reportPrivate;
+
+  /// No description provided for @kindPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'A person'**
+  String get kindPerson;
+
+  /// No description provided for @kindRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'A room'**
+  String get kindRoom;
+
+  /// No description provided for @kindMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A message'**
+  String get kindMessage;
+
+  /// No description provided for @kindPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment'**
+  String get kindPayment;
+
+  /// No description provided for @kindFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'A family'**
+  String get kindFamily;
+
+  /// No description provided for @errorReported.
+  ///
+  /// In en, this message translates to:
+  /// **'You already reported this. We are looking into it.'**
+  String get errorReported;
+
+  /// No description provided for @errorReportSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot report yourself.'**
+  String get errorReportSelf;
+
+  /// No description provided for @errorManyTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'You have 5 open requests. Please write in one of them.'**
+  String get errorManyTickets;
+
+  /// No description provided for @errorTicketClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is closed. Please open a new one.'**
+  String get errorTicketClosed;
+
+  /// No description provided for @errorPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture could not be used. Please choose another.'**
+  String get errorPicture;
+
+  /// No description provided for @errorPictureLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture is too large.'**
+  String get errorPictureLarge;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

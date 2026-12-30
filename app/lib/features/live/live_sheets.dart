@@ -7,6 +7,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../help/reports.dart';
 import 'live_api.dart';
 import 'live_room.dart';
 import 'rooms_home.dart' show seatRules, visibilities;
@@ -57,6 +58,7 @@ class LivePersonSheet extends ConsumerWidget {
             if (await run(context, () => api.person(r.id, id, 'ban'), done: t.done) && context.mounted) nav.pop();
           }),
         ]),
+        if (id != my) TextButton.icon(onPressed: () => openReport(context, ReportedPerson(id, roomId: r.id)), icon: const Icon(Icons.flag_outlined, size: 18), label: Text(t.report)),
       ]),
     );
   }

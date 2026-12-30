@@ -1443,4 +1443,148 @@ class LEn extends L {
 
   @override
   String get errorWords => 'Please choose different words.';
+
+  @override
+  String get support => 'Help and support';
+
+  @override
+  String get askHelp => 'Ask for help';
+
+  @override
+  String get noTickets => 'You have not asked for help yet.';
+
+  @override
+  String get ticketSubject => 'Subject';
+
+  @override
+  String get ticketAbout => 'What is it about?';
+
+  @override
+  String get ticketMessage => 'Describe the problem';
+
+  @override
+  String get ticketReference => 'Payment reference (optional)';
+
+  @override
+  String get ticketWarning => 'Never send a password or sign-in code. Our team will not ask for them.';
+
+  @override
+  String get catGeneral => 'General';
+
+  @override
+  String get catAccount => 'Account';
+
+  @override
+  String get catRecharge => 'Buying coins';
+
+  @override
+  String get catWithdrawal => 'Withdrawal';
+
+  @override
+  String get catGifts => 'Gifts';
+
+  @override
+  String get catRooms => 'Rooms';
+
+  @override
+  String get catSeller => 'Coin seller';
+
+  @override
+  String get catHostAgency => 'Host or agency';
+
+  @override
+  String get catTechnical => 'App problem';
+
+  @override
+  String get addPicture => 'Add picture';
+
+  @override
+  String get removePicture => 'Remove picture';
+
+  @override
+  String get picture => 'Picture';
+
+  @override
+  String get ticketSent => 'Sent. We will answer here.';
+
+  @override
+  String get stOpen => 'Sent';
+
+  @override
+  String get stWorking => 'In progress';
+
+  @override
+  String get stWaiting => 'Your answer is needed';
+
+  @override
+  String get stResolved => 'Solved';
+
+  @override
+  String get stClosed => 'Closed';
+
+  @override
+  String get stReceived => 'Received';
+
+  @override
+  String get stReview => 'Being reviewed';
+
+  @override
+  String get stReviewed => 'Reviewed';
+
+  @override
+  String get supportTeam => 'Mehfil Live support';
+
+  @override
+  String get problemSolved => 'My problem is solved';
+
+  @override
+  String get ticketReopens => 'Writing here opens the request again.';
+
+  @override
+  String get writeAnswer => 'Write a message';
+
+  @override
+  String get myReports => 'My reports';
+
+  @override
+  String get noReportsYet => 'You have not reported anything.';
+
+  @override
+  String get reportDetails => 'Tell us more (optional)';
+
+  @override
+  String get reportPrivate => 'The person will not be told who reported them.';
+
+  @override
+  String get kindPerson => 'A person';
+
+  @override
+  String get kindRoom => 'A room';
+
+  @override
+  String get kindMessage => 'A message';
+
+  @override
+  String get kindPayment => 'A payment';
+
+  @override
+  String get kindFamily => 'A family';
+
+  @override
+  String get errorReported => 'You already reported this. We are looking into it.';
+
+  @override
+  String get errorReportSelf => 'You cannot report yourself.';
+
+  @override
+  String get errorManyTickets => 'You have 5 open requests. Please write in one of them.';
+
+  @override
+  String get errorTicketClosed => 'This request is closed. Please open a new one.';
+
+  @override
+  String get errorPicture => 'This picture could not be used. Please choose another.';
+
+  @override
+  String get errorPictureLarge => 'This picture is too large.';
 }
