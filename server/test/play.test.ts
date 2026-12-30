@@ -32,7 +32,7 @@ test('free play points once a day; asking again or many times at once changes no
   assert.deepEqual([(await ok(u, 'GET', '/play')).balance, (await ok(u, 'GET', '/play')).daily.taken], [0, false]);
   await Promise.all([1, 2, 3, 4].map(() => ok(u, 'POST', '/play/daily')));
   const v = await ok(u, 'POST', '/play/daily');
-  assert.deepEqual([v.balance, v.daily.taken, v.games.length], [5000, true, 4]);
+  assert.deepEqual([v.balance, v.daily.taken, v.games.length], [5000, true, 6]);
   assert.deepEqual((await ok(u, 'GET', '/play/history')).map((x: any) => [x.kind, x.amount]), [['daily', 5000]]);
 });
 

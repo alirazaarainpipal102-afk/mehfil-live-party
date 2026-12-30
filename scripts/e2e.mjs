@@ -396,6 +396,26 @@ await shot('admin-game-settings');
 await click('Save', dialog);
 await page.getByText('Saved: Trivia.').waitFor();
 await shot('admin-games');
+await page.getByRole('link', { name: 'Play points', exact: true }).click();
+await click('Settings of Dice');
+await dialog.getByLabel('Least play points at once').fill('5000');
+await dialog.getByLabel('Most play points of one person in a round').fill('200');
+await click('Save', dialog);
+await dialog.getByRole('alert').waitFor();
+await dialog.getByLabel('Least play points at once').fill('20');
+await click('Save', dialog);
+await page.getByText('Saved: Dice.').waitFor();
+await page.getByRole('row', { name: /^Dice on 20 200/ }).waitFor();
+await click('Change amount');
+await dialog.getByLabel('Play points a day').fill('800');
+await click('Save', dialog);
+await page.getByText('800 a day for each person.').waitFor();
+assert.equal((await phoneApi('POST', '/play/daily', sana.accessToken, {})).balance, 800);
+assert.equal((await phoneApi('GET', '/play/rounds/dice', sana.accessToken)).minBet, 20);
+await click('Chances of Lucky Wheel');
+await dialog.getByRole('row', { name: /Gold 9\.52% 10× 95\.24%/ }).waitFor();
+await shot('admin-play-points');
+await page.keyboard.press('Escape');
 await page.getByRole('link', { name: 'Questions and words' }).click();
 await click('Add many');
 await dialog.getByLabel('One on each line').fill('Which animal gives wool? | Sheep | Cat | Fish\nOnly a question');
@@ -562,7 +582,7 @@ await page.getByText('signed in').first().waitFor();
 
 // Phone width: nothing may be wider than the screen.
 await page.setViewportSize({ width: 390, height: 844 });
-for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/families', '/families/ranking', familyPage, '/rankings', '/events', eventPage, cupPage, '/games', '/games/questions', '/games/matches', matchPage, '/games/box', '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/memberships', '/bags', `/bags/${sana.userId}`, '/banners', '/gift-transactions', '/approvals']) {
+for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/families', '/families/ranking', familyPage, '/rankings', '/events', eventPage, cupPage, '/games', '/games/chance', '/games/questions', '/games/matches', matchPage, '/games/box', '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/memberships', '/bags', `/bags/${sana.userId}`, '/banners', '/gift-transactions', '/approvals']) {
   await page.goto(base + path);
   await page.locator('h1').waitFor();
   await page.waitForTimeout(400);

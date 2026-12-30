@@ -9,6 +9,7 @@ import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/core/services.dart';
 import 'package:mehfil_live_party/features/events/events_api.dart';
 import 'package:mehfil_live_party/features/games/games_api.dart';
+import 'package:mehfil_live_party/features/games/play_api.dart';
 import 'package:mehfil_live_party/features/help/help_api.dart';
 import 'package:mehfil_live_party/features/help/reports.dart';
 import 'package:mehfil_live_party/features/live/gifts.dart';
@@ -249,7 +250,7 @@ void main() {
     await expectLater(events.event(newUuid()), refusal('not-found'));
     // Games: Ali opens a table, invites Sana, and both play Domino to the end over the live connection.
     final ga = ali.box.read(gamesApi), gs = sana.box.read(gamesApi), lobby = await ga.home();
-    expect([for (final g in lobby.data['games'] as List) (g as Map)['game']], ['ludo', 'trivia', 'word', 'mini']);
+    expect([for (final g in lobby.data['games'] as List) (g as Map)['game']], ['ludo', 'trivia', 'word', 'mini', 'teenpatti']);
     expect(lobby.b('blindBox'), isFalse, reason: 'closed until the owner fills it');
     await expectLater(gs.openBox(), refusal('box_closed'));
     final opened = await ga.open('mini', 'domino', 'en');
@@ -276,6 +277,62 @@ void main() {
     }
     final end = sana.box.read(tableS).value!;
     expect((end.status, end.players.map((p) => p.place).contains(1)), ('finished', true));
+
+    // Teen Patti and a round of Dice with free play points. The coins in the wallet do not move.
+    final playA = ali.box.read(playApi), playS = sana.box.read(playApi);
+    Future<List<Object?>> coins() async => [for (final p in [ali, sana]) (await p.box.read(apiProvider).call('GET', '/v1/me/wallet'))];
+    final wallets = await coins();
+    await expectLater(ga.open('teenpatti', 'simple', 'en'), refusal('few_points'));
+    for (final p in [playA, playS]) {
+      await p.daily();
+      await p.daily();
+      expect((await p.home()).i('balance'), 5000, reason: 'once a day');
+    }
+    await expectLater(ga.open('teenpatti', 'plus', 'en'), refusal('few_points'));
+    final patti = await ga.open('teenpatti', 'simple', 'en'), patA = tableProvider(patti.id), patS = tableProvider(patti.id);
+    ali.box.listen(patA, (_, _) {});
+    sana.box.listen(patS, (_, _) {});
+    await until('Sana sees the Teen Patti table', () => sana.box.read(patS).hasValue);
+    await sana.box.read(patS.notifier).join();
+    await until('Ali sees her there', () => ali.box.read(patA).value?.players.length == 2);
+    await ali.box.read(patA.notifier).start();
+    expect((await playA.home()).i('balance'), 4000);
+    await until('the cards are dealt on both phones', () => sana.box.read(patS).value!.status == 'playing');
+    expect((ali.box.read(patA).value!.state.i('pot'), ali.box.read(patA).value!.hand.length), (20, 0));
+    await ali.box.read(patA.notifier).move({'t': 'see'});
+    expect(ali.box.read(patA).value!.hand.length, 3);
+    await until('Sana sees that he looked, but not the cards', () => (sana.box.read(patS).value!.state.data['seen'] as List).contains(true));
+    expect(sana.box.read(patS).value!.hand, isEmpty);
+    for (final what in ['chaal', 'show']) {
+      final who = ali.box.read(patA).value!.turn == ali.uid ? ali : sana, key = who == ali ? patA : patS, before = who.box.read(key).value!.version;
+      await who.box.read(key.notifier).move(what == 'chaal' ? {'t': 'chaal', 'raise': false} : {'t': 'show'});
+      await until('both phones hear of it', () => ali.box.read(patA).value!.version > before && sana.box.read(patS).value!.version > before);
+      await until('the same turn on both phones', () => ali.box.read(patA).value!.turn == sana.box.read(patS).value!.turn);
+    }
+    expect((sana.box.read(patS).value!.state.sub('last').s('why'), sana.box.read(patS).value!.state.i('hand')), ('show', 2));
+    await gs.leave(patti.id);
+    await until('the table ends', () => ali.box.read(patA).value!.status == 'finished');
+    expect((await playA.home()).i('balance') + (await playS.home()).i('balance'), 10000, reason: 'no play point is made or lost');
+
+    var round = await playA.round('dice');
+    if (!round.open || round.d.i('remainingMs') < 3000) {
+      await Future<void>.delayed(round.ends.difference(DateTime.now()) + const Duration(seconds: 10));
+      round = await playA.round('dice');
+      if (!round.open) {
+        await Future<void>.delayed(round.ends.difference(DateTime.now()) + const Duration(milliseconds: 300));
+        round = await playA.round('dice');
+      }
+    }
+    final had = round.balance, stake = newRequestId();
+    await playA.bet('dice', round.number, 'big', 100, stake);
+    round = await playA.bet('dice', round.number, 'big', 100, stake);
+    expect((round.balance, round.amounts('mine')['big']), (had - 100, 100), reason: 'the same request counts once');
+    await Future<void>.delayed(round.ends.difference(DateTime.now()) + const Duration(milliseconds: 300));
+    final thrown = await playA.round('dice');
+    expect((thrown.number, thrown.open, thrown.won), (round.number, false, thrown.winners.contains('big') ? 195 : 0));
+    expect(thrown.balance, had - 100 + thrown.won);
+    expect(await coins(), wallets);
+
     final best = await events.ranking('players', 'week');
     expect(best.items.first.i('score'), 30);
     expect((await gs.history()).single.id, opened.id);

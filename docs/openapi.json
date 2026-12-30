@@ -13050,7 +13050,8 @@
            "ludo",
            "trivia",
            "word",
-           "mini"
+           "mini",
+           "teenpatti"
           ]
          },
          "mode": {
@@ -13131,7 +13132,8 @@
            "ludo",
            "trivia",
            "word",
-           "mini"
+           "mini",
+           "teenpatti"
           ]
          },
          "mode": {
@@ -13321,7 +13323,13 @@
              "roll",
              "draw",
              "pass",
-             "done"
+             "done",
+             "see",
+             "pack",
+             "show",
+             "side",
+             "accept",
+             "decline"
             ]
            }
           },
@@ -13385,6 +13393,25 @@
           "required": [
            "t",
            "i"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "chaal"
+            ]
+           },
+           "raise": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "t",
+           "raise"
           ],
           "additionalProperties": false
          },
@@ -13509,6 +13536,241 @@
     ]
    }
   },
+  "/v1/play": {
+   "get": {
+    "operationId": "ChanceController_home",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
+  "/v1/play/daily": {
+   "post": {
+    "operationId": "ChanceController_daily",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
+  "/v1/play/history": {
+   "get": {
+    "operationId": "ChanceController_history",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
+  "/v1/play/rounds/{game}": {
+   "get": {
+    "operationId": "ChanceController_round",
+    "parameters": [
+     {
+      "name": "game",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "lucky_wheel",
+        "dice",
+        "teen_haath",
+        "dawat",
+        "dawat_pro"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
+  "/v1/play/rounds/{game}/bets": {
+   "post": {
+    "operationId": "ChanceController_bet",
+    "parameters": [
+     {
+      "name": "game",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "lucky_wheel",
+        "dice",
+        "teen_haath",
+        "dawat",
+        "dawat_pro"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "number": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "spot": {
+          "type": "string",
+          "maxLength": 20
+         },
+         "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+         },
+         "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "number",
+         "spot",
+         "amount",
+         "requestId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
+  "/v1/play/line": {
+   "get": {
+    "operationId": "ChanceController_line",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   },
+   "post": {
+    "operationId": "ChanceController_spin",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+         },
+         "lines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+         },
+         "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "amount",
+         "lines",
+         "requestId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
   "/v1/blind-box": {
    "get": {
     "operationId": "BlindBoxController_view",
@@ -13575,7 +13837,107 @@
         "ludo",
         "trivia",
         "word",
-        "mini"
+        "mini",
+        "teenpatti"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "config": {}
+        },
+        "required": [
+         "enabled",
+         "config"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/play": {
+   "get": {
+    "operationId": "AdminGamesController_play",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/play/daily": {
+   "put": {
+    "operationId": "AdminGamesController_setDaily",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "daily": {
+          "default": 5000,
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1000000
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/play/{game}": {
+   "put": {
+    "operationId": "AdminGamesController_configurePlay",
+    "parameters": [
+     {
+      "name": "game",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "lucky_wheel",
+        "dice",
+        "teen_haath",
+        "dawat",
+        "dawat_pro",
+        "dawat_line"
        ]
       }
      }
@@ -13862,7 +14224,8 @@
         "ludo",
         "trivia",
         "word",
-        "mini"
+        "mini",
+        "teenpatti"
        ]
       }
      },
