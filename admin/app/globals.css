@@ -14,6 +14,7 @@ button.primary { background: linear-gradient(135deg, var(--cream), var(--gold));
 button.danger { background: #5b1b2c; border-color: var(--danger); }
 button.link { background: none; border: 0; padding: 0; color: var(--gold); }
 td button { white-space: nowrap; } button[aria-pressed=true] { border-color: var(--gold); color: var(--cream); }
+.button[aria-current=page] { border-color: var(--gold); color: var(--cream); } a.button { color: inherit; } a.button:hover { text-decoration: none; border-color: var(--violet); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 label { display: block; margin: 0 0 14px; font-weight: 500; } label.inline { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 0 0 6px; }
 input:not([type=checkbox]), select, textarea { display: block; width: 100%; margin-top: 5px; background: var(--night); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-weight: 400; }

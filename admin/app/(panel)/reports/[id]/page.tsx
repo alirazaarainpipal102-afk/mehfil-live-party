@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { api } from '../../../../lib/api';
 import { Assignee, Images, Transaction } from '../../../../lib/cases';
 import { when, words } from '../../../../lib/format';
+import { GAMES, MODES } from '../../../../lib/games';
 import { ModerationModal, MODERATION, type Moderation } from '../../../../lib/moderation';
 import { ActionForm, Loaded, Modal, Status, Table, useCan, useLoad } from '../../../../lib/ui';
 
@@ -41,6 +42,7 @@ export default function Report() {
             <Transaction value={r.transaction} />
             {r.evidence.room && <Snapshot title="Room" value={r.evidence.room} />}
             {r.evidence.family && <Snapshot title="Family" value={r.evidence.family} />}{r.familyId && can('families.manage') && <p><Link href={`/families/${r.familyId}`}>Open the family</Link></p>}
+            {r.evidence.game && <div className="card"><h2>Match</h2><p>{GAMES[r.evidence.game.game]}: {MODES[r.evidence.game.mode]}, {when(r.evidence.game.createdAt)}</p>{can('games.manage') ? <Link href={`/games/matches/${r.evidence.game.id}`}>Open the match and its moves</Link> : <p className="muted">Your role cannot open the moves of a match.</p>}</div>}
             {r.evidence.user && <Snapshot title="Profile" value={r.evidence.user} />}
           </div>
           {r.evidence.messages && <><h2>Messages, as they were when reported</h2><div className="talk">{r.evidence.messages.map((m: any) => (

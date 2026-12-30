@@ -7,9 +7,8 @@ import { bad, conflict, notFound } from '../common/errors.js';
 import { lines, text } from '../common/text.js';
 import { DECOR, decorKind } from '../content/store.js';
 import { PERSONAL, type Board } from '../events/boards.js';
-import { boardParam, EVENT, EVENT_FROM, Events, KINDS, reward, rules, STATE, type Reward } from '../events/events.js';
+import { boardParam, EVENT, EVENT_FROM, Events, KINDS, rankingQuery, reward, rules, STATE, type Reward } from '../events/events.js';
 import { notify } from '../notifications/notify.js';
-import { period } from '../social/family-ranking.js';
 import { audit } from './audit.js';
 
 const uuid = { schema: z.uuid() }, reason = z.string().trim().min(5).max(500), time = z.iso.datetime({ offset: true });
@@ -22,6 +21,7 @@ const event = z.object({
   .refine((e) => Date.parse(e.startsAt) < Date.parse(e.endsAt), 'the end must be after the start')
   .refine((e) => e.board || !e.rewards.length, 'rewards need a competition')
   .refine((e) => !e.rules.minAccountDays || (e.board && PERSONAL.includes(e.board)), 'the age of an account counts only where people compete')
+  .refine((e) => (e.board === 'players' ? !e.rules.categories.length : !e.rules.games?.length), 'gift categories count for gifts, games only for players')
   .refine((e) => !e.repeats || fits(e), 'a repeating event must be daily, weekly or monthly and end before it starts again; a monthly one starts by the 28th and lasts at most 27 days or exactly a month');
 type Input = z.output<typeof event>;
 const why = z.object({ reason }).strict();
@@ -40,7 +40,7 @@ export class AdminRankingsController {
   constructor(@Inject(Events) private readonly events: Events) {}
   /** The same order as in the app, first 100. */
   @Get(':board') @Perm('games.manage')
-  board(@Param('board', { schema: boardParam }) b: Board, @Query({ schema: period }) q: z.output<typeof period>) { return this.events.ranking(b, q.period, 100); }
+  board(@Param('board', { schema: boardParam }) b: Board, @Query({ schema: rankingQuery }) q: z.output<typeof rankingQuery>) { return this.events.ranking(b, q.period, 100, undefined, q.game); }
 }
 
 @ApiTags('Admin: events')

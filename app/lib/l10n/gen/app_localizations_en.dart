@@ -2286,4 +2286,275 @@ class LEn extends L {
     String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n days', one: '1 day');
     return '$_temp0';
   }
+
+  @override
+  String get trivia => 'Trivia';
+
+  @override
+  String get wordGame => 'Word game';
+
+  @override
+  String get miniGames => 'Mini games';
+
+  @override
+  String get modeClassic => 'Classic';
+
+  @override
+  String get modeQuick => 'Quick';
+
+  @override
+  String get modeMixed => 'Mixed';
+
+  @override
+  String get modeEasy => 'Easy';
+
+  @override
+  String get modeHard => 'Hard';
+
+  @override
+  String get howLudo =>
+      'Bring your tokens home first. A six brings a token out, and landing on one token sends it back.';
+
+  @override
+  String get howLudoClassic => 'Four tokens each.';
+
+  @override
+  String get howLudoQuick => 'Two tokens each, and one is already on the way.';
+
+  @override
+  String get howTrivia => 'Choose the right answer. Whoever is faster gets more.';
+
+  @override
+  String get howWord => 'Put the letters in order. The hint tells you what the word means.';
+
+  @override
+  String get howCards => 'Lay a card with the same colour or sign. Whoever has no cards left wins.';
+
+  @override
+  String get howDomino => 'Lay a tile that fits one of the ends. Whoever has no tiles left wins.';
+
+  @override
+  String get howTruth => 'Answer a question or do a small task. Nobody wins, everybody laughs.';
+
+  @override
+  String get gamesFree => 'All games are free. You win points for the ranking, not coins.';
+
+  @override
+  String get gamesClosed => 'The games are closed at the moment.';
+
+  @override
+  String playersRange(int min, int max) {
+    return '$min to $max players';
+  }
+
+  @override
+  String backToTable(String game) {
+    return 'Back to your table: $game';
+  }
+
+  @override
+  String get playNow => 'Play now';
+
+  @override
+  String get playNowHint => 'Finds other players and starts by itself.';
+
+  @override
+  String get openTable => 'Open a table';
+
+  @override
+  String pointsFor(String first, String second) {
+    return '$first points for the first place, $second for the second.';
+  }
+
+  @override
+  String get playerRanking => 'Player ranking';
+
+  @override
+  String get myGames => 'My games';
+
+  @override
+  String get noGamesYet => 'You have not played a game yet.';
+
+  @override
+  String scoreIs(int n) {
+    return 'Score: $n';
+  }
+
+  @override
+  String get voided => 'Voided';
+
+  @override
+  String get voidedNote => 'Our team voided this result. It does not count.';
+
+  @override
+  String get leaveTableTitle => 'Leave the game?';
+
+  @override
+  String get leaveTableBody => 'The others play on. You get no points for this game.';
+
+  @override
+  String get openProfile => 'Open profile';
+
+  @override
+  String get tableClosed => 'This table was closed.';
+
+  @override
+  String get notPlaying => 'You are no longer in this game.';
+
+  @override
+  String secondsShort(int n) {
+    return '${n}s';
+  }
+
+  @override
+  String get startsSoon => 'The game starts by itself soon.';
+
+  @override
+  String get hostStarts => 'The player who opened the table starts the game.';
+
+  @override
+  String get searching => 'Looking for another player…';
+
+  @override
+  String get practice => 'Alone it is only practice, without points.';
+
+  @override
+  String get inviteFriends => 'Invite friends';
+
+  @override
+  String get inviteOne => 'Invite';
+
+  @override
+  String get gameTie => 'It is a tie';
+
+  @override
+  String get youWin => 'You win!';
+
+  @override
+  String get leftGame => 'Left the game';
+
+  @override
+  String get pointsNote => 'Points count in the player ranking. They are not coins.';
+
+  @override
+  String get playAgain => 'Play again';
+
+  @override
+  String questionOf(int n, int total) {
+    return 'Question $n of $total';
+  }
+
+  @override
+  String answerRight(int n) {
+    return 'Right! +$n';
+  }
+
+  @override
+  String get answerWrong => 'Not this time';
+
+  @override
+  String get noAnswerGiven => 'Time is up';
+
+  @override
+  String get waitOthers => 'Waiting for the others…';
+
+  @override
+  String get takeBackLetter => 'Take the last letter back';
+
+  @override
+  String get wordHint => 'Tap the letters in order. Tap the word to take a letter back.';
+
+  @override
+  String wordWrong(int n) {
+    return 'Not this word. Tries left: $n';
+  }
+
+  @override
+  String gameOpened(String name, String game) {
+    return '$name opened a table: $game';
+  }
+
+  @override
+  String get blindBox => 'Lucky Blind Box';
+
+  @override
+  String get boxDaily => 'One free box every day.';
+
+  @override
+  String get boxOpen => 'Open the box';
+
+  @override
+  String get boxToday => 'Today you got';
+
+  @override
+  String get boxAlready => 'You already have this one, so nothing was added.';
+
+  @override
+  String get boxBag => 'See my bag';
+
+  @override
+  String boxNext(String time) {
+    return 'Next box: $time';
+  }
+
+  @override
+  String get boxChances => 'What can be inside, and how likely';
+
+  @override
+  String get boxFair => 'The box is free and cannot be bought. The server draws the result with exactly these chances.';
+
+  @override
+  String get boxClosed => 'The Lucky Blind Box is closed at the moment.';
+
+  @override
+  String get topPlayers => 'Game players';
+
+  @override
+  String get notePlayers => 'Ranked by the points from games. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get rulePlayers => 'Play games against others. The points for your place count.';
+
+  @override
+  String eventGames(String names) {
+    return 'Only these games count: $names';
+  }
+
+  @override
+  String eventLeastPoints(String points) {
+    return 'A reward needs at least $points points.';
+  }
+
+  @override
+  String get eventTiePoints => 'With equal points, whoever got there first is ahead.';
+
+  @override
+  String get repCheating => 'Cheating';
+
+  @override
+  String get errorGameClosed => 'This game is closed at the moment.';
+
+  @override
+  String get errorAtTable => 'You are already at a table. Leave it first.';
+
+  @override
+  String get errorGameStarted => 'This game has already started.';
+
+  @override
+  String get errorTableFull => 'This table is full.';
+
+  @override
+  String get errorFewPlayers => 'Another player is needed.';
+
+  @override
+  String get errorFewQuestions => 'There are not enough questions for this choice yet.';
+
+  @override
+  String get errorNotTableHost => 'Only the player who opened the table can start.';
+
+  @override
+  String get errorMove => 'That move is not possible now.';
+
+  @override
+  String get errorFriendsOnly => 'You can invite only your friends.';
 }

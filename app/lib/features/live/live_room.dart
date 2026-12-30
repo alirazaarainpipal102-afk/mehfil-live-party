@@ -11,9 +11,9 @@ import '../../core/voice.dart';
 import 'gifts.dart' show giftShow;
 import 'live_api.dart';
 
-/// One line in the room chat. [joined] and [gift] lines are not messages.
+/// One line in the room chat. [joined], [gift] and [game] lines are not messages.
 class ChatLine {
-  const ChatLine(this.id, this.from, this.body, {this.joined = false, this.gift});
+  const ChatLine(this.id, this.from, this.body, {this.joined = false, this.gift, this.game});
   ChatLine.of(Json m) : this(m['id'] as int, Person.of(m['sender']), '${m['body']}');
   final int id;
   final Person from;
@@ -22,6 +22,9 @@ class ChatLine {
 
   /// Set when the line tells about a gift.
   final Doc? gift;
+
+  /// Set when somebody opened a game table: game and mode.
+  final Doc? game;
 }
 
 class LiveState {
@@ -149,6 +152,8 @@ class LiveRoom extends Notifier<LiveState> {
         final show = giftShow(e, ref.read(apiProvider).base);
         _gifts.add(show);
         _add(ChatLine(--_joinLine, Person.of(e['sender']), '', gift: show));
+      case 'game_table':
+        _add(ChatLine(--_joinLine, Person.of(e['person']), '', game: Doc('${e['id']}', e)));
       case 'left':
         _exit('${e['reason']}');
     }

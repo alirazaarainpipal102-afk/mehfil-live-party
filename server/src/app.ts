@@ -55,6 +55,9 @@ import { Chats, ChatsController } from './social/chats.js';
 import { Families, FamiliesController } from './social/families.js';
 import { People, PeopleController } from './social/people.js';
 import { AdminEventsController, AdminRankingsController } from './admin/events.js';
+import { AdminGamesController } from './admin/games.js';
+import { BlindBox, BlindBoxController } from './games/blind-box.js';
+import { Games, GamesController } from './games/games.js';
 import { Events, EventsController, RankingsController } from './events/events.js';
 
 @Controller('health')
@@ -81,10 +84,11 @@ export class AppModule {
         InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, SupportController, AdminSupportController,
         FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController,
         PeopleController, ChatsController, FamiliesController, AdminFamiliesController,
-        RankingsController, EventsController, AdminRankingsController, AdminEventsController],
+        RankingsController, EventsController, AdminRankingsController, AdminEventsController,
+        GamesController, BlindBoxController, AdminGamesController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, MoneyJobs, Memberships, MembershipJobs, People, Chats, Families, Events,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, MoneyJobs, Memberships, MembershipJobs, People, Chats, Families, Events, Games, BlindBox,
         o.push ? { provide: PushSender, useValue: o.push } : { provide: PushSender, useClass: FcmSender },
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
@@ -108,4 +112,4 @@ export async function createApp(config: Config, o: Overrides = {}) {
 
 export const openApi = (app: NestFastifyApplication) => SwaggerModule.createDocument(app, new DocumentBuilder()
   .setTitle('Mehfil Live API').setVersion('0.3.0').addBearerAuth()
-  .setDescription('Live room updates: WebSocket at /v1/live, first message {"token", "roomId"}. Without a roomId the connection carries your own events: private chat, family chat, friends. App routes use a bearer access token. Admin routes use the session cookie and, for changes, the header `x-mehfil-admin: 1`. Errors: `{"error": {"code", "message", "requestId"}}`.').build());
+  .setDescription('Live room updates: WebSocket at /v1/live, first message {"token", "roomId"}. Without a roomId the connection carries your own events: private chat, family chat, friends, games. App routes use a bearer access token. Admin routes use the session cookie and, for changes, the header `x-mehfil-admin: 1`. Errors: `{"error": {"code", "message", "requestId"}}`.').build());

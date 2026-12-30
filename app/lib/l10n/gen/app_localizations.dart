@@ -4360,6 +4360,498 @@ abstract class L {
   /// In en, this message translates to:
   /// **'{n,plural, =1{1 day} other{{n} days}}'**
   String itemDays(int n);
+
+  /// No description provided for @trivia.
+  ///
+  /// In en, this message translates to:
+  /// **'Trivia'**
+  String get trivia;
+
+  /// No description provided for @wordGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Word game'**
+  String get wordGame;
+
+  /// No description provided for @miniGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini games'**
+  String get miniGames;
+
+  /// No description provided for @modeClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get modeClassic;
+
+  /// No description provided for @modeQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick'**
+  String get modeQuick;
+
+  /// No description provided for @modeMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed'**
+  String get modeMixed;
+
+  /// No description provided for @modeEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get modeEasy;
+
+  /// No description provided for @modeHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get modeHard;
+
+  /// No description provided for @howLudo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring your tokens home first. A six brings a token out, and landing on one token sends it back.'**
+  String get howLudo;
+
+  /// No description provided for @howLudoClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Four tokens each.'**
+  String get howLudoClassic;
+
+  /// No description provided for @howLudoQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Two tokens each, and one is already on the way.'**
+  String get howLudoQuick;
+
+  /// No description provided for @howTrivia.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the right answer. Whoever is faster gets more.'**
+  String get howTrivia;
+
+  /// No description provided for @howWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the letters in order. The hint tells you what the word means.'**
+  String get howWord;
+
+  /// No description provided for @howCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Lay a card with the same colour or sign. Whoever has no cards left wins.'**
+  String get howCards;
+
+  /// No description provided for @howDomino.
+  ///
+  /// In en, this message translates to:
+  /// **'Lay a tile that fits one of the ends. Whoever has no tiles left wins.'**
+  String get howDomino;
+
+  /// No description provided for @howTruth.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer a question or do a small task. Nobody wins, everybody laughs.'**
+  String get howTruth;
+
+  /// No description provided for @gamesFree.
+  ///
+  /// In en, this message translates to:
+  /// **'All games are free. You win points for the ranking, not coins.'**
+  String get gamesFree;
+
+  /// No description provided for @gamesClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The games are closed at the moment.'**
+  String get gamesClosed;
+
+  /// No description provided for @playersRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} to {max} players'**
+  String playersRange(int min, int max);
+
+  /// No description provided for @backToTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to your table: {game}'**
+  String backToTable(String game);
+
+  /// No description provided for @playNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Play now'**
+  String get playNow;
+
+  /// No description provided for @playNowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds other players and starts by itself.'**
+  String get playNowHint;
+
+  /// No description provided for @openTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a table'**
+  String get openTable;
+
+  /// No description provided for @pointsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} points for the first place, {second} for the second.'**
+  String pointsFor(String first, String second);
+
+  /// No description provided for @playerRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Player ranking'**
+  String get playerRanking;
+
+  /// No description provided for @myGames.
+  ///
+  /// In en, this message translates to:
+  /// **'My games'**
+  String get myGames;
+
+  /// No description provided for @noGamesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not played a game yet.'**
+  String get noGamesYet;
+
+  /// No description provided for @scoreIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Score: {n}'**
+  String scoreIs(int n);
+
+  /// No description provided for @voided.
+  ///
+  /// In en, this message translates to:
+  /// **'Voided'**
+  String get voided;
+
+  /// No description provided for @voidedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team voided this result. It does not count.'**
+  String get voidedNote;
+
+  /// No description provided for @leaveTableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the game?'**
+  String get leaveTableTitle;
+
+  /// No description provided for @leaveTableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The others play on. You get no points for this game.'**
+  String get leaveTableBody;
+
+  /// No description provided for @openProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open profile'**
+  String get openProfile;
+
+  /// No description provided for @tableClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This table was closed.'**
+  String get tableClosed;
+
+  /// No description provided for @notPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'You are no longer in this game.'**
+  String get notPlaying;
+
+  /// No description provided for @secondsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}s'**
+  String secondsShort(int n);
+
+  /// No description provided for @startsSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The game starts by itself soon.'**
+  String get startsSoon;
+
+  /// No description provided for @hostStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'The player who opened the table starts the game.'**
+  String get hostStarts;
+
+  /// No description provided for @searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for another player…'**
+  String get searching;
+
+  /// No description provided for @practice.
+  ///
+  /// In en, this message translates to:
+  /// **'Alone it is only practice, without points.'**
+  String get practice;
+
+  /// No description provided for @inviteFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get inviteFriends;
+
+  /// No description provided for @inviteOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get inviteOne;
+
+  /// No description provided for @gameTie.
+  ///
+  /// In en, this message translates to:
+  /// **'It is a tie'**
+  String get gameTie;
+
+  /// No description provided for @youWin.
+  ///
+  /// In en, this message translates to:
+  /// **'You win!'**
+  String get youWin;
+
+  /// No description provided for @leftGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Left the game'**
+  String get leftGame;
+
+  /// No description provided for @pointsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Points count in the player ranking. They are not coins.'**
+  String get pointsNote;
+
+  /// No description provided for @playAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get playAgain;
+
+  /// No description provided for @questionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n} of {total}'**
+  String questionOf(int n, int total);
+
+  /// No description provided for @answerRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right! +{n}'**
+  String answerRight(int n);
+
+  /// No description provided for @answerWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this time'**
+  String get answerWrong;
+
+  /// No description provided for @noAnswerGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up'**
+  String get noAnswerGiven;
+
+  /// No description provided for @waitOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the others…'**
+  String get waitOthers;
+
+  /// No description provided for @takeBackLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the last letter back'**
+  String get takeBackLetter;
+
+  /// No description provided for @wordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the letters in order. Tap the word to take a letter back.'**
+  String get wordHint;
+
+  /// No description provided for @wordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this word. Tries left: {n}'**
+  String wordWrong(int n);
+
+  /// No description provided for @gameOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} opened a table: {game}'**
+  String gameOpened(String name, String game);
+
+  /// No description provided for @blindBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky Blind Box'**
+  String get blindBox;
+
+  /// No description provided for @boxDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'One free box every day.'**
+  String get boxDaily;
+
+  /// No description provided for @boxOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the box'**
+  String get boxOpen;
+
+  /// No description provided for @boxToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today you got'**
+  String get boxToday;
+
+  /// No description provided for @boxAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this one, so nothing was added.'**
+  String get boxAlready;
+
+  /// No description provided for @boxBag.
+  ///
+  /// In en, this message translates to:
+  /// **'See my bag'**
+  String get boxBag;
+
+  /// No description provided for @boxNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next box: {time}'**
+  String boxNext(String time);
+
+  /// No description provided for @boxChances.
+  ///
+  /// In en, this message translates to:
+  /// **'What can be inside, and how likely'**
+  String get boxChances;
+
+  /// No description provided for @boxFair.
+  ///
+  /// In en, this message translates to:
+  /// **'The box is free and cannot be bought. The server draws the result with exactly these chances.'**
+  String get boxFair;
+
+  /// No description provided for @boxClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The Lucky Blind Box is closed at the moment.'**
+  String get boxClosed;
+
+  /// No description provided for @topPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Game players'**
+  String get topPlayers;
+
+  /// No description provided for @notePlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the points from games. A new week starts on Monday, Pakistan time.'**
+  String get notePlayers;
+
+  /// No description provided for @rulePlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Play games against others. The points for your place count.'**
+  String get rulePlayers;
+
+  /// No description provided for @eventGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these games count: {names}'**
+  String eventGames(String names);
+
+  /// No description provided for @eventLeastPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'A reward needs at least {points} points.'**
+  String eventLeastPoints(String points);
+
+  /// No description provided for @eventTiePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'With equal points, whoever got there first is ahead.'**
+  String get eventTiePoints;
+
+  /// No description provided for @repCheating.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheating'**
+  String get repCheating;
+
+  /// No description provided for @errorGameClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This game is closed at the moment.'**
+  String get errorGameClosed;
+
+  /// No description provided for @errorAtTable.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already at a table. Leave it first.'**
+  String get errorAtTable;
+
+  /// No description provided for @errorGameStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'This game has already started.'**
+  String get errorGameStarted;
+
+  /// No description provided for @errorTableFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This table is full.'**
+  String get errorTableFull;
+
+  /// No description provided for @errorFewPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Another player is needed.'**
+  String get errorFewPlayers;
+
+  /// No description provided for @errorFewQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'There are not enough questions for this choice yet.'**
+  String get errorFewQuestions;
+
+  /// No description provided for @errorNotTableHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the player who opened the table can start.'**
+  String get errorNotTableHost;
+
+  /// No description provided for @errorMove.
+  ///
+  /// In en, this message translates to:
+  /// **'That move is not possible now.'**
+  String get errorMove;
+
+  /// No description provided for @errorFriendsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can invite only your friends.'**
+  String get errorFriendsOnly;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

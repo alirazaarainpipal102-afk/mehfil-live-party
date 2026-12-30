@@ -6714,6 +6714,11 @@
           "format": "uuid",
           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
          },
+         "gameId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
          "messageId": {
           "type": "integer",
           "minimum": 0,
@@ -12236,7 +12241,8 @@
         "rooms",
         "hosts",
         "families",
-        "agencies"
+        "agencies",
+        "players"
        ]
       }
      },
@@ -12251,6 +12257,20 @@
         "week",
         "last_week",
         "month"
+       ]
+      }
+     },
+     {
+      "name": "game",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ludo",
+        "trivia",
+        "word",
+        "mini"
        ]
       }
      }
@@ -12335,7 +12355,8 @@
         "rooms",
         "hosts",
         "families",
-        "agencies"
+        "agencies",
+        "players"
        ]
       }
      },
@@ -12350,6 +12371,20 @@
         "week",
         "last_week",
         "month"
+       ]
+      }
+     },
+     {
+      "name": "game",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ludo",
+        "trivia",
+        "word",
+        "mini"
        ]
       }
      }
@@ -12438,7 +12473,8 @@
            "family",
            "host",
            "seasonal",
-           "promotion"
+           "promotion",
+           "game"
           ]
          },
          "board": {
@@ -12450,7 +12486,8 @@
            "rooms",
            "hosts",
            "families",
-           "agencies"
+           "agencies",
+           "players"
           ]
          },
          "startsAt": {
@@ -12476,6 +12513,19 @@
             "items": {
              "type": "string",
              "maxLength": 40
+            }
+           },
+           "games": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "enum": [
+              "ludo",
+              "trivia",
+              "word",
+              "mini"
+             ]
             }
            },
            "minAccountDays": {
@@ -12657,7 +12707,8 @@
            "family",
            "host",
            "seasonal",
-           "promotion"
+           "promotion",
+           "game"
           ]
          },
          "board": {
@@ -12669,7 +12720,8 @@
            "rooms",
            "hosts",
            "families",
-           "agencies"
+           "agencies",
+           "players"
           ]
          },
          "startsAt": {
@@ -12695,6 +12747,19 @@
             "items": {
              "type": "string",
              "maxLength": 40
+            }
+           },
+           "games": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "enum": [
+              "ludo",
+              "trivia",
+              "word",
+              "mini"
+             ]
             }
            },
            "minAccountDays": {
@@ -12920,11 +12985,1181 @@
      "Admin: events"
     ]
    }
+  },
+  "/v1/games": {
+   "get": {
+    "operationId": "GamesController_home",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/games/tables": {
+   "get": {
+    "operationId": "GamesController_tables",
+    "parameters": [
+     {
+      "name": "roomId",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   },
+   "post": {
+    "operationId": "GamesController_open",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "game": {
+          "type": "string",
+          "enum": [
+           "ludo",
+           "trivia",
+           "word",
+           "mini"
+          ]
+         },
+         "mode": {
+          "type": "string",
+          "maxLength": 20
+         },
+         "language": {
+          "default": "en",
+          "type": "string",
+          "enum": [
+           "en",
+           "ur"
+          ]
+         },
+         "roomId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "game",
+         "mode"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/games/history": {
+   "get": {
+    "operationId": "GamesController_history",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/games/quick": {
+   "post": {
+    "operationId": "GamesController_quick",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "game": {
+          "type": "string",
+          "enum": [
+           "ludo",
+           "trivia",
+           "word",
+           "mini"
+          ]
+         },
+         "mode": {
+          "type": "string",
+          "maxLength": 20
+         },
+         "language": {
+          "default": "en",
+          "type": "string",
+          "enum": [
+           "en",
+           "ur"
+          ]
+         }
+        },
+        "required": [
+         "game",
+         "mode"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/games/tables/{id}": {
+   "get": {
+    "operationId": "GamesController_view",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/games/tables/{id}/join": {
+   "post": {
+    "operationId": "GamesController_join",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/games/tables/{id}/start": {
+   "post": {
+    "operationId": "GamesController_start",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/games/tables/{id}/leave": {
+   "post": {
+    "operationId": "GamesController_leave",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/games/tables/{id}/move": {
+   "post": {
+    "operationId": "GamesController_move",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "roll",
+             "draw",
+             "pass",
+             "done"
+            ]
+           }
+          },
+          "required": [
+           "t"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "token"
+            ]
+           },
+           "i": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+           }
+          },
+          "required": [
+           "t",
+           "i"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "play"
+            ]
+           },
+           "i": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120
+           },
+           "end": {
+            "type": "string",
+            "enum": [
+             "l",
+             "r"
+            ]
+           },
+           "color": {
+            "type": "string",
+            "enum": [
+             "r",
+             "g",
+             "b",
+             "y"
+            ]
+           }
+          },
+          "required": [
+           "t",
+           "i"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "choose"
+            ]
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "truth",
+             "dare"
+            ]
+           }
+          },
+          "required": [
+           "t",
+           "kind"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "answer"
+            ]
+           },
+           "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+           },
+           "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+           }
+          },
+          "required": [
+           "t",
+           "index",
+           "answer"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/games/tables/{id}/invite": {
+   "post": {
+    "operationId": "GamesController_invite",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "userId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "userId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/blind-box": {
+   "get": {
+    "operationId": "BlindBoxController_view",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/blind-box/open": {
+   "post": {
+    "operationId": "BlindBoxController_open",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Games"
+    ]
+   }
+  },
+  "/v1/admin/games": {
+   "get": {
+    "operationId": "AdminGamesController_overview",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/settings/{game}": {
+   "put": {
+    "operationId": "AdminGamesController_configure",
+    "parameters": [
+     {
+      "name": "game",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ludo",
+        "trivia",
+        "word",
+        "mini"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "config": {}
+        },
+        "required": [
+         "enabled",
+         "config"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/questions": {
+   "get": {
+    "operationId": "AdminGamesController_questions",
+    "parameters": [
+     {
+      "name": "game",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "trivia",
+        "word"
+       ]
+      }
+     },
+     {
+      "name": "language",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "ur"
+       ]
+      }
+     },
+     {
+      "name": "active",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ]
+      }
+     },
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "",
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   },
+   "post": {
+    "operationId": "AdminGamesController_addQuestions",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "items": {
+          "minItems": 1,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "game": {
+             "type": "string",
+             "enum": [
+              "trivia",
+              "word"
+             ]
+            },
+            "language": {
+             "type": "string",
+             "enum": [
+              "en",
+              "ur"
+             ]
+            },
+            "difficulty": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 5
+            },
+            "question": {
+             "type": "string"
+            },
+            "choices": {
+             "maxItems": 4,
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "answer": {
+             "type": "string"
+            },
+            "active": {
+             "default": true,
+             "type": "boolean"
+            }
+           },
+           "required": [
+            "game",
+            "language",
+            "difficulty",
+            "question",
+            "choices",
+            "answer"
+           ],
+           "additionalProperties": false
+          }
+         }
+        },
+        "required": [
+         "items"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/questions/{id}": {
+   "put": {
+    "operationId": "AdminGamesController_editQuestion",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "game": {
+          "type": "string",
+          "enum": [
+           "trivia",
+           "word"
+          ]
+         },
+         "language": {
+          "type": "string",
+          "enum": [
+           "en",
+           "ur"
+          ]
+         },
+         "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+         },
+         "question": {
+          "type": "string"
+         },
+         "choices": {
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "answer": {
+          "type": "string"
+         },
+         "active": {
+          "default": true,
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "game",
+         "language",
+         "difficulty",
+         "question",
+         "choices",
+         "answer"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/matches": {
+   "get": {
+    "operationId": "AdminGamesController_matches",
+    "parameters": [
+     {
+      "name": "game",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ludo",
+        "trivia",
+        "word",
+        "mini"
+       ]
+      }
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "waiting",
+        "playing",
+        "finished",
+        "cancelled"
+       ]
+      }
+     },
+     {
+      "name": "user",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "",
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/matches/{id}": {
+   "get": {
+    "operationId": "AdminGamesController_match",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/matches/{id}/void": {
+   "post": {
+    "operationId": "AdminGamesController_void",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/matches/{id}/stop": {
+   "post": {
+    "operationId": "AdminGamesController_stop",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/blind-box": {
+   "get": {
+    "operationId": "AdminGamesController_box",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   },
+   "put": {
+    "operationId": "AdminGamesController_setBox",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rewards": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "weight": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 1000000
+            },
+            "kind": {
+             "nullable": true,
+             "type": "string",
+             "enum": [
+              "frames",
+              "entrances",
+              "badges"
+             ]
+            },
+            "itemId": {
+             "nullable": true,
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "days": {
+             "nullable": true,
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 3650
+            }
+           },
+           "required": [
+            "name",
+            "weight",
+            "kind",
+            "itemId",
+            "days"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "rewards",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/blind-box/open": {
+   "put": {
+    "operationId": "AdminGamesController_openBox",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "enabled"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
   }
  },
  "info": {
   "title": "Mehfil Live API",
-  "description": "Live room updates: WebSocket at /v1/live, first message {\"token\", \"roomId\"}. Without a roomId the connection carries your own events: private chat, family chat, friends. App routes use a bearer access token. Admin routes use the session cookie and, for changes, the header `x-mehfil-admin: 1`. Errors: `{\"error\": {\"code\", \"message\", \"requestId\"}}`.",
+  "description": "Live room updates: WebSocket at /v1/live, first message {\"token\", \"roomId\"}. Without a roomId the connection carries your own events: private chat, family chat, friends, games. App routes use a bearer access token. Admin routes use the session cookie and, for changes, the header `x-mehfil-admin: 1`. Errors: `{\"error\": {\"code\", \"message\", \"requestId\"}}`.",
   "version": "0.3.0",
   "contact": {}
  },

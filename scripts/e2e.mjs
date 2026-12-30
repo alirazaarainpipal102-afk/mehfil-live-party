@@ -382,6 +382,132 @@ await page.getByRole('link', { name: 'Rankings', exact: true }).click();
 await page.getByRole('row', { name: /1 Test Sana.*60,000/ }).waitFor();
 await shot('admin-rankings');
 
+// Games: settings, questions, a real match with its moves, a tournament, voiding and stopping, and the blind box.
+await page.getByRole('link', { name: 'Games', exact: true }).click();
+await page.getByRole('row', { name: /Rang Cards, Domino/ }).waitFor();
+await click('Settings of Trivia');
+await dialog.getByLabel('Questions in one game').fill('3');
+await dialog.getByLabel('Seconds for each question').fill('30');
+await dialog.getByLabel('2nd').fill('40');
+await click('Save', dialog);
+await dialog.getByText('a better place must not give fewer points').waitFor();
+await dialog.getByLabel('2nd').fill('15');
+await shot('admin-game-settings');
+await click('Save', dialog);
+await page.getByText('Saved: Trivia.').waitFor();
+await shot('admin-games');
+await page.getByRole('link', { name: 'Questions and words' }).click();
+await click('Add many');
+await dialog.getByLabel('One on each line').fill('Which animal gives wool? | Sheep | Cat | Fish\nOnly a question');
+await click('Add all', dialog);
+await dialog.getByText('Line 2: write the question').waitFor();
+await dialog.getByLabel('One on each line').fill('Which animal gives wool? | Sheep | Cat | Fish');
+await click('Add all', dialog);
+await page.getByText('Added 1.').waitFor();
+await page.getByLabel('Search questions').fill('gives wool');
+await page.getByText('1 question', { exact: true }).waitFor();
+await click('Edit');
+await dialog.getByLabel('In use').uncheck();
+await click('Save', dialog);
+await page.getByRole('row', { name: /gives wool/ }).getByText('off', { exact: true }).waitFor();
+await page.getByLabel('Search questions').fill('');
+await click('Words');
+await page.getByRole('columnheader', { name: 'Hint' }).waitFor();
+await click('Trivia questions');
+await page.getByRole('columnheader', { name: 'Wrong answers' }).waitFor();
+await shot('admin-game-questions');
+await page.getByRole('link', { name: 'Events', exact: true }).click();
+await click('New event');
+await dialog.getByLabel('Title', { exact: true }).fill('Trivia Cup');
+await dialog.getByLabel('Type').selectOption('game');
+assert.equal(await dialog.getByLabel('Who competes').inputValue(), 'players');
+await dialog.getByLabel('Trivia').check();
+await dialog.getByLabel('Starts').fill(pakistan(-3));
+await dialog.getByLabel('Ends').fill(pakistan(60));
+await dialog.getByLabel('Points needed for a reward').fill('10');
+await click('Add reward', dialog);
+await dialog.getByLabel('Item').selectOption({ label: 'Badge: Rose Champion' });
+await click('Save as draft', dialog);
+await page.getByRole('heading', { name: 'Trivia Cup' }).waitFor();
+const cupPage = new URL(page.url()).pathname;
+await click('Publish');
+await click('Publish event', dialog);
+await page.getByText('Published. People can see it in the app.').waitFor();
+db(`UPDATE events SET starts_at = now() - interval '2 minutes' WHERE id = '${cupPage.split('/').at(-1)}' AND status = 'published' AND starts_at > now()`);
+
+const game = async (who, path, data) => phoneApi(data ? 'POST' : 'GET', `/games/tables${path}`, who.accessToken, data);
+const table = await game(sana, '', { game: 'trivia', mode: 'mixed', language: 'en' });
+await game(friend, `/${table.id}/join`, {});
+await game(sana, `/${table.id}/start`, {});
+for (let i = 0; i < 3; i++) {
+  let v = await game(sana, `/${table.id}`);
+  for (let n = 0; n < 40 && (v.state.index !== i || v.state.phase !== 'question'); n++) { await page.waitForTimeout(500); v = await game(sana, `/${table.id}`); }
+  // Sana always knows the answer: with none right a player gets no points and is not in the ranking.
+  const right = execFileSync('psql', ['-qAt', '-v', 'ON_ERROR_STOP=1', process.env.DATABASE_URL, '-c', `SELECT answer FROM game_questions WHERE question = '${v.state.question.replaceAll("'", "''")}'`]).toString().trim();
+  assert.ok(v.state.choices.includes(right), v.state.question);
+  await game(sana, `/${table.id}/move`, { t: 'answer', index: i, answer: right });
+  await game(friend, `/${table.id}/move`, { t: 'answer', index: i, answer: v.state.choices.find((c) => c !== right) });
+}
+let last = await game(sana, `/${table.id}`);
+for (let n = 0; n < 40 && last.status !== 'finished'; n++) { await page.waitForTimeout(500); last = await game(sana, `/${table.id}`); }
+assert.equal(last.status, 'finished');
+await click('Refresh');
+await page.getByRole('row', { name: /1 Test Sana/ }).waitFor();
+await page.getByRole('columnheader', { name: 'Points' }).waitFor();
+await phoneApi('POST', '/reports', friend.accessToken, { kind: 'cheating', userId: sana.userId, gameId: table.id, details: 'Answers too fast' });
+await page.getByRole('link', { name: 'Reports', exact: true }).click();
+await page.getByRole('link', { name: /Cheating/ }).click();
+await page.getByRole('link', { name: 'Open the match and its moves' }).click();
+await page.getByRole('heading', { name: 'Trivia: Mixed' }).waitFor();
+await page.getByRole('row', { name: /1 Test Sana Answered/ }).waitFor();
+const matchPage = new URL(page.url()).pathname;
+await shot('admin-match');
+await click('Void result');
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Void for good', dialog);
+await page.getByText('The result was voided.').waitFor();
+await page.goto(base + cupPage);
+await page.getByText('No game counts yet.').waitFor();
+await game(sana, '', { game: 'mini', mode: 'domino', language: 'en' });
+await page.getByRole('link', { name: 'Games', exact: true }).click();
+await page.getByRole('link', { name: 'Matches' }).click();
+await page.getByLabel('State').selectOption('waiting');
+await page.getByRole('row', { name: /Domino/ }).getByRole('link').click();
+await click('Stop match');
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Stop for good', dialog);
+await page.getByText('The match was stopped.').waitFor();
+assert.equal((await phoneApi('GET', '/games', sana.accessToken)).current, null);
+
+await page.getByRole('link', { name: 'Games', exact: true }).click();
+await page.getByRole('link', { name: 'Lucky Blind Box' }).click();
+await click('Open the box');
+await click('Open', dialog);
+await dialog.getByText('Add at least one item to the box first.').waitFor();
+assert.match(problems.pop() ?? '', /status of 409/); // the refusal just asked for
+await click('Cancel', dialog);
+await click('Change contents');
+await click('Add result', dialog);
+await dialog.getByLabel('Item').selectOption({ label: 'Badge: Rose Champion' });
+await dialog.getByLabel('Days (empty: permanent)').fill('7');
+await click('Add result', dialog);
+const nothing = dialog.getByRole('group', { name: 'Result 2' });
+await nothing.getByLabel('Name in the app').fill('Try again tomorrow');
+await nothing.getByLabel('Parts').fill('3');
+await nothing.getByText('75%').waitFor();
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await shot('admin-blind-box-form');
+await click('Save', dialog);
+await page.getByText('The app shows the new chances at once.').waitFor();
+await click('Open the box');
+await click('Open', dialog);
+await page.getByText('The box is open in the app.').waitFor();
+assert.equal((await phoneApi('GET', '/blind-box', sana.accessToken)).total, 4);
+await phoneApi('POST', '/blind-box/open', sana.accessToken, {});
+await page.reload();
+await page.getByRole('row', { name: /Test Sana 10000001/ }).waitFor();
+await shot('admin-blind-box');
+
 // Notifications: send to one person now, schedule one for everybody and cancel it.
 await page.getByRole('link', { name: 'Notifications' }).click();
 await page.getByText('Phone push is not set up yet').waitFor();
@@ -436,7 +562,7 @@ await page.getByText('signed in').first().waitFor();
 
 // Phone width: nothing may be wider than the screen.
 await page.setViewportSize({ width: 390, height: 844 });
-for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/families', '/families/ranking', familyPage, '/rankings', '/events', eventPage, '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/memberships', '/bags', `/bags/${sana.userId}`, '/banners', '/gift-transactions', '/approvals']) {
+for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/families', '/families/ranking', familyPage, '/rankings', '/events', eventPage, cupPage, '/games', '/games/questions', '/games/matches', matchPage, '/games/box', '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/memberships', '/bags', `/bags/${sana.userId}`, '/banners', '/gift-transactions', '/approvals']) {
   await page.goto(base + path);
   await page.locator('h1').waitFor();
   await page.waitForTimeout(400);

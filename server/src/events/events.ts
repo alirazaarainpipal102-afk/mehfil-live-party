@@ -6,11 +6,12 @@ import { CONFIG, type Config } from '../common/config.js';
 import { Db, type Row, type Sql } from '../common/db.js';
 import { notFound } from '../common/errors.js';
 import { DECOR, decorKind } from '../content/store.js';
+import { gameParam, type Game } from '../games/config.js';
 import { notify } from '../notifications/notify.js';
 import { period, RANGE, type Period } from '../social/family-ranking.js';
 import { boardSql, BOARDS, mineOn, myPlace, rowOf, top, type Board, type Mine, type Span } from './boards.js';
 
-export const KINDS = ['daily', 'weekly', 'monthly', 'gift', 'room', 'family', 'host', 'seasonal', 'promotion'] as const;
+export const KINDS = ['daily', 'weekly', 'monthly', 'gift', 'room', 'family', 'host', 'seasonal', 'promotion', 'game'] as const;
 export const boardParam = z.enum(BOARDS);
 /** One prize: every place from..to receives this item. Coins are never a prize here; that would need the owner's decision and the ledger. */
 export const reward = z.object({
@@ -20,11 +21,14 @@ export type Reward = z.output<typeof reward>;
 export const rules = z.object({
   /** Empty: every gift counts. */
   categories: z.array(z.string().max(40)).max(20).default([]),
+  /** For players: only these games count. Empty or missing: every game. */
+  games: z.array(gameParam).max(10).optional(),
   minAccountDays: z.number().int().min(0).max(365).default(0),
-  /** Coins needed for a reward. */
+  /** Coins, or points of the games, needed for a reward. */
   minScore: z.number().int().min(0).max(1e12).default(0),
 }).strict();
 export type Rules = z.output<typeof rules>;
+export const rankingQuery = period.extend({ game: gameParam.optional() });
 
 /** After the end, gifts that were already on their way are still saved. Results are fixed a minute later. */
 const SETTLE_AFTER = `interval '1 minute'`, EVERY_MS = 20_000, SHOWN = 100;
@@ -47,8 +51,8 @@ export class Events implements OnModuleInit, OnModuleDestroy {
   async onModuleDestroy() { clearInterval(this.timer); await this.running; }
 
   async range(p: Period): Promise<Span> { return (await this.db.one(`SELECT ${RANGE[p][0]} AS "from", ${RANGE[p][1]} AS "until"`)) as unknown as Span; }
-  async ranking(b: Board, p: Period, limit: number, me?: string) {
-    const span = await this.range(p);
+  async ranking(b: Board, p: Period, limit: number, me?: string, game?: Game) {
+    const span = { ...await this.range(p), only: b === 'players' && game ? [game] : [] };
     const [items, mine] = await Promise.all([top(this.db, b, span, limit), me ? myPlace(this.db, b, span, me) : null]);
     return { board: b, period: p, from: span.from, until: span.until, items, mine };
   }
@@ -62,7 +66,7 @@ export class Events implements OnModuleInit, OnModuleDestroy {
     }
     return list.map((r) => ({ ...r, name: (found.get(`${r.kind}:${r.itemId}`)?.name ?? '') as string, assetUrl: (found.get(`${r.kind}:${r.itemId}`)?.assetUrl ?? '') as string }));
   }
-  span(e: Row): Span { const r = e.rules as Rules; return { from: e.startsAt, until: e.endsAt, categories: r.categories, minAccountDays: r.minAccountDays }; }
+  span(e: Row): Span { const r = e.rules as Rules; return { from: e.startsAt, until: e.endsAt, only: e.board === 'players' ? r.games ?? [] : r.categories, minAccountDays: r.minAccountDays }; }
 
   /** The list of an event: counted from the gifts while it runs, and the fixed results afterwards. */
   async results(e: Row, me?: string) {
@@ -162,9 +166,9 @@ export class Events implements OnModuleInit, OnModuleDestroy {
 @Controller('v1/rankings')
 export class RankingsController {
   constructor(@Inject(Events) private readonly events: Events) {}
-  /** The best 50 by the coins of the gifts sent or received, and `mine`: my own place, or that of my room, family or agency. */
+  /** The best 50 by the coins of the gifts sent or received, or for `players` by their game points (of one `game` if given), and `mine`: my own place, or that of my room, family or agency. */
   @Get(':board') @UserOnly()
-  board(@Me() me: UserCtx, @Param('board', { schema: boardParam }) b: Board, @Query({ schema: period }) q: z.output<typeof period>) { return this.events.ranking(b, q.period, 50, me.id); }
+  board(@Me() me: UserCtx, @Param('board', { schema: boardParam }) b: Board, @Query({ schema: rankingQuery }) q: z.output<typeof rankingQuery>) { return this.events.ranking(b, q.period, 50, me.id, q.game); }
 }
 
 @ApiTags('Events') @ApiBearerAuth()

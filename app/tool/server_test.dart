@@ -8,6 +8,7 @@ import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/core/services.dart';
 import 'package:mehfil_live_party/features/events/events_api.dart';
+import 'package:mehfil_live_party/features/games/games_api.dart';
 import 'package:mehfil_live_party/features/help/help_api.dart';
 import 'package:mehfil_live_party/features/help/reports.dart';
 import 'package:mehfil_live_party/features/live/gifts.dart';
@@ -246,6 +247,40 @@ void main() {
     expect((await events.ranking('agencies', 'month')).mine, isNull);
     expect((await events.list()).running, isEmpty);
     await expectLater(events.event(newUuid()), refusal('not-found'));
+    // Games: Ali opens a table, invites Sana, and both play Domino to the end over the live connection.
+    final ga = ali.box.read(gamesApi), gs = sana.box.read(gamesApi), lobby = await ga.home();
+    expect([for (final g in lobby.data['games'] as List) (g as Map)['game']], ['ludo', 'trivia', 'word', 'mini']);
+    expect(lobby.b('blindBox'), isFalse, reason: 'closed until the owner fills it');
+    await expectLater(gs.openBox(), refusal('box_closed'));
+    final opened = await ga.open('mini', 'domino', 'en');
+    expect([for (final x in await gs.tables(null)) x.id], [opened.id]);
+    await ga.invite(opened.id, sana.uid);
+    expect((await help.inbox()).items.where((n) => n.s('kind') == 'game_invite').single.m('data')['gameId'], opened.id);
+    final tableA = tableProvider(opened.id), tableS = tableProvider(opened.id);
+    ali.box.listen(tableA, (_, _) {});
+    sana.box.listen(tableS, (_, _) {});
+    await until('Sana sees the table', () => sana.box.read(tableS).hasValue);
+    await sana.box.read(tableS.notifier).join();
+    await until('Ali sees her', () => ali.box.read(tableA).value?.players.length == 2);
+    await expectLater(gs.start(opened.id), refusal('not_table_host'));
+    await ali.box.read(tableA.notifier).start();
+    for (var n = 0; n < 200 && ali.box.read(tableA).value!.status == 'playing'; n++) {
+      final who = ali.box.read(tableA).value!.turn == ali.uid ? ali : sana, key = who == ali ? tableA : tableS, version = ali.box.read(tableA).value!.version;
+      await until('both phones show the same turn', () => who.box.read(key).value!.version >= version);
+      final now = who.box.read(key).value!, line = now.state.l('line'), ends = line.isEmpty ? null : [line.first.split('-').first, line.last.split('-').last];
+      final i = ends == null ? 0 : now.hand.indexWhere((x) => x.split('-').any(ends.contains));
+      if (n == 0) await expectLater((who == ali ? gs : ga).move(now.id, {'t': 'pass'}), refusal('illegal_move'));
+      await who.box.read(key.notifier).move(i < 0 ? {'t': now.state.i('stock') > 0 ? 'draw' : 'pass'} : {'t': 'play', 'i': i, 'end': ends == null || now.hand[i].split('-').contains(ends[0]) ? 'l' : 'r'});
+      final after = who.box.read(key).value!.version;
+      await until('the other phone hears of it', () => ali.box.read(tableA).value!.version >= after && sana.box.read(tableS).value!.version >= after);
+    }
+    final end = sana.box.read(tableS).value!;
+    expect((end.status, end.players.map((p) => p.place).contains(1)), ('finished', true));
+    final best = await events.ranking('players', 'week');
+    expect(best.items.first.i('score'), 30);
+    expect((await gs.history()).single.id, opened.id);
+    await help.report(reportBody(ReportedPlayer(ali.uid, gameId: opened.id), 'cheating', '', []));
+
     await ali.box.read(helpApi).report(reportBody(ReportedMessage(int.parse(hello.id)), 'spam', '', []));
     await expectLater(ps.close(home), refusal('family_owner_only'));
     await expectLater(pa.leave(home), refusal('owner_must_hand_over'));

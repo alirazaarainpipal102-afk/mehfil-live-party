@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/voice.dart';
 import '../../core/widgets.dart';
+import '../games/games_api.dart' show playName;
 import '../room/gifts.dart' show GiftOverlay;
 import '../room/room_screen.dart' show SeatGrid;
 import '../help/reports.dart';
@@ -104,7 +105,11 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
                 Expanded(child: UserText(room.announcement, maxLines: 2, style: const TextStyle(fontSize: 12.5, color: C.cream))),
               ])),
             Flexible(flex: 6, child: SeatGrid(seats: st.seats, onTap: (s) => _seatTap(s, st, manager))),
-            Expanded(flex: 5, child: _Chat(lines: st.lines, onPerson: _person, onHold: (l) => _lineMenu(l, manager))),
+            Expanded(flex: 5, child: Stack(children: [
+              _Chat(lines: st.lines, onPerson: _person, onHold: (l) => _lineMenu(l, manager), onGame: (g) => context.push('/game/${g.id}')),
+              // Beside the chat, because the bar below is full on a small phone.
+              PositionedDirectional(end: 12, bottom: 6, child: IconButton(tooltip: t.games, onPressed: () => context.push('/games?room=${widget.id}'), icon: const Icon(Icons.casino, color: C.gold), style: IconButton.styleFrom(backgroundColor: C.card, side: const BorderSide(color: C.line), minimumSize: const Size(44, 44)))),
+            ])),
             _bar(room, st, mine, manager),
           ]), Positioned.fill(child: GiftOverlay(events: _ctl.gifts))])),
         ),
@@ -205,8 +210,9 @@ class _VoiceNotice extends ConsumerWidget {
 }
 
 class _Chat extends StatelessWidget {
-  const _Chat({required this.lines, required this.onPerson, required this.onHold});
+  const _Chat({required this.lines, required this.onPerson, required this.onHold, required this.onGame});
   final List<ChatLine> lines;
+  final void Function(Doc) onGame;
   final void Function(Person) onPerson;
   final void Function(ChatLine) onHold;
   @override
@@ -215,6 +221,9 @@ class _Chat extends StatelessWidget {
     itemBuilder: (c, i) {
       final l = lines[lines.length - 1 - i];
       if (l.joined) return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text(c.t.joined(l.from.name), style: const TextStyle(fontSize: 12, color: C.muted)));
+      if (l.game case final g?) {
+        return Align(key: ValueKey(l.id), alignment: AlignmentDirectional.centerStart, child: ActionChip(avatar: const Icon(Icons.casino, size: 16, color: C.gold), label: Text(c.t.gameOpened(l.from.name, playName(c, g.s('game'), g.s('mode'))), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)), onPressed: () => onGame(g)));
+      }
       if (l.gift case final g?) {
         return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text(c.t.giftSent(l.from.name, g.s(c.urdu ? 'giftNameUr' : 'giftName'), g.i('count'), g.l('toNames').join('، ')), style: const TextStyle(fontSize: 12.5, color: C.gold)));
       }
