@@ -20,6 +20,10 @@ import { AdminsController } from './admin/admins.js';
 import { AdminUsersController } from './admin/users.js';
 import { DashboardController } from './admin/dashboard.js';
 import { FinanceController } from './admin/finance.js';
+import { AdminAgenciesController, AdminHostsController, HostPayRulesController } from './admin/hosts.js';
+import { PayrollController } from './admin/payroll.js';
+import { Hosts } from './hosts/hosts.js';
+import { MyAgencyController, MyHostController } from './hosts/partner.controller.js';
 
 @Controller('health')
 class HealthController {
@@ -38,10 +42,11 @@ export class AppModule {
   static with(config: Config, o: Overrides = {}): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController],
+      controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController,
+        AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService,
+        Reflector, Db, Limiter, Tokens, Wallets, Hosts, AuthService, AdminAuthService,
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
         { provide: APP_GUARD, useClass: AccessGuard },

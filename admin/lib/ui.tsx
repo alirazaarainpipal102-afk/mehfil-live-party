@@ -73,7 +73,7 @@ export function ConfirmHost() {
   );
 }
 
-const good = ['active', 'approved', 'posted', 'signed_in'], bad = ['banned', 'suspended', 'rejected', 'locked', 'wrong_password', 'wrong_code', 'unknown_email'];
+const good = ['active', 'approved', 'posted', 'paid', 'signed_in'], bad = ['banned', 'suspended', 'rejected', 'held', 'locked', 'wrong_password', 'wrong_code', 'unknown_email'];
 export const Status = ({ value }: { value: string }) => <span className={`status ${good.includes(value) ? 'ok' : bad.includes(value) ? 'no' : ''}`}>{value.replace(/_/g, ' ')}</span>;
 export const Table = ({ head, children, empty }: { head: string[]; children: ReactNode[]; empty: string }) => (
   <div className="scroll"><table><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{children.length ? children : <tr><td colSpan={head.length} className="muted">{empty}</td></tr>}</tbody></table></div>
