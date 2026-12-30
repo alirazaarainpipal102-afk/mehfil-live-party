@@ -72,7 +72,7 @@ export class AdminSellersController {
   @Get('complaints') @Perm('sellers.read')
   async complaints(@Query({ schema: complaintQuery }) q: z.output<typeof complaintQuery>) {
     return paged(await this.db.query(
-      `SELECT c.id, c.seller_id AS "sellerId", s.seller_code AS "sellerCode", s.business_name AS "sellerName", u.public_id AS "userPublicId", u.username, c.transaction_id AS "transactionId", c.withdrawal_id AS "withdrawalId",
+      `SELECT c.id, c.seller_id AS "sellerId", s.seller_code AS "sellerCode", s.business_name AS "sellerName", c.user_id AS "userId", u.public_id AS "userPublicId", u.username, c.transaction_id AS "transactionId", c.withdrawal_id AS "withdrawalId",
          t.coins, t.price_paisa AS "pricePaisa", t.created_at AS "soldAt", w.usd_cents AS "usdCents", w.status AS "withdrawalStatus", c.description, c.status, c.resolution, a.name AS "decidedBy", c.decided_at AS "decidedAt", c.created_at AS "createdAt", count(*) OVER ()::int AS total
        FROM seller_complaints c JOIN sellers s ON s.user_id = c.seller_id JOIN users u ON u.id = c.user_id LEFT JOIN seller_transactions t ON t.id = c.transaction_id LEFT JOIN withdrawals w ON w.id = c.withdrawal_id LEFT JOIN admin_accounts a ON a.id = c.decided_by
        WHERE c.status = $1 ORDER BY c.created_at, c.id LIMIT $2 OFFSET $3`, [q.status, q.limit, (q.page - 1) * q.limit]), q.page);

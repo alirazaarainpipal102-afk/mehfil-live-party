@@ -7,7 +7,7 @@ import { Door } from './door';
 import { ActionForm, useLoad } from './ui';
 
 /**
- * Web pages for app users who work with Mehfil Live (hosts, agencies). They sign in with their app account;
+ * Web pages for app users who work with Mehfil Live (hosts, agencies, coin sellers). They sign in with their app account;
  * nothing here can reach administrator routes. The refresh token lives in this browser tab only, because every
  * refresh token works once and two tabs sharing one would look like a stolen token.
  */
@@ -16,9 +16,10 @@ let access: { token: string; until: number } | null = null, refreshing: Promise<
 const ended = { tell: () => {} };
 
 async function call(method: string, path: string, body?: object, bearer?: string) {
+  const file = body instanceof Blob;
   const r = await fetch(`/api/v1${path}`, {
-    method, cache: 'no-store', body: body && JSON.stringify(body),
-    headers: { ...(bearer && { authorization: `Bearer ${bearer}` }), ...(body && { 'content-type': 'application/json' }) },
+    method, cache: 'no-store', body: file ? body : body && JSON.stringify(body),
+    headers: { ...(bearer && { authorization: `Bearer ${bearer}` }), ...(body && { 'content-type': file ? body.type : 'application/json' }) },
   }).catch(() => { throw new ApiError(0, 'network', 'Could not reach the server. Check your connection.'); });
   const text = await r.text();
   let data: any = null;
@@ -38,7 +39,7 @@ const refresh = () => (refreshing ??= (async () => {
   catch (e) { if ((e as ApiError).status === 401) { forget(); return false; } throw e; }
 })().finally(() => { refreshing = null; }));
 
-/** Calls the API as the signed-in app user. */
+/** Calls the API as the signed-in app user. A File is sent as it is. */
 export async function papi<T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object): Promise<T> {
   if (!access || access.until < Date.now()) if (!await refresh()) throw new ApiError(401, 'unauthenticated', 'Please sign in.');
   try { return await call(method, path, body, access!.token); }
@@ -52,7 +53,7 @@ const LangContext = createContext<Lang>('en');
 /** Both languages side by side at the place they are used: t('Hosts', 'ہوسٹس'). */
 export const useT = () => { const lang = useContext(LangContext); return (en: string, ur: string) => (lang === 'ur' ? ur : en); };
 
-const NAV: [string, string, string][] = [['/partner/host', 'Host', 'ہوسٹ'], ['/partner/agency', 'Agency', 'ایجنسی']];
+const NAV: [string, string, string][] = [['/partner/host', 'Host', 'ہوسٹ'], ['/partner/agency', 'Agency', 'ایجنسی'], ['/partner/seller', 'Coin seller', 'کوائن سیلر']];
 
 function SignIn({ onDone }: { onDone: () => void }) {
   const t = useT(), [phone, setPhone] = useState(''), [methods, setMethods] = useState<{ phone: boolean } | null>(null);
@@ -96,9 +97,9 @@ export function PartnerShell({ children }: { children: ReactNode }) {
     <LangContext.Provider value={lang}>
       <div lang={lang} dir={ur ? 'rtl' : 'ltr'} className="partner">
         {state === 'checking' ? <main><p className="muted" role="status">{t('Loading…', 'لوڈ ہو رہا ہے…')}</p></main>
-          : state === 'out' ? <Door title={t('Sign in', 'سائن اِن')} subtitle={t('Hosts and agencies', 'ہوسٹس اور ایجنسیاں')}><SignIn onDone={() => setState('in')} /><p className="actions">{language}</p></Door>
+          : state === 'out' ? <Door title={t('Sign in', 'سائن اِن')} subtitle={t('Hosts, agencies and coin sellers', 'ہوسٹس، ایجنسیاں اور کوائن سیلرز')}><SignIn onDone={() => setState('in')} /><p className="actions">{language}</p></Door>
           : <>
-            <header className="partner-bar"><div className="brand"><img src="/logo.svg" alt="" width={38} height={38} /><div>Mehfil Live<small>{t('Hosts and agencies', 'ہوسٹس اور ایجنسیاں')}</small></div></div>
+            <header className="partner-bar"><div className="brand"><img src="/logo.svg" alt="" width={38} height={38} /><div>Mehfil Live<small>{t('Hosts, agencies and coin sellers', 'ہوسٹس، ایجنسیاں اور کوائن سیلرز')}</small></div></div>
               <nav aria-label={t('Main', 'مرکزی')}>{NAV.map(([href, en, u]) => <Link key={href} href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{t(en, u)}</Link>)}</nav>
               <div className="row">{language}<button onClick={async () => { await papi('POST', '/auth/logout').catch(() => {}); forget(); }}>{t('Sign out', 'سائن آؤٹ')}</button></div></header>
             <main>{children}</main></>}
