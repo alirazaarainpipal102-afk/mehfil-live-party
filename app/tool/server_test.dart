@@ -254,12 +254,13 @@ void main() {
     await give(newRequestId());
     final board = await ps.ranking('week'), mine = board.m('mine');
     expect((mine['familyId'], mine['rank'], mine['coins']), (home, 1, 2 * gift.i('priceCoins')));
-    // The same gifts on the general boards, and an empty list of events.
+    // The same gifts on the general boards, and the daily lucky event.
     final events = sana.box.read(eventsApi), givers = await events.ranking('givers', 'week'), families = await events.ranking('families', 'week');
     expect((givers.mine?.id, givers.mine?.i('place'), givers.items.first.id), (sana.uid, 1, sana.uid));
     expect((families.mine?.id, families.mine?.i('score')), (home, mine['coins']));
     expect((await events.ranking('agencies', 'month')).mine, isNull);
-    expect((await events.list()).running, isEmpty);
+    expect([for (final e in (await events.list()).running) e.standing.board], ['lucky']);
+    expect((await events.ranking('lucky', 'today')).mine?.i('score'), greaterThan(0));
     await expectLater(events.event(newUuid()), refusal('not-found'));
     // Games: Ali opens a table, invites Sana, and both play Domino to the end over the live connection.
     final ga = ali.box.read(gamesApi), gs = sana.box.read(gamesApi), lobby = await ga.home();

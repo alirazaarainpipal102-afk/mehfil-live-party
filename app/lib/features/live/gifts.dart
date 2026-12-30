@@ -214,7 +214,8 @@ class _LiveGiftsState extends ConsumerState<LiveGifts> with SingleTickerProvider
             height: 40,
             child: ListView(scrollDirection: Axis.horizontal, children: [
               for (final k in tabs) TextButton(
-                onPressed: () => setState(() => _tab = k), style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10), minimumSize: const Size(48, 40)),
+                // Another tab starts without a choice, so a gift that is out of sight is never sent.
+                onPressed: () => k == tab ? null : _change(() { _tab = k; _gift = null; }), style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10), minimumSize: const Size(48, 40)),
                 child: Text(names[k]!, style: TextStyle(color: k == tab ? C.gold : C.muted, fontWeight: k == tab ? FontWeight.w700 : FontWeight.w500)),
               ),
             ]),

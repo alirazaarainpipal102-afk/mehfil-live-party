@@ -19,6 +19,7 @@ PostgreSQL. The exact definition is `server/migrations/*.sql`; apply with `npm r
 | 060 families, friends, chat | family_requests, family_log (append-only), plus join rules, read marks, message request ids and chat pictures on the 004 and 040 tables |
 | 061 family ranking | family_stints, a view: who was in which family when |
 | 100 lucky gifts and room totals | 42 more gifts, category lucky, lucky_odds, lucky_draws (append-only), lucky_points, lucky_milestones; room_gift_totals and room_gift_days, which triggers keep from gift_transactions |
+| 101 gift drawer | Category prime with 8 gifts; gift_transactions.combo; setting gift_banner_min_coins; builtin_badges (Prime, Lucky Champion); boards lucky and golden_glory for events; the daily Lucky Champion event |
 
 Rules the database itself enforces: a finished withdrawal cannot change, a settlement cannot be edited, and one payment reference buys coins or seller stock once; a paid host or agency line is final; Golden Glory prices are fixed at 5 to 50 million, completion needs ten recorded gifts, its rewards need a completion, and a gift record changes only through a ledger reversal; one open withdrawal per person; a payment reference credits once; an order is "paid" only with a ledger transaction; an approver is never the requester. VIP and SVIP levels are disabled until the owner sets prices.
 

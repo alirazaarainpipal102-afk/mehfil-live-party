@@ -62,6 +62,8 @@ void main() {
         ('flowers', 'rose', 'Rose', 'گلاب', 2000), ('flowers', 'tulip', 'Tulip', 'ٹیولپ', 8000), ('flowers', 'chai', 'Chai', 'چائے', 10000), ('flowers', 'teddy', 'Teddy Bear', 'ٹیڈی بیئر', 25000),
         ('flowers', 'rickshaw', 'Rickshaw', 'رکشہ', 40000), ('flowers', 'cake', 'Cake', 'کیک', 50000), ('flowers', 'dhol', 'Dhol', 'ڈھول', 120000), ('flowers', 'crown', 'Crown', 'تاج', 500000),
         ('flowers', 'peacock', 'Peacock', 'مور', 900000), ('flowers', 'sports_car', 'Sports Car', 'اسپورٹس کار', 2500000), ('flowers', 'falcon', 'Falcon', 'شاہین', 3500000), ('flowers', 'private_jet', 'Private Jet', 'نجی جہاز', 8000000),
+        ('prime', 'prime_ring', 'Prime Ring', 'پرائم انگوٹھی', 300000), ('prime', 'prime_swans', 'Prime Swans', 'پرائم ہنس', 500000), ('prime', 'prime_butterfly', 'Prime Butterfly', 'پرائم تتلی', 800000), ('prime', 'prime_horse', 'Prime Horse', 'پرائم گھوڑا', 1000000),
+        ('prime', 'prime_car', 'Prime Sports Car', 'پرائم اسپورٹس کار', 1500000), ('prime', 'prime_yacht', 'Prime Yacht', 'پرائم یاٹ', 2000000), ('prime', 'prime_jet', 'Prime Jet', 'پرائم جہاز', 3000000), ('prime', 'prime_phoenix', 'Prime Phoenix', 'پرائم ققنس', 4000000),
       ];
       s
         ..coins = 1000000
@@ -110,17 +112,37 @@ void main() {
       await settle();
       await t.tap(find.byIcon(Icons.card_giftcard));
       await settle();
-      await t.tap(find.text(lang == 'en' ? 'Flowers' : 'پھول'));
+      await t.tap(find.text(lang == 'en' ? 'Premium' : 'پریمیم'));
       await settle();
       await t.tap(find.text(lang == 'en' ? 'Crown' : 'تاج'));
       await settle();
       await shot('gifts');
+      await t.tap(find.text(lang == 'en' ? 'Prime Set' : 'پرائم سیٹ'));
+      await settle();
+      await t.tap(find.text(lang == 'en' ? 'Prime Jet' : 'پرائم جہاز'));
+      await settle();
+      await shot('gifts-prime');
       box.read(routerProvider).pop();
       await settle();
       link.push({'type': 'gift', 'id': 'g', 'quantity': 1, 'gift': gift('lion', 'Lion', 'شیر', 'animals', 4000000), 'sender': ali, 'receiver': sana, 'goldenGloryCompleted': false, 'roomCoins': 16480000, 'receiverCoins': 8210000});
       await settle();
       await shot('gift-playing');
       await t.pump(const Duration(seconds: 4));
+      await settle();
+      for (final (name, g) in [('gift-prime', gift('prime_phoenix', 'Prime Phoenix', 'پرائم ققنس', 'prime', 4000000)), ('gift-golden', gift('golden_glory_4', 'Golden Crown', 'سنہرا تاج', 'golden_glory', 20000000, glory: 4))]) {
+        final event = {'type': 'gift', 'id': name, 'quantity': 1, 'combo': 1, 'gift': g, 'sender': ali, 'receiver': zara, 'goldenGloryCompleted': false, 'roomCoins': 16480000, 'receiverCoins': 8210000};
+        link.push(event);
+        if (name == 'gift-golden') link.push({...event, 'type': 'gift_banner', 'room': {'id': 'r9', 'publicId': 9, 'title': 'Lahore Late Night'}});
+        await settle();
+        await shot(name);
+        await t.pump(const Duration(seconds: 10));
+        await settle();
+      }
+      link.push({'type': 'gift', 'id': 'seat', 'quantity': 10, 'combo': 3, 'gift': gift('rose', 'Rose', 'گلاب', 'flowers', 2000), 'sender': ali, 'receiver': zara, 'goldenGloryCompleted': false, 'roomCoins': 16500000, 'receiverCoins': 8230000});
+      await t.pump(const Duration(milliseconds: 100));
+      await t.pump(const Duration(milliseconds: 700));
+      await shot('gift-seat');
+      await t.pump(const Duration(seconds: 3));
       await settle();
       await t.tap(find.byIcon(Icons.tune));
       await settle();

@@ -3573,6 +3573,11 @@
          "sendingEnabled": {
           "type": "boolean"
          },
+         "bannerMinCoins": {
+          "type": "integer",
+          "minimum": 100000,
+          "maximum": 1000000000000
+         },
          "reason": {
           "type": "string",
           "minLength": 5,
@@ -11318,6 +11323,7 @@
        "default": "week",
        "type": "string",
        "enum": [
+        "today",
         "week",
         "last_week",
         "month"
@@ -12057,6 +12063,7 @@
        "default": "week",
        "type": "string",
        "enum": [
+        "today",
         "week",
         "last_week",
         "month"
@@ -12354,7 +12361,9 @@
         "hosts",
         "families",
         "agencies",
-        "players"
+        "players",
+        "lucky",
+        "golden_glory"
        ]
       }
      },
@@ -12366,6 +12375,7 @@
        "default": "week",
        "type": "string",
        "enum": [
+        "today",
         "week",
         "last_week",
         "month"
@@ -12468,7 +12478,9 @@
         "hosts",
         "families",
         "agencies",
-        "players"
+        "players",
+        "lucky",
+        "golden_glory"
        ]
       }
      },
@@ -12480,6 +12492,7 @@
        "default": "week",
        "type": "string",
        "enum": [
+        "today",
         "week",
         "last_week",
         "month"
@@ -12599,7 +12612,9 @@
            "hosts",
            "families",
            "agencies",
-           "players"
+           "players",
+           "lucky",
+           "golden_glory"
           ]
          },
          "startsAt": {
@@ -12833,7 +12848,9 @@
            "hosts",
            "families",
            "agencies",
-           "players"
+           "players",
+           "lucky",
+           "golden_glory"
           ]
          },
          "startsAt": {

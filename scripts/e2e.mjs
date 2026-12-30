@@ -365,7 +365,7 @@ await click('Save as draft', dialog);
 await page.getByRole('heading', { name: 'Gift Night' }).waitFor();
 await page.getByText('draft', { exact: true }).waitFor();
 const eventPage = new URL(page.url()).pathname, eventId = eventPage.split('/').at(-1);
-assert.equal((await phoneApi('GET', '/events', sana.accessToken)).running.length, 0, 'a draft is not public');
+assert.equal((await phoneApi('GET', '/events', sana.accessToken)).running.map((e) => e.board).join(), 'lucky', 'a draft is not public');
 await click('Publish');
 await click('Publish event', dialog);
 await page.getByText('Published. People can see it in the app.').waitFor();
