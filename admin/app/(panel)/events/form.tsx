@@ -1,15 +1,16 @@
 'use client';
 import { useState } from 'react';
 import { api } from '../../../lib/api';
-import { BOARDS } from '../../../lib/boards';
+import { BOARDS, ofGames } from '../../../lib/boards';
 import { Check, DateField, fromField } from '../../../lib/content';
+import { GAMES } from '../../../lib/games';
 import { ActionForm, Loaded, Modal, useLoad } from '../../../lib/ui';
 
 export const KINDS: Record<string, string> = {
-  gift: 'Gift competition', room: 'Room competition', family: 'Family competition', host: 'Host competition', daily: 'Daily event', weekly: 'Weekly event', monthly: 'Monthly event', seasonal: 'Seasonal event', promotion: 'Limited-time promotion',
+  gift: 'Gift competition', game: 'Game tournament', room: 'Room competition', family: 'Family competition', host: 'Host competition', daily: 'Daily event', weekly: 'Weekly event', monthly: 'Monthly event', seasonal: 'Seasonal event', promotion: 'Limited-time promotion',
 };
 export const ITEM: Record<string, string> = { frames: 'Frame', entrances: 'Entrance', badges: 'Badge' };
-const USUAL: Record<string, string> = { room: 'rooms', family: 'families', host: 'hosts', promotion: '' }, PERSONAL = ['givers', 'receivers', 'hosts'], REPEATS = ['daily', 'weekly', 'monthly'];
+const USUAL: Record<string, string> = { room: 'rooms', family: 'families', host: 'hosts', game: 'players', promotion: '' }, PERSONAL = ['givers', 'receivers', 'hosts', 'players'], REPEATS = ['daily', 'weekly', 'monthly'];
 const BLANK = { title: '', titleUr: '', description: '', descriptionUr: '', kind: 'gift', board: 'givers', startsAt: null, endsAt: null, repeats: false, rules: { categories: [], minAccountDays: 0, minScore: 0 }, rewards: [], bannerId: null };
 interface Prize { key: number; from: number; to: number; item: string; days: number | '' }
 
@@ -31,7 +32,7 @@ export function EventForm({ item, onClose, onDone }: { item: any; onClose: () =>
               repeats: REPEATS.includes(kind) && f.get('repeats') === 'on',
               ...(fixed ? { kind: e.kind, board: e.board, startsAt: e.startsAt, endsAt: e.endsAt, rules: e.rules, rewards: e.rewards.map(({ from, to, kind: k, itemId, days }: any) => ({ from, to, kind: k, itemId, days })) } : {
                 kind, board: board || null, startsAt: fromField(f.get('startsAt')), endsAt: fromField(f.get('endsAt')),
-                rules: { categories: board ? f.getAll('category') : [], minAccountDays: PERSONAL.includes(board) ? Number(f.get('minAccountDays')) : 0, minScore: board ? Number(f.get('minScore')) : 0 },
+                rules: { ...(ofGames(board) ? { categories: [], games: f.getAll('game') } : { categories: board ? f.getAll('category') : [] }), minAccountDays: PERSONAL.includes(board) ? Number(f.get('minAccountDays')) : 0, minScore: board ? Number(f.get('minScore')) : 0 },
                 rewards: board ? prizes.map((p) => { const [k, itemId] = p.item.split(':'); return { from: p.from, to: p.to, kind: k, itemId, days: p.days || null }; }) : [],
               }),
             };
@@ -50,9 +51,10 @@ export function EventForm({ item, onClose, onDone }: { item: any; onClose: () =>
             {REPEATS.includes(kind) && <Check name="repeats" label="Start again by itself after it ends" value={e.repeats} />}
             <label>Banner<select name="bannerId" defaultValue={e.bannerId ?? ''}><option value="">None</option>{o.banners.map((b: any) => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
             {!fixed && board && <>
-              <fieldset className="gap-s"><b>Gifts that count</b> <span className="muted">(none ticked: every gift)</span>{o.categories.map((c: any) => <label key={c.key} className="inline"><input type="checkbox" name="category" value={c.key} defaultChecked={e.rules.categories.includes(c.key)} />{c.name}</label>)}</fieldset>
+              {ofGames(board) ? <fieldset className="gap-s"><b>Games that count</b> <span className="muted">(none ticked: every game)</span>{Object.entries(GAMES).map(([k, l]) => <label key={k} className="inline"><input type="checkbox" name="game" value={k} defaultChecked={e.rules.games?.includes(k)} />{l}</label>)}</fieldset>
+                : <fieldset className="gap-s"><b>Gifts that count</b> <span className="muted">(none ticked: every gift)</span>{o.categories.map((c: any) => <label key={c.key} className="inline"><input type="checkbox" name="category" value={c.key} defaultChecked={e.rules.categories.includes(c.key)} />{c.name}</label>)}</fieldset>}
               {PERSONAL.includes(board) && <label>Account must be this many days old at the start<input name="minAccountDays" type="number" required min={0} max={365} step={1} defaultValue={e.rules.minAccountDays} /></label>}
-              <label>Coins needed for a reward<input name="minScore" type="number" required min={0} max={1e12} step={1} defaultValue={e.rules.minScore} /></label>
+              <label>{ofGames(board) ? 'Points' : 'Coins'} needed for a reward<input name="minScore" type="number" required min={0} max={1e12} step={1} defaultValue={e.rules.minScore} /></label>
               <h2>Rewards</h2>
               {!items.length && <p className="muted">No event items yet. In Frames and entrances, make a frame, entrance or badge for &ldquo;Event reward only&rdquo;.</p>}
               {prizes.map((p, i) => (

@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '../../../../lib/api';
-import { BOARDS, BoardTable } from '../../../../lib/boards';
+import { BOARDS, BoardTable, ofGames } from '../../../../lib/boards';
 import { Art } from '../../../../lib/content';
 import { num, when, words } from '../../../../lib/format';
+import { GAMES } from '../../../../lib/games';
 import { ActionForm, Loaded, Modal, Status, Table, useCan, useLoad } from '../../../../lib/ui';
 import { Reason } from '../../rooms/fields';
 import { EventForm, ITEM, KINDS } from '../form';
@@ -19,7 +20,7 @@ export default function EventPage() {
   const finish = (m: string) => { setOpen(null); setAward(null); setDone(m); void state.reload(); };
   return (
     <Loaded state={state}>{(e) => {
-      const over = e.state === 'ended' || e.state === 'cancelled', categories = e.rules.categories.map(words).join(', ');
+      const over = e.state === 'ended' || e.state === 'cancelled', games = ofGames(e.board), counts = games ? (e.rules.games ?? []).map((g: string) => GAMES[g]).join(', ') || 'Every game' : e.rules.categories.map(words).join(', ') || 'Every gift';
       return (
         <>
           <p><Link href="/events">← Events</Link></p>
@@ -30,14 +31,14 @@ export default function EventPage() {
             <div className="card"><h2>Event</h2><dl><dt>State</dt><dd><Status value={e.state} />{e.statusReason && <><br /><span className="muted">{e.statusReason}</span></>}</dd><dt>Starts</dt><dd>{when(e.startsAt)}</dd><dt>Ends</dt><dd>{when(e.endsAt)}</dd>
               <dt>Repeats</dt><dd>{e.repeats ? 'Yes' : 'No'}{e.previousId && <> · <Link href={`/events/${e.previousId}`}>previous</Link></>}{e.nextId && <> · <Link href={`/events/${e.nextId}`}>next</Link></>}</dd>
               <dt>Made by</dt><dd>{e.createdBy ?? '—'}</dd><dt>Urdu title</dt><dd dir="auto">{e.titleUr || '—'}</dd><dt>Description</dt><dd dir="auto" style={{ whiteSpace: 'pre-line' }}>{e.description || '—'}</dd>{e.descriptionUr && <><dt>In Urdu</dt><dd dir="auto" style={{ whiteSpace: 'pre-line' }}>{e.descriptionUr}</dd></>}</dl></div>
-            <div className="card"><h2>Competition</h2>{e.bannerUrl && <Art url={e.bannerUrl} name="Banner" wide />}<dl><dt>Who competes</dt><dd>{e.board ? BOARDS[e.board] : 'Nobody, only an announcement'}</dd>{e.board && <><dt>Gifts that count</dt><dd>{categories || 'Every gift'}</dd>
-              {e.rules.minAccountDays > 0 && <><dt>Account age</dt><dd>At least {lasts(e.rules.minAccountDays)}</dd></>}<dt>Needed for a reward</dt><dd>{e.rules.minScore ? `${num(e.rules.minScore)} coins of gifts` : 'Any gift'}</dd></>}</dl></div>
+            <div className="card"><h2>Competition</h2>{e.bannerUrl && <Art url={e.bannerUrl} name="Banner" wide />}<dl><dt>Who competes</dt><dd>{e.board ? BOARDS[e.board] : 'Nobody, only an announcement'}</dd>{e.board && <><dt>{games ? 'Games' : 'Gifts'} that count</dt><dd>{counts}</dd>
+              {e.rules.minAccountDays > 0 && <><dt>Account age</dt><dd>At least {lasts(e.rules.minAccountDays)}</dd></>}<dt>Needed for a reward</dt><dd>{e.rules.minScore ? `${num(e.rules.minScore)} ${games ? 'points' : 'coins of gifts'}` : games ? 'Any points' : 'Any gift'}</dd></>}</dl></div>
           </div>
           {e.board && <>
             <h2>Rewards</h2>
             <Table head={['Places', 'Reward', 'Lasts']} empty="No rewards were set.">{e.rewards.map((r: any, i: number) => <tr key={i}><td>{r.from === r.to ? r.from : `${r.from} to ${r.to}`}</td><td>{ITEM[r.kind]}: {r.name}</td><td>{lasts(r.days)}</td></tr>)}</Table>
             <h2>{e.state === 'ended' ? 'Final results' : 'Places now'}</h2>
-            <BoardTable board={e.board} items={e.items} empty={['draft', 'upcoming'].includes(e.state) ? 'Counting begins at the start.' : 'No gifts count yet.'} />
+            <BoardTable board={e.board} items={e.items} empty={['draft', 'upcoming'].includes(e.state) ? 'Counting begins at the start.' : games ? 'No game counts yet.' : 'No gifts count yet.'} />
           </>}
           {e.awards.length > 0 && <><h2>Given rewards</h2>
             <Table head={['Place', 'Person', 'ID', 'Reward', 'Given', '']} empty="">{e.awards.map((w: any) => <tr key={w.id}><td className="n">{w.place}</td><td>{can('users.read') ? <Link href={`/users/${w.userId}`}>{w.displayName}</Link> : w.displayName}</td><td>{w.publicId}</td><td>{w.item}</td><td>{when(w.createdAt)}</td>

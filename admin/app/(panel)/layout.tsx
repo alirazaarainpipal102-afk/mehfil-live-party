@@ -9,7 +9,7 @@ import { AdminContext, ConfirmHost, type Admin } from '../../lib/ui';
 /** Address, label, and the permission it needs (a|b: either one). */
 const NAV: [string, string, string][] = [
   ['/', 'Dashboard', 'dashboard.read'], ['/users', 'Users', 'users.read'], ['/rooms', 'Rooms', 'rooms.read'], ['/families', 'Families', 'families.manage'],
-  ['/rankings', 'Rankings', 'games.manage'], ['/events', 'Events', 'games.manage'],
+  ['/rankings', 'Rankings', 'games.manage'], ['/events', 'Events', 'games.manage'], ['/games', 'Games', 'games.manage'],
   ['/reports', 'Reports', 'reports.review'], ['/support', 'Support', 'support.manage|support.escalated'], ['/notifications', 'Notifications', 'notifications.send'],
   ['/gifts', 'Gifts', 'content.read'], ['/golden-glory', 'Golden Glory', 'golden_glory.read'], ['/decor', 'Frames and entrances', 'content.read'], ['/banners', 'Banners', 'content.read'],
   ['/memberships', 'VIP and SVIP', 'membership.manage'], ['/bags', 'Bags', 'inventory.read'],
