@@ -20,7 +20,8 @@ Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished pr
 "Tables only" means the database is ready and nothing uses it.
 
 ## Next task
-Merge the open pull requests in this order: 8 (`claude/app-screens`), 9 (friends, chat, families), 11 (rankings, events), 10 (VIP, SVIP, store, bag), then the games (`claude/project-thread-hmip5n`, made on top of 10). After that: gift history and banners in the app, then hosts and agencies inside the app, then voice notes, family logos and moments.
+The owner's master guide (30 December 2026) sets the order: Home and voice room; gifts and store; wallet, sellers and withdrawals; games; family, agency, ranking and admin.
+The preview app now opens the real screens on a sample server (`app/lib/preview/sample`), so every new screen can be seen on a phone before the server is hosted. Still to do in the first stage: five tabs, the new Home and Discover, the host seat and gift totals in rooms, room cover and background, emoji, profile photo and cover, gift wall, moments, voice notes.
 App screens on the new server: rooms and gifts (`app/lib/features/live`), notifications, reports and support (`features/help`), people, private chat and families (`features/people`), rankings and events (`features/events`), games and the blind box (`features/games`; `games.dart` is the old preview), VIP, SVIP, store and bag (`features/membership`), purchases, withdrawals and coin sellers (`features/money`). Push registration (`/v1/me/push-device`) waits for the Firebase project.
 
 ## Needs the owner

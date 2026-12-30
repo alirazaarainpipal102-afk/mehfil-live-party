@@ -42,6 +42,9 @@ jobs:
           DEFINES: ${{ toJSON(vars) }}
         run: |
           jq '{API_URL, FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_PROJECT_ID, FIREBASE_SENDER_ID, FIREBASE_STORAGE_BUCKET, GOOGLE_SERVER_CLIENT_ID, APP_CHECK, LEGAL_BASE_URL} | with_entries(select(.value != null))' <<< "$DEFINES" > "$RUNNER_TEMP/defines.json"
+      - name: Artwork for the preview, which has no server to load it from
+        if: vars.API_URL == ''
+        run: ../scripts/sample-art.sh
       - name: Release signing key (optional)
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

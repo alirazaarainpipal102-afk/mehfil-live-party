@@ -226,8 +226,7 @@ class RoomCard extends ConsumerWidget {
               padding: const EdgeInsets.all(12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Pill(categoryNames(context)[room.category] ?? ''),
-                  const Spacer(),
+                  Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Pill(categoryNames(context)[room.category] ?? ''))),
                   if (room.type == 'password') const Icon(Icons.lock, size: 15, color: C.cream),
                   const SizedBox(width: 4),
                   const Icon(Icons.graphic_eq, size: 15, color: C.ok), const SizedBox(width: 2),

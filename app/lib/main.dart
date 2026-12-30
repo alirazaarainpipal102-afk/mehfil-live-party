@@ -19,14 +19,14 @@ import 'core/env.dart';
 import 'core/providers.dart';
 import 'core/services.dart';
 import 'core/voice.dart';
-import 'preview/preview.dart';
+import 'preview/sample/sample.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!kIsWeb) await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final prefs = await SharedPreferences.getInstance();
   // Env.preview is a compile-time constant, so preview code is removed from configured builds.
-  final overrides = Env.connected ? _server(prefs) : Env.preview ? await previewOverrides() : await _firebase();
+  final overrides = Env.connected ? _server(prefs) : Env.preview ? Sample().overrides() : await _firebase();
   runApp(ProviderScope(retry: (n, e) => n < 3 && e is! AppError ? Duration(seconds: 1 << n) : null, overrides: [prefsProvider.overrideWithValue(prefs), ...overrides], child: const MehfilApp()));
 }
 
