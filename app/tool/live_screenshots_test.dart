@@ -13,11 +13,14 @@ import 'package:mehfil_live_party/core/api.dart';
 import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/membership/look.dart';
+import 'package:mehfil_live_party/features/people/people_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/api_test.dart' show MemoryStore, session;
+import '../test/events_test.dart' show EventServer;
 import '../test/gifts_test.dart' show gift;
 import '../test/membership_test.dart' show MemberServer, item, level, owned;
+import '../test/people_test.dart' show PeopleServer;
 import '../test/live_room_test.dart' show FakeLink, FakeVoice, ali, person, sana, zara;
 
 void main() {
@@ -110,6 +113,78 @@ void main() {
         await t.drag(find.byType(Scrollable).first, const Offset(0, -420));
         await settle();
         await shot('svip-levels');
+      }
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('$lang events', (t) async {
+      Future<void> settle() async {
+        for (var i = 0; i < 8; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+          await t.pump(const Duration(milliseconds: 200));
+        }
+      }
+
+      Future<void> shot(String n) => expectLater(find.byType(MehfilApp), matchesGoldenFile('../../docs/screenshots/live-$lang-$n.png'));
+      t.view.physicalSize = const Size(780, 1688);
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      // ignore: invalid_use_of_visible_for_testing_member
+      SharedPreferences.setMockInitialValues({'lang': lang});
+      final prefs = await SharedPreferences.getInstance(), api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(EventServer().handle));
+      final box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: FakeVoice()), mailOpenProvider.overrideWithValue((_) async => FakeLink())]);
+      addTearDown(box.dispose);
+      await t.pumpWidget(UncontrolledProviderScope(container: box, child: const MehfilApp()));
+      await settle();
+      unawaited(box.read(routerProvider).push('/rankings'));
+      await settle();
+      await shot('rankings');
+      DefaultTabController.of(t.element(find.byType(TabBarView))).animateTo(5);
+      await settle();
+      await shot('agency-ranking');
+      for (final (page, name) in [('/events', 'events'), ('/event/e1', 'event')]) {
+        box.read(routerProvider).pop();
+        await settle();
+        unawaited(box.read(routerProvider).push(page));
+        await settle();
+        await shot(name);
+      }
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('$lang people', (t) async {
+      Future<void> settle() async {
+        for (var i = 0; i < 8; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+          await t.pump(const Duration(milliseconds: 200));
+        }
+      }
+
+      t.view.physicalSize = const Size(780, 1688);
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      // ignore: invalid_use_of_visible_for_testing_member
+      SharedPreferences.setMockInitialValues({'lang': lang});
+      final prefs = await SharedPreferences.getInstance(), s = PeopleServer()..role = 'elder'..friendship = 'friends'..unreadFamily = 4;
+      s.chat.addAll([PeopleServer.line(3, ali, 'Aaj raat mehfil mein aa rahe hain?'), PeopleServer.line(4, sana, 'جی ضرور، نو بجے!', read: true)]);
+      s.talk.addAll([PeopleServer.line(6, zara, 'میں غزل سناؤں گی'), PeopleServer.line(7, sana, 'Wah! Sab tayyar rahein.')]);
+      final api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(s.handle));
+      final box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: FakeVoice()), mailOpenProvider.overrideWithValue((_) async => FakeLink())]);
+      addTearDown(box.dispose);
+      await t.pumpWidget(UncontrolledProviderScope(container: box, child: const MehfilApp()));
+      await settle();
+      await t.tap(find.byIcon(Icons.chat_bubble_outline));
+      await settle();
+      Future<void> shot(String n) => expectLater(find.byType(MehfilApp), matchesGoldenFile('../../docs/screenshots/live-$lang-$n.png'));
+      await shot('messages');
+      for (final (page, name) in [('/chat/u2', 'chat'), ('/user/u2', 'person'), ('/friends', 'friends'), ('/families', 'families'), ('/family/f1', 'family'), ('/family/f1/chat', 'family-chat'), ('/families/ranking', 'family-ranking')]) {
+        unawaited(box.read(routerProvider).push(page));
+        await settle();
+        await shot(name);
+        box.read(routerProvider).pop();
+        await settle();
       }
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 1));

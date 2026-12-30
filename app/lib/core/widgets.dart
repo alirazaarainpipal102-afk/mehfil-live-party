@@ -69,6 +69,24 @@ String friendly(BuildContext c, Object e) {
     'ticket_closed' => c.t.errorTicketClosed,
     'not_an_image' || 'attachment_missing' => c.t.errorPicture,
     'picture_too_large' => c.t.errorPictureLarge,
+    'yourself' => c.t.errorYourself,
+    'you_blocked' => c.t.youBlocked,
+    'contact_refused' => c.t.errorContact,
+    'wait_for_reply' => c.t.chatWait,
+    'pictures_later' => c.t.errorPicturesLater,
+    'messaging_restricted' => c.t.errorMessaging,
+    'family_name_taken' => c.t.errorFamilyName,
+    'in_family' => c.t.errorInFamily,
+    'family_full' => c.t.errorFamilyFull,
+    'family_invite_only' => c.t.errorFamilyInvite,
+    'family_refused' => c.t.errorFamilyRefused,
+    'family_suspended' => c.t.familySuspended,
+    'family_request_gone' => c.t.errorRequestGone,
+    'owner_must_hand_over' => c.t.errorHandOver,
+    'not_in_family' => c.t.errorNotInFamily,
+    'family_elders_only' => c.t.errorEldersOnly,
+    'family_owner_only' => c.t.errorOwnerOnly,
+    'not_allowed_on_person' => c.t.errorNotOnPerson,
     'microphone' => c.t.voiceNoMic,
     'wrong_code' => c.t.errorCode,
     'username_taken' => c.t.errorUsername,
@@ -85,8 +103,9 @@ String friendly(BuildContext c, Object e) {
   };
 }
 
-void toast(BuildContext c, String text) {
-  if (ModalRoute.of(c) is! PopupRoute) {
+/// [top]: above the page, where it does not cover a writing line at the bottom.
+void toast(BuildContext c, String text, {bool top = false}) {
+  if (!top && ModalRoute.of(c) is! PopupRoute) {
     ScaffoldMessenger.of(c)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
@@ -134,13 +153,13 @@ class _TopMessageState extends State<_TopMessage> {
 }
 
 /// Runs an operation, shows its error, and reports whether it worked.
-Future<bool> run(BuildContext c, Future<void> Function() f, {String? done}) async {
+Future<bool> run(BuildContext c, Future<void> Function() f, {String? done, bool top = false}) async {
   try {
     await f();
-    if (c.mounted && done != null) toast(c, done);
+    if (c.mounted && done != null) toast(c, done, top: top);
     return true;
   } catch (e) {
-    if (c.mounted) toast(c, friendly(c, e));
+    if (c.mounted) toast(c, friendly(c, e), top: top);
     return false;
   }
 }

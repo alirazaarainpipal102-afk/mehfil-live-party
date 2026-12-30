@@ -20,7 +20,7 @@ if (what === 'open') {
   await query(`UPDATE ${user}_levels SET price_coins = $1, enabled = true WHERE level = 1`, [+n]);
 } else {
   const [account, system] = { coins: ['purchased_coins', 'sys_coins_issued'], earnings: ['eligible_earnings', 'sys_earnings_issued'] }[what];
-  await post(tx, { type: 'promotion', reference: `app-e2e:${what}:${user}`, reason: 'app-e2e', entries: [{ user, account, amount: +n }, { account: system, amount: -n }] });
+  await post(tx, { type: 'promotion', reference: `app-e2e:${what}:${user}:${n}`, reason: 'app-e2e', entries: [{ user, account, amount: +n }, { account: system, amount: -n }] });
 }
 await c.query('COMMIT');
 await c.end();

@@ -3,11 +3,10 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Me, UserOnly, type UserCtx } from '../common/access.js';
 import { Limiter } from '../common/limiter.js';
+import { text } from '../common/text.js';
 import { CATEGORIES, PERSON_ACTIONS, Rooms } from './rooms.service.js';
 
 const uuid = z.uuid(), id = { schema: uuid };
-/** Invisible characters could make an empty-looking title. */
-const text = (min: number, max: number) => z.string().transform((v) => v.replace(/[\p{Cc}\u2066-\u2069\u202A-\u202E\u200B\uFEFF]/gu, ' ').trim()).pipe(z.string().min(min).max(max));
 export const roomFields = {
   title: text(3, 60), category: z.enum(CATEGORIES), announcement: text(0, 500), visibility: z.enum(['public', 'password', 'invite']),
   password: z.string().min(4).max(20), seatCount: z.number().int().min(1).max(32), seatPermission: z.enum(['open', 'request', 'moderators']),

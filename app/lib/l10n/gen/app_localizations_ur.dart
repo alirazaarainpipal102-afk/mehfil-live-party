@@ -1919,4 +1919,369 @@ class LUr extends L {
   String officialTime(int n) {
     return 'عام طور پر $n گھنٹوں میں';
   }
+
+  @override
+  String get errorYourself => 'آپ یہ اپنے ہی اکاؤنٹ کے ساتھ نہیں کر سکتے۔';
+
+  @override
+  String get errorContact => 'آپ اس شخص سے رابطہ نہیں کر سکتے۔';
+
+  @override
+  String get chatWait => 'ان کے جواب کا انتظار کریں۔';
+
+  @override
+  String get errorPicturesLater => 'تصویریں تب بھیج سکیں گے جب یہ جواب دیں یا آپ کے دوست بن جائیں۔';
+
+  @override
+  String get errorMessaging => 'آپ کا اکاؤنٹ ابھی پیغام نہیں بھیج سکتا۔';
+
+  @override
+  String get errorFamilyName => 'اس نام کی فیملی پہلے سے موجود ہے۔';
+
+  @override
+  String get errorInFamily => 'آپ پہلے سے ایک فیملی میں ہیں۔';
+
+  @override
+  String get errorFamilyFull => 'اس فیملی میں جگہ نہیں ہے۔';
+
+  @override
+  String get errorFamilyInvite => 'اس فیملی میں صرف دعوت پر شامل ہو سکتے ہیں۔';
+
+  @override
+  String get errorFamilyRefused => 'آپ اس فیملی میں شامل نہیں ہو سکتے۔';
+
+  @override
+  String get familySuspended => 'محفل لائیو نے یہ فیملی معطل کی ہے۔ گپ شپ اور تبدیلیاں بند ہیں۔';
+
+  @override
+  String get errorRequestGone => 'یہ درخواست اب موجود نہیں۔';
+
+  @override
+  String get errorHandOver => 'پہلے کسی اور کو سربراہ بنائیں، یا فیملی ختم کریں۔';
+
+  @override
+  String get errorNotInFamily => 'آپ اس فیملی میں نہیں ہیں۔';
+
+  @override
+  String get errorEldersOnly => 'یہ صرف سربراہ اور بزرگ کر سکتے ہیں۔';
+
+  @override
+  String get errorOwnerOnly => 'یہ صرف فیملی کا سربراہ کر سکتا ہے۔';
+
+  @override
+  String get errorNotOnPerson => 'آپ اس شخص کے ساتھ یہ نہیں کر سکتے۔';
+
+  @override
+  String get seen => 'پڑھ لیا گیا';
+
+  @override
+  String chatLeft(int n) {
+    return 'ان کے جواب تک آپ مزید $n پیغام بھیج سکتے ہیں، تصویر کے بغیر۔';
+  }
+
+  @override
+  String get chatGone => 'یہ اکاؤنٹ حذف ہو چکا ہے۔';
+
+  @override
+  String get sendPicture => 'تصویر بھیجیں';
+
+  @override
+  String get deleteForAll => 'سب کے لیے حذف کریں';
+
+  @override
+  String get noPerson => 'اس آئی ڈی یا یوزر نیم کا کوئی صارف نہیں۔';
+
+  @override
+  String get unfriend => 'دوستی ختم کریں';
+
+  @override
+  String unfriendTitle(String name) {
+    return '$name سے دوستی ختم کریں؟';
+  }
+
+  @override
+  String get friendsNow => 'آپ دوست ہیں';
+
+  @override
+  String wantsFriend(String name) {
+    return '$name آپ سے دوستی کرنا چاہتے ہیں';
+  }
+
+  @override
+  String get cancelRequest => 'درخواست واپس لیں';
+
+  @override
+  String get sentRequests => 'میری بھیجی ہوئی درخواستیں';
+
+  @override
+  String get noFollowers => 'ابھی کوئی آپ کو فالو نہیں کرتا۔';
+
+  @override
+  String get familyChat => 'فیملی کی گپ شپ';
+
+  @override
+  String get searchFamilies => 'فیملی کا نام، ٹیگ یا آئی ڈی';
+
+  @override
+  String get familyTagHint => 'ٹیگ، 2 سے 5 انگریزی حروف یا ہندسے';
+
+  @override
+  String get familyNameShort => 'کم از کم 3 حروف لکھیں۔';
+
+  @override
+  String get familyNotice => 'فیملی کے لیے اعلان';
+
+  @override
+  String get joinOpen => 'کوئی بھی شامل ہو سکتا ہے';
+
+  @override
+  String get joinRequest => 'منظوری کے بعد';
+
+  @override
+  String get joinNow => 'فیملی میں شامل ہوں';
+
+  @override
+  String familyInvited(String name) {
+    return '$name نے آپ کو بلایا ہے';
+  }
+
+  @override
+  String get familyAsked => 'آپ نے شامل ہونے کی درخواست دی ہے۔ جواب کا انتظار ہے۔';
+
+  @override
+  String get invitedWaiting => 'دعوت دی گئی، ابھی جواب نہیں آیا';
+
+  @override
+  String get member => 'رکن';
+
+  @override
+  String membersOf(int n, int max) {
+    return '$max میں سے $n ارکان';
+  }
+
+  @override
+  String get editFamily => 'فیملی میں تبدیلی کریں';
+
+  @override
+  String get leaveFamily => 'فیملی چھوڑیں';
+
+  @override
+  String get closeFamily => 'فیملی ختم کریں';
+
+  @override
+  String get closeFamilyTitle => 'فیملی ہمیشہ کے لیے ختم کریں؟';
+
+  @override
+  String get closeFamilyBody => 'تمام ارکان نکل جائیں گے اور فیملی کی گپ شپ ختم ہو جائے گی۔ یہ واپس نہیں ہو سکتا۔';
+
+  @override
+  String get makeOwner => 'سربراہ بنائیں';
+
+  @override
+  String makeOwnerTitle(String name) {
+    return '$name کو سربراہ بنائیں؟';
+  }
+
+  @override
+  String get makeOwnerBody => 'آپ بزرگ بن جائیں گے۔ صرف نیا سربراہ یہ آپ کو واپس دے سکتا ہے۔';
+
+  @override
+  String get elderCan =>
+      'بزرگ لوگوں کو قبول اور مدعو کر سکتے ہیں، ارکان کو ہٹا سکتے ہیں، پیغام حذف کر سکتے ہیں اور اعلان لکھ سکتے ہیں۔';
+
+  @override
+  String removeMemberTitle(String name) {
+    return '$name کو فیملی سے نکالیں؟';
+  }
+
+  @override
+  String get familyRanking => 'فیملی رینکنگ';
+
+  @override
+  String get lastWeek => 'پچھلے ہفتے';
+
+  @override
+  String get thisMonth => 'اس مہینے';
+
+  @override
+  String get noFamilyRanked => 'اس عرصے میں ابھی کوئی فیملی رینکنگ میں نہیں۔';
+
+  @override
+  String get rankNote =>
+      'رینکنگ ان کوائنز سے بنتی ہے جو ارکان نے فیملی میں رہتے ہوئے تحفوں پر خرچ کیے۔ نیا ہفتہ پاکستانی وقت کے مطابق پیر سے شروع ہوتا ہے۔';
+
+  @override
+  String myFamilyRank(int n) {
+    return 'آپ کی فیملی کا نمبر $n ہے';
+  }
+
+  @override
+  String get myFamilyNoRank => 'اس عرصے میں آپ کی فیملی ابھی رینکنگ میں نہیں۔';
+
+  @override
+  String rankThisWeek(int n) {
+    return 'اس ہفتے نمبر $n';
+  }
+
+  @override
+  String get noRankYet => 'اس ہفتے ابھی رینکنگ میں نہیں';
+
+  @override
+  String get topReceivers => 'زیادہ تحفے پانے والے';
+
+  @override
+  String get agencies => 'ایجنسیاں';
+
+  @override
+  String get noteGivers =>
+      'تحفوں پر خرچ کیے گئے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteReceivers =>
+      'ملنے والے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteRooms =>
+      'روم میں بھیجے گئے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteHosts =>
+      'میزبانوں کو ملنے والے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteFamilies =>
+      'فیملی میں رہتے ہوئے ممبرز کے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteAgencies =>
+      'ایجنسی میں رہتے ہوئے میزبانوں کو ملنے والے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String placeMe(int n) {
+    return 'آپ نمبر $n پر ہیں';
+  }
+
+  @override
+  String placeRoom(int n) {
+    return 'آپ کا روم نمبر $n پر ہے';
+  }
+
+  @override
+  String placeAgency(int n) {
+    return 'آپ کی ایجنسی نمبر $n پر ہے';
+  }
+
+  @override
+  String get placeNone => 'ابھی کوئی نمبر نہیں';
+
+  @override
+  String get noEventsNow => 'اس وقت کوئی ایونٹ نہیں۔';
+
+  @override
+  String get eventsNow => 'ابھی جاری';
+
+  @override
+  String get eventsSoon => 'جلد آ رہے ہیں';
+
+  @override
+  String get eventsPast => 'ختم ہو چکے';
+
+  @override
+  String get eventOne => 'ایونٹ';
+
+  @override
+  String eventStarts(String time) {
+    return 'آغاز $time';
+  }
+
+  @override
+  String eventEnds(String time) {
+    return 'اختتام $time';
+  }
+
+  @override
+  String eventEnded(String time) {
+    return 'ختم ہوا $time';
+  }
+
+  @override
+  String get eventCounting => 'ختم ہو گیا۔ نتائج گنے جا رہے ہیں۔';
+
+  @override
+  String get eventRules => 'اصول';
+
+  @override
+  String get eventRewards => 'انعامات';
+
+  @override
+  String get eventPlaces => 'اس وقت کی پوزیشنیں';
+
+  @override
+  String get eventResults => 'نتائج';
+
+  @override
+  String get ruleGivers => 'تحفے بھیجیں۔ ان پر خرچ ہونے والا ہر کوائن گنا جاتا ہے۔';
+
+  @override
+  String get ruleReceivers => 'تحفے وصول کریں۔ ان کے کوائنز آپ کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String get ruleRooms => 'روم کے اندر بھیجے گئے تحفے اسی روم کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String get ruleHosts => 'منظور شدہ میزبانوں کے لیے۔ ملنے والے تحفوں کے کوائنز گنے جاتے ہیں۔';
+
+  @override
+  String get ruleFamilies => 'ممبرز کے بھیجے ہوئے تحفے ان کی فیملی کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String get ruleAgencies => 'ایجنسی کے میزبانوں کو ملنے والے تحفے ایجنسی کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String eventGifts(String names) {
+    return 'صرف یہ تحفے گنے جاتے ہیں: $names';
+  }
+
+  @override
+  String eventAccountAge(int n) {
+    return 'آغاز پر اکاؤنٹ کم از کم $n دن پرانا ہونا چاہیے۔';
+  }
+
+  @override
+  String eventLeast(String coins) {
+    return 'انعام کے لیے کم از کم $coins کوائنز کے تحفے ضروری ہیں۔';
+  }
+
+  @override
+  String get eventTie => 'کوائنز برابر ہوں تو جو پہلے پہنچا وہ آگے ہے۔';
+
+  @override
+  String get eventOwner => 'انعام مالک کو ملتا ہے۔';
+
+  @override
+  String eventPlace(int n) {
+    return 'نمبر $n';
+  }
+
+  @override
+  String eventPlaceRange(int from, int to) {
+    return 'نمبر $from سے $to';
+  }
+
+  @override
+  String get itemFrame => 'فریم';
+
+  @override
+  String get itemEntrance => 'انٹری';
+
+  @override
+  String get itemBadge => 'بیج';
+
+  @override
+  String get itemForever => 'ہمیشہ کے لیے';
+
+  @override
+  String itemDays(int n) {
+    return '$n دن';
+  }
 }

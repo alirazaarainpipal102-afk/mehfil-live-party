@@ -14,8 +14,9 @@ import '../membership/look.dart';
 import '../social/moments.dart';
 import '../social/report.dart';
 
-class _Header extends StatelessWidget {
-  const _Header(this.u);
+/// Picture, name, ID, badges, bio and followers.
+class ProfileHeader extends StatelessWidget {
+  const ProfileHeader(this.u, {super.key});
   final User u;
   @override
   Widget build(BuildContext context) {
@@ -33,7 +34,6 @@ class _Header extends StatelessWidget {
         LevelBadges(level: u.level, vip: u.vip, svip: u.svip), if (u.isHost) Pill(t.host, icon: Icons.mic), if (u.isSeller) Pill(t.seller, icon: Icons.verified, gold: true), if (u.familyTag.isNotEmpty) Pill(u.familyTag, icon: Icons.diversity_3), if (u.country.isNotEmpty) Pill(u.country, icon: Icons.public),
       ]),
       if (u.bio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text(u.bio, textAlign: TextAlign.center)), const SizedBox(height: 16),
-      // The new server does not count followers yet, so no zero is shown in their place.
       if (u.d.data.containsKey('followers')) Row(children: [n(u.d.i('followers'), t.followers), n(u.d.i('following'), t.following)]),
     ]);
   }
@@ -46,7 +46,7 @@ class MeTab extends ConsumerWidget {
     final t = context.t, u = ref.watch(me), w = ref.watch(walletProvider), connected = ref.watch(connectedProvider);
     Widget row(IconData i, String l, String path, {Widget? end}) => ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 8), leading: Icon(i), title: Text(l), trailing: end ?? const Icon(Icons.chevron_right, color: C.muted), onTap: () => context.push(path));
     return ListView(padding: const EdgeInsets.fromLTRB(16, 18, 16, 90), children: [
-      Stack(children: [_Header(u), PositionedDirectional(end: 0, top: 0, child: IconButton(tooltip: t.editProfile, onPressed: () => context.push('/edit-profile'), icon: const Icon(Icons.edit_outlined)))]), const SizedBox(height: 14),
+      Stack(children: [ProfileHeader(u), PositionedDirectional(end: 0, top: 0, child: IconButton(tooltip: t.editProfile, onPressed: () => context.push('/edit-profile'), icon: const Icon(Icons.edit_outlined)))]), const SizedBox(height: 14),
       Row(children: [Text('Lv.${u.level}', style: const TextStyle(fontSize: 12, color: C.gold)), const SizedBox(width: 8), Expanded(child: LinearProgressIndicator(value: u.levelProgress, color: C.gold, backgroundColor: C.line, borderRadius: BorderRadius.circular(6))), const SizedBox(width: 8), Text('Lv.${u.level + 1}', style: const TextStyle(fontSize: 12, color: C.muted))]), const SizedBox(height: 16),
       Panel(
         gradient: C.royal, onTap: () => context.push('/wallet'),
@@ -58,7 +58,7 @@ class MeTab extends ConsumerWidget {
       row(Icons.redeem, t.rewards, '/rewards'), row(Icons.storefront_outlined, t.sellers, '/sellers'), row(Icons.mic_external_on_outlined, t.hostCenter, '/host'),
       ],
       if (connected) ...[row(Icons.workspace_premium_outlined, t.vipTitle, '/vip'), row(Icons.storefront_outlined, t.store, '/store'), row(Icons.backpack_outlined, t.bag, '/bag')],
-      if (connected) ...[row(Icons.support_agent, t.support, '/support'), row(Icons.flag_outlined, t.myReports, '/reports')],
+      if (connected) ...[row(Icons.group_outlined, t.friends, '/friends'), row(Icons.diversity_3, t.families, '/families'), row(Icons.support_agent, t.support, '/support'), row(Icons.flag_outlined, t.myReports, '/reports')],
       if (u.isStaff) row(Icons.admin_panel_settings_outlined, t.admin, '/admin', end: Pill(u.isAdmin ? 'ADMIN' : 'MOD', gold: true)), row(Icons.settings_outlined, t.settings, '/settings'),
     ]);
   }
@@ -88,7 +88,7 @@ class UserScreen extends ConsumerWidget {
         ),
       ],
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-        _Header(u), const SizedBox(height: 16),
+        ProfileHeader(u), const SizedBox(height: 16),
         if (uid != my) Row(children: [
           Expanded(child: BusyButton(small: true, label: follow ? t.following : t.follow, outlined: follow, onPressed: () => run(context, () => api.call('toggleFollow', {'targetUid': uid})))), const SizedBox(width: 8),
           Expanded(child: BusyButton(small: true, label: t.addFriend, outlined: true, onPressed: () => run(context, () => api.call('friendAction', {'targetUid': uid, 'op': 'request'}), done: t.requestSent))), const SizedBox(width: 8),

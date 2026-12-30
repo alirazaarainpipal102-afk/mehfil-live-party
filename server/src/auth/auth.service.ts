@@ -5,6 +5,7 @@ import { digits, hmac, same, sha256, token } from '../common/crypto.js';
 import { Db, type Sql } from '../common/db.js';
 import { AppError, bad, conflict, forbidden, unauthenticated } from '../common/errors.js';
 import { Limiter } from '../common/limiter.js';
+import { forget } from '../social/forget.js';
 import { ACCESS_SECONDS, GoogleVerifier, SmsSender, Tokens } from './tokens.js';
 
 export interface Device { deviceId: string; deviceName: string }
@@ -116,6 +117,7 @@ export class AuthService {
       if (await tx.one(`SELECT 1 FROM recharge_orders WHERE user_id = $1 AND status = 'under_review'`, [userId])) throw conflict('recharge_open', 'Your payment is still being checked. Please wait for the result first.');
       if (await tx.one(`SELECT 1 FROM withdrawals WHERE seller_id = $1 AND (status IN ('pending','under_review','approved','processing') OR (status = 'completed' AND settlement_id IS NULL))`, [userId])) throw conflict('seller_open', 'Finish your seller payouts and settlements first.');
       await tx.query(`UPDATE sellers SET status = 'suspended', decision_reason = 'Account deleted', contact = '' WHERE user_id = $1`, [userId]);
+      await forget(tx, userId);
       await tx.query(`UPDATE users SET status = 'deleted', status_until = NULL, username = 'deleted_' || public_id, phone = NULL, email = NULL WHERE id = $1`, [userId]);
       await tx.query(`UPDATE profiles SET display_name = 'Deleted user', bio = '', photo_url = '', country = NULL, gender = NULL, birth_date = NULL WHERE user_id = $1`, [userId]);
       await tx.query('DELETE FROM user_identities WHERE user_id = $1', [userId]);

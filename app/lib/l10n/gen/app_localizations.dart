@@ -1820,7 +1820,7 @@ abstract class L {
   /// No description provided for @hostCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} hosts'**
+  /// **'{n,plural, =1{1 host} other{{n} hosts}}'**
   String hostCount(int n);
 
   /// No description provided for @commission.
@@ -3730,6 +3730,636 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Usually within {n} hours'**
   String officialTime(int n);
+
+  /// No description provided for @errorYourself.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot do this with your own account.'**
+  String get errorYourself;
+
+  /// No description provided for @errorContact.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot contact this person.'**
+  String get errorContact;
+
+  /// No description provided for @chatWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait until this person answers.'**
+  String get chatWait;
+
+  /// No description provided for @errorPicturesLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can send pictures after this person answers or becomes your friend.'**
+  String get errorPicturesLater;
+
+  /// No description provided for @errorMessaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account may not send messages right now.'**
+  String get errorMessaging;
+
+  /// No description provided for @errorFamilyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Another family already has this name.'**
+  String get errorFamilyName;
+
+  /// No description provided for @errorInFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already in a family.'**
+  String get errorInFamily;
+
+  /// No description provided for @errorFamilyFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This family is full.'**
+  String get errorFamilyFull;
+
+  /// No description provided for @errorFamilyInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Only invited people can join this family.'**
+  String get errorFamilyInvite;
+
+  /// No description provided for @errorFamilyRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot join this family.'**
+  String get errorFamilyRefused;
+
+  /// No description provided for @familySuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Mehfil Live has suspended this family. Chat and changes are closed.'**
+  String get familySuspended;
+
+  /// No description provided for @errorRequestGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is no longer open.'**
+  String get errorRequestGone;
+
+  /// No description provided for @errorHandOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Make somebody else the owner first, or close the family.'**
+  String get errorHandOver;
+
+  /// No description provided for @errorNotInFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in this family.'**
+  String get errorNotInFamily;
+
+  /// No description provided for @errorEldersOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner and elders can do this.'**
+  String get errorEldersOnly;
+
+  /// No description provided for @errorOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the family owner can do this.'**
+  String get errorOwnerOnly;
+
+  /// No description provided for @errorNotOnPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot do this to this person.'**
+  String get errorNotOnPerson;
+
+  /// No description provided for @seen.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get seen;
+
+  /// No description provided for @chatLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Until this person answers you can send {n} more messages, without pictures.'**
+  String chatLeft(int n);
+
+  /// No description provided for @chatGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This account was deleted.'**
+  String get chatGone;
+
+  /// No description provided for @sendPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a picture'**
+  String get sendPicture;
+
+  /// No description provided for @deleteForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for everyone'**
+  String get deleteForAll;
+
+  /// No description provided for @noPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has this ID or username.'**
+  String get noPerson;
+
+  /// No description provided for @unfriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get unfriend;
+
+  /// No description provided for @unfriendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your friends?'**
+  String unfriendTitle(String name);
+
+  /// No description provided for @friendsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'You are friends'**
+  String get friendsNow;
+
+  /// No description provided for @wantsFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to be your friend'**
+  String wantsFriend(String name);
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelRequest;
+
+  /// No description provided for @sentRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests I sent'**
+  String get sentRequests;
+
+  /// No description provided for @noFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody follows you yet.'**
+  String get noFollowers;
+
+  /// No description provided for @familyChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Family chat'**
+  String get familyChat;
+
+  /// No description provided for @searchFamilies.
+  ///
+  /// In en, this message translates to:
+  /// **'Family name, tag or ID'**
+  String get searchFamilies;
+
+  /// No description provided for @familyTagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag, 2 to 5 English letters or digits'**
+  String get familyTagHint;
+
+  /// No description provided for @familyNameShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 3 letters.'**
+  String get familyNameShort;
+
+  /// No description provided for @familyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice for the family'**
+  String get familyNotice;
+
+  /// No description provided for @joinOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone may join'**
+  String get joinOpen;
+
+  /// No description provided for @joinRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'After approval'**
+  String get joinRequest;
+
+  /// No description provided for @joinNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Join this family'**
+  String get joinNow;
+
+  /// No description provided for @familyInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you'**
+  String familyInvited(String name);
+
+  /// No description provided for @familyAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to join. Waiting for an answer.'**
+  String get familyAsked;
+
+  /// No description provided for @invitedWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited, no answer yet'**
+  String get invitedWaiting;
+
+  /// No description provided for @member.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get member;
+
+  /// No description provided for @membersOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {max} members'**
+  String membersOf(int n, int max);
+
+  /// No description provided for @editFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit family'**
+  String get editFamily;
+
+  /// No description provided for @leaveFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave family'**
+  String get leaveFamily;
+
+  /// No description provided for @closeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Close family'**
+  String get closeFamily;
+
+  /// No description provided for @closeFamilyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this family for good?'**
+  String get closeFamilyTitle;
+
+  /// No description provided for @closeFamilyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every member leaves and the family chat ends. This cannot be undone.'**
+  String get closeFamilyBody;
+
+  /// No description provided for @makeOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Make owner'**
+  String get makeOwner;
+
+  /// No description provided for @makeOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} the owner?'**
+  String makeOwnerTitle(String name);
+
+  /// No description provided for @makeOwnerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You become an elder. Only the new owner can give it back.'**
+  String get makeOwnerBody;
+
+  /// No description provided for @elderCan.
+  ///
+  /// In en, this message translates to:
+  /// **'Elders accept and invite people, remove members, delete messages and write the notice.'**
+  String get elderCan;
+
+  /// No description provided for @removeMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the family?'**
+  String removeMemberTitle(String name);
+
+  /// No description provided for @familyRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Family ranking'**
+  String get familyRanking;
+
+  /// No description provided for @lastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get lastWeek;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get thisMonth;
+
+  /// No description provided for @noFamilyRanked.
+  ///
+  /// In en, this message translates to:
+  /// **'No family is ranked for this time yet.'**
+  String get noFamilyRanked;
+
+  /// No description provided for @rankNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins members spent on gifts while in the family. A new week starts on Monday, Pakistan time.'**
+  String get rankNote;
+
+  /// No description provided for @myFamilyRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family is number {n}'**
+  String myFamilyRank(int n);
+
+  /// No description provided for @myFamilyNoRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family is not ranked for this time yet.'**
+  String get myFamilyNoRank;
+
+  /// No description provided for @rankThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Number {n} this week'**
+  String rankThisWeek(int n);
+
+  /// No description provided for @noRankYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ranked this week yet'**
+  String get noRankYet;
+
+  /// No description provided for @topReceivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Top receivers'**
+  String get topReceivers;
+
+  /// No description provided for @agencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Agencies'**
+  String get agencies;
+
+  /// No description provided for @noteGivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins spent on gifts. A new week starts on Monday, Pakistan time.'**
+  String get noteGivers;
+
+  /// No description provided for @noteReceivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins of the gifts received. A new week starts on Monday, Pakistan time.'**
+  String get noteReceivers;
+
+  /// No description provided for @noteRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins of the gifts sent in the room. A new week starts on Monday, Pakistan time.'**
+  String get noteRooms;
+
+  /// No description provided for @noteHosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins of the gifts hosts received. A new week starts on Monday, Pakistan time.'**
+  String get noteHosts;
+
+  /// No description provided for @noteFamilies.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins members spent on gifts while in the family. A new week starts on Monday, Pakistan time.'**
+  String get noteFamilies;
+
+  /// No description provided for @noteAgencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins of the gifts hosts received while in the agency. A new week starts on Monday, Pakistan time.'**
+  String get noteAgencies;
+
+  /// No description provided for @placeMe.
+  ///
+  /// In en, this message translates to:
+  /// **'You are number {n}'**
+  String placeMe(int n);
+
+  /// No description provided for @placeRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your room is number {n}'**
+  String placeRoom(int n);
+
+  /// No description provided for @placeAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agency is number {n}'**
+  String placeAgency(int n);
+
+  /// No description provided for @placeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No place yet'**
+  String get placeNone;
+
+  /// No description provided for @noEventsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'No events at the moment.'**
+  String get noEventsNow;
+
+  /// No description provided for @eventsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get eventsNow;
+
+  /// No description provided for @eventsSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get eventsSoon;
+
+  /// No description provided for @eventsPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get eventsPast;
+
+  /// No description provided for @eventOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get eventOne;
+
+  /// No description provided for @eventStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String eventStarts(String time);
+
+  /// No description provided for @eventEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {time}'**
+  String eventEnds(String time);
+
+  /// No description provided for @eventEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {time}'**
+  String eventEnded(String time);
+
+  /// No description provided for @eventCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended. The results are being counted.'**
+  String get eventCounting;
+
+  /// No description provided for @eventRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get eventRules;
+
+  /// No description provided for @eventRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get eventRewards;
+
+  /// No description provided for @eventPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Places now'**
+  String get eventPlaces;
+
+  /// No description provided for @eventResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get eventResults;
+
+  /// No description provided for @ruleGivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Send gifts. Every coin you spend on them counts.'**
+  String get ruleGivers;
+
+  /// No description provided for @ruleReceivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive gifts. Their coins count for you.'**
+  String get ruleReceivers;
+
+  /// No description provided for @ruleRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts sent inside a room count for that room.'**
+  String get ruleRooms;
+
+  /// No description provided for @ruleHosts.
+  ///
+  /// In en, this message translates to:
+  /// **'For approved hosts. The coins of the gifts they receive count.'**
+  String get ruleHosts;
+
+  /// No description provided for @ruleFamilies.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts sent by members count for their family.'**
+  String get ruleFamilies;
+
+  /// No description provided for @ruleAgencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts received by an agency\'s hosts count for the agency.'**
+  String get ruleAgencies;
+
+  /// No description provided for @eventGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these gifts count: {names}'**
+  String eventGifts(String names);
+
+  /// No description provided for @eventAccountAge.
+  ///
+  /// In en, this message translates to:
+  /// **'{n,plural, =1{The account must be at least 1 day old at the start.} other{The account must be at least {n} days old at the start.}}'**
+  String eventAccountAge(int n);
+
+  /// No description provided for @eventLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'A reward needs at least {coins} coins of gifts.'**
+  String eventLeast(String coins);
+
+  /// No description provided for @eventTie.
+  ///
+  /// In en, this message translates to:
+  /// **'With equal coins, whoever got there first is ahead.'**
+  String get eventTie;
+
+  /// No description provided for @eventOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner receives the reward.'**
+  String get eventOwner;
+
+  /// No description provided for @eventPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place {n}'**
+  String eventPlace(int n);
+
+  /// No description provided for @eventPlaceRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Places {from} to {to}'**
+  String eventPlaceRange(int from, int to);
+
+  /// No description provided for @itemFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame'**
+  String get itemFrame;
+
+  /// No description provided for @itemEntrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance'**
+  String get itemEntrance;
+
+  /// No description provided for @itemBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge'**
+  String get itemBadge;
+
+  /// No description provided for @itemForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent'**
+  String get itemForever;
+
+  /// No description provided for @itemDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n,plural, =1{1 day} other{{n} days}}'**
+  String itemDays(int n);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

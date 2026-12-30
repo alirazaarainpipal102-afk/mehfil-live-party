@@ -6,6 +6,7 @@ import { Db, isDuplicate, type Row, type Sql } from '../common/db.js';
 import { AppError, bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { Limiter } from '../common/limiter.js';
 import { EXTRA_MODERATORS, FULL_ROOM_EXTRA, HAS, ITEM } from '../membership/levels.js';
+import { refuseWords } from '../common/text.js';
 import { notify } from '../notifications/notify.js';
 import { Live, type Outgoing } from './live.js';
 import { MESSAGE, PERSON, ROOM, ROOM_FROM, roomState } from './snapshot.js';
@@ -52,10 +53,6 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
       publicRooms: s.public_rooms_enabled as boolean, privateRooms: s.private_rooms_enabled as boolean, maxPeople: s.room_max_people as number,
       maxModerators: s.room_max_moderators as number, micMinLevel: s.mic_min_level as number, blockedWords: s.blocked_words as string[],
     };
-  }
-  private static checkWords(words: string[], ...texts: (string | undefined)[]) {
-    const all = texts.join('\n').normalize('NFKC').toLowerCase();
-    if (words.some((w) => w && all.includes(w.normalize('NFKC').toLowerCase()))) throw bad('words_not_allowed', 'Please choose different words.');
   }
 
   /** Every change to a room goes through here: one at a time per room, then the phones are told. */
@@ -116,7 +113,7 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
         if (await tx.one(`SELECT 1 FROM rooms WHERE owner_id = $1 AND status <> 'closed'`, [ownerId])) throw conflict('room_exists', 'You already have a room.');
         const s = await this.settings(tx);
         this.checkVisibility(s, p.visibility);
-        Rooms.checkWords(s.blockedWords, p.title, p.announcement);
+        refuseWords(s.blockedWords, p.title, p.announcement);
       }
       await this.checkLayout(tx, p.seatCount);
       const r = (await tx.one(
@@ -150,7 +147,7 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
         if (rank < MODERATOR || (rank < OWNER && Object.keys(p).some((k) => k !== 'announcement'))) throw forbidden('owner_only', 'Only the room owner can do this.');
         const s = await this.settings(tx);
         if (p.visibility && p.visibility !== room.visibility) this.checkVisibility(s, p.visibility);
-        Rooms.checkWords(s.blockedWords, p.title, p.announcement);
+        refuseWords(s.blockedWords, p.title, p.announcement);
       }
       const visibility = p.visibility ?? room.visibility;
       if (visibility === 'password' && !hash && !room.password_hash) throw bad('password_required', 'Set a room password.');
@@ -452,7 +449,7 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
   async say(roomId: string, userId: string, body: string) {
     await this.limiter.hit(`roomchat:${userId}`, 15, 20);
     const s = await this.settings(this.db);
-    Rooms.checkWords(s.blockedWords, body);
+    refuseWords(s.blockedWords, body);
     const p = await this.db.one(
       `SELECT u.messaging_blocked_until > now() AS restricted, m.chat_muted_until > now() AS muted FROM room_visits v JOIN users u ON u.id = v.user_id
        LEFT JOIN room_members m ON m.room_id = v.room_id AND m.user_id = v.user_id WHERE v.room_id = $1 AND v.user_id = $2 AND v.left_at IS NULL`, [roomId, userId]);

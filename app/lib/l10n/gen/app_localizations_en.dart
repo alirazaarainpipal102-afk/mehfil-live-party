@@ -907,7 +907,8 @@ class LEn extends L {
 
   @override
   String hostCount(int n) {
-    return '$n hosts';
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n hosts', one: '1 host');
+    return '$_temp0';
   }
 
   @override
@@ -1915,5 +1916,374 @@ class LEn extends L {
   @override
   String officialTime(int n) {
     return 'Usually within $n hours';
+  }
+
+  @override
+  String get errorYourself => 'You cannot do this with your own account.';
+
+  @override
+  String get errorContact => 'You cannot contact this person.';
+
+  @override
+  String get chatWait => 'Please wait until this person answers.';
+
+  @override
+  String get errorPicturesLater => 'You can send pictures after this person answers or becomes your friend.';
+
+  @override
+  String get errorMessaging => 'Your account may not send messages right now.';
+
+  @override
+  String get errorFamilyName => 'Another family already has this name.';
+
+  @override
+  String get errorInFamily => 'You are already in a family.';
+
+  @override
+  String get errorFamilyFull => 'This family is full.';
+
+  @override
+  String get errorFamilyInvite => 'Only invited people can join this family.';
+
+  @override
+  String get errorFamilyRefused => 'You cannot join this family.';
+
+  @override
+  String get familySuspended => 'Mehfil Live has suspended this family. Chat and changes are closed.';
+
+  @override
+  String get errorRequestGone => 'This request is no longer open.';
+
+  @override
+  String get errorHandOver => 'Make somebody else the owner first, or close the family.';
+
+  @override
+  String get errorNotInFamily => 'You are not in this family.';
+
+  @override
+  String get errorEldersOnly => 'Only the owner and elders can do this.';
+
+  @override
+  String get errorOwnerOnly => 'Only the family owner can do this.';
+
+  @override
+  String get errorNotOnPerson => 'You cannot do this to this person.';
+
+  @override
+  String get seen => 'Read';
+
+  @override
+  String chatLeft(int n) {
+    return 'Until this person answers you can send $n more messages, without pictures.';
+  }
+
+  @override
+  String get chatGone => 'This account was deleted.';
+
+  @override
+  String get sendPicture => 'Send a picture';
+
+  @override
+  String get deleteForAll => 'Delete for everyone';
+
+  @override
+  String get noPerson => 'Nobody has this ID or username.';
+
+  @override
+  String get unfriend => 'Remove friend';
+
+  @override
+  String unfriendTitle(String name) {
+    return 'Remove $name from your friends?';
+  }
+
+  @override
+  String get friendsNow => 'You are friends';
+
+  @override
+  String wantsFriend(String name) {
+    return '$name wants to be your friend';
+  }
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
+  String get sentRequests => 'Requests I sent';
+
+  @override
+  String get noFollowers => 'Nobody follows you yet.';
+
+  @override
+  String get familyChat => 'Family chat';
+
+  @override
+  String get searchFamilies => 'Family name, tag or ID';
+
+  @override
+  String get familyTagHint => 'Tag, 2 to 5 English letters or digits';
+
+  @override
+  String get familyNameShort => 'Use at least 3 letters.';
+
+  @override
+  String get familyNotice => 'Notice for the family';
+
+  @override
+  String get joinOpen => 'Anyone may join';
+
+  @override
+  String get joinRequest => 'After approval';
+
+  @override
+  String get joinNow => 'Join this family';
+
+  @override
+  String familyInvited(String name) {
+    return '$name invited you';
+  }
+
+  @override
+  String get familyAsked => 'You asked to join. Waiting for an answer.';
+
+  @override
+  String get invitedWaiting => 'Invited, no answer yet';
+
+  @override
+  String get member => 'Member';
+
+  @override
+  String membersOf(int n, int max) {
+    return '$n of $max members';
+  }
+
+  @override
+  String get editFamily => 'Edit family';
+
+  @override
+  String get leaveFamily => 'Leave family';
+
+  @override
+  String get closeFamily => 'Close family';
+
+  @override
+  String get closeFamilyTitle => 'Close this family for good?';
+
+  @override
+  String get closeFamilyBody => 'Every member leaves and the family chat ends. This cannot be undone.';
+
+  @override
+  String get makeOwner => 'Make owner';
+
+  @override
+  String makeOwnerTitle(String name) {
+    return 'Make $name the owner?';
+  }
+
+  @override
+  String get makeOwnerBody => 'You become an elder. Only the new owner can give it back.';
+
+  @override
+  String get elderCan => 'Elders accept and invite people, remove members, delete messages and write the notice.';
+
+  @override
+  String removeMemberTitle(String name) {
+    return 'Remove $name from the family?';
+  }
+
+  @override
+  String get familyRanking => 'Family ranking';
+
+  @override
+  String get lastWeek => 'Last week';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
+  String get noFamilyRanked => 'No family is ranked for this time yet.';
+
+  @override
+  String get rankNote =>
+      'Ranked by the coins members spent on gifts while in the family. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String myFamilyRank(int n) {
+    return 'Your family is number $n';
+  }
+
+  @override
+  String get myFamilyNoRank => 'Your family is not ranked for this time yet.';
+
+  @override
+  String rankThisWeek(int n) {
+    return 'Number $n this week';
+  }
+
+  @override
+  String get noRankYet => 'Not ranked this week yet';
+
+  @override
+  String get topReceivers => 'Top receivers';
+
+  @override
+  String get agencies => 'Agencies';
+
+  @override
+  String get noteGivers => 'Ranked by the coins spent on gifts. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteReceivers => 'Ranked by the coins of the gifts received. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteRooms =>
+      'Ranked by the coins of the gifts sent in the room. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteHosts =>
+      'Ranked by the coins of the gifts hosts received. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteFamilies =>
+      'Ranked by the coins members spent on gifts while in the family. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteAgencies =>
+      'Ranked by the coins of the gifts hosts received while in the agency. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String placeMe(int n) {
+    return 'You are number $n';
+  }
+
+  @override
+  String placeRoom(int n) {
+    return 'Your room is number $n';
+  }
+
+  @override
+  String placeAgency(int n) {
+    return 'Your agency is number $n';
+  }
+
+  @override
+  String get placeNone => 'No place yet';
+
+  @override
+  String get noEventsNow => 'No events at the moment.';
+
+  @override
+  String get eventsNow => 'Now';
+
+  @override
+  String get eventsSoon => 'Coming soon';
+
+  @override
+  String get eventsPast => 'Finished';
+
+  @override
+  String get eventOne => 'Event';
+
+  @override
+  String eventStarts(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String eventEnds(String time) {
+    return 'Ends $time';
+  }
+
+  @override
+  String eventEnded(String time) {
+    return 'Ended $time';
+  }
+
+  @override
+  String get eventCounting => 'Ended. The results are being counted.';
+
+  @override
+  String get eventRules => 'Rules';
+
+  @override
+  String get eventRewards => 'Rewards';
+
+  @override
+  String get eventPlaces => 'Places now';
+
+  @override
+  String get eventResults => 'Results';
+
+  @override
+  String get ruleGivers => 'Send gifts. Every coin you spend on them counts.';
+
+  @override
+  String get ruleReceivers => 'Receive gifts. Their coins count for you.';
+
+  @override
+  String get ruleRooms => 'Gifts sent inside a room count for that room.';
+
+  @override
+  String get ruleHosts => 'For approved hosts. The coins of the gifts they receive count.';
+
+  @override
+  String get ruleFamilies => 'Gifts sent by members count for their family.';
+
+  @override
+  String get ruleAgencies => 'Gifts received by an agency\'s hosts count for the agency.';
+
+  @override
+  String eventGifts(String names) {
+    return 'Only these gifts count: $names';
+  }
+
+  @override
+  String eventAccountAge(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'The account must be at least $n days old at the start.',
+      one: 'The account must be at least 1 day old at the start.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventLeast(String coins) {
+    return 'A reward needs at least $coins coins of gifts.';
+  }
+
+  @override
+  String get eventTie => 'With equal coins, whoever got there first is ahead.';
+
+  @override
+  String get eventOwner => 'The owner receives the reward.';
+
+  @override
+  String eventPlace(int n) {
+    return 'Place $n';
+  }
+
+  @override
+  String eventPlaceRange(int from, int to) {
+    return 'Places $from to $to';
+  }
+
+  @override
+  String get itemFrame => 'Frame';
+
+  @override
+  String get itemEntrance => 'Entrance';
+
+  @override
+  String get itemBadge => 'Badge';
+
+  @override
+  String get itemForever => 'Permanent';
+
+  @override
+  String itemDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n days', one: '1 day');
+    return '$_temp0';
   }
 }
