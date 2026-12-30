@@ -6,6 +6,10 @@
 - `TEST_PHONES` gives fixed codes to numbers the owner lists. Keep it short, use private codes, and never give such an account real value.
 - The app keeps its session in Android's encrypted storage, and release builds refuse an address without https.
 - Keep two Super Admins. Keep `MFA_ENCRYPTION_KEY` backed up separately from the database.
+- Support screenshots and report evidence are served only to the sender and to staff whose role covers that ticket or report. The file type is read from the file itself.
+- Finance staff see a support ticket only while it is escalated. Banning from a report needs the same role and fresh code as banning from the user's page.
+- Tickets, reports and their screenshots stay after an account is deleted, so disputes can be settled. State this in the privacy policy; there is no automatic clean-up yet.
+- A banned person cannot sign in and so cannot open a ticket; give them an outside contact address.
 - New-device sign-ins are marked in the log; nobody is emailed about them yet.
 
 ## Old Firebase design

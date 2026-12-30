@@ -2,15 +2,15 @@
 ## New server and admin panel (30 December 2026)
 | Check | Result |
 |---|---|
-| Server tests on real PostgreSQL 16 and Redis 7, using the restricted database role | 36 of 36 pass |
+| Server tests on real PostgreSQL 16 and Redis 7, using the restricted database role | 51 of 51 pass |
 | App tests: 16 older, 11 for the connected app (English and Urdu, 340×640) | 27 of 27 pass |
 | The app's client code against the real server started with `deploy/start.sh`: sign-in with a test number, profile in Urdu, wallet, token renewal, deletion | Pass |
-| Admin panel in Chromium against the production builds: first sign-in, two-step, search, ban, adjustments, approval, reconciliation, new administrator, log, phone width, sign-out | Pass |
+| Admin panel in Chromium against the production builds: first sign-in, two-step, search, ban, adjustments, approval, reconciliation, new administrator, log, phone width, sign-out; support ticket, report case, sending and cancelling notifications | Pass |
 | Dump and restore | Tried once on a small database |
 
-Covered: twenty gifts racing for the same coins, gifts crossing in both directions, repeated requests, unbalanced postings, direct balance edits, stolen refresh tokens, guessed codes, forged Google tokens, each admin route without a session, role limits, dual approval.
+Covered: twenty gifts racing for the same coins, gifts crossing in both directions, repeated requests, unbalanced postings, direct balance edits, stolen refresh tokens, guessed codes, forged Google tokens, each admin route without a session, role limits, dual approval, interrupted and repeated campaigns, report evidence after deletion, private screenshots.
 
-**Not tested:** the app on a real phone, real SMS, a real Google account, any deployment (`render.yaml` was never run on Render), load.
+**Not tested:** push through the real Firebase (its requests and answers were checked against a stand-in), the app on a real phone, real SMS, a real Google account, any deployment (`render.yaml` was never run on Render), load.
 
 To run: `cd server && npm ci && npm test` (`TEST_DATABASE_URL`, default `postgres://postgres:postgres@127.0.0.1:5432/postgres`; Redis on 6379), then build both parts and run `scripts/e2e.sh`.
 

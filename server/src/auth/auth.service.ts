@@ -117,6 +117,7 @@ export class AuthService {
       await tx.query(`UPDATE profiles SET display_name = 'Deleted user', bio = '', photo_url = '', country = NULL, gender = NULL, birth_date = NULL WHERE user_id = $1`, [userId]);
       await tx.query('DELETE FROM user_identities WHERE user_id = $1', [userId]);
       await tx.query('DELETE FROM push_devices WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM notifications WHERE user_id = $1', [userId]);
       await tx.query(`UPDATE sessions SET revoked_at = now(), revoked_reason = 'account deleted' WHERE user_id = $1 AND revoked_at IS NULL`, [userId]);
     });
   }

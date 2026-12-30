@@ -30,6 +30,9 @@ Sources: [Firebase pricing](https://firebase.google.com/pricing), [Agora voice p
 
 `FIREBASE_PROJECT_ID` is the switch: without it the build is the preview app.
 
+### Push messages from the new server
+Free on the Spark plan. In the Firebase project: Project settings → Service accounts → Generate new private key. Put the file, in base64 (`base64 -w0 key.json`), in the server's `FIREBASE_SERVICE_ACCOUNT` secret. Never commit it or paste it in a chat. The app then registers each phone with `PUT /v1/me/push-device`.
+
 ## 2. Agora
 1. Create a project at https://console.agora.io in secure mode (App ID + certificate).
 2. App ID goes in `functions/.env` as `AGORA_APP_ID`. The certificate goes only in a Firebase secret (DEPLOYMENT_GUIDE.md).

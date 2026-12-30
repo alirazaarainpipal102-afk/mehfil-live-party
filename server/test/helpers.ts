@@ -8,6 +8,7 @@ import { loadConfig, type Config } from '../src/common/config.js';
 import { totp, totpStep } from '../src/common/crypto.js';
 import { Db } from '../src/common/db.js';
 import { Limiter } from '../src/common/limiter.js';
+import { PushSender, type PushDevice, type PushMessage, type PushResult } from '../src/notifications/push.js';
 import { migrate } from '../src/common/migrate.js';
 import { readFile } from 'node:fs/promises';
 
@@ -19,6 +20,14 @@ class TestSms extends SmsSender {
   enabled = true;
   codes = new Map<string, string>();
   async sendCode(phone: string, code: string) { this.codes.set(phone, code); }
+}
+
+export class TestPush extends PushSender {
+  enabled = true;
+  sent: { device: string; title: string; data: Record<string, unknown> }[] = [];
+  /** What the push service answers for a device; "sent" unless set. */
+  answers = new Map<string, PushResult>();
+  async send(d: PushDevice, m: PushMessage) { this.sent.push({ device: d.id, title: m.title, data: m.data }); return this.answers.get(d.id) ?? 'sent'; }
 }
 
 export async function setup(google?: (c: Config) => GoogleVerifier) {
@@ -39,14 +48,14 @@ export async function setup(google?: (c: Config) => GoogleVerifier) {
     NODE_ENV: 'test', DATABASE_URL: url.href, REDIS_URL: process.env.TEST_REDIS_URL ?? 'redis://127.0.0.1:6379/9', JWT_SECRET: 'j'.repeat(40), OTP_SECRET: 'o'.repeat(40),
     MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'), GOOGLE_CLIENT_IDS: 'test-client', TEST_PHONES: '+923009999999=482913',
   });
-  const sms = new TestSms();
-  const app = await createApp(config, { sms, google: google?.(config) });
+  const sms = new TestSms(), push = new TestPush();
+  const app = await createApp(config, { sms, push, google: google?.(config) });
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
   await app.get(Limiter).redis.flushdb();
   const db = app.get(Db);
   return {
-    app, db, sms, owner: o,
+    app, db, sms, push, owner: o,
     async close() { await app.close(); await o.end(); await root.query(`DROP DATABASE ${name} WITH (FORCE)`); await root.end(); },
   };
 }

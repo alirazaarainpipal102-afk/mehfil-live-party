@@ -10,14 +10,14 @@ import { Tokens } from '../auth/tokens.js';
 type Access =
   | { kind: 'public' }
   | { kind: 'user' }
-  | { kind: 'admin'; permission: string | null; confirm: boolean; beforeMfa: boolean };
+  | { kind: 'admin'; permission: string | string[] | null; confirm: boolean; beforeMfa: boolean };
 
 const KEY = 'mehfil:access';
 /** Every route must state who may call it. A route without one of these is refused. */
 export const Public = () => SetMetadata(KEY, { kind: 'public' } satisfies Access);
 export const UserOnly = () => SetMetadata(KEY, { kind: 'user' } satisfies Access);
-/** confirm: also needs an authenticator code entered in the last 5 minutes. */
-export const Perm = (permission: string, o: { confirm?: boolean } = {}) =>
+/** A list means any one of them. confirm: also needs an authenticator code entered in the last 5 minutes. */
+export const Perm = (permission: string | string[], o: { confirm?: boolean } = {}) =>
   SetMetadata(KEY, { kind: 'admin', permission, confirm: !!o.confirm, beforeMfa: false } satisfies Access);
 /** Any fully signed-in administrator. */
 export const AnyAdmin = () => SetMetadata(KEY, { kind: 'admin', permission: null, confirm: false, beforeMfa: false } satisfies Access);
@@ -95,7 +95,7 @@ export class AccessGuard implements CanActivate {
       [sha256(raw), ADMIN_IDLE_MINUTES]);
     if (!a) throw unauthenticated('Your session has ended. Please sign in again.');
     if (!a.mfa_passed_at && !access.beforeMfa) throw new AppError(401, 'mfa_required', 'Enter your authenticator code.');
-    if (access.permission && !a.permissions.includes(access.permission)) throw forbidden('forbidden', 'Your role does not allow this.');
+    if (access.permission && ![access.permission].flat().some((p) => a.permissions.includes(p))) throw forbidden('forbidden', 'Your role does not allow this.');
     if (access.confirm && !a.confirmed) throw forbidden('confirmation_required', 'Confirm with your authenticator code.');
     return {
       id: a.id, email: a.email, name: a.name, sessionId: a.session_id, mfa: !!a.mfa_passed_at, mfaEnabled: !!a.mfa_enabled_at, roles: a.roles, permissions: a.permissions,

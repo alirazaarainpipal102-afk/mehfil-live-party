@@ -17,7 +17,7 @@ Read DEVELOPMENT_PROGRESS.md first: it holds the exact stopping point and the ne
 
 ## Map
 - `app/lib/core` services, models, theme, voice; `app/lib/features/*` screens; `app/lib/preview` in-memory sample backend.
-- `server/src`: `common` (config, db, access, limits), `auth`, `ledger`, `admin`, `cli`. `server/migrations`: the schema. `admin/`: Next.js panel. `docs/openapi.json`: generated API documentation.
+- `server/src`: `common` (config, db, access, limits), `auth`, `ledger`, `admin`, `notifications` (use `notify()` to message a person), `reports`, `support`, `cli`. `server/migrations`: the schema. `admin/`: Next.js panel. `docs/openapi.json`: generated API documentation.
 - App modes (`core/env.dart`): `API_URL` = connected to `server/` (`core/api.dart`; only routes in `_onServer` in `app.dart` open), `FIREBASE_*` = old backend, neither = preview.
 - `render.yaml` and `deploy/start.sh`: one-service hosting.
 - `functions/src` (old): core, settings, ledger, users, rooms, gifts, payments, withdrawals, groups, admin, games.

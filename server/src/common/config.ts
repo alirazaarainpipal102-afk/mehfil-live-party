@@ -29,6 +29,16 @@ const schema = z.object({
     }
     return m;
   }),
+  /** The JSON key of a Firebase service account, as is or in base64. Empty: messages appear in the app but are not pushed. */
+  FIREBASE_SERVICE_ACCOUNT: z.string().default('').transform((v, ctx) => {
+    if (!v) return null;
+    try {
+      const a = JSON.parse(v.trim().startsWith('{') ? v : Buffer.from(v, 'base64').toString('utf8'));
+      if (['project_id', 'client_email', 'private_key'].every((k) => typeof a[k] === 'string')) return a as { project_id: string; client_email: string; private_key: string };
+    } catch { /* reported below, without the content */ }
+    ctx.addIssue('must be the JSON key of a Firebase service account');
+    return z.NEVER;
+  }),
   /** While no administrator exists, starting the server prints a one-time setup link for this address. */
   BOOTSTRAP_ADMIN_EMAIL: z.union([z.literal(''), z.email()]).default(''),
   ADMIN_PANEL_URL: z.url().default('http://localhost:3000'),

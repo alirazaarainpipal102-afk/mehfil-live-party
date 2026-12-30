@@ -13,7 +13,7 @@ Last updated: 30 December 2026 · version 0.2.0 in progress. **Not a finished pr
 | 7 Hosts and agencies | Tables only |
 | 8 VIP, SVIP, frames, Golden Glory | Tables; Golden Glory rules enforced by the database. No screens, no artwork |
 | 9 Games, family, social | Tables only |
-| 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
+| 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, administrators and roles, activity log, notifications (2.22), reports and moderation (2.23), support (2.24). The app has no screens for these three yet. The other modules of section 2 are not built |
 | 11 Security, reconciliation, QA | Continuous |
 | 12 Deployment and release | Not started |
 
@@ -27,7 +27,8 @@ Phase 3: rooms over WebSocket in `server/`, then open the room screens in the co
 2. A host for the server (DEPLOYMENT_GUIDE.md, "Try it online"), then the GitHub variable `API_URL`.
 3. LiveKit or Agora account for voice (Phase 3).
 4. VIP and SVIP prices and benefits.
-5. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
+5. A Firebase project's service account key for push messages (API_SETUP.md). Until then messages appear inside the app only.
+6. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
 
 ---
 

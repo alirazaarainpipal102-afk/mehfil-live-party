@@ -10,6 +10,7 @@ PostgreSQL. The exact definition is `server/migrations/*.sql`; apply with `npm r
 | 005 gifts and membership | gift_categories, gifts, gift_transactions, golden_glory_collections, golden_glory_completions, frames, entrance_effects, badges, banners, vip_levels, svip_levels, memberships, inventory |
 | 006 games and operations | games, game_questions, game_sessions, game_players, blind_box_rewards, game_rewards, rankings, events, event_scores, notification_campaigns, notifications, reports, moderation_actions, support_tickets, support_messages |
 | 007 reference data | roles, permissions, packages (PKR 300 = 1,000,000), seat layouts 8/12/16/32, gift categories, starter gifts, the ten Golden Glory gifts, VIP and SVIP levels |
+| 040 notifications, reports, support | attachments (private screenshots), plus delivery, case and ticket columns on the 006 tables |
 
 Rules the database itself enforces: Golden Glory prices are fixed at 5 to 50 million and completion needs ten recorded gifts; one open withdrawal per person; a payment reference credits once; an order is "paid" only with a ledger transaction; an approver is never the requester. VIP and SVIP levels are disabled until the owner sets prices.
 
