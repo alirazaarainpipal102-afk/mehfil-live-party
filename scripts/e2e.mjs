@@ -231,6 +231,54 @@ await click('Close case', dialog);
 await page.getByText('Case closed.').waitFor();
 await page.getByRole('button', { name: 'Reopen' }).waitFor();
 
+// Families: made and reported from the phone, then handled here.
+const family = await phoneApi('POST', '/families', sana.accessToken, { name: 'Lahore Lights', tag: 'LHR', joinMode: 'open' });
+await phoneApi('POST', `/families/${family.id}/join`, friend.accessToken, {});
+await phoneApi('POST', `/families/${family.id}/messages`, friend.accessToken, { body: 'Salam family', requestId: crypto.randomUUID() });
+await phoneApi('POST', '/reports', friend.accessToken, { kind: 'family', familyId: family.id, details: 'The name is misleading' });
+await page.getByRole('link', { name: 'Families', exact: true }).click();
+await page.getByLabel('Search families').fill('nothing like this');
+await page.getByText('No family matches.').waitFor();
+await page.getByLabel('Search families').fill(String(family.publicId));
+await click('Reported only');
+await page.getByRole('row', { name: /Lahore Lights/ }).getByRole('cell', { name: '2', exact: true }).waitFor();
+await shot('admin-families');
+await click('Family and chat limits');
+await dialog.getByLabel('Most people in one family').fill('50');
+await dialog.getByLabel('Reason').fill('Smaller families for the launch');
+await click('Save limits', dialog);
+await page.getByText('Limits saved.').waitFor();
+await page.getByRole('link', { name: 'Lahore Lights' }).click();
+const familyPage = `/families/${family.id}`;
+await page.getByText('1 by 1 person').waitFor();
+assert.equal(await page.getByText('Salam family').count(), 0, 'family chat is private');
+await click('Edit');
+await dialog.getByLabel('Name', { exact: true }).fill('Lahore Stars');
+await dialog.getByLabel('Reason').fill('Misleading name');
+await click('Save', dialog);
+await page.getByRole('heading', { name: 'Lahore Stars' }).waitFor();
+await page.getByRole('cell', { name: 'Name: Lahore Stars', exact: false }).waitFor();
+await click('Suspend');
+await dialog.getByLabel('Reason').fill('Checking the report');
+await click('Suspend', dialog);
+await page.getByText('Done: Suspend family.').waitFor();
+assert.equal((await phoneApi('GET', `/families/${family.id}`, sana.accessToken)).status, 'suspended');
+await click('Reinstate');
+await dialog.getByLabel('Reason').fill('All is well');
+await click('Reinstate', dialog);
+await page.getByText('Done: Reinstate family.').waitFor();
+await shot('admin-family');
+await click('Make owner');
+await dialog.getByLabel('Reason').fill('The owner asked for it');
+await click('Make owner', dialog);
+await page.getByText('Done: Make owner', { exact: false }).waitFor();
+assert.equal((await phoneApi('GET', `/families/${family.id}`, friend.accessToken)).myRole, 'owner');
+await click('Remove');
+await dialog.getByLabel('Reason').fill('Asked to be taken out');
+await click('Remove', dialog);
+await page.getByText('Done: Remove', { exact: false }).waitFor();
+assert.equal((await phoneApi('GET', '/families/mine', sana.accessToken)).family, null);
+
 // Notifications: send to one person now, schedule one for everybody and cancel it.
 await page.getByRole('link', { name: 'Notifications' }).click();
 await page.getByText('Phone push is not set up yet').waitFor();
@@ -285,7 +333,7 @@ await page.getByText('signed in').first().waitFor();
 
 // Phone width: nothing may be wider than the screen.
 await page.setViewportSize({ width: 390, height: 844 });
-for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/banners', '/gift-transactions', '/approvals']) {
+for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/families', familyPage, '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/banners', '/gift-transactions', '/approvals']) {
   await page.goto(base + path);
   await page.locator('h1').waitFor();
   await page.waitForTimeout(400);

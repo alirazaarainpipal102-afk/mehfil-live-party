@@ -73,7 +73,7 @@ export default function UserPage() {
               <dt>Joined</dt><dd>{when(u.createdAt)}</dd><dt>Last seen</dt><dd>{when(u.lastSeenAt)}</dd><dt>Country</dt><dd>{u.country ?? '—'}</dd><dt>Reports against</dt><dd>{num(u.reportsAgainst)}</dd>
             </dl></div>
             <div className="card"><h2>Activity</h2><dl>
-              <dt>Level</dt><dd>{u.level}</dd><dt>VIP</dt><dd>{u.vipLevel ?? 'None'}</dd><dt>SVIP</dt><dd>{u.svipLevel ?? 'None'}</dd><dt>Family</dt><dd>{u.family ?? 'None'}</dd>
+              <dt>Level</dt><dd>{u.level}</dd><dt>VIP</dt><dd>{u.vipLevel ?? 'None'}</dd><dt>SVIP</dt><dd>{u.svipLevel ?? 'None'}</dd><dt>Family</dt><dd>{u.familyId && can('families.manage') ? <Link href={`/families/${u.familyId}`}>{u.family}</Link> : u.family ?? 'None'}</dd><dt>Friends</dt><dd>{num(u.friends)}</dd>
               <dt>Gifts sent</dt><dd>{num(u.gifts.sent)}</dd><dt>Gifts received</dt><dd>{num(u.gifts.received)}</dd><dt>Golden Glory</dt><dd>{can('golden_glory.read') ? <Link href={`/golden-glory/${id}`}>{u.goldenGloryGifts} of 10</Link> : `${u.goldenGloryGifts} of 10`}{u.goldenGloryComplete && ' (complete)'}</dd><dt>Room visits</dt><dd>{num(u.roomVisits)}</dd>
             </dl></div>
             {u.wallet && <div className="card"><h2>Wallet</h2><dl><dt>Purchased Coins</dt><dd>{num(u.wallet.purchasedCoins)}</dd><dt>Eligible Earnings</dt><dd>{num(u.wallet.eligibleEarnings)}</dd><dt>Pending Earnings</dt><dd>{num(u.wallet.pendingEarnings)}</dd><dt>Reserved for withdrawal</dt><dd>{num(u.wallet.reservedForWithdrawal)}</dd></dl></div>}

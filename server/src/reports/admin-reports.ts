@@ -70,7 +70,7 @@ export class AdminReportsController {
   @Get(':id') @Perm('reports.review')
   async one(@Admin() a: AdminCtx, @Param('id', { schema: uuid }) id: string) {
     const r = await this.db.one(
-      `SELECT r.id, r.number, r.kind, r.status, r.outcome, r.details, r.evidence, r.transaction_reference AS "transactionReference", r.created_at AS "createdAt", r.closed_at AS "closedAt",
+      `SELECT r.id, r.number, r.kind, r.status, r.outcome, r.details, r.evidence, r.transaction_reference AS "transactionReference", r.target_family_id AS "familyId", r.created_at AS "createdAt", r.closed_at AS "closedAt",
          r.assigned_to AS "assignedToId", x.name AS "assignedTo", r.reporter_id AS "reporterId", wp.display_name AS "reporterName", w.public_id AS "reporterPublicId",
          (SELECT count(*)::int FROM reports o WHERE o.reporter_id = r.reporter_id) AS "reporterReports",
          ARRAY(SELECT y.id FROM attachments y WHERE y.report_id = r.id ORDER BY y.created_at, y.id) AS "attachmentIds"
