@@ -5,11 +5,11 @@ import { Admin, Perm, type AdminCtx } from '../common/access.js';
 import { Db } from '../common/db.js';
 
 /** Calendar days in Pakistan time, both included. */
-const range = z.object({ from: z.iso.date(), to: z.iso.date() })
+export const range = z.object({ from: z.iso.date(), to: z.iso.date() })
   .refine((r) => r.from <= r.to, 'from must not be after to')
   .refine((r) => (Date.parse(r.to) - Date.parse(r.from)) / 864e5 <= 366, 'choose at most 366 days');
 
-const RANGE = `($1::date::timestamp AT TIME ZONE 'Asia/Karachi') AND (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Karachi') - interval '1 microsecond'`;
+export const RANGE = `($1::date::timestamp AT TIME ZONE 'Asia/Karachi') AND (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Karachi') - interval '1 microsecond'`;
 
 @ApiTags('Admin: dashboard')
 @Controller('v1/admin/dashboard')

@@ -20,6 +20,10 @@ import { AdminsController } from './admin/admins.js';
 import { AdminUsersController } from './admin/users.js';
 import { DashboardController } from './admin/dashboard.js';
 import { FinanceController } from './admin/finance.js';
+import { AdminContentController, AdminGiftsController, AdminGoldenGloryController } from './admin/content.js';
+import { Gifts, GiftsController, GoldenGlory } from './content/gifts.js';
+import { acceptImages, Media, MediaController } from './content/media.js';
+import { StoreController } from './content/store.js';
 
 @Controller('health')
 class HealthController {
@@ -38,10 +42,11 @@ export class AppModule {
   static with(config: Config, o: Overrides = {}): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController],
+      controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController,
+        MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Media, Gifts, GoldenGlory,
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
         { provide: APP_GUARD, useClass: AccessGuard },
@@ -55,6 +60,7 @@ export async function createApp(config: Config, o: Overrides = {}) {
   const app = await NestFactory.create<NestFastifyApplication>(AppModule.with(config, o), adapter, { logger: config.NODE_ENV === 'test' ? ['error'] : ['error', 'warn', 'log'] });
   await app.register(cookie);
   await app.register(helmet);
+  acceptImages(app);
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   app.useGlobalFilters(new ErrorFilter());
   app.enableShutdownHooks();

@@ -6,6 +6,7 @@ import { Db, type Sql } from '../common/db.js';
 import { conflict, forbidden, notFound } from '../common/errors.js';
 import { once, post } from '../ledger/ledger.js';
 import { Wallets } from '../ledger/wallets.js';
+import { Gifts } from '../content/gifts.js';
 import { audit } from './audit.js';
 
 const uuid = z.uuid();
@@ -26,7 +27,7 @@ const list = z.object({ status: z.enum(['pending', 'approved', 'rejected', 'canc
 @ApiTags('Admin: finance')
 @Controller('v1/admin/finance')
 export class FinanceController {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(Wallets) private readonly wallets: Wallets) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(Wallets) private readonly wallets: Wallets, @Inject(Gifts) private readonly gifts: Gifts) {}
 
   private post(tx: Sql, b: Adjustment, reference: string, adminId: string, approvalId?: string) {
     return post(tx, {
@@ -80,6 +81,12 @@ export class FinanceController {
       if (!r) throw notFound('Request');
       if (r.status !== 'pending') throw conflict('already_decided', 'This request was already decided.');
       if (r.requested_by === a.id) throw forbidden('own_request', 'A different administrator must decide this.');
+      if (r.action === 'gift_reversal') {
+        const done = b.approve ? await this.gifts.reverse(tx, a, r.payload.giftTransactionId, { requestedBy: r.requested_by, reason: r.reason, approvalId: id }) : null;
+        await tx.query('UPDATE approval_requests SET status = $2, decided_by = $3, decided_at = now(), decision_note = $4 WHERE id = $1', [id, b.approve ? 'approved' : 'rejected', a.id, b.note]);
+        await audit(tx, a, b.approve ? 'gift.reversal_approved' : 'gift.reversal_rejected', { type: 'user', id: r.payload.userId }, { approvalId: id, giftTransactionId: r.payload.giftTransactionId }, b.note);
+        return { status: b.approve ? 'approved' : 'rejected', transactionId: done?.transactionId ?? null };
+      }
       const p = adjustment.parse(r.payload);
       const transactionId = b.approve ? await this.post(tx, p, `approval:${id}`, r.requested_by, id) : null;
       await tx.query('UPDATE approval_requests SET status = $2, decided_by = $3, decided_at = now(), decision_note = $4 WHERE id = $1', [id, b.approve ? 'approved' : 'rejected', a.id, b.note]);
