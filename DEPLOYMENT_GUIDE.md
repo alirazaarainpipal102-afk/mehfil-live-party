@@ -41,7 +41,7 @@ Seller commission has two parts: extra coins when a seller buys stock, and an ex
 None of these steps has been carried out yet. Steps 2 onward need the paid Blaze plan.
 
 ## 1. Get an APK without a computer
-GitHub → Actions → **Android build** → Run workflow. When it ends, download `mehfil-android-N` at the bottom of the run. Most phones use `app-arm64-v8a-release.apk`. Without your own key it is signed with a temporary debug key: a later build may need the old one uninstalled first.
+GitHub → Actions → **Android build** → Run workflow. When it ends, open the run on the phone, signed in to GitHub, and download `mehfil-live-N.apk` at the bottom. `mehfil-android-N` holds the files for other phones and for Google Play. Without your own key it is signed with a temporary debug key: a later build may need the old one uninstalled first.
 
 ## 2. Server settings
 Copy `functions/.env.example` to `functions/.env`, fill in `AGORA_APP_ID` and `BOOTSTRAP_ADMIN_EMAIL` (your Google sign-in address). Then:

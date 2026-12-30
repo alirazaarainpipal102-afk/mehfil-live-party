@@ -1447,4 +1447,329 @@ class LUr extends L {
 
   @override
   String get errorWords => 'براہ کرم دوسرے الفاظ لکھیں۔';
+
+  @override
+  String get support => 'مدد اور سپورٹ';
+
+  @override
+  String get askHelp => 'مدد مانگیں';
+
+  @override
+  String get noTickets => 'آپ نے ابھی تک مدد نہیں مانگی۔';
+
+  @override
+  String get ticketSubject => 'موضوع';
+
+  @override
+  String get ticketAbout => 'مسئلہ کس بارے میں ہے؟';
+
+  @override
+  String get ticketMessage => 'مسئلہ بیان کریں';
+
+  @override
+  String get ticketReference => 'ادائیگی کا حوالہ (اختیاری)';
+
+  @override
+  String get ticketWarning => 'پاس ورڈ یا سائن اِن کوڈ کبھی نہ بھیجیں۔ ہماری ٹیم یہ نہیں مانگتی۔';
+
+  @override
+  String get catGeneral => 'عام';
+
+  @override
+  String get catAccount => 'اکاؤنٹ';
+
+  @override
+  String get catRecharge => 'کوائنز کی خریداری';
+
+  @override
+  String get catWithdrawal => 'رقم نکالنا';
+
+  @override
+  String get catGifts => 'تحفے';
+
+  @override
+  String get catRooms => 'کمرے';
+
+  @override
+  String get catSeller => 'کوائن سیلر';
+
+  @override
+  String get catHostAgency => 'ہوسٹ یا ایجنسی';
+
+  @override
+  String get catTechnical => 'ایپ کا مسئلہ';
+
+  @override
+  String get addPicture => 'تصویر لگائیں';
+
+  @override
+  String get removePicture => 'تصویر ہٹائیں';
+
+  @override
+  String get picture => 'تصویر';
+
+  @override
+  String get ticketSent => 'بھیج دیا گیا۔ جواب یہیں ملے گا۔';
+
+  @override
+  String get stOpen => 'بھیجا گیا';
+
+  @override
+  String get stWorking => 'کام جاری ہے';
+
+  @override
+  String get stWaiting => 'آپ کے جواب کا انتظار';
+
+  @override
+  String get stResolved => 'حل ہو گیا';
+
+  @override
+  String get stClosed => 'بند';
+
+  @override
+  String get stReceived => 'موصول';
+
+  @override
+  String get stReview => 'جائزہ جاری ہے';
+
+  @override
+  String get stReviewed => 'جائزہ مکمل';
+
+  @override
+  String get supportTeam => 'محفل لائیو سپورٹ';
+
+  @override
+  String get problemSolved => 'میرا مسئلہ حل ہو گیا';
+
+  @override
+  String get ticketReopens => 'یہاں لکھنے سے درخواست دوبارہ کھل جائے گی۔';
+
+  @override
+  String get writeAnswer => 'پیغام لکھیں';
+
+  @override
+  String get myReports => 'میری رپورٹس';
+
+  @override
+  String get noReportsYet => 'آپ نے کوئی رپورٹ نہیں کی۔';
+
+  @override
+  String get reportDetails => 'مزید بتائیں (اختیاری)';
+
+  @override
+  String get reportPrivate => 'اس شخص کو نہیں بتایا جائے گا کہ رپورٹ کس نے کی۔';
+
+  @override
+  String get kindPerson => 'ایک شخص';
+
+  @override
+  String get kindRoom => 'ایک کمرہ';
+
+  @override
+  String get kindMessage => 'ایک پیغام';
+
+  @override
+  String get kindPayment => 'ادائیگی';
+
+  @override
+  String get kindFamily => 'ایک فیملی';
+
+  @override
+  String get errorReported => 'آپ پہلے ہی یہ رپورٹ کر چکے ہیں۔ ہم جائزہ لے رہے ہیں۔';
+
+  @override
+  String get errorReportSelf => 'آپ اپنی رپورٹ نہیں کر سکتے۔';
+
+  @override
+  String get errorManyTickets => 'آپ کی 5 درخواستیں کھلی ہیں۔ براہ کرم انہی میں سے کسی میں لکھیں۔';
+
+  @override
+  String get errorTicketClosed => 'یہ درخواست بند ہے۔ براہ کرم نئی درخواست بھیجیں۔';
+
+  @override
+  String get errorPicture => 'یہ تصویر استعمال نہیں ہو سکی۔ دوسری چنیں۔';
+
+  @override
+  String get errorPictureLarge => 'یہ تصویر بہت بڑی ہے۔';
+
+  @override
+  String get errorCoins => 'بیلنس کافی نہیں ہے۔';
+
+  @override
+  String get errorPrice => 'اس تحفے کی قیمت بدل گئی ہے۔ دوبارہ دیکھ لیں۔';
+
+  @override
+  String get errorNotInRoom => 'دونوں کا کمرے میں ہونا ضروری ہے۔';
+
+  @override
+  String get giftsClosed => 'تحفے فی الحال بند ہیں۔';
+
+  @override
+  String get giftDone => 'تحفہ بھیج دیا گیا';
+
+  @override
+  String get giftNobody => 'مائیک پر کوئی اور نہیں۔ تحفہ بھیجنے کے لیے لوگوں کی فہرست میں کسی کو دبائیں۔';
+
+  @override
+  String get sendGift => 'تحفہ بھیجیں';
+
+  @override
+  String get goldenGlory => 'گولڈن گلوری';
+
+  @override
+  String get gloryComplete => 'گولڈن گلوری مکمل';
+
+  @override
+  String get bankTransfer => 'بینک ٹرانسفر';
+
+  @override
+  String get copy => 'کاپی کریں';
+
+  @override
+  String get copiedText => 'کاپی ہو گیا';
+
+  @override
+  String get bonus => 'بونس';
+
+  @override
+  String get order => 'آرڈر';
+
+  @override
+  String get myOrders => 'میرے آرڈر';
+
+  @override
+  String get makeOrder => 'آرڈر بنائیں';
+
+  @override
+  String get orderHow =>
+      'قیمت 72 گھنٹے کے لیے طے رہے گی۔ رقم بھیج کر اس کا ٹرانزیکشن نمبر یہاں لکھیں۔ ہماری ٹیم کی جانچ کے بعد کوائنز آپ کو ملیں گے۔';
+
+  @override
+  String get rechargeClosed => 'کوائنز کی خریداری ابھی شروع نہیں ہوئی۔';
+
+  @override
+  String get stToPay => 'آپ کی ادائیگی کا انتظار';
+
+  @override
+  String get stCoinsAdded => 'کوائنز مل گئے';
+
+  @override
+  String get stRefunded => 'واپس کر دیا گیا';
+
+  @override
+  String get stExpired => 'وقت ختم';
+
+  @override
+  String get stSending => 'رقم بھیجی جا رہی ہے';
+
+  @override
+  String get payBefore => 'ادائیگی کی آخری تاریخ';
+
+  @override
+  String get payWith => 'ادائیگی کا طریقہ';
+
+  @override
+  String get payStep => '1۔ رقم بھیجیں';
+
+  @override
+  String get paidStep => '2۔ ہمیں بتائیں';
+
+  @override
+  String get payAsk => 'ادائیگی کی تفصیل موجود نہیں۔ رقم بھیجنے سے پہلے سپورٹ سے پوچھیں۔';
+
+  @override
+  String get transactionNumber => 'ٹرانزیکشن نمبر';
+
+  @override
+  String get addReceipt => 'رسید کی تصویر لگائیں';
+
+  @override
+  String get paySafety => 'پوری رقم بھیجیں۔ اپنا پن یا کوڈ کسی کو نہ بتائیں۔';
+
+  @override
+  String get iHavePaid => 'میں نے ادائیگی کر دی';
+
+  @override
+  String get paymentSent => 'بھیج دیا گیا۔ ہم آپ کی ادائیگی کی جانچ کریں گے۔';
+
+  @override
+  String get referenceShort => 'رسید سے ٹرانزیکشن نمبر لکھیں۔';
+
+  @override
+  String get reviewNote => 'ہماری ٹیم ادائیگی کی جانچ کر رہی ہے۔ کوائنز آنے پر آپ کو بتا دیا جائے گا۔';
+
+  @override
+  String get orderExpired => 'اس آرڈر کا وقت ختم ہو گیا۔ نیا آرڈر بنائیں۔ اگر رقم بھیج چکے ہیں تو سپورٹ سے رابطہ کریں۔';
+
+  @override
+  String get payoutsClosed => 'رقم نکالنا ابھی شروع نہیں ہوا۔ آپ کی کمائی والٹ میں محفوظ ہے۔';
+
+  @override
+  String get amountUsd => 'رقم امریکی ڈالر میں';
+
+  @override
+  String get amountWrong => 'رقم لکھیں، جیسے 10 یا 12.50';
+
+  @override
+  String get mobileWrong => 'اکاؤنٹ نمبر اس طرح لکھیں: 03001234567';
+
+  @override
+  String get ibanWrong => 'پورا IBAN لکھیں۔ یہ PK سے شروع ہوتا ہے اور اس میں 24 حروف ہوتے ہیں۔';
+
+  @override
+  String get nameWrong => 'اکاؤنٹ پر لکھا نام لکھیں۔';
+
+  @override
+  String get chooseSeller => 'سیلر چنیں۔';
+
+  @override
+  String get sellerPayoutNote => 'سیلر آپ کو رقم بھیجے گا۔ پھر آپ یہاں تصدیق کریں گے کہ رقم مل گئی۔';
+
+  @override
+  String get contact => 'رابطہ';
+
+  @override
+  String get sentAmount => 'بھیجی گئی رقم';
+
+  @override
+  String get confirmReceiptNote => 'تصدیق صرف تب کریں جب رقم آپ کے اکاؤنٹ میں نظر آئے۔ یہ واپس نہیں ہو سکتی۔';
+
+  @override
+  String get moneyArrived => 'مجھے رقم مل گئی';
+
+  @override
+  String get cancelPayout => 'درخواست منسوخ کریں';
+
+  @override
+  String get complain => 'شکایت کریں';
+
+  @override
+  String get sellerSafety =>
+      'سیلر سے رابطہ کریں اور اپنی آئی ڈی دیں۔ صرف اس فہرست کے سیلرز کو رقم دیں، اور اپنا پن یا کوڈ کسی کو نہ بتائیں۔';
+
+  @override
+  String get sellerPurchases => 'سیلرز سے خریدے گئے';
+
+  @override
+  String get myComplaints => 'میری شکایتیں';
+
+  @override
+  String get errorReferenceUsed => 'یہ ٹرانزیکشن نمبر پہلے استعمال ہو چکا ہے۔';
+
+  @override
+  String get errorManyOrders => 'آپ کے پانچ آرڈر کھلے ہیں۔ پہلے انہیں مکمل کریں۔';
+
+  @override
+  String get errorPictureUsed => 'یہ تصویر پہلے ہی کسی اور ادائیگی کے ساتھ لگی ہے۔';
+
+  @override
+  String get errorComplaintOpen => 'اس بارے میں شکایت پہلے سے کھلی ہے۔';
+
+  @override
+  String get errorTooLate => 'اب یہ تبدیل نہیں ہو سکتا۔';
+
+  @override
+  String officialTime(int n) {
+    return 'عام طور پر $n گھنٹوں میں';
+  }
 }

@@ -1443,4 +1443,330 @@ class LEn extends L {
 
   @override
   String get errorWords => 'Please choose different words.';
+
+  @override
+  String get support => 'Help and support';
+
+  @override
+  String get askHelp => 'Ask for help';
+
+  @override
+  String get noTickets => 'You have not asked for help yet.';
+
+  @override
+  String get ticketSubject => 'Subject';
+
+  @override
+  String get ticketAbout => 'What is it about?';
+
+  @override
+  String get ticketMessage => 'Describe the problem';
+
+  @override
+  String get ticketReference => 'Payment reference (optional)';
+
+  @override
+  String get ticketWarning => 'Never send a password or sign-in code. Our team will not ask for them.';
+
+  @override
+  String get catGeneral => 'General';
+
+  @override
+  String get catAccount => 'Account';
+
+  @override
+  String get catRecharge => 'Buying coins';
+
+  @override
+  String get catWithdrawal => 'Withdrawal';
+
+  @override
+  String get catGifts => 'Gifts';
+
+  @override
+  String get catRooms => 'Rooms';
+
+  @override
+  String get catSeller => 'Coin seller';
+
+  @override
+  String get catHostAgency => 'Host or agency';
+
+  @override
+  String get catTechnical => 'App problem';
+
+  @override
+  String get addPicture => 'Add picture';
+
+  @override
+  String get removePicture => 'Remove picture';
+
+  @override
+  String get picture => 'Picture';
+
+  @override
+  String get ticketSent => 'Sent. We will answer here.';
+
+  @override
+  String get stOpen => 'Sent';
+
+  @override
+  String get stWorking => 'In progress';
+
+  @override
+  String get stWaiting => 'Your answer is needed';
+
+  @override
+  String get stResolved => 'Solved';
+
+  @override
+  String get stClosed => 'Closed';
+
+  @override
+  String get stReceived => 'Received';
+
+  @override
+  String get stReview => 'Being reviewed';
+
+  @override
+  String get stReviewed => 'Reviewed';
+
+  @override
+  String get supportTeam => 'Mehfil Live support';
+
+  @override
+  String get problemSolved => 'My problem is solved';
+
+  @override
+  String get ticketReopens => 'Writing here opens the request again.';
+
+  @override
+  String get writeAnswer => 'Write a message';
+
+  @override
+  String get myReports => 'My reports';
+
+  @override
+  String get noReportsYet => 'You have not reported anything.';
+
+  @override
+  String get reportDetails => 'Tell us more (optional)';
+
+  @override
+  String get reportPrivate => 'The person will not be told who reported them.';
+
+  @override
+  String get kindPerson => 'A person';
+
+  @override
+  String get kindRoom => 'A room';
+
+  @override
+  String get kindMessage => 'A message';
+
+  @override
+  String get kindPayment => 'A payment';
+
+  @override
+  String get kindFamily => 'A family';
+
+  @override
+  String get errorReported => 'You already reported this. We are looking into it.';
+
+  @override
+  String get errorReportSelf => 'You cannot report yourself.';
+
+  @override
+  String get errorManyTickets => 'You have 5 open requests. Please write in one of them.';
+
+  @override
+  String get errorTicketClosed => 'This request is closed. Please open a new one.';
+
+  @override
+  String get errorPicture => 'This picture could not be used. Please choose another.';
+
+  @override
+  String get errorPictureLarge => 'This picture is too large.';
+
+  @override
+  String get errorCoins => 'Not enough balance.';
+
+  @override
+  String get errorPrice => 'The price of this gift has changed. Please check it again.';
+
+  @override
+  String get errorNotInRoom => 'Both people must be in the room.';
+
+  @override
+  String get giftsClosed => 'Gifts are closed at the moment.';
+
+  @override
+  String get giftDone => 'Gift sent';
+
+  @override
+  String get giftNobody => 'Nobody else is on a microphone. Tap a person in the people list to send a gift.';
+
+  @override
+  String get sendGift => 'Send a gift';
+
+  @override
+  String get goldenGlory => 'Golden Glory';
+
+  @override
+  String get gloryComplete => 'Golden Glory complete';
+
+  @override
+  String get bankTransfer => 'Bank transfer';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copiedText => 'Copied';
+
+  @override
+  String get bonus => 'bonus';
+
+  @override
+  String get order => 'Order';
+
+  @override
+  String get myOrders => 'My orders';
+
+  @override
+  String get makeOrder => 'Make order';
+
+  @override
+  String get orderHow =>
+      'The price is held for 72 hours. You send the money, then type its transaction number here. Coins are added after our team has checked the payment.';
+
+  @override
+  String get rechargeClosed => 'Buying coins is not open yet.';
+
+  @override
+  String get stToPay => 'Waiting for your payment';
+
+  @override
+  String get stCoinsAdded => 'Coins added';
+
+  @override
+  String get stRefunded => 'Refunded';
+
+  @override
+  String get stExpired => 'Expired';
+
+  @override
+  String get stSending => 'Being sent';
+
+  @override
+  String get payBefore => 'Pay before';
+
+  @override
+  String get payWith => 'Paid with';
+
+  @override
+  String get payStep => '1. Send the money';
+
+  @override
+  String get paidStep => '2. Tell us about it';
+
+  @override
+  String get payAsk => 'Payment details are missing. Please ask support before you send money.';
+
+  @override
+  String get transactionNumber => 'Transaction number';
+
+  @override
+  String get addReceipt => 'Add receipt picture';
+
+  @override
+  String get paySafety => 'Send the exact amount. Never share a PIN or sign-in code with anyone.';
+
+  @override
+  String get iHavePaid => 'I have paid';
+
+  @override
+  String get paymentSent => 'Sent. We will check your payment.';
+
+  @override
+  String get referenceShort => 'Type the transaction number from your receipt.';
+
+  @override
+  String get reviewNote => 'Our team is checking your payment. We will tell you when the coins arrive.';
+
+  @override
+  String get orderExpired =>
+      'This order has expired. Please make a new one. If you already paid, ask support for help.';
+
+  @override
+  String get payoutsClosed => 'Withdrawals are not open yet. Your earnings stay safe in your wallet.';
+
+  @override
+  String get amountUsd => 'Amount in US dollars';
+
+  @override
+  String get amountWrong => 'Type an amount such as 10 or 12.50.';
+
+  @override
+  String get mobileWrong => 'Type the account number like 03001234567.';
+
+  @override
+  String get ibanWrong => 'Type the full IBAN. It starts with PK and has 24 characters.';
+
+  @override
+  String get nameWrong => 'Type the name on the account.';
+
+  @override
+  String get chooseSeller => 'Choose a seller.';
+
+  @override
+  String get sellerPayoutNote => 'The seller sends you the money. Then you confirm here that it arrived.';
+
+  @override
+  String get contact => 'Contact';
+
+  @override
+  String get sentAmount => 'Amount sent';
+
+  @override
+  String get confirmReceiptNote => 'Confirm only after you see the money in your account. This cannot be undone.';
+
+  @override
+  String get moneyArrived => 'I received the money';
+
+  @override
+  String get cancelPayout => 'Cancel withdrawal';
+
+  @override
+  String get complain => 'Complain';
+
+  @override
+  String get sellerSafety =>
+      'Contact a seller and give them your ID. Pay only sellers on this list, and never share a PIN or sign-in code.';
+
+  @override
+  String get sellerPurchases => 'Bought from sellers';
+
+  @override
+  String get myComplaints => 'My complaints';
+
+  @override
+  String get errorReferenceUsed => 'This transaction number was already used.';
+
+  @override
+  String get errorManyOrders => 'You have five open orders. Finish those first.';
+
+  @override
+  String get errorPictureUsed => 'This picture is already attached to another payment.';
+
+  @override
+  String get errorComplaintOpen => 'A complaint about this is already open.';
+
+  @override
+  String get errorTooLate => 'This can no longer be changed.';
+
+  @override
+  String officialTime(int n) {
+    return 'Usually within $n hours';
+  }
 }

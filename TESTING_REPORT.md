@@ -3,8 +3,8 @@
 | Check | Result |
 |---|---|
 | Server tests on real PostgreSQL 16 and Redis 7, using the restricted database role | 102 of 102 pass, all modules together |
-| App tests: 16 older, 20 for the connected app (English and Urdu, 340×640) | 36 of 36 pass |
-| The app's client code against the real server started with `deploy/start.sh`: sign-in with a test number, profile in Urdu, wallet, token renewal, deletion; then two phones' code in one password room: seats, chat, mic request, mute, voice pass, kick, closing | Pass |
+| App tests: 16 older, 39 for the connected app (English and Urdu, 340×640) | 55 of 55 pass |
+| The app's client code against the real server started with `deploy/start.sh`: sign-in with a test number, profile in Urdu, wallet, token renewal, deletion; then two phones' code in one password room: seats, chat, mic request, mute, voice pass, kick, closing; a gift refused without coins, then sent twice, charged once and shown on both phones; an order made twice and stored once, a payment claim that adds no coins, a withdrawal set aside, refused a second time, cancelled and returned; a message and a person reported, a support request with a picture sent twice and stored once | Pass |
 | Admin panel in Chromium against the production builds: first sign-in, two-step, search, ban, adjustments, approval, reconciliation, rooms and microphones, support ticket, report case, notifications, gift upload and preview, a gift sent and reversed, Golden Glory check, frames, banners, new administrator, log, phone width, sign-out | Pass |
 | Hosts and agencies in Chromium: sign in, apply, approval, invitation; a month prepared, partly held and paid; Urdu; phone width. Hours and gifts were placed directly in the test database | Pass |
 | Recharge, withdrawals and coin sellers in Chromium: open the switches, package, order with receipt, approval, report, seller application, stock, sale, both withdrawal channels, settlement, complaint, Urdu, phone width | Pass |

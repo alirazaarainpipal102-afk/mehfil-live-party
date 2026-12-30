@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -81,9 +82,12 @@ class Api {
     if (uid != before) _uid.add(uid);
   }
 
-  Future<http.Response> _send(String method, String path, Json? body, String? token) async {
+  Future<http.Response> _send(String method, String path, Object? body, String? token) async {
     final r = http.Request(method, Uri.parse('$base$path'))..headers.addAll({if (token != null) 'authorization': 'Bearer $token'});
-    if (body != null) {
+    if (body is Uint8List) {
+      r.headers['content-type'] = 'image/jpeg'; // The server looks at the file itself.
+      r.bodyBytes = body;
+    } else if (body != null) {
       r.headers['content-type'] = 'application/json';
       r.body = jsonEncode(body);
     }
@@ -97,7 +101,19 @@ class Api {
   }
 
   /// Decoded JSON: a map, a list, or null.
-  Future<Object?> call(String method, String path, [Json? body]) async {
+  Future<Object?> call(String method, String path, [Json? body]) async => _decode(await _signed(method, path, body));
+
+  /// Sends a picture as it is and returns its id.
+  Future<String> upload(String path, Uint8List picture) async => '${(_decode(await _signed('POST', path, picture))! as Map)['id']}';
+
+  /// A private picture; its address works only with the sign-in.
+  Future<Uint8List> picture(String path) async {
+    final r = await _signed('GET', path, null);
+    if (r.statusCode >= 400) _decode(r);
+    return r.bodyBytes;
+  }
+
+  Future<http.Response> _signed(String method, String path, Object? body) async {
     await _load();
     final used = _session?['accessToken'] as String?;
     var r = await _send(method, path, body, used);
@@ -107,7 +123,7 @@ class Api {
       if (renewed && _session != null) r = await _send(method, path, body, _session!['accessToken'] as String);
       if (r.statusCode == 401) await setSession(null);
     }
-    return _decode(r);
+    return r;
   }
 
   /// Signed-out request: never sends or renews a token.
@@ -136,7 +152,9 @@ class Api {
       switch (code) {
         'account_blocked' || 'wrong_code' || 'username_taken' || 'withdrawal_open' || 'insufficient_balance' ||
         'wrong_room_password' || 'invite_only' || 'room_not_open' || 'room_full' || 'room_exists' || 'room_banned' || 'room_locked' || 'rooms_restricted' ||
-        'seat_taken' || 'no_free_seat' || 'seat_locked' || 'seat_reserved' || 'seats_busy' || 'mic_by_request' || 'mic_by_invite' || 'muted_by_moderator' || 'chat_muted' || 'words_not_allowed' => code,
+        'seat_taken' || 'no_free_seat' || 'seat_locked' || 'seat_reserved' || 'seats_busy' || 'mic_by_request' || 'mic_by_invite' || 'muted_by_moderator' || 'chat_muted' || 'words_not_allowed' ||
+        'payments_off' || 'withdrawals_off' || 'trading_off' || 'reference_used' || 'too_many_orders' || 'expired' || 'file_used' || 'complaint_open' || 'too_late' || 'price_changed' || 'gifts_closed' || 'not_in_room' || 'already_reported' || 'own_account' || 'too_many_tickets' || 'ticket_closed' || 'not_an_image' || 'attachment_missing' => code,
+        'too_large' => 'picture_too_large',
         'not_configured' => 'unavailable',
         _ => switch (r.statusCode) { 400 => 'invalid-argument', 401 => 'unauthenticated', 403 => 'permission-denied', 404 => 'not-found', 409 => 'failed-precondition', 429 => 'resource-exhausted', _ => 'unavailable' },
       },

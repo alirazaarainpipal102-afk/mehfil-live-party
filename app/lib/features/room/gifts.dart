@@ -135,7 +135,8 @@ class _GiftOverlayState extends State<GiftOverlay> with SingleTickerProviderStat
     setState(() => _now = _queue.isEmpty ? null : _queue.removeFirst());
     if (_now == null) return;
     final small = _now!.s('effect') == 'float';
-    _anim.duration = Duration(milliseconds: small ? 1900 : 3400);
+    final ms = _now!.i('ms'); // An uploaded animation says how long it plays.
+    _anim.duration = Duration(milliseconds: ms > 0 ? ms : small ? 1900 : 3400);
     unawaited(_anim.forward(from: 0));
   }
 
@@ -168,7 +169,7 @@ class _GiftOverlayState extends State<GiftOverlay> with SingleTickerProviderStat
             return Stack(children: [
               if (big) Positioned.fill(child: ColoredBox(color: C.ink.withValues(alpha: .6 * fade))),
               if (effect != 'float') Positioned.fill(child: CustomPaint(painter: _Sparks(v, g.id.hashCode, Offset(w / 2, h * .3 + size / 2), big ? 70 : 34))),
-              Positioned(left: pos.dx, top: pos.dy, child: Opacity(opacity: effect == 'drive' ? 1 : fade, child: Transform.scale(scale: effect == 'drive' ? 1 : .4 + .6 * pop, child: GiftArt(g.s('giftId'), size: size)))),
+              Positioned(left: pos.dx, top: pos.dy, child: Opacity(opacity: effect == 'drive' ? 1 : fade, child: Transform.scale(scale: effect == 'drive' ? 1 : .4 + .6 * pop, child: GiftArt(g.s('giftId'), url: g.s('url'), size: size)))),
               Positioned(
                 left: 24, right: 24, top: big ? h * .3 + size + 14 : h * .2,
                 child: Opacity(

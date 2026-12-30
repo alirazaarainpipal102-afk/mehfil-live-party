@@ -7,6 +7,8 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../help/reports.dart';
+import 'gifts.dart';
 import 'live_api.dart';
 import 'live_room.dart';
 import 'rooms_home.dart' show seatRules, visibilities;
@@ -40,7 +42,11 @@ class LivePersonSheet extends ConsumerWidget {
         Text(person.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
         Text('ID ${person.publicId}', style: const TextStyle(color: C.muted, fontSize: 12)),
         if (id == r.hostId || moderator) Padding(padding: const EdgeInsets.only(top: 6), child: Pill(id == r.hostId ? t.host : t.moderator, gold: true)),
-        const SizedBox(height: 16),
+        GloryRow(id), const SizedBox(height: 16),
+        if (id != my) Padding(padding: const EdgeInsets.only(bottom: 10), child: FilledButton.icon(
+          onPressed: () { final nav = Navigator.of(context); nav.pop(); unawaited(sheet<void>(nav.context, LiveGifts(roomId: r.id, people: {id: person}, to: id))); },
+          icon: const Icon(Icons.card_giftcard, size: 18), label: Text(t.sendGift),
+        )),
         if (may) Wrap(spacing: 8, runSpacing: 4, alignment: WrapAlignment.center, children: [
           if (seat != null) ...[
             btn(seat.hostMuted ? Icons.mic : Icons.mic_off, seat.hostMuted ? t.allowMic : t.mute, () => ctl.seat({'action': seat.hostMuted ? 'unmute_user' : 'mute_user', 'userId': id})),
@@ -57,6 +63,7 @@ class LivePersonSheet extends ConsumerWidget {
             if (await run(context, () => api.person(r.id, id, 'ban'), done: t.done) && context.mounted) nav.pop();
           }),
         ]),
+        if (id != my) TextButton.icon(onPressed: () => openReport(context, ReportedPerson(id, roomId: r.id)), icon: const Icon(Icons.flag_outlined, size: 18), label: Text(t.report)),
       ]),
     );
   }

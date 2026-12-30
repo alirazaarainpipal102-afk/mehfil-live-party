@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api.dart';
@@ -68,7 +69,8 @@ class _ApiWalletState extends ConsumerState<ApiWalletScreen> {
               gradient: C.royal,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t.purchasedCoins, style: const TextStyle(color: C.cream)), Amount(w.i('purchasedCoins'), size: 26, exact: true),
-                const SizedBox(height: 4), Text(t.coinsNote, style: const TextStyle(fontSize: 12)),
+                const SizedBox(height: 4), Text(t.coinsNote, style: const TextStyle(fontSize: 12)), const SizedBox(height: 12),
+                FilledButton.icon(onPressed: () => context.push('/recharge'), icon: const Icon(Icons.add, size: 18), label: Text(t.buyCoins)),
               ]),
             ),
             const SizedBox(height: 12),
@@ -76,7 +78,8 @@ class _ApiWalletState extends ConsumerState<ApiWalletScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t.eligibleEarnings, style: const TextStyle(color: C.cream)), Amount(w.i('eligibleEarnings'), diamond: true, size: 26, exact: true),
                 const SizedBox(height: 4), Text(t.earningsNote, style: const TextStyle(fontSize: 12, color: C.muted)), const SizedBox(height: 14),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [small(t.pendingEarnings, w.i('pendingEarnings')), const SizedBox(width: 12), small(t.reservedWithdrawal, w.i('reservedForWithdrawal'))]),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [small(t.pendingEarnings, w.i('pendingEarnings')), const SizedBox(width: 12), small(t.reservedWithdrawal, w.i('reservedForWithdrawal'))]), const SizedBox(height: 12),
+                OutlinedButton.icon(onPressed: () => context.push('/withdraw'), icon: const Icon(Icons.payments_outlined, size: 18), label: Text(t.withdraw)),
               ]),
             ),
           ],

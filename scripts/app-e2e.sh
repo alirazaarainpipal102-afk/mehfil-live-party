@@ -13,4 +13,4 @@ trap 'kill $PID 2>/dev/null || true; wait $PID 2>/dev/null || true; psql -q "$OW
 for _ in $(seq 60); do curl -sf http://127.0.0.1:3300/api/health >/dev/null && break; sleep 0.5; done
 curl -sf http://127.0.0.1:3300/api/health || { cat "$LOG"; exit 1; }
 grep -q 'http://localhost:3300/setup#' "$LOG" || { echo "no setup link in the log"; exit 1; }
-(cd app && TEST_PHONE="$PHONE" TEST_PHONES="$PHONE2 $PHONE3" API_URL=http://127.0.0.1:3300/api flutter test --no-pub tool/server_test.dart)
+(cd app && TEST_DATABASE="$OWNER_URL/$NAME" TEST_PHONE="$PHONE" TEST_PHONES="$PHONE2 $PHONE3" API_URL=http://127.0.0.1:3300/api flutter test --no-pub tool/server_test.dart)
