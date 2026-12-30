@@ -115,7 +115,7 @@ const phoneApi = async (method, path, token, data) => {
   return r.json();
 };
 const signIn = async (phone) => { await phoneApi('POST', '/auth/otp/request', '', { phone }); return phoneApi('POST', '/auth/otp/verify', '', { phone, code: '731902', deviceId: `e2e-${phone}` }); };
-const sana = await signIn('+923001112233'), friend = await signIn('+923001112244');
+const sana = await signIn(process.env.SANA_PHONE), friend = await signIn(process.env.FRIEND_PHONE);
 const attar = (await phoneApi('GET', '/gifts', sana.accessToken)).gifts.find((g) => g.name === 'Attar');
 await phoneApi('POST', '/gifts/send', sana.accessToken, { giftId: attar.id, priceCoins: 30000, receiverId: friend.userId, quantity: 2, requestId: crypto.randomUUID() });
 await page.getByRole('link', { name: 'Gift transactions' }).click();
