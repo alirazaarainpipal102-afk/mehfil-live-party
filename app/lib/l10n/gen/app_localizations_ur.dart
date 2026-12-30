@@ -250,13 +250,13 @@ class LUr extends L {
   String get rankings => 'رینکنگ';
 
   @override
-  String get topGifters => 'بڑے تحفے دینے والے';
+  String get topGifters => 'ٹاپ رچ';
 
   @override
-  String get topHosts => 'بہترین میزبان';
+  String get topHosts => 'ٹاپ ہوسٹس';
 
   @override
-  String get topRooms => 'بہترین کمرے';
+  String get topRooms => 'ٹاپ رومز';
 
   @override
   String get daily => 'آج';
@@ -2127,7 +2127,7 @@ class LUr extends L {
   String get noRankYet => 'اس ہفتے ابھی رینکنگ میں نہیں';
 
   @override
-  String get topReceivers => 'زیادہ تحفے پانے والے';
+  String get topReceivers => 'ٹاپ چارم';
 
   @override
   String get agencies => 'ایجنسیاں';
@@ -2683,7 +2683,7 @@ class LUr extends L {
   String get bagPlay => 'آپ کے فریم، انٹری اور بیج۔ لگانے یا اتارنے کے لیے دبائیں۔';
 
   @override
-  String get topLucky => 'لکی';
+  String get topLucky => 'ٹاپ لکی';
 
   @override
   String get noteLucky =>
@@ -2704,4 +2704,30 @@ class LUr extends L {
 
   @override
   String get gloryRanking => 'گولڈن گلوری رینکنگ';
+
+  @override
+  String get topFamily => 'ٹاپ فیملی';
+
+  @override
+  String get topAgency => 'ٹاپ ایجنسی';
+
+  @override
+  String get rankDaily => 'روزانہ';
+
+  @override
+  String get rankWeekly => 'ہفتہ وار';
+
+  @override
+  String get rankMonthly => 'ماہانہ';
+
+  @override
+  String get yesterday => 'کل';
+
+  @override
+  String get lastMonth => 'پچھلے مہینے';
+
+  @override
+  String rankBadges(int days) {
+    return 'پہلے تین لوگ $days دن کے لیے بیج پہنتے ہیں۔ رینکنگ سے شہرت ملتی ہے، کوائنز نہیں۔';
+  }
 }

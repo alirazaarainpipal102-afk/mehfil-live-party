@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api';
 import { BOARDS, ofGames, ofPoints } from '../../../lib/boards';
 import { Check, DateField, fromField } from '../../../lib/content';
@@ -19,6 +19,9 @@ export function EventForm({ item, onClose, onDone }: { item: any; onClose: () =>
   const e = item ?? BLANK, fixed = item?.state === 'running' || item?.state === 'finishing', options = useLoad('/events/options');
   const [kind, setKind] = useState<string>(e.kind), [board, setBoard] = useState<string>(e.board ?? '');
   const [prizes, setPrizes] = useState<Prize[]>(e.rewards.map((r: any, key: number) => ({ key, from: r.from, to: r.to, item: `${r.kind}:${r.itemId}`, days: r.days ?? '' })));
+  const usual = options.data?.usual;
+  // A new event begins with the gold, silver and bronze event badges for 30 days; they can be changed or removed.
+  useEffect(() => { if (!item && usual) setPrizes(usual.map((u: any, key: number) => ({ key, from: u.place, to: u.place, item: `badges:${u.id}`, days: 30 }))); }, [item, usual]);
   const set = (key: number, change: Partial<Prize>) => setPrizes(prizes.map((p) => (p.key === key ? { ...p, ...change } : p)));
   return (
     <Modal title={item ? `Edit event: ${item.title}` : 'New event'} onClose={onClose}>

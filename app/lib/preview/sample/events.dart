@@ -6,7 +6,7 @@ import 'sample.dart';
 class SampleEvents {
   SampleEvents(this.s) {
     s
-      ..on('GET', '/v1/rankings/:board', (a) => {'board': a['board'], 'period': a.query['period'], 'items': _items(a['board']), 'mine': _mine(a['board'])})
+      ..on('GET', '/v1/rankings/:board', (a) => {'board': a['board'], 'period': a.query['period'], 'items': _items(a['board']), 'mine': _mine(a['board']), 'badges': _badges(a['board'], a.query['period'] ?? 'week')})
       ..on('GET', '/v1/events', (_) => {for (final state in ['running', 'upcoming', 'ended']) state: [for (final e in _events) if (e['state'] == state) e]})
       ..on('GET', '/v1/events/:id', (a) {
         final e = _events.firstWhere((e) => e['id'] == a['id'], orElse: () => throw missing), board = e['board'] as String?, open = board != null && e['state'] != 'upcoming';
@@ -28,6 +28,12 @@ class SampleEvents {
     {..._event('e0', 'Lucky Champion of the day', 'آج کا لکی چیمپئن', 'running', 'daily', 'lucky', 0, 1), 'description': 'The three people with the most lucky points today get the Lucky Champion badge.'},
     _event('e1', 'Rose Week', 'گلاب ہفتہ', 'running', 'gift', 'givers', -2, 5), _event('e2', 'Battle of Families', 'خاندانوں کا مقابلہ', 'upcoming', 'family', 'families', 3, 10), _event('e3', 'New Year Mehfil', 'نئے سال کی محفل', 'upcoming', 'promotion', null, 1, 2), _event('e4', 'Winter Rooms', '', 'ended', 'gift', 'rooms', -20, -13),
   ];
+
+  /// The daily lucky ranking has its own event instead.
+  Json? _badges(String board, String period) {
+    final days = switch (period) { 'today' || 'yesterday' => 1, 'week' || 'last_week' => 7, _ => 30 };
+    return board == 'lucky' && days == 1 ? null : {'days': days, 'items': [for (final (i, metal) in ['Gold', 'Silver', 'Bronze'].indexed) {'place': i + 1, 'name': '$metal badge', 'assetUrl': '/v1/artwork/badge_top_${board}_${i + 1}'}]};
+  }
 
   static int _score(int i) => 42000000 ~/ (i + 1) ~/ (i + 1);
   List<Json> _items(String board) {

@@ -259,6 +259,8 @@ void main() {
     expect((givers.mine?.id, givers.mine?.i('place'), givers.items.first.id), (sana.uid, 1, sana.uid));
     expect((families.mine?.id, families.mine?.i('score')), (home, mine['coins']));
     expect((await events.ranking('agencies', 'month')).mine, isNull);
+    final past = await events.ranking('givers', 'last_month');
+    expect((past.items.length, past.badges.length, past.badgeDays), (0, 3, 30));
     expect([for (final e in (await events.list()).running) e.standing.board], ['lucky']);
     expect((await events.ranking('lucky', 'today')).mine?.i('score'), greaterThan(0));
     await expectLater(events.event(newUuid()), refusal('not-found'));

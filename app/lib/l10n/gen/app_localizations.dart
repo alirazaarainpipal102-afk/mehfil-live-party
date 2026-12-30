@@ -566,19 +566,19 @@ abstract class L {
   /// No description provided for @topGifters.
   ///
   /// In en, this message translates to:
-  /// **'Top gifters'**
+  /// **'Top Rich'**
   String get topGifters;
 
   /// No description provided for @topHosts.
   ///
   /// In en, this message translates to:
-  /// **'Top hosts'**
+  /// **'Top Hosts'**
   String get topHosts;
 
   /// No description provided for @topRooms.
   ///
   /// In en, this message translates to:
-  /// **'Top rooms'**
+  /// **'Top Rooms'**
   String get topRooms;
 
   /// No description provided for @daily.
@@ -4106,7 +4106,7 @@ abstract class L {
   /// No description provided for @topReceivers.
   ///
   /// In en, this message translates to:
-  /// **'Top receivers'**
+  /// **'Top Charm'**
   String get topReceivers;
 
   /// No description provided for @agencies.
@@ -5072,7 +5072,7 @@ abstract class L {
   /// No description provided for @topLucky.
   ///
   /// In en, this message translates to:
-  /// **'Lucky'**
+  /// **'Top Lucky'**
   String get topLucky;
 
   /// No description provided for @noteLucky.
@@ -5110,6 +5110,54 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Golden Glory ranking'**
   String get gloryRanking;
+
+  /// No description provided for @topFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Family'**
+  String get topFamily;
+
+  /// No description provided for @topAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Agency'**
+  String get topAgency;
+
+  /// No description provided for @rankDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get rankDaily;
+
+  /// No description provided for @rankWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get rankWeekly;
+
+  /// No description provided for @rankMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get rankMonthly;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @lastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get lastMonth;
+
+  /// No description provided for @rankBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{The first three wear a badge for a day. Rankings give fame, not coins.} other{The first three wear a badge for {days} days. Rankings give fame, not coins.}}'**
+  String rankBadges(int days);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

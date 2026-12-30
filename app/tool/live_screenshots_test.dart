@@ -184,15 +184,17 @@ void main() {
       addTearDown(t.view.reset);
       // ignore: invalid_use_of_visible_for_testing_member
       SharedPreferences.setMockInitialValues({'lang': lang});
+      final link = FakeLink();
       final prefs = await SharedPreferences.getInstance(), api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(EventServer().handle));
-      final box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: FakeVoice()), mailOpenProvider.overrideWithValue((_) async => FakeLink())]);
+      final box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: FakeVoice()), mailOpenProvider.overrideWithValue((_) async => link),
+        artLoader.overrideWithValue((url, missing) { final f = File('../server/artwork/${url.split('/').last}.webp'); return f.existsSync() ? Image.memory(f.readAsBytesSync(), fit: BoxFit.contain) : missing; })]);
       addTearDown(box.dispose);
       await t.pumpWidget(UncontrolledProviderScope(container: box, child: const MehfilApp()));
       await settle();
       unawaited(box.read(routerProvider).push('/rankings'));
       await settle();
       await shot('rankings');
-      DefaultTabController.of(t.element(find.byType(TabBarView))).animateTo(5);
+      DefaultTabController.of(t.element(find.byType(TabBarView))).animateTo(4);
       await settle();
       await shot('agency-ranking');
       for (final (page, name) in [('/events', 'events'), ('/event/e1', 'event')]) {
@@ -202,6 +204,9 @@ void main() {
         await settle();
         await shot(name);
       }
+      link.push({'type': 'global_banner', 'banner': {'id': 'b1', 'body': 'Rose Week is on! Send roses and win the event badge.', 'bodyUr': 'گلاب ہفتہ جاری ہے! گلاب بھیجیں اور ایونٹ کا بیج جیتیں۔', 'eventId': 'e1'}});
+      await settle();
+      await shot('global-banner');
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 1));
     });

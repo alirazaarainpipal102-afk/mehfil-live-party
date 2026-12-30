@@ -173,6 +173,9 @@ class SampleLink implements LiveLink {
   void send(String text) {
     room = (jsonDecode(text) as Map)['roomId'] as String?;
     ready = true;
+    if (room == null && _sample.lively) {
+      Timer(const Duration(seconds: 25), () => push({'type': 'global_banner', 'banner': {'id': 'banner1', 'body': 'Rose Week is on! Send roses and win the event badge.', 'bodyUr': 'گلاب ہفتہ جاری ہے! گلاب بھیجیں اور ایونٹ کا بیج جیتیں۔', 'eventId': 'e1'}}));
+    }
     room == null ? push({'type': 'ready'}) : _sample.rooms.watch(this, room!);
   }
 

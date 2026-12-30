@@ -11,9 +11,10 @@ import '../help/help_widgets.dart';
 import '../home/home.dart' show openRoom;
 import '../live/live_api.dart';
 import '../people/chats.dart' show Crest;
+import '../membership/look.dart' show artLoader;
 import 'events_api.dart';
 
-Map<String, String> boardNames(BuildContext c) => {'givers': c.t.topGifters, 'receivers': c.t.topReceivers, 'rooms': c.t.topRooms, 'hosts': c.t.topHosts, 'families': c.t.families, 'agencies': c.t.agencies, 'lucky': c.t.topLucky, 'golden_glory': c.t.goldenGlory, 'players': c.t.topPlayers};
+Map<String, String> boardNames(BuildContext c) => {'givers': c.t.topGifters, 'receivers': c.t.topReceivers, 'rooms': c.t.topRooms, 'families': c.t.topFamily, 'agencies': c.t.topAgency, 'lucky': c.t.topLucky, 'golden_glory': c.t.goldenGlory, 'hosts': c.t.topHosts, 'players': c.t.topPlayers};
 /// Boards of points. The others count coins of gifts.
 bool ofPoints(String board) => board == 'players' || board == 'lucky';
 String _note(BuildContext c, String board) => switch (board) {
@@ -36,14 +37,19 @@ class StandingsScreen extends StatefulWidget {
 
 class _StandingsState extends State<StandingsScreen> {
   late String _period = widget.period ?? 'week';
+  static const _before = {'today': 'yesterday', 'week': 'last_week', 'month': 'last_month'};
   @override
   Widget build(BuildContext context) {
-    final t = context.t, boards = boardNames(context);
+    final t = context.t, boards = boardNames(context), past = _before.containsValue(_period), now = past ? _before.keys.firstWhere((k) => _before[k] == _period) : _period;
     return DefaultTabController(length: boards.length, initialIndex: boards.keys.toList().indexOf(widget.board ?? '').clamp(0, boards.length - 1), child: MehfilPage(
       title: t.rankings,
       bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [for (final b in boards.values) Tab(text: b)]),
       body: Column(children: [
-        Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 4), child: Choices(options: {'today': t.daily, 'week': t.weekly, 'last_week': t.lastWeek, 'month': t.thisMonth}, value: _period, onChanged: (v) => setState(() => _period = v))),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 4), child: Column(children: [
+          Choices(options: {'today': t.rankDaily, 'week': t.rankWeekly, 'month': t.rankMonthly}, value: now, onChanged: (v) => setState(() => _period = past ? _before[v]! : v)),
+          const SizedBox(height: 6),
+          Choices(options: {now: switch (now) { 'today' => t.daily, 'week' => t.weekly, _ => t.thisMonth }, _before[now]!: switch (now) { 'today' => t.yesterday, 'week' => t.lastWeek, _ => t.lastMonth }}, value: _period, onChanged: (v) => setState(() => _period = v)),
+        ])),
         Expanded(child: TabBarView(children: [for (final b in boards.keys) _Board(b, _period, key: ValueKey('$b$_period'))])),
       ]),
     ));
@@ -57,13 +63,28 @@ class _Board extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final key = standingProvider((board, period));
     return Refreshed(value: ref.watch(key), reload: () => ref.refresh(key.future).then<void>((_) {}, onError: (_) {}), builder: (s) => Column(children: [
-      Expanded(child: s.items.isEmpty ? emptyList(context.t.noRankings) : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+      Expanded(child: s.items.isEmpty ? Column(children: [Expanded(child: emptyList(context.t.noRankings)), if (s.badges.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _BadgeStrip(s))]) : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
         ...places(s),
+        if (s.badges.isNotEmpty) _BadgeStrip(s),
         Padding(padding: const EdgeInsets.only(top: 8), child: Text(_note(context, board), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: C.muted))),
       ])),
       if (s.mine case final m?) MyPlace(board, m),
     ]));
   }
+}
+
+/// What the first three wear when the time is over.
+class _BadgeStrip extends ConsumerWidget {
+  const _BadgeStrip(this.s);
+  final Standing s;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Container(
+    margin: const EdgeInsets.only(top: 6, bottom: 8), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18)),
+    child: Row(children: [
+      for (final b in s.badges) SizedBox.square(dimension: 46, child: ref.watch(artLoader)(b.s('assetUrl'), Icon(Icons.military_tech, size: 36, color: _metals[(b.i('place') - 1).clamp(0, 2)][1]))),
+      const SizedBox(width: 10), Expanded(child: Text(context.t.rankBadges(s.badgeDays), style: const TextStyle(fontSize: 12.5, height: 1.4, color: C.cream))),
+    ]),
+  );
 }
 
 /// The first three on a podium, everybody else below.

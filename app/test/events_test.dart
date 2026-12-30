@@ -45,7 +45,7 @@ class EventServer extends PeopleServer {
     if (path.startsWith('/rankings/')) {
       calls.add('GET ${r.url.path.replaceFirst('/api/v1', '')}?${r.url.query}');
       final board = path.split('/').last, last = r.url.queryParameters['period'] == 'last_week';
-      return json({'board': board, 'period': 'week', 'items': last ? <Json>[] : items(board), 'mine': last && mine(board) != null ? {'id': 'me', 'place': null, 'score': 0} : mine(board)});
+      return json({'board': board, 'period': 'week', 'items': last ? <Json>[] : items(board), 'mine': last && mine(board) != null ? {'id': 'me', 'place': null, 'score': 0} : mine(board), 'badges': {'days': 7, 'items': [for (var i = 1; i < 4; i++) {'place': i, 'name': 'Badge $i', 'assetUrl': '/v1/artwork/badge_top_${board}_$i'}]}});
     }
     if (path == '/events') {
       return json(quiet ? {'running': <Json>[], 'upcoming': <Json>[], 'ended': <Json>[]} : {
@@ -72,14 +72,14 @@ void main() {
     }
   }
 
-  Future<void> start(WidgetTester t, EventServer s, {String lang = 'en', String? open}) async {
+  Future<void> start(WidgetTester t, EventServer s, {String lang = 'en', String? open, List<FakeLink>? mail}) async {
     t.view.physicalSize = const Size(340, 640);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     SharedPreferences.setMockInitialValues({'lang': lang});
     final prefs = await SharedPreferences.getInstance(), api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(s.handle));
     box = ProviderContainer(retry: (_, _) => null, overrides: [
-      prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: FakeVoice()), liveOpenProvider.overrideWithValue((_) async => FakeLink()), mailOpenProvider.overrideWithValue((_) async => FakeLink()),
+      prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: FakeVoice()), liveOpenProvider.overrideWithValue((_) async => FakeLink()), mailOpenProvider.overrideWithValue((_) async { final l = FakeLink(); mail?.add(l); return l; }),
     ]);
     addTearDown(box.dispose);
     await t.pumpWidget(UncontrolledProviderScope(container: box, child: const MehfilApp()));
@@ -108,6 +108,40 @@ void main() {
     expect(inboxTarget(const Doc('1', {'kind': 'event', 'data': <String, dynamic>{}})), '/events');
   });
 
+  test('a message about a ranking opens it', () => expect(inboxTarget(const Doc('1', {'kind': 'event', 'data': {'ranking': 'givers', 'period': 'last_week'}})), '/rankings?board=givers&period=last_week'));
+
+  testWidgets('the global banner: over every page, once, in my language, until closed, taken down or 10 seconds later', (t) async {
+    final links = <FakeLink>[];
+    await start(t, EventServer(), lang: 'ur', open: '/rankings', mail: links);
+    void send(Json e) => links.last.push(e);
+    Json banner(String id, {String? event}) => {'type': 'global_banner', 'banner': {'id': id, 'body': 'Eid Mubarak!', 'bodyUr': 'عید مبارک!', 'eventId': event}};
+    send(banner('b1'));
+    await settle(t);
+    expect(find.text('عید مبارک!'), findsOneWidget);
+    await t.tap(find.byIcon(Icons.close));
+    await settle(t);
+    send(banner('b1'));
+    await settle(t);
+    expect(find.text('عید مبارک!'), findsNothing, reason: 'the same one after a reconnection');
+    send(banner('b2'));
+    await settle(t);
+    send({'type': 'global_banner_end', 'id': 'b2'});
+    await settle(t);
+    expect(find.text('عید مبارک!'), findsNothing);
+    send(banner('b3'));
+    await settle(t);
+    await t.pump(const Duration(seconds: 10));
+    await settle(t);
+    expect(find.text('عید مبارک!'), findsNothing);
+    send(banner('b4', event: 'e1'));
+    await settle(t);
+    await t.tap(find.text('عید مبارک!'));
+    await settle(t);
+    expect(at(), '/event/e1');
+    expect(t.takeException(), isNull);
+    await close(t);
+  });
+
   test('a shared first place gets no podium', () {
     List<int> shown(List<int> p) {
       final s = EventServer().items('givers');
@@ -126,13 +160,20 @@ void main() {
     await tap(t, find.text('Rankings'));
     expect(at(), '/rankings');
     expect(find.text('Ali Host'), findsOneWidget);
+    await t.drag(find.byType(ListView).last, const Offset(0, -900));
+    await settle(t);
+    expect(find.textContaining('wear a badge for 7 days'), findsOneWidget);
+    await t.drag(find.byType(ListView).last, const Offset(0, 900));
+    await settle(t);
     expect(find.text('You are number 73'), findsOneWidget);
     await tap(t, find.text('Last week'));
     expect(find.text('No one is ranked yet.'), findsOneWidget);
     expect(find.text('No place yet'), findsOneWidget);
     expect(s.calls, contains('GET /rankings/givers?period=last_week'));
+    await tap(t, find.text('Monthly'));
+    expect(s.calls, contains('GET /rankings/givers?period=last_month'), reason: 'still looking at what is over');
     await tap(t, find.text('This month'));
-    await tap(t, find.text('Agencies'));
+    await tap(t, find.text('Top Agency'));
     expect(s.calls, contains('GET /rankings/agencies?period=month'));
     expect(find.text('Star Agency'), findsOneWidget);
     expect(find.text('Indus Agency'), findsOneWidget);
@@ -140,11 +181,11 @@ void main() {
     expect(find.byType(MyPlace), findsNothing, reason: 'not in an agency');
     await tap(t, find.text('Star Agency'));
     expect(at(), '/rankings', reason: 'an agency has no page');
-    await tap(t, find.text('Top rooms'));
+    await tap(t, find.text('Top Rooms'));
     await tap(t, find.text('Qawwali Night'));
     expect(at(), '/rankings', reason: 'a room that is not open stays closed');
     expect(find.text('This room is not open.', skipOffstage: false).evaluate().isNotEmpty || find.byType(SnackBar).evaluate().isNotEmpty, isTrue);
-    await tap(t, find.text('Top gifters'));
+    await tap(t, find.text('Top Rich'));
     await tap(t, find.text('Ali Host'));
     expect(at(), '/user/u2');
     await close(t);
@@ -194,7 +235,7 @@ void main() {
         await settle(t);
         expect(find.byIcon(Icons.cloud_off), findsNothing, reason: page);
         if (page == '/rankings') {
-          for (final i in [1, 2, 3, 4, 5]) {
+          for (final i in [1, 2, 3, 4, 5, 6, 7, 8]) {
             DefaultTabController.of(t.element(find.byType(TabBarView))).animateTo(i);
             await settle(t);
           }

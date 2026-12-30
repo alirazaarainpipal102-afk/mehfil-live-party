@@ -249,13 +249,13 @@ class LEn extends L {
   String get rankings => 'Rankings';
 
   @override
-  String get topGifters => 'Top gifters';
+  String get topGifters => 'Top Rich';
 
   @override
-  String get topHosts => 'Top hosts';
+  String get topHosts => 'Top Hosts';
 
   @override
-  String get topRooms => 'Top rooms';
+  String get topRooms => 'Top Rooms';
 
   @override
   String get daily => 'Today';
@@ -2124,7 +2124,7 @@ class LEn extends L {
   String get noRankYet => 'Not ranked this week yet';
 
   @override
-  String get topReceivers => 'Top receivers';
+  String get topReceivers => 'Top Charm';
 
   @override
   String get agencies => 'Agencies';
@@ -2685,7 +2685,7 @@ class LEn extends L {
   String get bagPlay => 'Your frames, entrances and badges. Tap one to wear it or take it off.';
 
   @override
-  String get topLucky => 'Lucky';
+  String get topLucky => 'Top Lucky';
 
   @override
   String get noteLucky => 'Ranked by the lucky points from lucky gifts. A new day starts at midnight, Pakistan time.';
@@ -2705,4 +2705,36 @@ class LEn extends L {
 
   @override
   String get gloryRanking => 'Golden Glory ranking';
+
+  @override
+  String get topFamily => 'Top Family';
+
+  @override
+  String get topAgency => 'Top Agency';
+
+  @override
+  String get rankDaily => 'Daily';
+
+  @override
+  String get rankWeekly => 'Weekly';
+
+  @override
+  String get rankMonthly => 'Monthly';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get lastMonth => 'Last month';
+
+  @override
+  String rankBadges(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'The first three wear a badge for $days days. Rankings give fame, not coins.',
+      one: 'The first three wear a badge for a day. Rankings give fame, not coins.',
+    );
+    return '$_temp0';
+  }
 }

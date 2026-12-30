@@ -9,6 +9,7 @@ import 'core/widgets.dart';
 import 'features/admin/admin.dart';
 import 'features/auth/login.dart';
 import 'features/events/events.dart';
+import 'features/events/global_banner.dart';
 import 'features/events/standings.dart';
 import 'features/family/family.dart';
 import 'features/family/host_center.dart';
@@ -123,9 +124,9 @@ class MehfilApp extends ConsumerWidget {
             ? Column(children: [
                 // A strip, not a ribbon: it must never cover a button.
                 Material(color: C.purple, child: SafeArea(bottom: false, child: SizedBox(width: double.infinity, height: 20, child: Center(child: Text(c.t.preview, style: const TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600)))))),
-                Expanded(child: MediaQuery.removePadding(context: c, removeTop: true, child: child!)),
+                Expanded(child: MediaQuery.removePadding(context: c, removeTop: true, child: GlobalBannerHost(child: child!))),
               ])
-            : child!,
+            : GlobalBannerHost(child: child!),
       ),
     );
   }
