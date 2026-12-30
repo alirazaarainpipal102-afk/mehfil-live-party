@@ -121,6 +121,8 @@ class Sample {
     }
   }
 
+  static final _nothing = Uint8List(0);
+
   // ---- Live connections
 
   final _links = <SampleLink>{};
@@ -133,11 +135,14 @@ class Sample {
     }
   }
 
-  /// What the app starts with when it is built without a server.
-  List<Override> overrides({bool signedIn = false}) => [
-    ...apiOverrides(Api('https://preview.invalid/api', SampleStore(signedIn: signedIn), client: MockClient(handle)), 'preview', googleToken: () async => 'preview', voice: PreviewVoice()),
+  static ImageProvider _art(String url, double scale) => ExactAssetImage('assets/sample/${url.split('/').last}.webp', scale: scale);
+
+  /// What the app starts with when it is built without a server. [art] finds the artwork elsewhere than in the app, for recordings.
+  List<Override> overrides({bool signedIn = false, ImageProvider Function(String url, double scale) art = _art}) => [
+    ...apiOverrides(Api('https://preview.invalid/api', SampleStore(signedIn: signedIn), client: MockClient(handle)), 'preview', googleToken: () async => 'preview', voice: PreviewVoice(), photo: (url) => url.startsWith('/v1/artwork/') ? art(url, 1) : MemoryImage(money.pictures[url.split('/').last] ?? _nothing)),
     liveOpenProvider.overrideWithValue(open), mailOpenProvider.overrideWithValue(open),
-    artLoader.overrideWithValue((url, missing) => Image.asset('assets/sample/${url.split('/').last}.webp', fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => missing)),
+    artImage.overrideWithValue(art),
+    artLoader.overrideWithValue((url, missing) => Image(image: art(url, 1), fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => missing)),
   ];
 }
 

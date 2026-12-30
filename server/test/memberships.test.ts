@@ -190,7 +190,7 @@ test('privileges work in rooms: gold name, first in the list, full rooms, more m
   const entrance = await decor('entrances', 'Royal doors');
   ok(await level('vip', 6, { entranceId: entrance, privileges: { goldName: true, listFirst: true, enterFullRooms: true, extraModerators: 1 } }));
   const [owner, plain, star, late] = [await person(200_000), await person(), await person(200_000), await person()];
-  const room = ok(await by(owner, 'POST', '/rooms', { title: 'Test', category: 'music', visibility: 'public', seatCount: 8, seatPermission: 'open' })).id;
+  const room = ok(await by(owner, 'POST', '/rooms', { title: 'Test', category: 'music', visibility: 'public', seatCount: 9, seatPermission: 'open' })).id;
   ok(await by(owner, 'POST', `/rooms/${room}/join`, {})); ok(await by(plain, 'POST', `/rooms/${room}/join`, {}));
   await t.owner.query(`UPDATE app_settings SET value = '2' WHERE key = 'room_max_people'`);
   assert.equal(code(await by(star, 'POST', `/rooms/${room}/join`, {})), 'room_full');

@@ -32,6 +32,11 @@ extension type User(Doc d) {
   int get vip => d.i('vipLevel');
   int get svip => d.i('svipLevel');
   String get frame => d.s('frameUrl');
+  String get cover => d.s('coverUrl');
+  bool get goldName => d.b('goldName');
+
+  /// The path of what the person wears of a kind (bubble, name_tag, mic_wave, banner), empty for none.
+  String wear(String kind) => '${d.m('wear')[kind] ?? ''}';
   bool get isHost => d.b('isHost');
   bool get isSeller => d.b('isSeller');
   bool get isAdmin => d.s('role') == 'admin';
@@ -74,6 +79,8 @@ extension type Seat(Doc d) {
   String get name => d.s('name');
   String get photo => d.s('photo');
   String get frame => d.s('frameUrl');
+  /// Coins of the gifts this person got in the room since it opened.
+  int get gifts => d.i('gifts');
   int get agoraUid => d.i('publicId');
   bool get muted => d.b('muted') || d.b('hostMuted');
   bool get hostMuted => d.b('hostMuted');

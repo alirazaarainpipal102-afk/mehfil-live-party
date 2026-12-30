@@ -11,10 +11,10 @@ import 'package:mehfil_live_party/app.dart';
 import 'package:mehfil_live_party/core/api.dart';
 import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
-import 'package:mehfil_live_party/core/theme.dart';
 import 'package:mehfil_live_party/core/widgets.dart';
 import 'package:mehfil_live_party/features/help/inbox.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
+import 'package:mehfil_live_party/features/membership/look.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_test.dart' show MemoryStore, error, json, session;
@@ -250,7 +250,7 @@ void main() {
   });
 
   testWidgets('in a room: levels, gold name, frame and entrance', (t) async {
-    final star = {...person('u5', 'Hina'), 'vip': 4, 'svip': 2, 'goldName': true, 'frameUrl': '/v1/media/f'}, s = MemberServer()..taken[1] = star;
+    final star = {...person('u5', 'Hina'), 'vip': 4, 'svip': 2, 'goldName': true, 'frameUrl': '/v1/media/f', 'wear': {'bubble': '/v1/media/b'}}, s = MemberServer()..taken[1] = star;
     await start(t, s, open: '/room/r1');
     link
       ..push({'type': 'room', 'room': s.room})
@@ -259,7 +259,16 @@ void main() {
     expect(find.text('VIP 4'), findsOneWidget);
     expect(find.text('SVIP 2'), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is CachedNetworkImage && w.imageUrl == 'https://x/api/v1/media/f'), findsOneWidget, reason: 'the frame on the microphone');
-    expect(t.widgetList<Text>(find.text('Hina')).any((w) => w.style?.color == C.gold), true);
+    expect(t.widgetList<MemberName>(find.byType(MemberName)).where((n) => n.name == 'Hina').map((n) => (n.on, n.svip)).toSet(), {(true, 2)}, reason: 'in the colours of SVIP 2');
+    expect(find.byWidgetPredicate((w) => w is WornBubble && w.url == '/v1/media/b'), findsOneWidget, reason: 'the bubble Hina wears');
+    link
+      ..push({'type': 'entry_banner', 'person': star, 'room': {'id': 'r1', 'publicId': 1, 'title': 'Here'}})
+      ..push({'type': 'entry_banner', 'person': star, 'room': {'id': 'r2', 'publicId': 2, 'title': 'Royal Night'}});
+    await settle(t);
+    expect(find.text('Hina has come into Royal Night'), findsOneWidget);
+    expect(find.text('Hina has come into Here'), findsNothing, reason: 'this room has seen it');
+    await t.pump(const Duration(seconds: 4));
+    await settle(t);
     link.push({'type': 'joined', 'person': star, 'entrance': {...item('e', 'Royal doors', url: '/v1/media/e'), 'animationMs': 1000}});
     await t.pump(const Duration(milliseconds: 100));
     await t.pump(const Duration(milliseconds: 300));

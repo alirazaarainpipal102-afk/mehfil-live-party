@@ -140,7 +140,7 @@ test('a case: investigate, act, close, reopen, with a history nobody can change'
   assert.equal((await as(moderator, 'GET', `/reports?q=${number}&status=active&kind=harassment&assigned=nobody`)).body.total, 1);
   assert.equal((await as(moderator, 'POST', `${url}/notes`, { note: 'Asked for more details' })).status, 204);
   assert.equal((await as(moderator, 'GET', url)).body.assignedToId, moderator.id, 'whoever starts takes the case');
-  const room = (await me(bad, 'POST', '/rooms', { title: 'Loud room', category: 'music', visibility: 'public', seatCount: 8 })).body.id;
+  const room = (await me(bad, 'POST', '/rooms', { title: 'Loud room', category: 'music', visibility: 'public', seatCount: 9 })).body.id;
   assert.equal((await me(bad, 'POST', `/rooms/${room}/join`, {})).status, 200);
   const inside = async () => (await t.db.one('SELECT count(*)::int AS n FROM room_visits WHERE user_id = $1 AND left_at IS NULL', [bad.userId]))!.n;
   assert.equal(await inside(), 1);

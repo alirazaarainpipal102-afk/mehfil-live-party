@@ -18,3 +18,4 @@ google-services.json
 key.properties
 .DS_Store
 app/assets/sample/*.webp
+dump.rdb

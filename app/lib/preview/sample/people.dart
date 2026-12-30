@@ -15,15 +15,15 @@ class SamplePeople {
   }
   final Sample s;
 
-  static Json _p(int i, String id, String name, int level, {int vip = 0, int svip = 0, String frame = ''}) =>
+  static Json _p(int i, String id, String name, int level, {int vip = 0, int svip = 0, String frame = '', List<String> wears = const []}) =>
       {'id': id, 'publicId': 10000000 + i, 'name': name, 'photoUrl': '', 'level': level, 'vip': vip, 'svip': svip, 'goldName': vip > 0 || svip > 0, 'frameUrl': frame.isEmpty ? '' : '/v1/artwork/$frame',
-       'wear': <String, dynamic>{if (vip > 0 || svip > 0) 'bubble': '/v1/artwork/own_bubble_${svip > 0 ? 'svip_$svip' : 'vip_$vip'}'}};
+       'wear': <String, dynamic>{if (vip > 0 || svip > 0) 'bubble': '/v1/artwork/own_bubble_${svip > 0 ? 'svip_$svip' : 'vip_$vip'}', for (final w in wears) w.substring(0, w.lastIndexOf('_')): '/v1/artwork/$w'}};
 
   /// Everybody, by id. The maps are shared, so a change shows everywhere.
   final all = <String, Json>{
     for (final p in [
-      _p(0, meId, 'Mehfil Guest', 4), _p(1, 'ayesha', 'Ayesha Noor', 32, svip: 5, frame: 'own_frame_svip_5'), _p(2, 'bilal', 'Bilal Khan', 19, vip: 5, frame: 'own_frame_vip_5'), _p(3, 'sana', 'Sana Malik', 41, svip: 10, frame: 'own_frame_svip_10'),
-      _p(4, 'hamza', 'Hamza Ali', 16, vip: 3, frame: 'own_frame_vip_3'), _p(5, 'zoya', 'Zoya Shah', 25, vip: 8, frame: 'own_frame_vip_8'), _p(6, 'usman', 'Usman Raza', 9), _p(7, 'mahnoor', 'ماہ نور', 28, vip: 10, frame: 'own_frame_vip_10'),
+      _p(0, meId, 'Mehfil Guest', 4), _p(1, 'ayesha', 'Ayesha Noor', 32, svip: 5, frame: 'own_frame_svip_5', wears: ['mic_wave_hearts', 'name_tag_blossom', 'banner_blossom']), _p(2, 'bilal', 'Bilal Khan', 19, vip: 5, frame: 'own_frame_vip_5', wears: ['mic_wave_equalizer', 'name_tag_cricket', 'banner_cricket']), _p(3, 'sana', 'Sana Malik', 41, svip: 10, frame: 'own_frame_svip_10', wears: ['mic_wave_fire', 'name_tag_lantern', 'banner_lantern', 'background_palace']),
+      _p(4, 'hamza', 'Hamza Ali', 16, vip: 3, frame: 'own_frame_vip_3'), _p(5, 'zoya', 'Zoya Shah', 25, vip: 8, frame: 'own_frame_vip_8', wears: ['mic_wave_petals', 'bubble_candy', 'background_rosegarden']), _p(6, 'usman', 'Usman Raza', 9), _p(7, 'mahnoor', 'ماہ نور', 28, vip: 10, frame: 'own_frame_vip_10'),
       _p(8, 'fahad', 'Fahad Iqbal', 12, vip: 1, frame: 'own_frame_vip_1'), _p(9, 'hira', 'Hira Javed', 14), _p(10, 'danish', 'Danish Shaikh', 7), _p(11, 'areeba', 'Areeba Tariq', 22, svip: 1, frame: 'own_frame_svip_1'),
     ]) p['id'] as String: p,
   };
@@ -33,7 +33,7 @@ class SamplePeople {
 
   // ---- My account
 
-  final _mine = <String, dynamic>{'username': 'guest', 'bio': '', 'country': 'PK', 'gender': null, 'experience': 1650, 'verified': false};
+  final _mine = <String, dynamic>{'username': 'guest', 'bio': '', 'country': 'PK', 'gender': null, 'coverUrl': '', 'experience': 1650, 'verified': false};
 
   void _account() {
     Json session(Ask _) => {'userId': meId, 'accessToken': 'preview', 'refreshToken': 'preview'};
@@ -51,6 +51,7 @@ class SamplePeople {
       ..on('PATCH', '/v1/me', (a) {
         final b = {...a.body};
         if (b.remove('displayName') case final String name) me['name'] = name;
+        if (b.remove('photoUrl') case final String photo) me['photoUrl'] = photo;
         _mine.addAll(b);
         return <String, dynamic>{};
       })
@@ -80,7 +81,7 @@ class SamplePeople {
       ..on('GET', '/v1/people/:id', (a) {
         final id = a['id'], i = all.keys.toList().indexOf(id), family = _clans.values.where((f) => (f['ids'] as List).contains(id)).firstOrNull;
         return {
-          'person': person(id), 'username': id, 'bio': _bios[id] ?? '', 'country': 'PK', 'verified': i.isEven, 'followers': 140 * i + (_following.contains(id) ? 1 : 0), 'following': 30 + i, 'family': family == null ? null : _family(family),
+          'person': person(id), 'coverUrl': id == meId ? _mine['coverUrl'] : '', 'username': id, 'bio': _bios[id] ?? '', 'country': 'PK', 'verified': i.isEven, 'followers': 140 * i + (_following.contains(id) ? 1 : 0), 'following': 30 + i, 'family': family == null ? null : _family(family),
           'friendship': _friendship(id), 'iFollow': _following.contains(id), 'followsMe': _followers.contains(id), 'iBlocked': _blocked.contains(id),
         };
       })

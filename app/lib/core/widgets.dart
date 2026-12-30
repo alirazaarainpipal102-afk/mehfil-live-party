@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import 'models.dart';
+import 'providers.dart';
 import 'services.dart';
 import 'theme.dart';
 
@@ -253,14 +254,14 @@ class Panel extends StatelessWidget {
   );
 }
 
-class Avatar extends StatelessWidget {
+class Avatar extends ConsumerWidget {
   const Avatar(this.url, {super.key, this.name = '', this.size = 44, this.ring});
   final String url, name;
   final double size;
   final Color? ring;
   static const _tones = [Color(0xFF7B3FF2), Color(0xFFB0476E), Color(0xFF2C7A7B), Color(0xFFB7791F), Color(0xFF4C51BF)];
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final letter = name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase();
     final fallback = ColoredBox(
       color: _tones[name.hashCode.abs() % _tones.length],
@@ -270,9 +271,22 @@ class Avatar extends StatelessWidget {
       width: size, height: size,
       padding: ring == null ? null : const EdgeInsets.all(2),
       decoration: ring == null ? null : BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ring!, width: 2)),
-      child: ClipOval(child: url.isEmpty ? fallback : CachedNetworkImage(imageUrl: url, fit: BoxFit.cover, memCacheWidth: 256, placeholder: (_, _) => fallback, errorWidget: (_, _, _) => fallback)),
+      child: ClipOval(child: url.isEmpty ? fallback : Photo(url, cacheWidth: 256, missing: fallback)),
     );
   }
+}
+
+/// A photo that fills its place, with [missing] until it is here and when it cannot be loaded.
+class Photo extends ConsumerWidget {
+  const Photo(this.url, {super.key, this.missing = const SizedBox.shrink(), this.cacheWidth});
+  final String url;
+  final Widget missing;
+  final int? cacheWidth;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => url.isEmpty ? missing : Image(
+    image: ResizeImage.resizeIfNeeded(cacheWidth, null, ref.watch(photos)(url)), fit: BoxFit.cover, width: double.infinity, height: double.infinity, gaplessPlayback: true, excludeFromSemantics: true,
+    frameBuilder: (_, child, frame, now) => frame == null && !now ? missing : child, errorBuilder: (_, _, _) => missing,
+  );
 }
 
 class Pill extends StatelessWidget {

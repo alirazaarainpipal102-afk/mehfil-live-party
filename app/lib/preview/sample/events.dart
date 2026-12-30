@@ -7,6 +7,7 @@ class SampleEvents {
   SampleEvents(this.s) {
     s
       ..on('GET', '/v1/rankings/:board', (a) => {'board': a['board'], 'period': a.query['period'], 'items': _items(a['board']), 'mine': _mine(a['board'])})
+      ..on('GET', '/v1/banners', (_) => <Json>[])
       ..on('GET', '/v1/events', (_) => {for (final state in ['running', 'upcoming', 'ended']) state: [for (final e in _events) if (e['state'] == state) e]})
       ..on('GET', '/v1/events/:id', (a) {
         final e = _events.firstWhere((e) => e['id'] == a['id'], orElse: () => throw missing), board = e['board'] as String?, open = board != null && e['state'] != 'upcoming';
@@ -36,7 +37,7 @@ class SampleEvents {
       'agencies' => const [('a1', 'Star Agency', 'A1001', 14), ('a2', 'Moon Talent', 'A1002', 9), ('a3', 'Lahore Voices', 'A1003', 5)],
       _ => [for (final p in s.people.all.values.toList()..sort((a, b) => (b['level'] as int).compareTo(a['level'] as int))) if (p['id'] != meId) (p['id'], p['name'], p['publicId'], null)],
     };
-    return [for (final (i, (id, name, code, members)) in rows.indexed) {'id': id, 'place': i + 1, 'score': _score(i), 'name': name, 'code': '$code', 'photoUrl': '', 'members': members}];
+    return [for (final (i, (id, name, code, members)) in rows.indexed) {'id': id, 'place': i + 1, 'score': _score(i), 'name': name, 'code': '$code', 'photoUrl': '', 'members': members, if (s.people.all[id] case final p?) ...{'vip': p['vip'], 'svip': p['svip'], 'frameUrl': p['frameUrl']}}];
   }
 
   Json? _mine(String board) => const {'rooms', 'families', 'agencies', 'hosts'}.contains(board) ? null : {'id': meId, 'place': 73, 'score': 20000};

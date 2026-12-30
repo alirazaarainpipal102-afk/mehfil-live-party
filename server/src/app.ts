@@ -42,6 +42,7 @@ import { NotificationWorker } from './notifications/worker.js';
 import { AdminReportsController } from './reports/admin-reports.js';
 import { ReportsController } from './reports/reports.js';
 import { AdminSupportController } from './support/admin-support.js';
+import { PicturesController } from './social/pictures.js';
 import { AdminAttachmentsController, AttachmentsController } from './support/attachments.js';
 import { SupportController } from './support/support.js';
 import { AdminFilesController, FilesController } from './money/files.js';
@@ -81,7 +82,7 @@ export class AppModule {
         MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController,
         AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController,
         MembershipsController, AdminMembershipsController, AdminBagsController,
-        InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, SupportController, AdminSupportController,
+        InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, PicturesController, SupportController, AdminSupportController,
         FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController,
         PeopleController, ChatsController, FamiliesController, AdminFamiliesController,
         RankingsController, EventsController, AdminRankingsController, AdminEventsController,

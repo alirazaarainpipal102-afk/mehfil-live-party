@@ -144,7 +144,7 @@ class MemberName extends StatelessWidget {
 
 /// A chat bubble that stretches round [child]. Its corners keep their ornaments. The numbers belong to tools/artwork/pack_designs.py.
 class WornBubble extends ConsumerWidget {
-  const WornBubble({super.key, required this.url, required this.child, this.plain, this.scale = 3.4});
+  const WornBubble({super.key, required this.url, required this.child, this.plain, this.scale = 3.6});
   final String url;
   final double scale;
   final Widget child;
@@ -154,7 +154,7 @@ class WornBubble extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => url.isEmpty ? plain ?? child : Container(
     constraints: BoxConstraints(minWidth: 124 * 2 / scale, minHeight: 100 * 2 / scale),
-    padding: EdgeInsets.symmetric(horizontal: 54 / scale, vertical: 42 / scale),
+    padding: EdgeInsets.symmetric(horizontal: 80 / scale, vertical: 46 / scale),
     decoration: BoxDecoration(image: DecorationImage(image: ref.watch(artImage)(url, scale), centerSlice: Rect.fromLTRB(120 / scale, 96 / scale, 180 / scale, 120 / scale), onError: (_, _) {})),
     child: child,
   );

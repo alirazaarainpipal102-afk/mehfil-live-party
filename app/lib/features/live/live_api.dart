@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -68,7 +69,7 @@ Room roomOf(Object? v) {
 List<Seat> seatsFrom(Object? v) => [
   for (final s in (v as List? ?? const []).map(_map))
     Seat(Doc('${(s['position'] as int) - 1}', {
-      'locked': s['locked'], 'muted': s['muted'], 'hostMuted': s['mutedByModerator'],
+      'locked': s['locked'], 'muted': s['muted'], 'hostMuted': s['mutedByModerator'], 'gifts': s['gifts'],
       if (s['user'] != null) ...{'uid': Person.of(s['user']).id, 'name': Person.of(s['user']).name, 'photo': Person.of(s['user']).photo, 'publicId': Person.of(s['user']).publicId, 'frameUrl': Person.of(s['user']).frame, 'person': s['user']},
     })),
 ];
@@ -78,8 +79,8 @@ class RoomsApi {
   RoomsApi(this._api);
   final Api _api;
   Future<List<Room>> _rooms(String path) async => [for (final r in (await _api.call('GET', path))! as List) roomOf(r)];
-  Future<List<Room>> list({String category = '', String q = ''}) =>
-      _rooms('/v1/rooms${Uri(queryParameters: {'limit': '50', if (category.isNotEmpty) 'category': category, if (q.isNotEmpty) 'q': q})}');
+  Future<List<Room>> list({String category = '', String q = '', bool newest = false}) =>
+      _rooms('/v1/rooms${Uri(queryParameters: {'limit': '50', if (category.isNotEmpty) 'category': category, if (q.isNotEmpty) 'q': q, if (newest) 'sort': 'new'})}');
   Future<List<Room>> mine() => _rooms('/v1/rooms/mine');
   Future<List<int>> layouts() async => [for (final n in (await _api.call('GET', '/v1/rooms/layouts'))! as List) n as int];
   Future<String> create(Json room) async => '${_map(await _api.call('POST', '/v1/rooms', room))['id']}';
@@ -90,6 +91,10 @@ class RoomsApi {
   Future<void> seat(String id, Json action) => _api.call('POST', '/v1/rooms/$id/seats', action);
   Future<Json> voice(String id) async => _map(await _api.call('POST', '/v1/rooms/$id/voice'));
   Future<Json> say(String id, String body) async => _map(await _api.call('POST', '/v1/rooms/$id/messages', {'body': body}));
+  Future<void> emoji(String id, String emoji) => _api.call('POST', '/v1/rooms/$id/emoji', {'emoji': emoji});
+
+  /// Sends a picture for my profile or room and returns its address.
+  Future<String> picture(Uint8List bytes) async => '/v1/pictures/${await _api.upload('/v1/me/pictures', bytes)}';
   Future<void> unsay(String id, int message) => _api.call('DELETE', '/v1/rooms/$id/messages/$message');
   Future<void> person(String id, String user, String action) => _api.call('POST', '/v1/rooms/$id/people/$user', {'action': action});
   Future<void> invite(String id, int publicId) => _api.call('POST', '/v1/rooms/$id/invites', {'publicId': publicId});
@@ -98,9 +103,12 @@ class RoomsApi {
 }
 
 final roomsApi = Provider<RoomsApi>((ref) => RoomsApi(ref.watch(apiProvider)));
-final liveRoomsProvider = FutureProvider.autoDispose.family<List<Room>, ({String category, String q})>((ref, a) => ref.watch(roomsApi).list(category: a.category, q: a.q));
+final liveRoomsProvider = FutureProvider.autoDispose.family<List<Room>, ({String category, String q, bool newest})>((ref, a) => ref.watch(roomsApi).list(category: a.category, q: a.q, newest: a.newest));
 final myRoomsProvider = FutureProvider.autoDispose<List<Room>>((ref) => ref.watch(roomsApi).mine());
 final layoutsProvider = FutureProvider.autoDispose<List<int>>((ref) => ref.watch(roomsApi).layouts());
+
+/// The quick feelings of `server/`, as the phone's own font draws them.
+const emojis = {'laugh': '😂', 'love': '😍', 'clap': '👏', 'wow': '😮', 'cry': '😭', 'fire': '🔥', 'party': '🎉', 'kiss': '😘', 'angry': '😡', 'rose': '🌹', 'thumb': '👍', 'pray': '🤲'};
 
 /// Errors that pass by themselves, so the room keeps trying.
 bool passing(Object e) => e is! AppError || const {'offline', 'unavailable', 'resource-exhausted'}.contains(e.code);

@@ -1,11 +1,12 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
+import { mustOwn, picturePath } from '../social/pictures.js';
 import { ClientInfo, Me, Public, UserOnly, type Client, type UserCtx } from '../common/access.js';
 import { Db, isDuplicate } from '../common/db.js';
 import { conflict, notFound } from '../common/errors.js';
 import { Wallets } from '../ledger/wallets.js';
-import { FRAME, LEVEL, WEAR } from '../membership/levels.js';
+import { FRAME, HAS, LEVEL, WEAR } from '../membership/levels.js';
 import { Rooms } from '../rooms/rooms.service.js';
 import { AuthService } from './auth.service.js';
 
@@ -42,6 +43,7 @@ const profilePatch = z.object({
   gender: z.enum(['male', 'female', 'other']).nullable(),
   birthDate: z.iso.date().refine((d) => new Date(d) < new Date() && d > '1900-01-01', 'not a valid birth date').nullable(),
   language: z.enum(['en', 'ur']),
+  photoUrl: picturePath, coverUrl: picturePath,
 }).partial().strict();
 const ledgerQuery = z.object({ before: z.coerce.number().int().positive().optional(), limit: z.coerce.number().int().min(1).max(100).default(30), unit: z.enum(['coin', 'earning']).optional() });
 const uuid = z.uuid();
@@ -55,8 +57,8 @@ export class MeController {
   me(@Me() me: UserCtx) {
     return this.db.one(
       `SELECT u.id, u.public_id AS "publicId", u.username, u.phone, u.verified_at IS NOT NULL AS verified, u.created_at AS "createdAt",
-         p.display_name AS "displayName", p.bio, p.photo_url AS "photoUrl", p.country, p.gender, p.birth_date AS "birthDate", p.language, p.level, p.experience,
-         ${LEVEL('vip', 'u.id')} AS "vipLevel", ${LEVEL('svip', 'u.id')} AS "svipLevel", ${FRAME('u.id')} AS "frameUrl", ${WEAR('u.id')} AS wear,
+         p.display_name AS "displayName", p.bio, p.photo_url AS "photoUrl", p.cover_url AS "coverUrl", p.country, p.gender, p.birth_date AS "birthDate", p.language, p.level, p.experience,
+         ${LEVEL('vip', 'u.id')} AS "vipLevel", ${LEVEL('svip', 'u.id')} AS "svipLevel", ${FRAME('u.id')} AS "frameUrl", ${WEAR('u.id')} AS wear, ${HAS('u.id', 'goldName')} AS "goldName",
          (SELECT count(*)::int FROM follows f WHERE f.followed_id = u.id) AS followers, (SELECT count(*)::int FROM follows f WHERE f.follower_id = u.id) AS following,
          (SELECT f.tag FROM family_members m JOIN families f ON f.id = m.family_id WHERE m.user_id = u.id AND f.status = 'active') AS "familyTag"
        FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = $1`, [me.id]);
@@ -64,10 +66,11 @@ export class MeController {
 
   @Patch() @UserOnly()
   async update(@Me() me: UserCtx, @Body({ schema: profilePatch }) b: z.output<typeof profilePatch>) {
-    const columns = { displayName: 'display_name', bio: 'bio', country: 'country', gender: 'gender', birthDate: 'birth_date', language: 'language' } as const;
+    const columns = { displayName: 'display_name', bio: 'bio', country: 'country', gender: 'gender', birthDate: 'birth_date', language: 'language', photoUrl: 'photo_url', coverUrl: 'cover_url' } as const;
     const set = Object.entries(columns).filter(([k]) => k in b);
     try {
       await this.db.tx(async (tx) => {
+        await mustOwn(tx, me.id, b.photoUrl, b.coverUrl);
         if (b.username) await tx.query('UPDATE users SET username = $2 WHERE id = $1', [me.id, b.username]);
         if (set.length) await tx.query(`UPDATE profiles SET ${set.map(([, c], i) => `${c} = $${i + 2}`).join(', ')} WHERE user_id = $1`, [me.id, ...set.map(([k]) => b[k as keyof typeof b])]);
       });

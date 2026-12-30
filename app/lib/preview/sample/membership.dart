@@ -43,6 +43,7 @@ class SampleMembership {
   final Sample s;
   final _bag = <Json>[], _done = <String>{};
   bool _hidden = false;
+  bool get hidden => _hidden;
   static const _prices = {
     'vip': [500000, 1000000, 2000000, 3500000, 5000000, 8000000, 12000000, 18000000, 25000000, 35000000],
     'svip': [50000000, 65000000, 85000000, 110000000, 140000000, 180000000, 230000000, 300000000, 400000000, 500000000],
