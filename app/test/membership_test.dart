@@ -33,6 +33,9 @@ Json level(int n, String state, int price, {int? regular, Json? privileges, List
 class MemberServer extends MoneyServer {
   MemberServer({super.owner, super.count, super.rule});
   Json? mine;
+  /// Whether the server has moving emblems.
+  bool moving = false;
+  List<String> _emblems(String t) => [for (var n = 1; n <= 10; n++) moving ? 'emblem_${t}_$n' : ''];
   List<Json> vip = [], svip = [], shop = [], bag = [];
   final buys = <String>[];
   @override
@@ -48,7 +51,7 @@ class MemberServer extends MoneyServer {
       return http.Response('', 204);
     }
     return switch (call) {
-      'GET /memberships' => json({'coinsSpent': 12000, 'vip': {'mine': mine, 'levels': vip}, 'svip': {'mine': null, 'levels': svip}}),
+      'GET /memberships' => json({'coinsSpent': 12000, 'vip': {'mine': mine, 'levels': vip, 'emblems': _emblems('vip')}, 'svip': {'mine': null, 'levels': svip, 'emblems': _emblems('svip')}}),
       'GET /store/frames' => json(shop), 'GET /store/entrances' || 'GET /store/badges' => json(<Json>[]),
       'GET /me/bag' => json(bag),
       _ => super.handle(r),
@@ -164,6 +167,20 @@ void main() {
     await tap(t, find.text('SVIP'));
     expect(find.textContaining('VIP 5'), findsOneWidget);
     expect(find.text('مکمل گولڈن گلوری کلیکشن ضروری ہے'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('emblems move, and stand still when the phone asks for less movement', (t) async {
+    final s = MemberServer()..moving = true;
+    await start(t, s, open: '/vip');
+    Finder art(String e) => find.byWidgetPredicate((w) => w is CachedNetworkImage && w.imageUrl == 'https://x/api$e');
+    expect(art('emblem_vip_10'), findsWidgets, reason: 'without a level, the highest one is shown');
+    expect(t.binding.hasScheduledFrame, true);
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await settle(t);
+    expect(art('emblem_vip_10'), findsNothing);
+    expect(t.binding.hasScheduledFrame, false);
     await close(t);
   });
 

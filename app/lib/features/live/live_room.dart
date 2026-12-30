@@ -142,7 +142,7 @@ class LiveRoom extends Notifier<LiveState> {
       case 'joined':
         final person = Person.of(e['person']), entrance = e['entrance'] is Map ? Doc('', Map<String, dynamic>.from(e['entrance'] as Map)) : null;
         if (entrance != null && entrance.s('assetUrl').isNotEmpty) {
-          _gifts.add(Doc('entrance$_joinLine', {'entrance': true, 'name': person.name, 'url': '${ref.read(apiProvider).base}${entrance.s('assetUrl')}', 'ms': entrance.i('animationMs'), 'effect': 'fullscreen'}));
+          _gifts.add(Doc('entrance$_joinLine', {'entrance': true, 'name': person.name, 'asset': entrance.s('assetUrl'), 'ms': entrance.i('animationMs'), 'effect': 'fullscreen'}));
         }
         _add(ChatLine(--_joinLine, person, '', joined: true));
       case 'gift':

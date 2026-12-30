@@ -62,10 +62,13 @@ export class Memberships {
   }
 
   async overview(userId: string) {
-    const [vip, svip, vipLevels, svipLevels, spent] = await Promise.all([
-      this.held(userId, 'vip'), this.held(userId, 'svip'), this.offers(this.db, userId, 'vip'), this.offers(this.db, userId, 'svip'), this.db.one('SELECT coins_spent($1) AS n', [userId])]);
+    const [vip, svip, vipLevels, svipLevels, spent, art] = await Promise.all([
+      this.held(userId, 'vip'), this.held(userId, 'svip'), this.offers(this.db, userId, 'vip'), this.offers(this.db, userId, 'svip'), this.db.one('SELECT coins_spent($1) AS n', [userId]),
+      this.db.query(`SELECT key, '/v1/media/' || media_id AS url FROM builtin_artwork WHERE key LIKE 'emblem_%'`)]);
+    /** The moving emblems of levels 1 to 10, also of levels that are not on sale. */
+    const emblems = (t: Track) => Array.from({ length: 10 }, (_, i) => (art.find((a) => a.key === `emblem_${t}_${i + 1}`)?.url ?? '') as string);
     const own = (h: typeof vip) => h && { ...h, privileges: privileges.parse(h.privileges) };
-    return { coinsSpent: spent!.n as number, vip: { mine: own(vip), levels: vipLevels }, svip: { mine: own(svip), levels: svipLevels } };
+    return { coinsSpent: spent!.n as number, vip: { mine: own(vip), levels: vipLevels, emblems: emblems('vip') }, svip: { mine: own(svip), levels: svipLevels, emblems: emblems('svip') } };
   }
 
   /**

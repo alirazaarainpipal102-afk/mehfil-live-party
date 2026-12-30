@@ -12,8 +12,8 @@ List<Doc> _docs(Object? v, [String id = 'id']) => [for (final m in v! as List) _
 /// A date with its year, kept in order inside Urdu text. Memberships can end next year.
 String dayOf(Doc d, String key) => '\u2066${DateFormat('d MMM yyyy', 'en').format(time(d, key)!)}\u2069';
 
-/// One ladder: my level, if any, and the levels on sale.
-typedef Ladder = ({Doc? mine, List<Doc> levels});
+/// One ladder: my level, if any, the levels on sale, and the moving emblems of levels 1 to 10.
+typedef Ladder = ({Doc? mine, List<Doc> levels, List<String> emblems});
 
 /// VIP, SVIP, the store and the bag of server/. The phone only asks; prices, conditions and dates come from the server.
 class MembershipApi {
@@ -22,7 +22,7 @@ class MembershipApi {
 
   Future<({int spent, Map<String, Ladder> ladders})> levels() async {
     final m = (await _api.call('GET', '/v1/memberships'))! as Map;
-    Ladder of(String k) { final l = m[k] as Map; return (mine: l['mine'] == null ? null : _doc(l['mine'], 'level'), levels: _docs(l['levels'], 'level')); }
+    Ladder of(String k) { final l = m[k] as Map; return (mine: l['mine'] == null ? null : _doc(l['mine'], 'level'), levels: _docs(l['levels'], 'level'), emblems: [...?(l['emblems'] as List?)?.cast<String>()]); }
     return (spent: m['coinsSpent'] as int, ladders: {'vip': of('vip'), 'svip': of('svip')});
   }
 
