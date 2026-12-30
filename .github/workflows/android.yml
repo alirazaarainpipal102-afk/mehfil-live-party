@@ -12,12 +12,18 @@ on:
         description: Put the phone APK on a public release, so it downloads without signing in
         type: boolean
         default: false
+      built_by:
+        description: Test (and publish) the APK of this earlier run id instead of building
+        type: string
+        default: ''
 permissions:
   contents: read
+  actions: read
 env:
   FLUTTER_VERSION: 3.50.4
 jobs:
   android:
+    if: ${{ !inputs.built_by }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults: { run: { working-directory: app } }
@@ -53,8 +59,15 @@ jobs:
           for f in build/app/outputs/flutter-apk/app-*-release.apk; do "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$f" | head -1; done
           unzip -tq build/app/outputs/bundle/release/app-release.aab
           (cd build/app/outputs && sha256sum flutter-apk/app-*-release.apk bundle/release/app-release.aab)
-      # Nearly every phone uses this one. A single file, so a phone can open it without unpacking.
-      - run: cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "$RUNNER_TEMP/mehfil-live-$GITHUB_RUN_NUMBER.apk"
+      # The file people install by hand: one APK for 32-bit (many cheap phones) and 64-bit phones.
+      - name: Test app for any phone
+        env: { ORG_GRADLE_PROJECT_testBuild: '${{ github.run_number }}' }
+        run: |
+          flutter build apk --release --target-platform android-arm,android-arm64 --build-number "$GITHUB_RUN_NUMBER" --dart-define-from-file "$RUNNER_TEMP/defines.json"
+          f="$RUNNER_TEMP/mehfil-live-$GITHUB_RUN_NUMBER.apk"; cp build/app/outputs/flutter-apk/app-release.apk "$f"
+          t=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$t/apksigner" verify "$f"; "$t/aapt2" dump badging "$f" | grep -E "^package|dkVersion|^application-label:|native-code"
+          for abi in armeabi-v7a arm64-v8a; do for lib in libapp libflutter libagora-rtc-sdk; do unzip -l "$f" "lib/$abi/$lib.so" >/dev/null || { echo "::error::$abi/$lib.so is missing"; exit 1; }; done; done
       - uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -70,17 +83,37 @@ jobs:
       - if: always()
         run: rm -f android/key.properties "$RUNNER_TEMP/release.jks"
 
+  # Installs and opens the test app on virtual phones, as 32-bit and as 64-bit.
+  install:
+    needs: android
+    if: ${{ !cancelled() && (needs.android.result == 'success' || inputs.built_by) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs: { number: '${{ steps.from.outputs.number }}', sha: '${{ steps.from.outputs.sha }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - id: from
+        env: { GH_TOKEN: '${{ github.token }}', RUN: '${{ inputs.built_by || github.run_id }}' }
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '"number=\(.run_number)\nsha=\(.head_sha)"' >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        with: { name: 'mehfil-live-${{ steps.from.outputs.number }}.apk', path: apk, run-id: '${{ inputs.built_by || github.run_id }}', github-token: '${{ github.token }}' }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - env: { N: '${{ steps.from.outputs.number }}' }
+        run: scripts/install-test.sh "apk/mehfil-live-$N.apk" "com.mehfilparty.app.test$N"
+
   # Runs only when asked for by hand. The build itself never gets permission to write.
   publish:
-    if: inputs.publish
-    needs: android
+    needs: install
+    if: ${{ !cancelled() && inputs.publish && needs.install.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    permissions: { contents: write }
+    permissions: { contents: write, actions: read }
+    env: { N: '${{ needs.install.outputs.number }}', SHA: '${{ needs.install.outputs.sha }}', GH_TOKEN: '${{ github.token }}' }
     steps:
       - uses: actions/download-artifact@v8
-        with: { name: 'mehfil-live-${{ github.run_number }}.apk', path: apk }
-      - env: { GH_TOKEN: '${{ github.token }}', TAG: 'test-${{ github.run_number }}' }
-        run: |
-          f="mehfil-live-$GITHUB_RUN_NUMBER.apk"; unzip -tq "apk/$f"
-          gh release create "$TAG" "apk/$f" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Mehfil Live test app $GITHUB_RUN_NUMBER" --notes "For testing only, not a finished product."
+        with: { name: 'mehfil-live-${{ needs.install.outputs.number }}.apk', path: apk, run-id: '${{ inputs.built_by || github.run_id }}', github-token: '${{ github.token }}' }
+      - run: |
+          f="mehfil-live-$N.apk"; unzip -tq "apk/$f"
+          gh release create "test-$N" "apk/$f" --repo "$GITHUB_REPOSITORY" --target "$SHA" --prerelease --title "Mehfil Live test app $N" --notes "For testing only, not a finished product."

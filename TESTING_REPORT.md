@@ -38,14 +38,14 @@ Last full run: 23 December 2026, in a cloud Linux machine. No phone or Android e
 The money tests cover repeated requests, two gifts racing for the same coins, refunds, reused payment references, forged or altered JazzCash callbacks, and ordinary users calling administrator functions.
 
 ## Not tested
-- **Installing or opening the APK.** It compiles; it has not been started on any phone.
+- **Opening the app on a real phone.** The arm64-only test build 7 failed with "App not installed" on a Tecno Spark 6 Go (Android 10), most likely because that phone runs 32-bit Android. Test builds now hold 32-bit and 64-bit code, and `scripts/install-test.sh` installs and opens each on an emulator.
 - Phone OTP, Google sign-in, real Agora audio, microphone, Bluetooth, background audio, voice-note recording.
 - A real Firebase project, cloud schedules, App Check, real load or cost.
 - JazzCash sandbox or live, Easypaisa, any real payment or withdrawal.
 - The build used a mirror of Maven Central on this machine because the main site was rate-limiting it; the project itself uses the normal address.
 
 ## First test on a phone
-1. Install the arm64 APK. Check it opens with the purple PREVIEW strip, and switch to Urdu.
+1. Install `mehfil-live-N.apk`. Check it opens with the purple PREVIEW strip, and switch to Urdu.
 2. Join a sample room, take a seat, send a gift, leave. Try a game and the wallet page.
 3. After Firebase and Agora are connected, repeat with two phones and real voice, including with the screen locked.
 
