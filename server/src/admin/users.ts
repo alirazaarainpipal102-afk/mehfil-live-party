@@ -5,6 +5,7 @@ import { Admin, BLOCKED, Perm, type AdminCtx } from '../common/access.js';
 import { Db } from '../common/db.js';
 import { bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { Wallets } from '../ledger/wallets.js';
+import { Rooms } from '../rooms/rooms.service.js';
 import { audit } from './audit.js';
 
 const uuid = z.uuid();
@@ -24,7 +25,7 @@ const mask = (p: string | null) => p && `${p.slice(0, 4)}•••••${p.slic
 @ApiTags('Admin: users')
 @Controller('v1/admin/users')
 export class AdminUsersController {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(Wallets) private readonly wallets: Wallets) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(Wallets) private readonly wallets: Wallets, @Inject(Rooms) private readonly rooms: Rooms) {}
 
   /** Finds by ID number, username, display name, or phone when the role allows it. */
   @Get() @Perm('users.read')
@@ -103,5 +104,6 @@ export class AdminUsersController {
       await tx.query('INSERT INTO moderation_actions (user_id, admin_id, action, reason, until) VALUES ($1,$2,$3,$4,$5)', [id, a.id, b.action, b.reason, until]);
       await audit(tx, a, `user.${b.action}`, { type: 'user', id }, { before: u, until }, b.reason);
     });
+    if (['suspend', 'ban', 'restrict_rooms'].includes(b.action)) await this.rooms.evict(id);
   }
 }
