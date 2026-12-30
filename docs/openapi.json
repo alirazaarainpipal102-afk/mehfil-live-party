@@ -8046,6 +8046,21 @@
             "maximum": 100000,
             "multipleOf": 100
            },
+           "official_coins_per_1000_pkr": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000000
+           },
+           "seller_coins_per_1000_pkr": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000000
+           },
+           "wholesale_coins_per_1000_pkr": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000000
+           },
            "official_withdrawal_hours": {
             "type": "integer",
             "minimum": 1,
@@ -8641,6 +8656,20 @@
       }
      }
     },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: recharge"
+    ]
+   }
+  },
+  "/v1/admin/recharge/rates": {
+   "get": {
+    "operationId": "AdminRechargeController_rates",
+    "parameters": [],
     "responses": {
      "200": {
       "description": ""

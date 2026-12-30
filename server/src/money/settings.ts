@@ -7,13 +7,14 @@ import { CONFIG, type Config } from '../common/config.js';
 import { Db } from '../common/db.js';
 import { conflict } from '../common/errors.js';
 import { PlayPurchases } from './play.js';
-import { moneySettings, reason } from './shared.js';
+import { checkEconomy, moneySettings, reason } from './shared.js';
 
-const amount = z.number().int().min(1).max(1e12);
+const amount = z.number().int().min(1).max(1e12), rate = z.number().int().min(100).max(1e9);
 const change = z.object({
   payments_enabled: z.boolean(), withdrawals_enabled: z.boolean(), seller_trading_enabled: z.boolean(),
   /** Whole rupees, so a payout is always whole paisa. */
   paisa_per_usd: z.number().int().min(10_000).max(100_000).multipleOf(100),
+  official_coins_per_1000_pkr: rate, seller_coins_per_1000_pkr: rate, wholesale_coins_per_1000_pkr: rate,
   official_withdrawal_hours: z.number().int().min(1).max(720),
   dual_approval_threshold: amount, recharge_dual_approval_coins: amount, withdrawal_dual_approval_cents: amount,
 }).partial().strict().refine((o) => Object.keys(o).length > 0, 'nothing to change');
@@ -26,13 +27,17 @@ export class MoneySettingsController {
   @Get() @Perm('dashboard.finance')
   read() { return moneySettings(this.db); }
 
-  /** The official rates (PKR 300 = 1,000,000 coins; 2,000,000 earnings = 1 USD) and the minimum withdrawal cannot be changed here. A new PKR rate applies to new withdrawals only. */
+  /**
+   * Coin rates guide package prices, seller stock and seller sales; prices of existing packages do not change by themselves.
+   * 2,000,000 earnings = 1 USD and the minimum withdrawal cannot be changed here. A new PKR rate applies to new withdrawals only.
+   */
   @Put() @Perm('settings.manage', { confirm: true }) @HttpCode(200)
   async update(@Admin() a: AdminCtx, @Body({ schema: body }) b: z.output<typeof body>) {
     await this.db.tx(async (tx) => {
       const before = await moneySettings(tx);
       if (b.changes.payments_enabled && !await tx.one('SELECT 1 FROM payment_methods WHERE enabled')) throw conflict('no_payment_method', 'Turn on a payment method with instructions first.');
       for (const [k, v] of Object.entries(b.changes)) await tx.query('UPDATE app_settings SET value = $2::jsonb, updated_by = $3, updated_at = now() WHERE key = $1', [k, JSON.stringify(v), a.id]);
+      await checkEconomy(tx);
       await audit(tx, a, 'settings.money_changed', { type: 'settings', id: 'money' }, { before: Object.fromEntries(Object.keys(b.changes).map((k) => [k, before[k as keyof typeof before]])), after: b.changes }, b.reason);
     });
     return this.read();

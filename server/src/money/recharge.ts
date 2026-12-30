@@ -8,7 +8,7 @@ import { bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { Limiter } from '../common/limiter.js';
 import { once, post } from '../ledger/ledger.js';
 import { PlayPurchases, PlayStore } from './play.js';
-import { EXPORT_LIMIT, explained, exportable, inPeriod, lockUser, moneySettings, notify, officialPaisa, page, paged, paisa, paymentReference, period, reason, requestId, search, uuid } from './shared.js';
+import { EXPORT_LIMIT, explained, exportable, inPeriod, lockUser, moneySettings, notify, page, paged, paisa, paymentReference, period, priceAt, reason, requestId, search, uuid } from './shared.js';
 
 const n = (v: number) => v.toLocaleString('en');
 const ON_SALE = `active AND (available_from IS NULL OR available_from <= now()) AND (available_until IS NULL OR available_until > now())`;
@@ -100,9 +100,7 @@ const packageBody = z.object({
   active: z.boolean().default(true), availableFrom: z.iso.datetime({ offset: true }).nullable().default(null), availableUntil: z.iso.datetime({ offset: true }).nullable().default(null), sortOrder: z.number().int().min(0).max(9999).default(0),
   /** The one-time product in Play Console with the same price. */
   playProductId: z.string().trim().regex(/^[a-z0-9][a-z0-9_.]{0,146}$/).nullable().default(null),
-}).refine((p) => !p.availableFrom || !p.availableUntil || new Date(p.availableFrom) < new Date(p.availableUntil), 'the end must be after the start')
-  // Catches rupees typed as paisa and extra zeros before anyone buys at that price.
-  .refine((p) => p.pricePaisa * 2 >= officialPaisa(p.coins + p.bonusCoins), 'this gives more than twice the coins of the official rate; check the price and coins');
+}).refine((p) => !p.availableFrom || !p.availableUntil || new Date(p.availableFrom) < new Date(p.availableUntil), 'the end must be after the start');
 type PackageBody = z.output<typeof packageBody>;
 const methodBody = z.object({ enabled: z.boolean(), instructions: z.string().trim().max(1000) });
 
@@ -228,12 +226,18 @@ export class AdminRechargeController {
     });
   }
 
+  /** Coins for PKR 1,000 at the official rate, to check a package against. */
+  @Get('rates') @Perm('recharge.read')
+  async rates() { return { official: (await moneySettings(this.db)).official_coins_per_1000_pkr }; }
+
   @Get('packages') @Perm('recharge.read')
   packages() { return this.db.query(`SELECT ${PACKAGE}, (SELECT count(*)::int FROM recharge_orders o WHERE o.package_id = k.id AND o.status = 'paid') AS sold FROM recharge_packages k ORDER BY sort_order, price_paisa`); }
 
   private savePackage(a: AdminCtx, id: string | null, b: PackageBody) {
     const values = [b.name, b.coins, b.bonusCoins, b.pricePaisa, b.active, b.availableFrom, b.availableUntil, b.sortOrder, b.playProductId];
     return explained(this.db.tx(async (tx) => {
+      // Catches rupees typed as paisa and extra zeros before anyone buys at that price.
+      if (b.pricePaisa * 2 < priceAt(b.coins + b.bonusCoins, (await moneySettings(tx)).official_coins_per_1000_pkr)) throw bad('price_too_low', 'This gives more than twice the coins of the official rate. Check the price and coins.');
       const before = id && await tx.one(`SELECT ${PACKAGE} FROM recharge_packages WHERE id = $1 FOR UPDATE`, [id]);
       if (id && !before) throw notFound('Package');
       const row = id

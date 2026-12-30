@@ -48,7 +48,9 @@ class FakePlay implements PlayBilling {
 class MoneyServer extends GiftServer {
   MoneyServer({super.owner, super.count, super.rule});
   bool on = true;
-  http.Response? buyAnswer, withdrawAnswer, playAnswer;
+  http.Response? buyAnswer, withdrawAnswer, playAnswer, sellAnswer;
+  String seller = 'approved';
+  int stock = 5000000, payoutStep = 0;
   bool play = false;
   String order = 'pending';
   final payouts = <Json>[];
@@ -76,11 +78,26 @@ class MoneyServer extends GiftServer {
       'POST /recharge/orders/o1/payment' => () { order = 'under_review'; return json(_order); }(),
       'POST /files/receipt' => json({'id': 'r9'}, 201),
       'GET /files/f1' => http.Response.bytes(pixel, 200),
-      'GET /withdrawals/options' => json({'enabled': on, 'earningsPerUsd': 2000000, 'paisaPerUsd': 28000, 'minimumEarnings': 10000000, 'officialHours': 48, 'sellers': [if (on) {'code': 'MLP-7', 'name': 'Karachi Coins', 'contact': '0300-7654321'}]}),
+      'GET /withdrawals/options' => json({'enabled': on, 'earningsPerUsd': 2000000, 'paisaPerUsd': 28000, 'minimumEarnings': 10000000, 'officialHours': 72, 'coinsPer1000Pkr': 4166667, 'sellers': [if (on) {'code': 'MLP-7', 'name': 'Karachi Coins', 'contact': '0300-7654321'}]}),
       'GET /withdrawals' => json(payouts),
       'POST /withdrawals' => withdrawAnswer ?? () { payouts.add(payout('pending')); return json(payouts.last, 201); }(),
       'POST /withdrawals/w1/confirm' => () { payouts[0] = payout('completed', channel: 'seller'); return json(payouts[0]); }(),
       'POST /withdrawals/w1/cancel' => () { payouts[0] = payout('cancelled'); return json(payouts[0]); }(),
+      'GET /seller' => json({
+        'seller': seller.isEmpty ? null : {'code': 'MS1001', 'status': seller, 'businessName': 'Karachi Coins', 'decisionReason': 'Wrong number'},
+        'tradingEnabled': true, 'coinsPer1000Pkr': 4166667, 'stats': {'inventory': stock, 'soldToday': 5000000 - stock, 'soldTotal': 5000000 - stock, 'openWithdrawals': 2}, 'owed': <String, Object>{},
+      }),
+      'GET /seller/transactions' => json({'total': 1, 'page': 1, 'rows': [{'id': 's1', 'kind': 'stock_in', 'coins': 5000000, 'commissionCoins': 0, 'pricePaisa': 109091, 'status': 'completed', 'createdAt': '2026-12-30T05:00:00Z'}]}),
+      'GET /seller/buyers/500009' => json({'publicId': 500009, 'username': 'bilal', 'displayName': 'Bilal Ahmed'}),
+      'GET /seller/buyers/1' => error(404, 'not_found'),
+      'POST /seller/sales' => sellAnswer ?? () { stock -= 1000000; return json({'id': 's2'}); }(),
+      'GET /seller/withdrawals' => json([
+        {'id': 'q1', 'userPublicId': 500009, 'username': 'bilal', 'usdCents': 100, 'payoutPaisa': 28000, 'payoutCoins': 1166666, 'payoutMethod': 'coins', 'payoutAccount': null, 'status': payoutStep == 0 ? 'pending' : 'completed', 'waitingForOffice': false, 'canAccept': payoutStep == 0, 'paidAt': null, 'createdAt': '2026-12-30T05:00:00Z'},
+        {'id': 'q2', 'userPublicId': 500010, 'username': 'sana', 'usdCents': 200, 'payoutPaisa': 56000, 'payoutCoins': null, 'payoutMethod': 'jazzcash', 'payoutAccount': '03001234567', 'payoutName': 'Sana Khan', 'status': 'processing', 'waitingForOffice': false, 'canAccept': false, 'paidAt': null, 'createdAt': '2026-12-30T05:00:00Z'},
+      ]),
+      'POST /seller/withdrawals/q1/accept' => () { payoutStep = 1; return json({'status': 'completed'}); }(),
+      'POST /seller/withdrawals/q2/paid' || 'POST /seller/withdrawals/q2/decline' => json({'status': 'processing'}),
+      'POST /seller/apply' => () { seller = 'applied'; return json({'status': 'applied'}); }(),
       'GET /coin-sellers' => json([if (on) {'code': 'MLP-7', 'name': 'Karachi Coins', 'contact': '0300-7654321', 'photoUrl': '', 'verified': true}]),
       'GET /coin-sellers/purchases' => json([if (on) {'id': 't1', 'sellerCode': 'MLP-7', 'sellerName': 'Karachi Coins', 'coins': 2000000, 'pricePaisa': 60000, 'status': 'completed', 'createdAt': '2026-12-30T05:00:00Z'}]),
       'GET /coin-sellers/complaints' => json([if (on) {'id': 'c1', 'sellerCode': 'MLP-7', 'transactionId': null, 'withdrawalId': null, 'description': 'Paid but no coins', 'status': 'resolved', 'resolution': 'The coins were sent.', 'createdAt': '2026-12-30T05:00:00Z', 'decidedAt': null}]),
@@ -211,9 +228,11 @@ void main() {
     expect(play.finished, ['token-1']);
     expect(s.bodies('POST /recharge/play').last, {'productId': 'coins_1m', 'purchaseToken': 'token-1'});
 
-    unawaited(box.read(routerProvider).push('/sellers'));
-    await settle(t);
-    expect(find.text('Karachi Coins'), findsNothing);
+    for (final closed in ['/sellers', '/seller']) {
+      unawaited(box.read(routerProvider).push(closed));
+      await settle(t);
+      expect(find.textContaining('Karachi Coins'), findsNothing);
+    }
     unawaited(box.read(routerProvider).push('/recharge/o1'));
     await settle(t);
     expect(find.textContaining('0300-0000000'), findsNothing, reason: 'an old order shows no other way to pay');
@@ -235,6 +254,85 @@ void main() {
     await settle(t);
     expect(find.textContaining('کسی اور اکاؤنٹ'), findsOneWidget);
     expect(play.finished, ['token-old']);
+    await close(t);
+  });
+
+  testWidgets('a seller sends coins by ID, once, after seeing the name', (t) async {
+    final s = MoneyServer()..sellAnswer = http.Response('', 502);
+    await start(t, s, '/seller');
+    expect(find.text('5,000,000'), findsWidgets);
+    final id = find.byType(TextField).at(0), coins = find.byType(TextField).at(1), send = find.widgetWithText(FilledButton, 'Send');
+    await tap(t, send.first);
+    expect(find.text('Please check what you entered.'), findsOneWidget);
+    await quiet(t);
+    await t.enterText(id, '500009');
+    await t.enterText(coins, '6,000,000');
+    await tap(t, send.first);
+    expect(find.text('You do not have that many coins in stock.'), findsOneWidget);
+    await quiet(t);
+    await t.enterText(coins, '1000000');
+    await settle(t);
+    expect(find.textContaining('PKR 240'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tap(t, send.first);
+      expect(find.textContaining('Bilal Ahmed'), findsOneWidget);
+      await tap(t, send.last);
+      s.sellAnswer = null;
+      await quiet(t);
+    }
+    final sent = s.bodies('POST /seller/sales');
+    expect((sent.length, sent.map((b) => b['requestId']).toSet().length), (2, 1), reason: 'trying again must not send twice');
+    expect({...sent.last}..remove('requestId'), {'buyerPublicId': 500009, 'coins': 1000000, 'pricePaisa': 24000});
+    expect(find.text('4,000,000'), findsWidgets);
+    await close(t);
+  });
+
+  testWidgets('a seller pays customers in coins or money from the app', (t) async {
+    final s = MoneyServer();
+    await start(t, s, '/seller');
+    await tap(t, find.widgetWithText(FilledButton, 'Accept'));
+    expect(find.textContaining('leave your stock'), findsOneWidget);
+    await tap(t, find.widgetWithText(FilledButton, 'Accept').last);
+    expect(s.bodies('POST /seller/withdrawals/q1/accept').length, 1);
+    await quiet(t);
+    expect(find.widgetWithText(FilledButton, 'Accept'), findsNothing);
+    await tap(t, find.widgetWithText(FilledButton, 'I have paid'));
+    await t.enterText(find.byType(TextField).last, 'jc 998-877');
+    await tap(t, find.byType(FilledButton).last);
+    expect(s.bodies('POST /seller/withdrawals/q2/paid').single, {'paymentReference': 'JC998877', 'paidPaisa': 56000});
+    await close(t);
+  });
+
+  testWidgets('diamonds can come back as coins from a seller', (t) async {
+    final s = MoneyServer();
+    await start(t, s, '/withdraw');
+    await t.enterText(find.byType(TextField).at(0), '10');
+    await tap(t, find.text('Coin seller withdrawal'));
+    await tap(t, find.text('Karachi Coins'));
+    await tap(t, find.text('Coins'));
+    expect(find.textContaining('11,666,667 coins'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget, reason: 'no account to fill in');
+    final send = find.widgetWithText(FilledButton, 'Request withdrawal');
+    await tap(t, send.first);
+    await tap(t, send.last);
+    expect({...s.bodies('POST /withdrawals').single}..remove('requestId'), {'channel': 'seller', 'sellerCode': 'MLP-7', 'earnings': 20000000, 'payoutMethod': 'coins'});
+    await close(t);
+  });
+
+  testWidgets('applying to be a seller, in Urdu, and a stopped seller', (t) async {
+    final s = MoneyServer()..seller = '';
+    await start(t, s, '/seller', lang: 'ur');
+    await t.enterText(find.byType(TextField).at(0), 'Karachi Coins');
+    await t.enterText(find.byType(TextField).at(1), '0300 1234567');
+    await tap(t, find.byType(FilledButton).last);
+    expect(s.bodies('POST /seller/apply').single, {'businessName': 'Karachi Coins', 'contact': '0300 1234567'});
+    expect(find.textContaining('درخواست دیکھی جا رہی ہے'), findsOneWidget);
+    s.seller = 'suspended';
+    unawaited(box.read(routerProvider).push('/wallet'));
+    await settle(t);
+    box.read(routerProvider).go('/seller');
+    await settle(t);
+    expect(find.byType(TextField), findsNothing);
     await close(t);
   });
 
@@ -260,7 +358,8 @@ void main() {
     await refused('Type the account number like 03001234567.');
     await t.enterText(find.byType(TextField).at(1), '0300-1234567');
     await t.enterText(find.byType(TextField).at(2), 'Sana Khan');
-    await tap(t, find.text('Seller'));
+    expect(find.text('Takes 2 to 3 days'), findsOneWidget);
+    await tap(t, find.text('Coin seller withdrawal'));
     await refused('Choose a seller.');
     await tap(t, find.text('Karachi Coins'));
     expect(find.textContaining('PKR 3,500'), findsOneWidget, reason: r'$12.50 at 280');

@@ -64,6 +64,12 @@ for (const name of ['coin purchases', 'withdrawals', 'coin seller sales']) {
   await click('Open', dialog);
   await page.getByRole('button', { name: `Close ${name}`, exact: true }).waitFor();
 }
+await click('Edit rates');
+await dialog.getByLabel('Bought in the app').fill('9999999');
+await dialog.getByLabel('Reason').fill('Slip of the finger');
+await click('Save', dialog);
+await dialog.getByText('the app must give the fewest coins').waitFor();
+await click('Cancel', dialog);
 await shot('admin-money-settings');
 
 // A package at a special price.
@@ -184,8 +190,17 @@ await pdialog.getByLabel(/Screenshot/).setInputFiles({ name: 'proof.png', mimeTy
 await click('I have paid', pdialog);
 await partner.getByText('Waiting for the customer').waitFor();
 await call(customer, 'POST', `/withdrawals/${viaSeller.id}/confirm`);
+// The same in coins: finished as soon as the seller accepts.
+await db.query(`UPDATE app_settings SET value = '1000000' WHERE key = 'min_withdrawal_earnings'`);
+const inCoins = await withdraw({ channel: 'seller', sellerCode: sellers[0].code, payoutMethod: 'coins', earnings: 100_000 * 10 });
 await partner.reload();
-await partner.getByText('PKR 571.2').first().waitFor();
+await click('Accept', partner);
+await pdialog.getByText('583,333 coins go from your stock').waitFor();
+await click('Accept', pdialog);
+await partner.getByText('583,333 coins').first().waitFor();
+assert.equal((await call(customer, 'GET', `/withdrawals/${inCoins.id}`)).status, 'completed');
+await partner.reload();
+await partner.getByText('PKR 714').first().waitFor();
 await shot('seller-dashboard', partner);
 await click('اردو', partner);
 await partner.getByRole('button', { name: 'کوائنز بیچیں' }).waitFor();
@@ -196,7 +211,7 @@ await nav('Coin sellers');
 await page.getByRole('link', { name: 'Open' }).click();
 await db.query(`UPDATE admin_sessions SET confirmed_at = NULL`);
 await click('Record settlement');
-await dialog.getByLabel('Amount sent, in PKR').fill('571');
+await dialog.getByLabel('Amount sent, in PKR').fill('714');
 await dialog.getByLabel('Payment reference').fill('SETTLE1001');
 await dialog.getByLabel('Note').fill('First settlement');
 await click('Record settlement', dialog);

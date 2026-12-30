@@ -61,7 +61,7 @@ test('money features are off until a super admin opens them', async () => {
 test('packages: official rate, editing keeps old orders, and slips of the keyboard are refused', async () => {
   assert.deepEqual([packs[0].coins, packs[0].pricePaisa], [1_000_000, 30_000]);
   const base = { name: 'Eid offer', coins: 1_000_000, bonusCoins: 100_000, pricePaisa: 30_000 };
-  assert.equal((await as(finance, 'POST', '/recharge/packages', { ...base, pricePaisa: 300 })).status, 400, 'rupees typed as paisa');
+  assert.equal((await as(finance, 'POST', '/recharge/packages', { ...base, pricePaisa: 300 })).body.error.code, 'price_too_low', 'rupees typed as paisa');
   assert.equal((await as(support, 'POST', '/recharge/packages', base)).status, 403);
   const p = ok(await as(finance, 'POST', '/recharge/packages', base));
   const u = await user(), o = await order(u, p.id);
@@ -237,6 +237,20 @@ test('$1 is PKR 280, and a new rate does not touch earlier requests', async () =
   for (const [x, w] of [[u, old], [v, later]] as const) ok(await by(x, 'POST', `/withdrawals/${w.id}/cancel`));
 });
 
+test('coin rates: app dearest, seller cheaper, wholesale cheapest, and no way to draw money in a circle', async () => {
+  const s = ok(await as(boss, 'GET', '/settings/money'));
+  assert.deepEqual([s.official_coins_per_1000_pkr, s.seller_coins_per_1000_pkr, s.wholesale_coins_per_1000_pkr], [3_333_333, 4_166_667, 4_583_333]);
+  fails(await set({ official_coins_per_1000_pkr: 4_200_000 }), 'rates_out_of_order');
+  fails(await set({ wholesale_coins_per_1000_pkr: 4_000_000 }), 'rates_out_of_order');
+  fails(await set({ wholesale_coins_per_1000_pkr: 12_000_000 }), 'rates_lose_money');
+  fails(await set({ paisa_per_usd: 100_000 }), 'rates_lose_money');
+  assert.equal(ok(await as(boss, 'GET', '/settings/money')).paisa_per_usd, 28_000, 'a refused change leaves nothing behind');
+  ok(await set({ official_coins_per_1000_pkr: 3_000_000 }));
+  ok(await set({ official_coins_per_1000_pkr: 3_333_333 }));
+  const seller = await newSeller();
+  assert.equal((await by(seller, 'GET', '/seller')).body.coinsPer1000Pkr, 4_166_667);
+});
+
 test('a large withdrawal needs two administrators', async () => {
   const u = await user();
   await earn(u, 200_000_000);
@@ -333,6 +347,7 @@ test('withdrawal through a seller, confirmation, and paying the seller back', as
   assert.equal((await by(s, 'GET', '/seller/withdrawals')).body[0].payoutAccount, null, 'hidden until accepted');
   fails(await step(await newSeller(), 'accept'), 'not_found');
   fails(await step(s, 'paid', { paymentReference: 'SP900001', paidPaisa: 56_000 }), 'wrong_status');
+  assert.deepEqual([(await by(s, 'GET', '/seller/withdrawals')).body[0].canAccept, (await by(s, 'GET', '/seller')).body.stats.openWithdrawals], [true, 1], 'no approval needed');
   ok(await step(s, 'accept'));
   assert.equal((await by(s, 'GET', '/seller/withdrawals')).body[0].payoutAccount, '03001234567');
   fails(await by(u, 'POST', `/withdrawals/${w.id}/confirm`), 'not_paid');
@@ -356,7 +371,9 @@ test('withdrawal through a seller, confirmation, and paying the seller back', as
   const d = ok(await ask(u, 2_000_000, { channel: 'seller', sellerCode: s.code }));
   ok(await step(s, 'decline', { reason: 'no cash today' }, d.id));
   const f = ok(await ask(u, 2_000_000, { channel: 'seller', sellerCode: s.code }));
-  ok(await step(s, 'accept', {}, f.id)); ok(await step(s, 'paid', { paymentReference: 'SP900002', paidPaisa: 28_000 }, f.id));
+  ok(await act(finance, f.id, 'review'));
+  fails(await step(s, 'accept', {}, f.id), 'needs_approval');
+  ok(await act(finance, f.id, 'approve')); ok(await step(s, 'accept', {}, f.id)); ok(await step(s, 'paid', { paymentReference: 'SP900002', paidPaisa: 28_000 }, f.id));
   ok(await by(u, 'POST', '/coin-sellers/complaints', { withdrawalId: f.id, description: 'no money came' }));
   ok(await act(finance, f.id, 'reject', { reason: 'payment not found' }));
   assert.deepEqual([(await wallet(u)).eligibleEarnings, (await wallet(u)).reservedForWithdrawal], [6_000_000, 0]);
@@ -364,16 +381,37 @@ test('withdrawal through a seller, confirmation, and paying the seller back', as
   await healthy();
 });
 
-test('a large seller withdrawal waits for the office', async () => {
+test('a seller pays a withdrawal in coins from their own stock, at once', async () => {
+  const s = await newSeller(), u = await user(), want = { channel: 'seller', sellerCode: s.code, payoutMethod: 'coins', payoutAccount: undefined, payoutName: undefined };
+  await earn(u, 6_000_000);
+  assert.equal((await ask(u, 2_000_000, { ...want, channel: 'official', sellerCode: undefined })).status, 400, 'the office pays money only');
+  ok(await set({ seller_trading_enabled: false }));
+  fails(await ask(u, 2_000_000, want), 'trading_off');
+  ok(await set({ seller_trading_enabled: true }));
+  const w = ok(await ask(u, 2_000_000, want)), accept = () => by(s, 'POST', `/seller/withdrawals/${w.id}/accept`);
+  assert.deepEqual([w.payoutCoins, w.payoutPaisa], [1_166_666, 28_000], 'PKR 280 at the seller rate');
+  fails(await accept(), 'insufficient_balance');
+  assert.deepEqual([(await wallet(u)).reservedForWithdrawal, (await wallet(u)).purchasedCoins], [2_000_000, 0], 'nothing moved');
+  ok(await stock(sellerAdmin, s, 2_000_000, 'ST810001'));
+  const had = (await wallet(s)).sellerInventory, both = await Promise.all([accept(), accept()]);
+  assert.deepEqual(both.map((x) => x.status).sort(), [200, 409]);
+  assert.deepEqual([had - (await wallet(s)).sellerInventory, (await wallet(u)).purchasedCoins, (await wallet(u)).eligibleEarnings, (await wallet(u)).reservedForWithdrawal], [1_166_666, 1_166_666, 4_000_000, 0]);
+  assert.equal((await by(u, 'GET', `/withdrawals/${w.id}`)).body.status, 'completed');
+  assert.equal((await by(s, 'GET', '/seller')).body.owed.usdCents, 100, 'the office owes the seller the same as for money');
+  await healthy();
+});
+
+test('settling a large seller withdrawal needs a second administrator', async () => {
   const s = await newSeller(), u = await user();
   await earn(u, 200_000_000);
   const w = ok(await ask(u, 200_000_000, { channel: 'seller', sellerCode: s.code })), accept = () => by(s, 'POST', `/seller/withdrawals/${w.id}/accept`);
-  fails(await accept(), 'needs_approval');
-  ok(await act(finance, w.id, 'approve'));
   ok(await accept());
   ok(await by(s, 'POST', `/seller/withdrawals/${w.id}/paid`, { paymentReference: 'SP950001', paidPaisa: 2_800_000 }));
   ok(await by(u, 'POST', `/withdrawals/${w.id}/confirm`));
   const settle = (a: A) => as(a, 'POST', `/sellers/${s.userId}/settlements`, { expectedCents: 10_200, paidPaisa: 2_856_000, paymentReference: 'SET950001', note: 'large payment' });
+  fails(await settle(finance), 'needs_approval');
+  ok(await act(finance, w.id, 'approve'));
+  fails(await act(finance2, w.id, 'approve'), 'wrong_status');
   fails(await settle(finance), 'own_request');
   ok(await settle(finance2));
 });

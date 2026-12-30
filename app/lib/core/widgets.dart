@@ -106,6 +106,7 @@ String friendly(BuildContext c, Object e) {
     'wrong_code' => c.t.errorCode,
     'username_taken' => c.t.errorUsername,
     'withdrawal_open' => c.t.errorWithdrawalOpen,
+    'needs_approval' => c.t.stAdmin,
     'unauthenticated' => c.t.errorSignIn,
     'permission-denied' => c.t.errorNotAllowed,
     'resource-exhausted' || 'too-many-requests' => c.t.errorSlowDown,

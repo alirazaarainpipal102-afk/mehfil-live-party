@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { api } from '../../../lib/api';
 import { num, pkr, when } from '../../../lib/format';
-import { Export, hundredths, officialPaisa, Pager, Tabs, text } from '../../../lib/money';
+import { Export, hundredths, Pager, priceAt, Tabs, text } from '../../../lib/money';
 import { ActionForm, Loaded, Modal, Status, Table, useCan, useLoad } from '../../../lib/ui';
 
 const STATUS = [['under_review', 'Waiting for review'], ['paid', 'Paid'], ['rejected', 'Rejected'], ['refunded', 'Refunded'], ['pending', 'Not paid yet'], ['expired', 'Expired'], ['', 'All']] as const;
@@ -30,9 +30,9 @@ function Orders() {
 }
 
 const local = (iso: string | null) => (iso ? new Date(Date.parse(iso) - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : '');
-function PackageForm({ p, onClose, onDone }: { p: any | null; onClose: () => void; onDone: () => void }) {
-  const [coins, setCoins] = useState<number>(p?.coins ?? 1_000_000), [bonus, setBonus] = useState<number>(p?.bonusCoins ?? 0), [price, setPrice] = useState<number>((p?.pricePaisa ?? 30_000) / 100);
-  const official = officialPaisa(coins) / 100, extra = price > 0 ? Math.round(((coins + bonus) / ((price / 300) * 1e6) - 1) * 100) : 0;
+function PackageForm({ p, rate, onClose, onDone }: { p: any | null; rate: number; onClose: () => void; onDone: () => void }) {
+  const [coins, setCoins] = useState<number>(p?.coins ?? 1_000_000), [bonus, setBonus] = useState<number>(p?.bonusCoins ?? 0), [price, setPrice] = useState<number>((p?.pricePaisa ?? priceAt(1_000_000, rate)) / 100);
+  const official = priceAt(coins, rate) / 100, extra = price > 0 ? Math.round(((coins + bonus) / ((price / 1000) * rate) - 1) * 100) : 0;
   return (
     <Modal title={p ? `Edit: ${p.name}` : 'New package'} onClose={onClose}>
       <ActionForm submit="Save" onCancel={onClose} onSubmit={async (f) => {
@@ -55,7 +55,7 @@ function PackageForm({ p, onClose, onDone }: { p: any | null; onClose: () => voi
   );
 }
 function Packages() {
-  const can = useCan(), state = useLoad<any[]>('/recharge/packages'), [editing, setEditing] = useState<{ p: any | null } | null>(null), [removing, setRemoving] = useState<any>(null);
+  const can = useCan(), state = useLoad<any[]>('/recharge/packages'), rate = useLoad<any>('/recharge/rates'), [editing, setEditing] = useState<{ p: any | null } | null>(null), [removing, setRemoving] = useState<any>(null);
   const done = () => { setEditing(null); setRemoving(null); void state.reload(); };
   return (
     <>
@@ -67,7 +67,7 @@ function Packages() {
             <td>{can('recharge.configure') && <div className="row"><button onClick={() => setEditing({ p })}>Edit</button><button onClick={() => setRemoving(p)}>Delete</button></div>}</td></tr>)}
         </Table>
       )}</Loaded>
-      {editing && <PackageForm p={editing.p} onClose={() => setEditing(null)} onDone={done} />}
+      {editing && rate.data && <PackageForm p={editing.p} rate={rate.data.official} onClose={() => setEditing(null)} onDone={done} />}
       {removing && <Modal title={`Delete: ${removing.name}`} onClose={() => setRemoving(null)}>
         <p>Customers can no longer buy it. Orders already made keep their price and coins. To hide it for a while, edit it instead.</p>
         <ActionForm submit="Delete" danger onCancel={() => setRemoving(null)} onSubmit={async () => { await api('DELETE', `/recharge/packages/${removing.id}`); done(); }}>{null}</ActionForm>

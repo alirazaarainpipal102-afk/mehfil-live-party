@@ -9,6 +9,7 @@ import { GIFT, Gifts, GoldenGlory, requestId } from '../content/gifts.js';
 import { checkMedia, mediaPath } from '../content/media.js';
 import { DECOR, decorKind, PLACEMENTS, type DecorKind } from '../content/store.js';
 import { once } from '../ledger/ledger.js';
+import { checkEconomy } from '../money/shared.js';
 import { audit } from './audit.js';
 import { RANGE, range } from './dashboard.js';
 
@@ -66,6 +67,7 @@ export class AdminGiftsController {
       await tx.query(`SELECT 1 FROM app_settings WHERE key IN ('gift_receiver_share_bps', 'gifts_enabled') ORDER BY key FOR UPDATE`);
       const before = await this.gifts.settings(tx), after = { receiverShareBps: b.receiverShareBps, sendingEnabled: b.sendingEnabled };
       await tx.query(`UPDATE app_settings SET value = CASE key WHEN 'gifts_enabled' THEN to_jsonb($1::boolean) ELSE to_jsonb($2::int) END, updated_by = $3, updated_at = now() WHERE key IN ('gift_receiver_share_bps', 'gifts_enabled')`, [b.sendingEnabled, b.receiverShareBps, a.id]);
+      await checkEconomy(tx);
       await audit(tx, a, 'gift.settings_changed', { type: 'settings', id: 'gifts' }, { before, after }, b.reason);
     });
   }

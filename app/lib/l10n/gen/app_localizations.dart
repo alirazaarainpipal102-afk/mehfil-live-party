@@ -2504,19 +2504,19 @@ abstract class L {
   /// No description provided for @purchasedCoins.
   ///
   /// In en, this message translates to:
-  /// **'Purchased Coins'**
+  /// **'Coins'**
   String get purchasedCoins;
 
   /// No description provided for @eligibleEarnings.
   ///
   /// In en, this message translates to:
-  /// **'Eligible Earnings'**
+  /// **'Diamonds'**
   String get eligibleEarnings;
 
   /// No description provided for @pendingEarnings.
   ///
   /// In en, this message translates to:
-  /// **'Pending Earnings'**
+  /// **'Pending diamonds'**
   String get pendingEarnings;
 
   /// No description provided for @reservedWithdrawal.
@@ -2534,7 +2534,7 @@ abstract class L {
   /// No description provided for @earningsNote.
   ///
   /// In en, this message translates to:
-  /// **'Earned from approved activity. Kept apart from coins.'**
+  /// **'Earned from gifts and approved activity. Only diamonds can be withdrawn.'**
   String get earningsNote;
 
   /// No description provided for @loadMore.
@@ -3596,7 +3596,7 @@ abstract class L {
   /// No description provided for @payoutsClosed.
   ///
   /// In en, this message translates to:
-  /// **'Withdrawals are not open yet. Your earnings stay safe in your wallet.'**
+  /// **'Withdrawals are not open yet. Your diamonds stay safe in your wallet.'**
   String get payoutsClosed;
 
   /// No description provided for @amountUsd.
@@ -4888,6 +4888,174 @@ abstract class L {
   /// In en, this message translates to:
   /// **'This purchase belongs to another account. Sign in with that account to get the coins.'**
   String get errorOtherAccount;
+
+  /// No description provided for @sellerPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller Panel'**
+  String get sellerPanel;
+
+  /// No description provided for @sellerStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins in my seller wallet'**
+  String get sellerStock;
+
+  /// No description provided for @sellerSoldToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold today'**
+  String get sellerSoldToday;
+
+  /// No description provided for @sellerSoldTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold in total'**
+  String get sellerSoldTotal;
+
+  /// No description provided for @sellerRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling rate'**
+  String get sellerRate;
+
+  /// No description provided for @sellerSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send coins'**
+  String get sellerSend;
+
+  /// No description provided for @sellerBuyerId.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer\'s ID'**
+  String get sellerBuyerId;
+
+  /// No description provided for @sellerSendWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the money first and check the name. A sale cannot be undone.'**
+  String get sellerSendWarning;
+
+  /// No description provided for @sellerSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins sent.'**
+  String get sellerSent;
+
+  /// No description provided for @sellerStockShort.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have that many coins in stock.'**
+  String get sellerStockShort;
+
+  /// No description provided for @sellerStockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock from the office'**
+  String get sellerStockIn;
+
+  /// No description provided for @sellerStockOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock taken back'**
+  String get sellerStockOut;
+
+  /// No description provided for @sellerWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application is being checked.'**
+  String get sellerWaiting;
+
+  /// No description provided for @sellerSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seller account is stopped.'**
+  String get sellerSuspended;
+
+  /// No description provided for @sellerAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers buy coins from us at a lower rate and sell them to customers. We check every application.'**
+  String get sellerAbout;
+
+  /// No description provided for @sellerBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get sellerBusiness;
+
+  /// No description provided for @withdrawHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how to withdraw'**
+  String get withdrawHow;
+
+  /// No description provided for @officialWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Official withdrawal'**
+  String get officialWithdraw;
+
+  /// No description provided for @officialNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team checks the request, then sends the money.'**
+  String get officialNote;
+
+  /// No description provided for @sellerWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin seller withdrawal'**
+  String get sellerWithdraw;
+
+  /// No description provided for @sellerFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast: paid as soon as the seller accepts'**
+  String get sellerFast;
+
+  /// No description provided for @sellerPayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer withdrawals'**
+  String get sellerPayouts;
+
+  /// No description provided for @sellerPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'I have paid'**
+  String get sellerPaid;
+
+  /// No description provided for @sellerWaitCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the customer'**
+  String get sellerWaitCustomer;
+
+  /// No description provided for @sellerAcceptCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'These coins leave your stock and reach the customer at once. The office pays you back in PKR.'**
+  String get sellerAcceptCoins;
+
+  /// No description provided for @sellerAcceptMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'You send this amount from your own money. The office pays you back after the customer confirms.'**
+  String get sellerAcceptMoney;
+
+  /// No description provided for @coinsPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'You get {n} coins in your wallet as soon as the seller accepts.'**
+  String coinsPayout(String n);
+
+  /// No description provided for @officialDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes {from} to {to} days'**
+  String officialDays(int from, int to);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

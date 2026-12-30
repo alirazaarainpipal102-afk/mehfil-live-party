@@ -580,7 +580,7 @@ class LUr extends L {
   String get coins => 'کوائنز';
 
   @override
-  String get diamonds => 'ہیرے';
+  String get diamonds => 'ڈائمنڈز';
 
   @override
   String get points => 'پوائنٹس';
@@ -1279,13 +1279,13 @@ class LUr extends L {
   String get noSignIn => 'اس سرور پر سائن اِن ابھی تیار نہیں۔';
 
   @override
-  String get purchasedCoins => 'خریدے ہوئے کوائنز';
+  String get purchasedCoins => 'کوائنز';
 
   @override
-  String get eligibleEarnings => 'قابلِ وصول کمائی';
+  String get eligibleEarnings => 'ڈائمنڈز';
 
   @override
-  String get pendingEarnings => 'زیرِ التوا کمائی';
+  String get pendingEarnings => 'زیرِ التوا ڈائمنڈز';
 
   @override
   String get reservedWithdrawal => 'نکالنے کے لیے محفوظ';
@@ -1294,7 +1294,7 @@ class LUr extends L {
   String get coinsNote => 'ایپ میں تحفوں اور خریداری کے لیے۔ یہ نکالے نہیں جا سکتے۔';
 
   @override
-  String get earningsNote => 'منظور شدہ سرگرمی کی کمائی۔ کوائنز سے الگ رکھی جاتی ہے۔';
+  String get earningsNote => 'تحفوں اور منظور شدہ سرگرمی سے ملتے ہیں۔ رقم صرف ڈائمنڈز سے نکلتی ہے۔';
 
   @override
   String get loadMore => 'مزید دکھائیں';
@@ -1849,7 +1849,7 @@ class LUr extends L {
   String get orderExpired => 'اس آرڈر کا وقت ختم ہو گیا۔ نیا آرڈر بنائیں۔ اگر رقم بھیج چکے ہیں تو سپورٹ سے رابطہ کریں۔';
 
   @override
-  String get payoutsClosed => 'رقم نکالنا ابھی شروع نہیں ہوا۔ آپ کی کمائی والٹ میں محفوظ ہے۔';
+  String get payoutsClosed => 'رقم نکالنا ابھی شروع نہیں ہوا۔ آپ کے ڈائمنڈز والٹ میں محفوظ ہیں۔';
 
   @override
   String get amountUsd => 'رقم امریکی ڈالر میں';
@@ -2573,4 +2573,93 @@ class LUr extends L {
 
   @override
   String get errorOtherAccount => 'یہ خریداری کسی اور اکاؤنٹ کی ہے۔ کوائنز لینے کے لیے اسی اکاؤنٹ سے سائن اِن کریں۔';
+
+  @override
+  String get sellerPanel => 'سیلر پینل';
+
+  @override
+  String get sellerStock => 'میرے سیلر والٹ میں کوائنز';
+
+  @override
+  String get sellerSoldToday => 'آج کی فروخت';
+
+  @override
+  String get sellerSoldTotal => 'کل فروخت';
+
+  @override
+  String get sellerRate => 'فروخت کا ریٹ';
+
+  @override
+  String get sellerSend => 'کوائنز بھیجیں';
+
+  @override
+  String get sellerBuyerId => 'کسٹمر کی آئی ڈی';
+
+  @override
+  String get sellerSendWarning => 'پہلے رقم وصول کریں اور نام چیک کریں۔ بھیجے ہوئے کوائنز واپس نہیں ہو سکتے۔';
+
+  @override
+  String get sellerSent => 'کوائنز بھیج دیے گئے۔';
+
+  @override
+  String get sellerStockShort => 'آپ کے سٹاک میں اتنے کوائنز نہیں ہیں۔';
+
+  @override
+  String get sellerStockIn => 'دفتر سے ملا سٹاک';
+
+  @override
+  String get sellerStockOut => 'سٹاک واپس لیا گیا';
+
+  @override
+  String get sellerWaiting => 'آپ کی درخواست دیکھی جا رہی ہے۔';
+
+  @override
+  String get sellerSuspended => 'آپ کا سیلر اکاؤنٹ روک دیا گیا ہے۔';
+
+  @override
+  String get sellerAbout => 'سیلر ہم سے کم ریٹ پر کوائنز خرید کر کسٹمرز کو بیچتے ہیں۔ ہر درخواست ہم خود دیکھتے ہیں۔';
+
+  @override
+  String get sellerBusiness => 'کاروبار کا نام';
+
+  @override
+  String get withdrawHow => 'نکالنے کا طریقہ چنیں';
+
+  @override
+  String get officialWithdraw => 'آفیشل ودڈرا';
+
+  @override
+  String get officialNote => 'ہماری ٹیم درخواست دیکھ کر رقم بھیجتی ہے۔';
+
+  @override
+  String get sellerWithdraw => 'کوائن سیلر سے ودڈرا';
+
+  @override
+  String get sellerFast => 'فوری: سیلر کے قبول کرتے ہی';
+
+  @override
+  String get sellerPayouts => 'کسٹمرز کے ودڈرا';
+
+  @override
+  String get sellerPaid => 'میں نے رقم بھیج دی';
+
+  @override
+  String get sellerWaitCustomer => 'کسٹمر کی تصدیق کا انتظار';
+
+  @override
+  String get sellerAcceptCoins =>
+      'یہ کوائنز فوراً آپ کے سٹاک سے کسٹمر کو چلے جائیں گے۔ دفتر آپ کو روپے میں ادائیگی کرے گا۔';
+
+  @override
+  String get sellerAcceptMoney => 'آپ یہ رقم اپنے پاس سے بھیجیں گے۔ کسٹمر کی تصدیق کے بعد دفتر آپ کو ادا کرے گا۔';
+
+  @override
+  String coinsPayout(String n) {
+    return 'سیلر کے قبول کرتے ہی $n کوائنز آپ کے والٹ میں آ جائیں گے۔';
+  }
+
+  @override
+  String officialDays(int from, int to) {
+    return '$from سے $to دن میں';
+  }
 }

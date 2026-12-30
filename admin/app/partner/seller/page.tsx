@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { num, pkr, usd, when } from '../../../lib/format';
-import { hundredths, Pager, picture, text } from '../../../lib/money';
+import { hundredths, Pager, picture, priceAt, text } from '../../../lib/money';
 import { papi, usePartnerLoad, useT } from '../../../lib/partner';
 import { ActionForm, Loaded, Modal, Table } from '../../../lib/ui';
 
@@ -20,8 +20,8 @@ function Apply({ onDone }: { onDone: () => void }) {
   );
 }
 
-function Sell({ onClose, onDone }: { onClose: () => void; onDone: (m: string) => void }) {
-  const t = useT(), [buyer, setBuyer] = useState<any>(null), [requestId] = useState(() => crypto.randomUUID());
+function Sell({ rate, onClose, onDone }: { rate: number; onClose: () => void; onDone: (m: string) => void }) {
+  const t = useT(), [buyer, setBuyer] = useState<any>(null), [requestId] = useState(() => crypto.randomUUID()), [coins, setCoins] = useState(0);
   return (
     <Modal title={t('Sell coins', 'کوائنز بیچیں')} onClose={onClose}>
       {!buyer ? <ActionForm key="find" submit={t('Find customer', 'کسٹمر تلاش کریں')} onCancel={onClose} onSubmit={async (f) => setBuyer(await papi('GET', `/seller/buyers/${encodeURIComponent(text(f, 'id'))}`))}>
@@ -33,13 +33,13 @@ function Sell({ onClose, onDone }: { onClose: () => void; onDone: (m: string) =>
         }}>
           <p><strong>{buyer.displayName}</strong> <bdi dir="ltr" className="muted">@{buyer.username} · {buyer.publicId}</bdi></p>
           <p className="notice">{t('Check the name with your customer and take the money first. You cannot undo a sale.', 'پہلے کسٹمر سے نام کی تصدیق کریں اور رقم وصول کریں۔ فروخت واپس نہیں ہو سکتی۔')}</p>
-          <label>{t('Coins', 'کوائنز')}<input name="coins" type="number" dir="ltr" min={1} step={1} required autoFocus /></label><label>{t('Money you received, in PKR', 'وصول شدہ رقم، روپے میں')}<input name="price" type="number" dir="ltr" min={0} step={0.01} required /></label></ActionForm>}
+          <label>{t('Coins', 'کوائنز')}<input name="coins" type="number" dir="ltr" min={1} step={1} required autoFocus onChange={(e) => setCoins(Number(e.target.value))} /></label><label>{t('Money you received, in PKR', 'وصول شدہ رقم، روپے میں')}<input key={coins} name="price" type="number" dir="ltr" min={0} step={0.01} required defaultValue={coins ? priceAt(coins, rate) / 100 : undefined} /></label></ActionForm>}
     </Modal>
   );
 }
 
 /** What the customer was promised. */
-const owes = (w: any) => (w.payoutPaisa === null ? usd(w.usdCents) : pkr(w.payoutPaisa));
+const owes = (w: any) => (w.payoutCoins ? `${num(w.payoutCoins)} coins` : w.payoutPaisa === null ? usd(w.usdCents) : pkr(w.payoutPaisa));
 
 function Payouts({ onChange }: { onChange: () => void }) {
   const t = useT(), badge = useBadge(), state = usePartnerLoad<any[]>('/seller/withdrawals'), [open, setOpen] = useState<{ w: any; step: 'accept' | 'paid' | 'decline' } | null>(null);
@@ -48,13 +48,13 @@ function Payouts({ onChange }: { onChange: () => void }) {
   return (
     <><h2>{t('Customer withdrawals', 'کسٹمرز کی رقم نکالنے کی درخواستیں')}</h2>
       <Loaded state={state}>{(rows) => <Table head={[t('When', 'کب'), t('Customer', 'کسٹمر'), t('Amount', 'رقم'), t('Pay to', 'کس اکاؤنٹ میں'), t('Status', 'حالت'), '']} empty={t('No requests.', 'کوئی درخواست نہیں۔')}>
-        {rows.map((w) => <tr key={w.id}><td><bdi dir="ltr">{when(w.createdAt)}</bdi></td><td><bdi dir="ltr">@{w.username}</bdi><br /><span className="muted">{w.userPublicId}</span></td><td className="n">{owes(w)}{w.payoutPaisa !== null && <><br /><span className="muted">{usd(w.usdCents)}</span></>}</td>
+        {rows.map((w) => <tr key={w.id}><td><bdi dir="ltr">{when(w.createdAt)}</bdi></td><td><bdi dir="ltr">@{w.username}</bdi><br /><span className="muted">{w.userPublicId}</span></td><td className="n">{owes(w)}{w.payoutPaisa !== null && <><br /><span className="muted">{w.payoutCoins ? pkr(w.payoutPaisa) : usd(w.usdCents)}</span></>}</td>
           <td>{w.payoutAccount ? <><bdi dir="ltr">{w.payoutAccount}</bdi><br /><span className="muted">{w.payoutMethod}, {w.payoutName}</span></> : '—'}</td>
           <td>{w.status === 'processing' && w.paidAt ? <span className="status">{t('Waiting for the customer', 'کسٹمر کی تصدیق کا انتظار')}</span> : w.waitingForOffice ? <span className="status">{t('Waiting for the office', 'دفتر کی منظوری کا انتظار')}</span> : badge(w.status)}{w.settled && <><br /><span className="muted">{t('Settled', 'حساب ہو گیا')}</span></>}{w.decisionReason && <><br /><span className="muted">{w.decisionReason}</span></>}</td>
           <td><div className="row">{w.canAccept && <button className="primary" onClick={() => setOpen({ w, step: 'accept' })}>{NAME.accept}</button>}{w.status === 'processing' && !w.paidAt && <button className="primary" onClick={() => setOpen({ w, step: 'paid' })}>{NAME.paid}</button>}{['pending', 'under_review', 'approved', 'processing'].includes(w.status) && !w.paidAt && <button onClick={() => setOpen({ w, step: 'decline' })}>{NAME.decline}</button>}</div></td></tr>)}
       </Table>}</Loaded>
       {open && <Modal title={NAME[open.step]} onClose={() => setOpen(null)}>
-        {open.step === 'accept' && <p>{t(`You agree to pay ${owes(open.w)} to this customer from your own money. The office pays you back with your commission.`, `آپ اپنی رقم سے اس کسٹمر کو ${owes(open.w)} ادا کریں گے۔ دفتر آپ کو کمیشن کے ساتھ واپس ادا کرے گا۔`)}</p>}
+        {open.step === 'accept' && <p>{open.w.payoutCoins ? t(`${num(open.w.payoutCoins)} coins go from your stock to this customer at once. The office pays you ${pkr(open.w.payoutPaisa)} with your commission.`, `${num(open.w.payoutCoins)} کوائنز فوراً آپ کے اسٹاک سے اس کسٹمر کو چلے جائیں گے۔ دفتر آپ کو ${pkr(open.w.payoutPaisa)} کمیشن کے ساتھ ادا کرے گا۔`) : t(`You agree to pay ${owes(open.w)} to this customer from your own money. The office pays you back with your commission.`, `آپ اپنی رقم سے اس کسٹمر کو ${owes(open.w)} ادا کریں گے۔ دفتر آپ کو کمیشن کے ساتھ واپس ادا کرے گا۔`)}</p>}
         <ActionForm submit={NAME[open.step]} danger={open.step === 'decline'} onCancel={() => setOpen(null)} onSubmit={async (f) => {
           if (open.step === 'accept') return go({});
           if (open.step === 'decline') return go({ reason: text(f, 'reason') });
@@ -80,7 +80,7 @@ function History() {
 export default function SellerPage() {
   const t = useT(), badge = useBadge(), state = usePartnerLoad('/seller'), [selling, setSelling] = useState(false), [done, setDone] = useState(''), [version, setVersion] = useState(0);
   return (
-    <Loaded state={state}>{({ seller: s, stats, owed, tradingEnabled }) => {
+    <Loaded state={state}>{({ seller: s, stats, owed, tradingEnabled, coinsPer1000Pkr }) => {
       if (!s) return <Apply onDone={state.reload} />;
       if (s.status !== 'approved') return <><div className="card"><div className="top"><h1>{s.businessName}</h1>{badge(s.status)}</div><p>{s.status === 'applied' ? t('Your application is being checked.', 'آپ کی درخواست دیکھی جا رہی ہے۔') : s.decisionReason}</p></div>{s.status === 'rejected' && <Apply onDone={state.reload} />}</>;
       const left = s.dailySaleLimit === null ? null : Math.max(0, s.dailySaleLimit - stats.soldToday);
@@ -94,7 +94,7 @@ export default function SellerPage() {
           <div className="tiles">{tiles.map(([l, v]) => <div className="tile" key={l}><span>{l}</span><strong className={v.length > 9 ? 'long' : undefined}>{v}</strong></div>)}</div>
           {(s.canPayWithdrawals || stats.openWithdrawals > 0) && <Payouts onChange={state.reload} />}
           <History key={version} />
-          {selling && <Sell onClose={() => setSelling(false)} onDone={(m) => { setSelling(false); setDone(m); setVersion((v) => v + 1); void state.reload(); }} />}
+          {selling && <Sell rate={coinsPer1000Pkr} onClose={() => setSelling(false)} onDone={(m) => { setSelling(false); setDone(m); setVersion((v) => v + 1); void state.reload(); }} />}
         </>
       );
     }}</Loaded>

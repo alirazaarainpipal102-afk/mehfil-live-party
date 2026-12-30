@@ -6,7 +6,7 @@ import { audit } from '../admin/audit.js';
 import { Db } from '../common/db.js';
 import { bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { once, post } from '../ledger/ledger.js';
-import { explained, inPeriod, moneySettings, notify, officialPaisa, page, paged, paisa, paymentReference, period, reason, requestId, search, uuid } from './shared.js';
+import { explained, inPeriod, moneySettings, notify, page, paged, paisa, paymentReference, period, priceAt, reason, requestId, search, uuid } from './shared.js';
 import { OWED } from './sellers.js';
 import { addStock, type StockPayload } from './stock.js';
 
@@ -137,7 +137,7 @@ export class AdminSellersController {
       this.db.query(`SELECT x.id, x.withdrawals, x.usd_cents AS "usdCents", x.commission_cents AS "commissionCents", x.paid_paisa AS "paidPaisa", x.payment_reference AS "paymentReference", x.note, a.name AS "adminName", x.created_at AS "createdAt" FROM seller_settlements x JOIN admin_accounts a ON a.id = x.admin_id WHERE x.seller_id = $1 ORDER BY x.created_at DESC LIMIT 50`, [id]),
       this.db.query(`SELECT w.id, u.public_id AS "userPublicId", u.username, w.usd_cents AS "usdCents", w.status, w.paid_at AS "paidAt", w.paid_paisa AS "paidPaisa", w.payment_reference AS "paymentReference", w.settlement_id IS NOT NULL AS settled, w.created_at AS "createdAt" FROM withdrawals w JOIN users u ON u.id = w.user_id WHERE w.seller_id = $1 ORDER BY w.created_at DESC LIMIT 50`, [id]),
     ]);
-    return { ...s, totals, owed, settlements, withdrawals };
+    return { ...s, totals, owed, settlements, withdrawals, wholesaleCoinsPer1000Pkr: (await moneySettings(this.db)).wholesale_coins_per_1000_pkr };
   }
 
   @Get(':id/transactions') @Perm('sellers.read')
@@ -194,11 +194,12 @@ export class AdminSellersController {
         return { status: 'posted' as const, transactionId };
       }
       if (s.status !== 'approved') throw conflict('seller_not_active', 'This seller is not active.');
-      if (b.pricePaisa * 2 < officialPaisa(b.paidCoins)) throw bad('price_too_low', 'This is less than half of the official price. Check the amount.');
+      const settings = await moneySettings(tx);
+      if (b.pricePaisa * 2 < priceAt(b.paidCoins, settings.wholesale_coins_per_1000_pkr)) throw bad('price_too_low', 'This is less than half of the wholesale price. Check the amount.');
       const commissionCoins = Math.floor((b.paidCoins * s.commission_bps) / 10_000);
       const p: StockPayload = { userId: id, account: 'seller_inventory', amount: b.paidCoins + commissionCoins, referenceTransaction: b.paymentReference, paidCoins: b.paidCoins, commissionCoins, pricePaisa: b.pricePaisa, reason: b.reason };
       const recent = (await tx.one(`SELECT coalesce(sum(coins), 0) AS n FROM seller_transactions WHERE admin_id = $1 AND kind = 'stock_in' AND approval_id IS NULL AND created_at > now() - interval '24 hours'`, [a.id]))!.n;
-      if (recent + p.amount >= (await moneySettings(tx)).dual_approval_threshold) {
+      if (recent + p.amount >= settings.dual_approval_threshold) {
         const r = (await tx.one(`INSERT INTO approval_requests (action, payload, reason, requested_by) VALUES ('seller_stock', $1, $2, $3) RETURNING id`, [p, b.reason, a.id]))!;
         await audit(tx, a, 'seller.stock_requested', { type: 'seller', id }, { ...p, approvalId: r.id }, b.reason);
         return { status: 'needs_approval' as const, approvalId: r.id as string };
@@ -218,6 +219,8 @@ export class AdminSellersController {
       const usd = rows.reduce((t, r) => t + r.usd_cents, 0), commission = rows.reduce((t, r) => t + r.seller_commission_cents, 0);
       if (!rows.length) throw conflict('nothing_owed', 'Nothing is owed to this seller.');
       if (usd + commission !== b.expectedCents) throw conflict('amount_changed', 'The amount owed has changed. Reload the page and check again.');
+      // The seller paid without waiting for the office, so two administrators look at a large one before the office pays.
+      if (rows.some((r) => r.large && !r.approved_by)) throw conflict('needs_approval', 'This settlement has a large withdrawal. Another administrator must open it and approve it first.');
       if (rows.some((r) => r.large && r.approved_by === a.id)) throw forbidden('own_request', 'You approved a large withdrawal in this settlement, so a different administrator must pay it.');
       const x = (await tx.one('INSERT INTO seller_settlements (seller_id, withdrawals, usd_cents, commission_cents, paid_paisa, payment_reference, note, admin_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id', [id, rows.length, usd, commission, b.paidPaisa, b.paymentReference, b.note, a.id]))!;
       await tx.query('UPDATE withdrawals SET settlement_id = $2 WHERE id = ANY($1)', [rows.map((r) => r.id), x.id]);

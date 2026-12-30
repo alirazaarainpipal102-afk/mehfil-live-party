@@ -32,9 +32,12 @@ int? cents(String text) {
 /// The server checks the same again.
 bool goodAccount(String method, String account) => RegExp(method == 'bank_transfer' ? r'^PK\d{2}[A-Z]{4}\d{16}$' : r'^03\d{9}$').hasMatch(account);
 
-/// Eligible Earnings only. Purchased Coins never appear here.
 /// The PKR somebody gets for this many US cents, at the server's rate.
 String _rupees(Doc rules, int usd) => pkr(usd * rules.i('paisaPerUsd') ~/ 100);
+
+/// Diamonds only, two ways: the office, or a coin seller, who pays money or coins from their own stock.
+/// The coins a seller gives for it, as the server works them out.
+int _coins(Doc rules, int usd) => usd * rules.i('paisaPerUsd') ~/ 100 * rules.i('coinsPer1000Pkr') ~/ 100000;
 
 class PayoutsScreen extends ConsumerStatefulWidget {
   const PayoutsScreen({super.key});
@@ -68,12 +71,13 @@ class _PayoutsScreenState extends ConsumerState<PayoutsScreen> {
     final earnings = usd * perCent;
     if (earnings < d.rules.i('minimumEarnings')) return toast(context, t.minimum(inOrder(dollars((d.rules.i('minimumEarnings') / perCent).ceil()))));
     if (earnings > have) return toast(context, t.errorCoins);
-    if (!goodAccount(_method, account)) return toast(context, _method == 'bank_transfer' ? t.ibanWrong : t.mobileWrong);
-    if (name.length < 3) return toast(context, t.nameWrong);
+    final coins = _method == 'coins';
+    if (!coins && !goodAccount(_method, account)) return toast(context, _method == 'bank_transfer' ? t.ibanWrong : t.mobileWrong);
+    if (!coins && name.length < 3) return toast(context, t.nameWrong);
     if (_channel == 'seller' && _seller == null) return toast(context, t.chooseSeller);
-    if (!await confirm(context, '${_rupees(d.rules, usd)} · ${methodName(context, _method)}', body: '${dollars(usd)}\n$account\n$name\n${full(earnings)} ${t.eligibleEarnings}', yes: t.requestWithdrawal) || !mounted) return;
+    if (!await confirm(context, coins ? '${full(_coins(d.rules, usd))} ${t.coins}' : '${_rupees(d.rules, usd)} · ${methodName(context, _method)}', body: '${dollars(usd)}\n${coins ? '' : '$account\n$name\n'}${full(earnings)} ${t.eligibleEarnings}', yes: t.requestWithdrawal) || !mounted) return;
     final ok = await run(context, () => ref.read(moneyApi).withdraw({
-      'channel': _channel, if (_channel == 'seller') 'sellerCode': _seller, 'earnings': earnings, 'payoutMethod': _method, 'payoutAccount': account, 'payoutName': name, 'requestId': _requestId,
+      'channel': _channel, if (_channel == 'seller') 'sellerCode': _seller, 'earnings': earnings, 'payoutMethod': _method, if (!coins) ...{'payoutAccount': account, 'payoutName': name}, 'requestId': _requestId,
     }), done: t.requestSent);
     if (!ok || !mounted) return;
     _requestId = newRequestId();
@@ -106,18 +110,23 @@ class _PayoutsScreenState extends ConsumerState<PayoutsScreen> {
               labelText: t.amountUsd, prefixText: '\$ ', helperText: usd > 0 ? '${inOrder('= ${_rupees(d.rules, usd)}')} · ${full(usd * perCent)} ${t.eligibleEarnings}' : t.minimum(inOrder(dollars((d.rules.i('minimumEarnings') / perCent).ceil()))),
               suffixIcon: TextButton(onPressed: () => _change(() => _amount.text = dollars(have ~/ perCent).substring(1)), child: Text(t.all)),
             )),
-            Section(t.payThroughSeller),
-            Choices(options: {'official': t.mehfilTeam, if (d.sellers.isNotEmpty && !ref.watch(playBuildProvider)) 'seller': t.seller}, value: _channel, onChanged: (v) => _change(() => _channel = v)),
-            const SizedBox(height: 6), Text(_channel == 'official' ? t.officialTime(d.rules.i('officialHours')) : t.sellerPayoutNote, style: const TextStyle(fontSize: 12, color: C.muted)),
+            Section(t.withdrawHow),
+            _Way(icon: Icons.verified_user_outlined, title: t.officialWithdraw, time: _officialTime(context, d.rules.i('officialHours')), note: t.officialNote, on: _channel == 'official', onTap: () => _change(() {
+              _channel = 'official';
+              if (_method == 'coins') _method = 'jazzcash';
+            })),
+            if (!ref.watch(playBuildProvider)) _Way(icon: Icons.bolt, title: t.sellerWithdraw, time: t.sellerFast, note: d.sellers.isEmpty ? t.noSellers : t.sellerPayoutNote, on: _channel == 'seller', onTap: d.sellers.isEmpty ? null : () => _change(() => _channel = 'seller')),
             if (_channel == 'seller') for (final s in d.sellers) ListTile(
               contentPadding: EdgeInsets.zero, selected: _seller == s.id, leading: Icon(_seller == s.id ? Icons.radio_button_checked : Icons.radio_button_off, color: C.gold),
-              title: Text(s.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Text(s.id), onTap: () => _change(() => _seller = s.id),
+              title: Text(s.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Text(inOrder('${s.id} · ${s.s('contact')}')), onTap: () => _change(() => _seller = s.id),
             ),
             Section(t.payTo),
-            Choices(options: {for (final m in const ['jazzcash', 'easypaisa', 'bank_transfer']) m: methodName(context, m)}, value: _method, onChanged: (v) => _change(() => _method = v)), const SizedBox(height: 10),
+            Choices(options: {for (final m in ['jazzcash', 'easypaisa', 'bank_transfer', if (_channel == 'seller' && d.rules.i('coinsPer1000Pkr') > 0) 'coins']) m: methodName(context, m)}, value: _method, onChanged: (v) => _change(() => _method = v)), const SizedBox(height: 10),
+            if (_method == 'coins') Text(t.coinsPayout(full(_coins(d.rules, usd))), style: const TextStyle(color: C.gold)) else ...[
             TextField(controller: _account, onChanged: (_) => _change(), maxLength: 40, textDirection: TextDirection.ltr, keyboardType: _method == 'bank_transfer' ? TextInputType.text : TextInputType.phone, decoration: InputDecoration(labelText: _method == 'bank_transfer' ? 'IBAN' : t.accountNumber, hintText: _method == 'bank_transfer' ? 'PK…' : '03001234567', counterText: '')),
             const SizedBox(height: 10),
             TextField(controller: _name, onChanged: (_) => _change(), maxLength: 80, decoration: InputDecoration(labelText: t.accountName, counterText: '')),
+            ],
             const SizedBox(height: 16), BusyButton(label: t.requestWithdrawal, icon: Icons.send, onPressed: () => _send(d, have)),
           ],
           if (d.mine.isNotEmpty) Section(t.history),
@@ -126,6 +135,30 @@ class _PayoutsScreenState extends ConsumerState<PayoutsScreen> {
       }),
     );
   }
+}
+
+/// 72 -> "2 to 3 days".
+String _officialTime(BuildContext c, int hours) => hours < 48 ? c.t.officialTime(hours) : c.t.officialDays((hours / 24).ceil() - 1, (hours / 24).ceil());
+
+class _Way extends StatelessWidget {
+  const _Way({required this.icon, required this.title, required this.time, required this.note, required this.on, required this.onTap});
+  final IconData icon;
+  final String title, time, note;
+  final bool on;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(selected: on, button: true, child: Opacity(opacity: onTap == null ? .55 : 1, child: GestureDetector(onTap: onTap, child: Panel(
+    margin: const EdgeInsets.only(bottom: 10), gradient: on ? C.royal : null,
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: C.gold), const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w600)), const SizedBox(height: 2),
+        Text(time, style: const TextStyle(color: C.gold, fontSize: 13)), const SizedBox(height: 2),
+        Text(note, style: const TextStyle(color: C.cream, fontSize: 12)),
+      ])),
+      Icon(on ? Icons.radio_button_checked : Icons.radio_button_off, color: C.gold),
+    ]),
+  ))));
 }
 
 class _Payout extends ConsumerWidget {
@@ -139,13 +172,13 @@ class _Payout extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text(w.i('payoutPaisa') > 0 ? '${pkr(w.i('payoutPaisa'))} (${dollars(w.i('usdCents'))})' : dollars(w.i('usdCents')), textDirection: TextDirection.ltr, textAlign: context.urdu ? TextAlign.right : TextAlign.left, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+          Expanded(child: Text(w.i('payoutCoins') > 0 ? '${full(w.i('payoutCoins'))} ${t.coins}' : w.i('payoutPaisa') > 0 ? '${pkr(w.i('payoutPaisa'))} (${dollars(w.i('usdCents'))})' : dollars(w.i('usdCents')), textDirection: TextDirection.ltr, textAlign: context.urdu ? TextAlign.right : TextAlign.left, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
           Pill(switch (status) { 'pending' => t.stPending, 'under_review' => t.stAdmin, 'approved' => t.stApproved, 'processing' => t.stSending, 'completed' => t.stCompleted, 'rejected' => t.stRejected, 'cancelled' => t.stCancelled, _ => status }, gold: _open.contains(status)),
         ]),
         const SizedBox(height: 6),
-        Line(t.eligibleEarnings, full(w.i('earnings'))), Line(methodName(context, w.s('payoutMethod')), w.s('payoutAccount')), Line(t.payThroughSeller, seller ? w.s('sellerName') : t.mehfilTeam),
+        Line(t.eligibleEarnings, full(w.i('earnings'))), if (w.i('payoutCoins') == 0) Line(methodName(context, w.s('payoutMethod')), w.s('payoutAccount')), Line(t.payThroughSeller, seller ? w.s('sellerName') : t.mehfilTeam),
         if (seller && _open.contains(status)) Line(t.contact, w.s('sellerContact'), copy: true),
-        if (w.i('paidPaisa') > 0) Line(t.sentAmount, pkr(w.i('paidPaisa'))), if (w.s('paymentReference').isNotEmpty) Line(t.paymentReference, w.s('paymentReference')),
+        if (w.i('payoutCoins') == 0) ...[if (w.i('paidPaisa') > 0) Line(t.sentAmount, pkr(w.i('paidPaisa'))), if (w.s('paymentReference').isNotEmpty) Line(t.paymentReference, w.s('paymentReference'))],
         if (status == 'rejected') UserText(w.s('decisionReason')),
         Text(when(time(w, 'createdAt')), style: const TextStyle(fontSize: 12, color: C.muted)),
         if (proof.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Align(alignment: AlignmentDirectional.centerStart, child: PrivatePicture(proofProvider(proof)))),

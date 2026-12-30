@@ -10,8 +10,8 @@ export const reason = z.string().trim().min(5).max(500);
 /** Bank and wallet references are compared without spaces, dashes or letter case, so "tid 123-456" and "TID123456" are one payment. */
 export const paymentReference = z.string().max(80).transform((v) => v.toUpperCase().replace(/[^A-Z0-9]/g, '')).pipe(z.string().min(6, 'is too short').max(40));
 export const paisa = z.number().int().min(1).max(1e12);
-/** The official purchase rate: PKR 300 for 1,000,000 coins. */
-export const officialPaisa = (coins: number) => Math.ceil((coins * 30_000) / 1_000_000);
+/** The price of coins at a rate given in coins for PKR 1,000. */
+export const priceAt = (coins: number, per1000: number) => Math.round((coins * 100_000) / per1000);
 
 export const page = { page: z.coerce.number().int().min(1).max(1000).default(1), limit: z.coerce.number().int().min(1).max(100).default(25) };
 export const period = { from: z.iso.date().optional(), to: z.iso.date().optional() };
@@ -28,7 +28,8 @@ export const exportable = <T>(rows: T[]) => {
 /** Turns `count(*) OVER ()` rows into one page. */
 export const paged = (rows: Record<string, any>[], pageNo: number) => ({ total: (rows[0]?.total ?? 0) as number, page: pageNo, rows: rows.map(({ total: _, ...r }) => r) });
 
-const NUMBERS = ['earnings_per_usd', 'paisa_per_usd', 'min_withdrawal_earnings', 'official_withdrawal_hours', 'dual_approval_threshold', 'recharge_dual_approval_coins', 'withdrawal_dual_approval_cents'] as const;
+const NUMBERS = ['earnings_per_usd', 'paisa_per_usd', 'min_withdrawal_earnings', 'official_withdrawal_hours', 'dual_approval_threshold', 'recharge_dual_approval_coins', 'withdrawal_dual_approval_cents',
+  'official_coins_per_1000_pkr', 'seller_coins_per_1000_pkr', 'wholesale_coins_per_1000_pkr'] as const;
 const SWITCHES = ['payments_enabled', 'withdrawals_enabled', 'seller_trading_enabled'] as const;
 export type MoneySettings = Record<(typeof NUMBERS)[number], number> & Record<(typeof SWITCHES)[number], boolean>;
 export async function moneySettings(sql: Sql): Promise<MoneySettings> {
@@ -37,6 +38,17 @@ export async function moneySettings(sql: Sql): Promise<MoneySettings> {
   const of = (k: string) => { const v = rows.find((r) => r.key === k)?.value; return typeof v === 'string' ? JSON.parse(v) : v; };
   const numbers = NUMBERS.map((k) => { const v = of(k); if (!Number.isSafeInteger(v) || v <= 0) throw new Error(`setting ${k} is not valid`); return [k, v]; });
   return Object.fromEntries([...numbers, ...SWITCHES.map((k) => [k, of(k) === true])]) as MoneySettings;
+}
+
+/**
+ * Call after changing a rate or the receiver's share of gifts. Coins bought at the cheapest rate, sent as gifts and
+ * withdrawn must return clearly less money than they cost, or people could draw money out of the platform in a circle.
+ */
+export async function checkEconomy(tx: Sql) {
+  const s = await moneySettings(tx), share = (await tx.one(`SELECT value::text::int AS n FROM app_settings WHERE key = 'gift_receiver_share_bps'`))!.n as number;
+  if (s.official_coins_per_1000_pkr > s.seller_coins_per_1000_pkr || s.seller_coins_per_1000_pkr > s.wholesale_coins_per_1000_pkr) throw conflict('rates_out_of_order', 'For the same money the app must give the fewest coins, a seller more, and wholesale the most.');
+  const back = (((s.wholesale_coins_per_1000_pkr * share) / 10_000 / s.earnings_per_usd) * s.paisa_per_usd) / 100;
+  if (back > 800) throw conflict('rates_lose_money', `With these numbers, coins bought for PKR 1,000 could be withdrawn again as PKR ${Math.round(back).toLocaleString('en')}. The most allowed is PKR 800.`);
 }
 
 /** Titles and bodies as pairs; see notifications/notify.ts. */

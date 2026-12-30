@@ -57,7 +57,7 @@ class MeTab extends ConsumerWidget {
         if (u.familyId.isNotEmpty) row(Icons.diversity_3, t.myFamily, '/family/${u.familyId}') else row(Icons.diversity_3, t.families, '/families'),
       row(Icons.redeem, t.rewards, '/rewards'), if (!ref.watch(playBuildProvider)) row(Icons.storefront_outlined, t.sellers, '/sellers'), row(Icons.mic_external_on_outlined, t.hostCenter, '/host'),
       ],
-      if (connected) ...[row(Icons.workspace_premium_outlined, t.vipTitle, '/vip'), row(Icons.storefront_outlined, t.store, '/store'), row(Icons.backpack_outlined, t.bag, '/bag')],
+      if (connected) ...[row(Icons.workspace_premium_outlined, t.vipTitle, '/vip'), row(Icons.storefront_outlined, t.store, '/store'), row(Icons.backpack_outlined, t.bag, '/bag'), if (!ref.watch(playBuildProvider)) row(Icons.point_of_sale, t.sellerPanel, '/seller')],
       if (connected) ...[row(Icons.group_outlined, t.friends, '/friends'), row(Icons.diversity_3, t.families, '/families'), row(Icons.support_agent, t.support, '/support'), row(Icons.flag_outlined, t.myReports, '/reports')],
       if (u.isStaff) row(Icons.admin_panel_settings_outlined, t.admin, '/admin', end: Pill(u.isAdmin ? 'ADMIN' : 'MOD', gold: true)), row(Icons.settings_outlined, t.settings, '/settings'),
     ]);

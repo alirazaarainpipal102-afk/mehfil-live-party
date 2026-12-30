@@ -1276,13 +1276,13 @@ class LEn extends L {
   String get noSignIn => 'Sign-in is not set up on this server yet.';
 
   @override
-  String get purchasedCoins => 'Purchased Coins';
+  String get purchasedCoins => 'Coins';
 
   @override
-  String get eligibleEarnings => 'Eligible Earnings';
+  String get eligibleEarnings => 'Diamonds';
 
   @override
-  String get pendingEarnings => 'Pending Earnings';
+  String get pendingEarnings => 'Pending diamonds';
 
   @override
   String get reservedWithdrawal => 'Reserved for withdrawal';
@@ -1291,7 +1291,7 @@ class LEn extends L {
   String get coinsNote => 'For gifts and purchases in the app. They cannot be withdrawn.';
 
   @override
-  String get earningsNote => 'Earned from approved activity. Kept apart from coins.';
+  String get earningsNote => 'Earned from gifts and approved activity. Only diamonds can be withdrawn.';
 
   @override
   String get loadMore => 'Show more';
@@ -1847,7 +1847,7 @@ class LEn extends L {
       'This order has expired. Please make a new one. If you already paid, ask support for help.';
 
   @override
-  String get payoutsClosed => 'Withdrawals are not open yet. Your earnings stay safe in your wallet.';
+  String get payoutsClosed => 'Withdrawals are not open yet. Your diamonds stay safe in your wallet.';
 
   @override
   String get amountUsd => 'Amount in US dollars';
@@ -2577,4 +2577,95 @@ class LEn extends L {
   @override
   String get errorOtherAccount =>
       'This purchase belongs to another account. Sign in with that account to get the coins.';
+
+  @override
+  String get sellerPanel => 'Seller Panel';
+
+  @override
+  String get sellerStock => 'Coins in my seller wallet';
+
+  @override
+  String get sellerSoldToday => 'Sold today';
+
+  @override
+  String get sellerSoldTotal => 'Sold in total';
+
+  @override
+  String get sellerRate => 'Selling rate';
+
+  @override
+  String get sellerSend => 'Send coins';
+
+  @override
+  String get sellerBuyerId => 'Customer\'s ID';
+
+  @override
+  String get sellerSendWarning => 'Take the money first and check the name. A sale cannot be undone.';
+
+  @override
+  String get sellerSent => 'Coins sent.';
+
+  @override
+  String get sellerStockShort => 'You do not have that many coins in stock.';
+
+  @override
+  String get sellerStockIn => 'Stock from the office';
+
+  @override
+  String get sellerStockOut => 'Stock taken back';
+
+  @override
+  String get sellerWaiting => 'Your application is being checked.';
+
+  @override
+  String get sellerSuspended => 'Your seller account is stopped.';
+
+  @override
+  String get sellerAbout =>
+      'Sellers buy coins from us at a lower rate and sell them to customers. We check every application.';
+
+  @override
+  String get sellerBusiness => 'Business name';
+
+  @override
+  String get withdrawHow => 'Choose how to withdraw';
+
+  @override
+  String get officialWithdraw => 'Official withdrawal';
+
+  @override
+  String get officialNote => 'Our team checks the request, then sends the money.';
+
+  @override
+  String get sellerWithdraw => 'Coin seller withdrawal';
+
+  @override
+  String get sellerFast => 'Fast: paid as soon as the seller accepts';
+
+  @override
+  String get sellerPayouts => 'Customer withdrawals';
+
+  @override
+  String get sellerPaid => 'I have paid';
+
+  @override
+  String get sellerWaitCustomer => 'Waiting for the customer';
+
+  @override
+  String get sellerAcceptCoins =>
+      'These coins leave your stock and reach the customer at once. The office pays you back in PKR.';
+
+  @override
+  String get sellerAcceptMoney =>
+      'You send this amount from your own money. The office pays you back after the customer confirms.';
+
+  @override
+  String coinsPayout(String n) {
+    return 'You get $n coins in your wallet as soon as the seller accepts.';
+  }
+
+  @override
+  String officialDays(int from, int to) {
+    return 'Takes $from to $to days';
+  }
 }
