@@ -351,6 +351,7 @@ void main() {
     final bets = s.moves.where((m) => m.$1 == 'POST /play/rounds/dawat/bets').map((m) => m.$2).toList();
     expect([for (final b in bets) (b['number'], b['spot'], b['amount'])], [(29000, 'mango', 100), (29000, 'mango', 100)]);
     expect(bets[0]['requestId'], isNot(bets[1]['requestId']));
+    expect(bets[0]['requestId'], matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')), reason: 'the server only takes a UUID');
     expect(find.text('You put in 200'), findsOneWidget);
     s..roundOpen = false..roundLeft = 9000..roundWon = 9000..points = s.points + 9000;
     await t.pump(const Duration(seconds: 5));

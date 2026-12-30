@@ -299,10 +299,12 @@ void main() {
     expect((await playA.home()).i('balance'), 4000);
     await until('the cards are dealt on both phones', () => sana.box.read(patS).value!.status == 'playing');
     expect((ali.box.read(patA).value!.state.i('pot'), ali.box.read(patA).value!.hand.length), (20, 0));
-    await ali.box.read(patA.notifier).move({'t': 'see'});
-    expect(ali.box.read(patA).value!.hand.length, 3);
-    await until('Sana sees that he looked, but not the cards', () => (sana.box.read(patS).value!.state.data['seen'] as List).contains(true));
-    expect(sana.box.read(patS).value!.hand, isEmpty);
+    // Who begins is drawn by the server.
+    final aliFirst = ali.box.read(patA).value!.turn == ali.uid, first = aliFirst ? ali : sana, firstKey = aliFirst ? patA : patS, second = aliFirst ? sana : ali, secondKey = aliFirst ? patS : patA;
+    await first.box.read(firstKey.notifier).move({'t': 'see'});
+    expect(first.box.read(firstKey).value!.hand.length, 3);
+    await until('the other one sees that, but not the cards', () => (second.box.read(secondKey).value!.state.data['seen'] as List).contains(true));
+    expect(second.box.read(secondKey).value!.hand, isEmpty);
     for (final what in ['chaal', 'show']) {
       final who = ali.box.read(patA).value!.turn == ali.uid ? ali : sana, key = who == ali ? patA : patS, before = who.box.read(key).value!.version;
       await who.box.read(key.notifier).move(what == 'chaal' ? {'t': 'chaal', 'raise': false} : {'t': 'show'});
@@ -323,7 +325,7 @@ void main() {
         round = await playA.round('dice');
       }
     }
-    final had = round.balance, stake = newRequestId();
+    final had = round.balance, stake = newUuid();
     await playA.bet('dice', round.number, 'big', 100, stake);
     round = await playA.bet('dice', round.number, 'big', 100, stake);
     expect((round.balance, round.amounts('mine')['big']), (had - 100, 100), reason: 'the same request counts once');
@@ -335,7 +337,7 @@ void main() {
 
     final best = await events.ranking('players', 'week');
     expect(best.items.first.i('score'), 30);
-    expect((await gs.history()).single.id, opened.id);
+    expect([for (final x in await gs.history()) x.id], [patti.id, opened.id]);
     await help.report(reportBody(ReportedPlayer(ali.uid, gameId: opened.id), 'cheating', '', []));
 
     await ali.box.read(helpApi).report(reportBody(ReportedMessage(int.parse(hello.id)), 'spam', '', []));

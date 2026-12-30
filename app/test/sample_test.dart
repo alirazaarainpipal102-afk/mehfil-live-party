@@ -41,7 +41,7 @@ void main() {
 
   const pages = [
     '/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/family/f1', '/rankings', '/events', '/event/e1', '/event/e3',
-    '/games', '/games/history', '/blind-box', '/user/ayesha', '/user/sana', '/chat/ayesha', '/room/r1', '/room/r3',
+    '/games', '/patti/simple', '/patti/pro', '/patti/plus', '/play/lucky_wheel', '/play/dice', '/play/teen_haath', '/play/dawat', '/play/dawat_pro', '/play/dawat_line', '/games/history', '/blind-box', '/user/ayesha', '/user/sana', '/chat/ayesha', '/room/r1', '/room/r3',
   ];
   for (final lang in ['en', 'ur']) {
     testWidgets('every page opens on the sample server ($lang)', (t) async {
@@ -58,6 +58,8 @@ void main() {
       await close(t);
     });
   }
+
+  _tables();
 
   test('rooms, gifts, money, families and games keep what was done', () async {
     final s = Sample(lively: false), api = Api('https://x/api', SampleStore(signedIn: true), client: _Client(s));
@@ -94,6 +96,33 @@ void main() {
     expect(((played['state'] as Map)['mine'] as Map)['right'], true);
     await api.call('POST', '/v1/games/tables/${g['id']}/leave');
   });
+}
+
+/// Plays whole games on the sample server: my seat plays like a friend's when its time is over.
+void _tables() {
+  for (final (game, mode) in const [('ludo', 'quick'), ('mini', 'cards'), ('mini', 'domino'), ('mini', 'truth'), ('teenpatti', 'plus')]) {
+    testWidgets('a whole game of $game $mode against the sample friends', (t) async {
+      final s = Sample(lively: false), api = Api('https://x/api', SampleStore(signedIn: true), client: _Client(s));
+      Future<Map<String, dynamic>> call(String m, String p, [Map<String, dynamic>? b]) async => Map<String, dynamic>.from((await api.call(m, p, b))! as Map);
+      final before = (await call('GET', '/v1/play'))['balance'] as int;
+      var g = await call('POST', '/v1/games/quick', {'game': game, 'mode': mode, 'language': 'en'});
+      final id = g['id'];
+      g = await call('POST', '/v1/games/tables/$id/start');
+      expect(g['status'], 'playing');
+      if (game == 'teenpatti') expect((await call('GET', '/v1/play'))['balance'], before - 20000);
+      for (var i = 0; i < 1500 && g['status'] == 'playing'; i++) {
+        await t.pump(const Duration(seconds: 30));
+        g = await call('GET', '/v1/games/tables/$id');
+        if (game == 'teenpatti' && g['status'] == 'playing') {
+          final v = g['state'] as Map;
+          expect((v['stacks'] as List).cast<int>().fold(v['pot'] as int, (a, b) => a + b), 60000, reason: 'no play point is made or lost');
+        }
+      }
+      expect(g['status'], 'finished');
+      if (game == 'teenpatti') expect((await call('GET', '/v1/play'))['balance'], before - 20000 + ((g['players'] as List).first as Map)['score']);
+      expect(((await api.call('GET', '/v1/games/history'))! as List).length, 1);
+    });
+  }
 }
 
 class _Client extends http.BaseClient {

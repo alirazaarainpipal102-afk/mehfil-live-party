@@ -5,11 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models.dart';
-import '../../core/services.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../help/help_api.dart' show time;
 import 'boards.dart' show DieFace;
+import '../people/people_api.dart' show newUuid;
 import 'dishes.dart';
 import 'patti.dart';
 import 'play_api.dart';
@@ -376,7 +376,7 @@ class _LineState extends ConsumerState<LineScreen> with SingleTickerProviderStat
       _won = null;
       _wins = const [];
     });
-    if (!await run(context, () async => r = await ref.read(playApi).spin(_amount, _lines, newRequestId())) || !mounted) return;
+    if (!await run(context, () async => r = await ref.read(playApi).spin(_amount, _lines, newUuid())) || !mounted) return;
     final now = r!;
     setState(() {
       _grid = now.l('grid');

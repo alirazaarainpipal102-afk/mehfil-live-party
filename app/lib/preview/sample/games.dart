@@ -2,16 +2,20 @@ import 'dart:async';
 
 import '../../core/models.dart';
 import 'people.dart' show meId;
+import 'play.dart';
 import 'sample.dart';
+import 'tables.dart';
 
 typedef _Question = ({String text, List<String> choices, String answer});
 
 /// Games against sample friends, and the free blind box. Points, never coins.
 class SampleGames {
   SampleGames(this.s) {
+    _tables = SampleTables(s, SamplePlay(s), _history.add);
     s
-      ..on('GET', '/v1/games', (_) => {'blindBox': true, 'current': _table?['status'] == 'playing' ? {'id': _table!['id'], 'game': _table!['game'], 'mode': _table!['mode']} : null, 'games': [
+      ..on('GET', '/v1/games', (_) => {'blindBox': true, 'current': _tables.current ?? (_table?['status'] == 'playing' ? {'id': _table!['id'], 'game': _table!['game'], 'mode': _table!['mode']} : null), 'games': [
         for (final (game, modes) in const [('trivia', ['mixed']), ('word', ['mixed'])]) {'game': game, 'seconds': _seconds, 'points': [30, 15, 8, 4], 'dailyCounted': 20, 'modes': [for (final m in modes) {'mode': m, 'min': 1, 'max': 8}]},
+        for (final game in SampleTables.games.keys) {'game': game, 'seconds': 30, 'points': game == 'teenpatti' ? [0, 0, 0, 0] : [30, 15, 8, 4], 'dailyCounted': 20, 'modes': SampleTables.modes(game)},
       ]})
       ..on('GET', '/v1/games/tables', (_) => <Json>[])
       ..on('GET', '/v1/games/history', (_) => _history.reversed.toList())
@@ -20,17 +24,20 @@ class SampleGames {
       ..on('GET', '/v1/games/tables/:id', (a) => _show(a['id']))
       ..on('POST', '/v1/games/tables/:id/join', (a) => _show(a['id']))
       ..on('POST', '/v1/games/tables/:id/start', (a) {
+        if (_tables.has(a['id'])) return _tables.start();
         _show(a['id']);
         _table!['status'] = 'playing';
         _next(0);
         return _view();
       })
       ..on('POST', '/v1/games/tables/:id/move', (a) {
+        if (_tables.has(a['id'])) return _tables.move(a.body);
         _show(a['id']);
         _answer(meId, '${a.body['answer']}', a.body['index'] as int);
         return _view();
       })
       ..on('POST', '/v1/games/tables/:id/leave', (_) {
+        _tables.leave();
         _timer?.cancel();
         _table = null;
         return null;
@@ -44,6 +51,7 @@ class SampleGames {
       });
   }
   final Sample s;
+  late final SampleTables _tables;
   static const _seconds = 15;
   Json? _table, _today;
   Timer? _timer;
@@ -62,11 +70,16 @@ class SampleGames {
 
   Object? _open(Ask a) {
     _timer?.cancel();
+    if (SampleTables.games.containsKey(a.body['game'])) {
+      _table = null;
+      return _tables.open(a);
+    }
+    _tables.leave();
     _table = {'id': 'g${s.nextId()}', 'game': a.body['game'], 'mode': a.body['mode'], 'language': a.body['language'], 'roomId': a.body['roomId'], 'status': 'waiting', 'version': 1, 'players': [meId, 'bilal', 'zoya'], 'scores': [0, 0, 0], 'index': 0, 'phase': 'question', 'given': <String, Json>{}};
     return _view();
   }
 
-  Object? _show(String id) => _table?['id'] == id ? _view() : throw missing;
+  Object? _show(String id) => _tables.has(id) ? _tables.view() : _table?['id'] == id ? _view() : throw missing;
   List<_Question> get _questions => _table!['game'] == 'word' ? _words : _trivia;
   Json get _given => _table!['given'] as Json;
 

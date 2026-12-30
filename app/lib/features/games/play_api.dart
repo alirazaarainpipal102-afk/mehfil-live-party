@@ -7,6 +7,7 @@ import '../../core/api.dart';
 import '../../core/models.dart';
 import '../../core/services.dart';
 import '../../core/widgets.dart';
+import '../people/people_api.dart' show newUuid;
 
 Json _map(Object? v) => Map<String, dynamic>.from(v! as Map);
 String chanceName(BuildContext c, String game) => switch (game) { 'lucky_wheel' => c.t.luckyWheel, 'dice' => c.t.diceGame, 'teen_haath' => c.t.teenHaath, 'dawat' => c.t.dawat, 'dawat_pro' => c.t.dawatPro, _ => c.t.dawatLine };
@@ -108,7 +109,7 @@ class RoundControl extends Notifier<AsyncValue<Round>> {
 
   /// Quick taps are sent one after another, each once.
   Future<void> bet(String spot, int amount) {
-    final number = state.value!.number, id = newRequestId();
+    final number = state.value!.number, id = newUuid();
     final mine = _last.then((_) async => _show(await ref.read(playApi).bet(game, number, spot, amount, id)));
     _last = mine.then((_) {}, onError: (_) {});
     return mine;
