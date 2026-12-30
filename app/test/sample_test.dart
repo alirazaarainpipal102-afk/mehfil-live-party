@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -8,6 +9,8 @@ import 'package:mehfil_live_party/app.dart';
 import 'package:mehfil_live_party/core/api.dart';
 import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/core/widgets.dart' show BusyButton;
+import 'package:mehfil_live_party/features/home/home.dart' show CreateRoomButton;
+import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/preview/sample/sample.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -118,21 +121,51 @@ void main() {
       await close(t);
     });
   }
+  testWidgets('five tabs, and a room of my own from the middle one', (t) async {
+    await start(t);
+    for (final icon in [Icons.explore_outlined, Icons.chat_bubble_outline, Icons.person_outline]) {
+      await t.tap(find.byIcon(icon).last);
+      await settle(t);
+      expect(t.takeException(), isNull, reason: '$icon');
+    }
+    expect(find.text('Gift wall'), findsOneWidget);
+    await t.tap(find.byType(CreateRoomButton));
+    await settle(t);
+    expect(find.text('Host and 8'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('a cover and an emoji show', (t) async {
+    await start(t);
+    final picture = await box.read(roomsApi).picture(await t.runAsync(() => rootBundle.load('assets/levels/vip_1.webp').then((b) => b.buffer.asUint8List())) ?? Uint8List(0));
+    await box.read(backendProvider).call('updateProfile', {'displayName': 'Ali', 'bio': '', 'gender': 'unspecified', 'country': 'PK', 'photoUrl': picture, 'coverUrl': picture});
+    await settle(t);
+    expect([box.read(me).name, box.read(me).photo, box.read(me).cover], ['Ali', picture, picture]);
+    unawaited(box.read(routerProvider).push('/room/r1'));
+    await settle(t);
+    expect(find.text('940K'), findsOneWidget, reason: 'what the host received here');
+    await t.tap(find.byIcon(Icons.emoji_emotions_outlined));
+    await settle(t);
+    await t.tap(find.text('👏'));
+    await settle(t);
+    expect(find.text('Ali  👏'), findsOneWidget, reason: 'I have no microphone, so it is a line in the chat');
+    await close(t);
+  });
 
   test('rooms, gifts, money, families and games keep what was done', () async {
     final s = Sample(lively: false), api = Api('https://x/api', SampleStore(signedIn: true), client: _Client(s));
     Future<Map<String, dynamic>> get(String p) async => Map<String, dynamic>.from((await api.call('GET', p))! as Map);
-    final id = ((await api.call('POST', '/v1/rooms', {'title': 'Meri mehfil', 'category': 'music', 'visibility': 'public', 'seatCount': 12, 'seatPermission': 'open'}))! as Map)['id'];
+    final id = ((await api.call('POST', '/v1/rooms', {'title': 'Meri mehfil', 'category': 'music', 'visibility': 'public', 'seatCount': 13, 'seatPermission': 'open'}))! as Map)['id'];
     Future<Map<String, dynamic>> join() async => Map<String, dynamic>.from((await api.call('POST', '/v1/rooms/$id/join', {}))! as Map);
     final room = await join();
     expect([room['online'], (room['micRequests'] as List).length], [3, 1]);
     await api.call('POST', '/v1/rooms/$id/seats', {'action': 'take', 'position': 1});
     await api.call('POST', '/v1/rooms/$id/seats', {'action': 'accept', 'userId': 'bilal'});
     await api.call('POST', '/v1/rooms/$id/people/zoya', {'action': 'ban'});
-    await api.call('PATCH', '/v1/rooms/$id', {'seatCount': 8});
+    await api.call('PATCH', '/v1/rooms/$id', {'seatCount': 9});
     final after = await join();
     expect([for (final x in after['seats'] as List) if ((x as Map)['user'] != null) (x['user'] as Map)['id']], ['me', 'bilal']);
-    expect([after['online'], after['seatCount']], [2, 8]);
+    expect([after['online'], after['seatCount']], [2, 9]);
 
     final before = (await get('/v1/me/wallet'))['purchasedCoins'] as int;
     for (var i = 0; i < 2; i++) { // the same request twice is one gift

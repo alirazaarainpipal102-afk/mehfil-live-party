@@ -32,7 +32,7 @@ class SamplePeople {
 
   // ---- My account
 
-  final _mine = <String, dynamic>{'username': 'guest', 'bio': '', 'country': 'PK', 'gender': null, 'experience': 1650, 'verified': false};
+  final _mine = <String, dynamic>{'username': 'guest', 'bio': '', 'country': 'PK', 'gender': null, 'coverUrl': '', 'experience': 1650, 'verified': false};
 
   void _account() {
     Json session(Ask _) => {'userId': meId, 'accessToken': 'preview', 'refreshToken': 'preview'};
@@ -50,6 +50,7 @@ class SamplePeople {
       ..on('PATCH', '/v1/me', (a) {
         final b = {...a.body};
         if (b.remove('displayName') case final String name) me['name'] = name;
+        if (b.remove('photoUrl') case final String photo) me['photoUrl'] = photo;
         _mine.addAll(b);
         return <String, dynamic>{};
       })
@@ -79,7 +80,7 @@ class SamplePeople {
       ..on('GET', '/v1/people/:id', (a) {
         final id = a['id'], i = all.keys.toList().indexOf(id), family = _clans.values.where((f) => (f['ids'] as List).contains(id)).firstOrNull;
         return {
-          'person': person(id), 'username': id, 'bio': _bios[id] ?? '', 'country': 'PK', 'verified': i.isEven, 'followers': 140 * i + (_following.contains(id) ? 1 : 0), 'following': 30 + i, 'family': family == null ? null : _family(family),
+          'person': person(id), 'coverUrl': id == meId ? _mine['coverUrl'] : '', 'username': id, 'bio': _bios[id] ?? '', 'country': 'PK', 'verified': i.isEven, 'followers': 140 * i + (_following.contains(id) ? 1 : 0), 'following': 30 + i, 'family': family == null ? null : _family(family),
           'friendship': _friendship(id), 'iFollow': _following.contains(id), 'followsMe': _followers.contains(id), 'iBlocked': _blocked.contains(id),
         };
       })

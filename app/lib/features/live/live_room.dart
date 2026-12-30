@@ -13,7 +13,7 @@ import 'live_api.dart';
 
 /// One line in the room chat. [joined], [gift] and [game] lines are not messages.
 class ChatLine {
-  const ChatLine(this.id, this.from, this.body, {this.joined = false, this.gift, this.game});
+  const ChatLine(this.id, this.from, this.body, {this.joined = false, this.gift, this.game, this.emoji});
   ChatLine.of(Json m) : this(m['id'] as int, Person.of(m['sender']), '${m['body']}');
   final int id;
   final Person from;
@@ -23,12 +23,15 @@ class ChatLine {
   /// Set when the line tells about a gift.
   final Doc? gift;
 
+  /// Set when somebody who is not on a microphone sent an emoji.
+  final String? emoji;
+
   /// Set when somebody opened a game table: game and mode.
   final Doc? game;
 }
 
 class LiveState {
-  const LiveState({this.room, this.seats = const [], this.requests = const [], this.lines = const [], this.invited = false, this.asked = false, this.online = false, this.voiceOff = false, this.left, this.error});
+  const LiveState({this.room, this.seats = const [], this.requests = const [], this.lines = const [], this.invited = false, this.asked = false, this.online = false, this.voiceOff = false, this.emoji = const {}, this.left, this.error});
   final Room? room;
   final List<Seat> seats;
 
@@ -38,6 +41,9 @@ class LiveState {
 
   /// I was invited to the microphone, or asked for it.
   final bool invited, asked;
+
+  /// The emoji shown over a person's seat right now.
+  final Map<String, String> emoji;
 
   /// The live connection is up.
   final bool online;
@@ -49,9 +55,9 @@ class LiveState {
   final String? left;
   final Object? error;
 
-  LiveState copy({Room? room, List<Seat>? seats, List<Person>? requests, List<ChatLine>? lines, bool? invited, bool? asked, bool? online, bool? voiceOff, String? left, Object? error}) => LiveState(
+  LiveState copy({Room? room, List<Seat>? seats, List<Person>? requests, List<ChatLine>? lines, bool? invited, bool? asked, bool? online, bool? voiceOff, Map<String, String>? emoji, String? left, Object? error}) => LiveState(
     room: room ?? this.room, seats: seats ?? this.seats, requests: requests ?? this.requests, lines: lines ?? this.lines, invited: invited ?? this.invited, asked: asked ?? this.asked,
-    online: online ?? this.online, voiceOff: voiceOff ?? this.voiceOff, left: left ?? this.left, error: error ?? this.error,
+    online: online ?? this.online, voiceOff: voiceOff ?? this.voiceOff, emoji: emoji ?? this.emoji, left: left ?? this.left, error: error ?? this.error,
   );
   Seat? seatOf(String uid) => seats.where((s) => s.uid == uid).firstOrNull;
 }
@@ -67,6 +73,11 @@ class LiveRoom extends Notifier<LiveState> {
 
   /// Gifts and entrances to animate, as they arrive.
   Stream<Doc> get gifts => _gifts.stream;
+  final _entries = StreamController<Person>.broadcast();
+  final _faces = <String, Timer>{};
+
+  /// People as they come in, for the entry banner.
+  Stream<Person> get entries => _entries.stream;
   Completer<void>? _wait;
   Timer? _timer;
 
@@ -80,6 +91,7 @@ class LiveRoom extends Notifier<LiveState> {
     ref.onDispose(() {
       final inside = !_closed;
       unawaited(_gifts.close());
+      unawaited(_entries.close());
       _stop();
       unawaited(voice.leave().catchError((_) {}));
       if (inside) unawaited(api.leave(arg.id).catchError((_) {}));
@@ -92,6 +104,9 @@ class LiveRoom extends Notifier<LiveState> {
   void _stop() {
     _closed = true;
     _timer?.cancel();
+    for (final t in _faces.values) {
+      t.cancel();
+    }
     if (!(_wait?.isCompleted ?? true)) _wait!.complete();
     unawaited(_link?.close().catchError((_) {}));
     _link = null;
@@ -147,16 +162,30 @@ class LiveRoom extends Notifier<LiveState> {
         if (entrance != null && entrance.s('assetUrl').isNotEmpty) {
           _gifts.add(Doc('entrance$_joinLine', {'entrance': true, 'name': person.name, 'asset': entrance.s('assetUrl'), 'ms': entrance.i('animationMs'), 'effect': 'fullscreen'}));
         }
+        _entries.add(person);
         _add(ChatLine(--_joinLine, person, '', joined: true));
       case 'gift':
         final show = giftShow(e, ref.read(apiProvider).base);
         _gifts.add(show);
+        // The room's next state brings the exact sum; until then the gift is added here.
+        final to = Person.of(e['receiver']).id, coins = Doc('', Map<String, dynamic>.from(e['gift'] as Map)).i('priceCoins') * (e['quantity'] as int);
+        state = state.copy(seats: [for (final s in state.seats) s.uid == to ? Seat(Doc(s.d.id, {...s.d.data, 'gifts': s.gifts + coins})) : s]);
         _add(ChatLine(--_joinLine, Person.of(e['sender']), '', gift: show));
+      case 'emoji':
+        _face(Person.of(e['person']), '${e['emoji']}');
       case 'game_table':
         _add(ChatLine(--_joinLine, Person.of(e['person']), '', game: Doc('${e['id']}', e)));
       case 'left':
         _exit('${e['reason']}');
     }
+  }
+
+  void _face(Person p, String emoji) {
+    if (!emojis.containsKey(emoji)) return; // from a newer server
+    if (state.seatOf(p.id) == null) return _add(ChatLine(--_joinLine, p, '', emoji: emojis[emoji]));
+    state = state.copy(emoji: {...state.emoji, p.id: emojis[emoji]!});
+    _faces[p.id]?.cancel();
+    _faces[p.id] = Timer(const Duration(milliseconds: 2600), () => state = state.copy(emoji: {...state.emoji}..remove(p.id)));
   }
 
   void _add(ChatLine l) {

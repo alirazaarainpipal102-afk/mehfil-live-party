@@ -7,6 +7,7 @@ class SampleEvents {
   SampleEvents(this.s) {
     s
       ..on('GET', '/v1/rankings/:board', (a) => {'board': a['board'], 'period': a.query['period'], 'items': _items(a['board']), 'mine': _mine(a['board'])})
+      ..on('GET', '/v1/banners', (_) => <Json>[])
       ..on('GET', '/v1/events', (_) => {for (final state in ['running', 'upcoming', 'ended']) state: [for (final e in _events) if (e['state'] == state) e]})
       ..on('GET', '/v1/events/:id', (a) {
         final e = _events.firstWhere((e) => e['id'] == a['id'], orElse: () => throw missing), board = e['board'] as String?, open = board != null && e['state'] != 'upcoming';

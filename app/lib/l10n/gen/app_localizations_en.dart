@@ -3136,4 +3136,86 @@ class LEn extends L {
   String winsPot(String name) {
     return '$name wins!';
   }
+
+  @override
+  String get discover => 'Discover';
+
+  @override
+  String get profileTab => 'Profile';
+
+  @override
+  String get hot => 'Hot';
+
+  @override
+  String get newRooms => 'New';
+
+  @override
+  String get chatRooms => 'Chat';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get topThisWeek => 'Top gifters this week';
+
+  @override
+  String get bannerRooms => 'Your voice, your mehfil';
+
+  @override
+  String get bannerRoomsBody => 'Open your own room and invite friends';
+
+  @override
+  String get bannerVip => 'Be royal';
+
+  @override
+  String get bannerVipBody => 'Frames, emblems and grand entrances';
+
+  @override
+  String get bannerRank => 'Reach the top';
+
+  @override
+  String get bannerRankBody => 'New rankings every Monday';
+
+  @override
+  String get hostSeat => 'Host';
+
+  @override
+  String micsAndHost(String n) {
+    return 'Host and $n';
+  }
+
+  @override
+  String get emoji => 'Emoji';
+
+  @override
+  String entered(String name) {
+    return '$name entered the room';
+  }
+
+  @override
+  String get roomCover => 'Room cover';
+
+  @override
+  String get roomBackground => 'Room background';
+
+  @override
+  String get choosePhoto => 'Choose a photo';
+
+  @override
+  String get roomManage => 'Manage room';
+
+  @override
+  String get profileCover => 'Cover photo';
+
+  @override
+  String get giftWall => 'Gift wall';
+
+  @override
+  String get giftWallEmpty => 'No gifts yet';
+
+  @override
+  String get myRoom => 'My room';
+
+  @override
+  String get receivedHere => 'Received in this room';
 }

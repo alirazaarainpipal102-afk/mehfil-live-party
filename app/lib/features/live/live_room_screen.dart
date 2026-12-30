@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,11 +11,11 @@ import '../../core/voice.dart';
 import '../../core/widgets.dart';
 import '../games/games_api.dart' show playName;
 import '../room/gifts.dart' show GiftOverlay;
-import '../room/room_screen.dart' show SeatGrid;
 import '../help/reports.dart';
 import 'gifts.dart';
 import 'live_api.dart';
 import 'live_room.dart';
+import 'live_seats.dart';
 import 'live_sheets.dart';
 
 class LiveRoomScreen extends ConsumerStatefulWidget {
@@ -92,7 +91,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: const LinearGradient(colors: [Color(0xFF35166F), Color(0xFF170A2E), C.ink], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-          image: picture.isEmpty ? null : DecorationImage(image: CachedNetworkImageProvider(picture), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .55), BlendMode.darken), onError: (_, _) {}),
+          image: picture.isEmpty ? null : DecorationImage(image: ref.watch(photos)(picture), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .55), BlendMode.darken), onError: (_, _) {}),
         ),
         child: Scaffold(
           backgroundColor: Colors.transparent,
@@ -104,11 +103,15 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
                 const Icon(Icons.campaign, size: 16, color: C.gold), const SizedBox(width: 6),
                 Expanded(child: UserText(room.announcement, maxLines: 2, style: const TextStyle(fontSize: 12.5, color: C.cream))),
               ])),
-            Flexible(flex: 6, child: SeatGrid(seats: st.seats, onTap: (s) => _seatTap(s, st, manager))),
-            Expanded(flex: 5, child: Stack(children: [
+            Expanded(flex: 6, child: LiveSeats(seats: st.seats, emoji: st.emoji, onTap: (s) => _seatTap(s, st, manager))),
+            Expanded(flex: 4, child: Stack(children: [
               _Chat(lines: st.lines, onPerson: _person, onHold: (l) => _lineMenu(l, manager), onGame: (g) => context.push('/game/${g.id}')),
               // Beside the chat, because the bar below is full on a small phone.
-              PositionedDirectional(end: 12, bottom: 6, child: IconButton(tooltip: t.games, onPressed: () => context.push('/games?room=${widget.id}'), icon: const Icon(Icons.casino, color: C.gold), style: IconButton.styleFrom(backgroundColor: C.card, side: const BorderSide(color: C.line), minimumSize: const Size(44, 44)))),
+              PositionedDirectional(end: 12, bottom: 6, child: Column(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
+                _side(Icons.emoji_emotions_outlined, t.emoji, () => sheet<void>(context, EmojiSheet(send: (e) => run(context, () => ref.read(roomsApi).emoji(widget.id, e))))),
+                _side(Icons.casino, t.games, () => context.push('/games?room=${widget.id}')),
+              ])),
+              Positioned(left: 0, right: 0, top: 0, child: EntryBanner(people: _ctl.entries)),
             ])),
             _bar(room, st, mine, manager),
           ]), Positioned.fill(child: GiftOverlay(events: _ctl.gifts))])),
@@ -116,6 +119,8 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
       ),
     );
   }
+
+  Widget _side(IconData icon, String tip, VoidCallback f) => IconButton(tooltip: tip, onPressed: f, icon: Icon(icon, color: C.gold), style: IconButton.styleFrom(backgroundColor: C.card, side: const BorderSide(color: C.line), minimumSize: const Size(44, 44)));
 
   Future<void> _lineMenu(ChatLine l, bool manager) async {
     final t = context.t, mine = l.from.id == ref.read(myUid);
@@ -172,7 +177,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
         ] else if (!manager && room.d.s('seatPermission') == 'request')
           round(Icons.pan_tool_outlined, st.asked ? t.cancelMicRequest : t.askMic, () => _act({'action': st.asked ? 'cancel_request' : 'request'}, done: st.asked ? null : t.micAsked), bg: st.asked ? C.gold : null, color: st.asked ? C.ink : Colors.white),
         round(Icons.card_giftcard, t.gift, () => _gift(st), bg: C.gold, color: C.ink),
-        if (manager) round(Icons.tune, t.roomSettings, () => unawaited(sheet<void>(context, LiveSettings(room: _room)))),
+        if (manager) round(Icons.tune, t.roomManage, () => unawaited(sheet<void>(context, LiveSettings(room: _room)))),
       ]),
     );
   }
@@ -221,6 +226,7 @@ class _Chat extends StatelessWidget {
     itemBuilder: (c, i) {
       final l = lines[lines.length - 1 - i];
       if (l.joined) return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text(c.t.joined(l.from.name), style: const TextStyle(fontSize: 12, color: C.muted)));
+      if (l.emoji case final e?) return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text('${l.from.name}  $e', style: const TextStyle(fontSize: 13, color: C.muted)));
       if (l.game case final g?) {
         return Align(key: ValueKey(l.id), alignment: AlignmentDirectional.centerStart, child: ActionChip(avatar: const Icon(Icons.casino, size: 16, color: C.gold), label: Text(c.t.gameOpened(l.from.name, playName(c, g.s('game'), g.s('mode'))), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)), onPressed: () => onGame(g)));
       }
@@ -233,7 +239,7 @@ class _Chat extends StatelessWidget {
           onTap: () => onPerson(l.from), onLongPress: () => onHold(l),
           child: Container(
             margin: const EdgeInsets.symmetric(vertical: 3), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(color: Colors.black.withValues(alpha: .32), borderRadius: BorderRadius.circular(16)),
+            decoration: _bubble(l.from),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(mainAxisSize: MainAxisSize.min, children: [
                 LevelBadges(level: l.from.level, vip: l.from.vip, svip: l.from.svip), const SizedBox(width: 6),
@@ -247,6 +253,14 @@ class _Chat extends StatelessWidget {
       );
     },
   );
+}
+
+/// Members speak in a richer bubble.
+BoxDecoration _bubble(Person p) {
+  const round = BorderRadiusDirectional.only(topStart: Radius.circular(4), topEnd: Radius.circular(16), bottomStart: Radius.circular(16), bottomEnd: Radius.circular(16));
+  if (p.svip > 0) return BoxDecoration(borderRadius: round, border: Border.all(color: C.gold), gradient: const LinearGradient(colors: [Color(0xE05A1238), Color(0xE0230A2B)]), boxShadow: const [BoxShadow(color: Color(0x55FF4F8B), blurRadius: 8)]);
+  if (p.vip > 0) return BoxDecoration(borderRadius: round, border: Border.all(color: C.gold.withValues(alpha: .55)), gradient: const LinearGradient(colors: [Color(0xCC4A3208), Color(0xCC1D1206)]));
+  return BoxDecoration(color: Colors.black.withValues(alpha: .32), borderRadius: round);
 }
 
 class _ChatInput extends StatefulWidget {

@@ -119,7 +119,8 @@ export class AuthService {
       await tx.query(`UPDATE sellers SET status = 'suspended', decision_reason = 'Account deleted', contact = '' WHERE user_id = $1`, [userId]);
       await forget(tx, userId);
       await tx.query(`UPDATE users SET status = 'deleted', status_until = NULL, username = 'deleted_' || public_id, phone = NULL, email = NULL WHERE id = $1`, [userId]);
-      await tx.query(`UPDATE profiles SET display_name = 'Deleted user', bio = '', photo_url = '', country = NULL, gender = NULL, birth_date = NULL WHERE user_id = $1`, [userId]);
+      await tx.query(`UPDATE profiles SET display_name = 'Deleted user', bio = '', photo_url = '', cover_url = '', country = NULL, gender = NULL, birth_date = NULL WHERE user_id = $1`, [userId]);
+      await tx.query('DELETE FROM pictures WHERE user_id = $1', [userId]);
       await tx.query('DELETE FROM user_identities WHERE user_id = $1', [userId]);
       await tx.query('DELETE FROM push_devices WHERE user_id = $1', [userId]);
       await tx.query('DELETE FROM notifications WHERE user_id = $1', [userId]);

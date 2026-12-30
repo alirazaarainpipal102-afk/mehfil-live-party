@@ -5878,6 +5878,162 @@ abstract class L {
   /// In en, this message translates to:
   /// **'{name} wins!'**
   String winsPot(String name);
+
+  /// No description provided for @discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discover;
+
+  /// No description provided for @profileTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTab;
+
+  /// No description provided for @hot.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot'**
+  String get hot;
+
+  /// No description provided for @newRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newRooms;
+
+  /// No description provided for @chatRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatRooms;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @topThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Top gifters this week'**
+  String get topThisWeek;
+
+  /// No description provided for @bannerRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Your voice, your mehfil'**
+  String get bannerRooms;
+
+  /// No description provided for @bannerRoomsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your own room and invite friends'**
+  String get bannerRoomsBody;
+
+  /// No description provided for @bannerVip.
+  ///
+  /// In en, this message translates to:
+  /// **'Be royal'**
+  String get bannerVip;
+
+  /// No description provided for @bannerVipBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames, emblems and grand entrances'**
+  String get bannerVipBody;
+
+  /// No description provided for @bannerRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach the top'**
+  String get bannerRank;
+
+  /// No description provided for @bannerRankBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New rankings every Monday'**
+  String get bannerRankBody;
+
+  /// No description provided for @hostSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get hostSeat;
+
+  /// No description provided for @micsAndHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host and {n}'**
+  String micsAndHost(String n);
+
+  /// No description provided for @emoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get emoji;
+
+  /// No description provided for @entered.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} entered the room'**
+  String entered(String name);
+
+  /// No description provided for @roomCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Room cover'**
+  String get roomCover;
+
+  /// No description provided for @roomBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Room background'**
+  String get roomBackground;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get choosePhoto;
+
+  /// No description provided for @roomManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage room'**
+  String get roomManage;
+
+  /// No description provided for @profileCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get profileCover;
+
+  /// No description provided for @giftWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift wall'**
+  String get giftWall;
+
+  /// No description provided for @giftWallEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No gifts yet'**
+  String get giftWallEmpty;
+
+  /// No description provided for @myRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'My room'**
+  String get myRoom;
+
+  /// No description provided for @receivedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Received in this room'**
+  String get receivedHere;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

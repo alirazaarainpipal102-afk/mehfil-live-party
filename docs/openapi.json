@@ -276,6 +276,14 @@
            "en",
            "ur"
           ]
+         },
+         "photoUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/pictures\\/[0-9a-f-]{36})?$"
+         },
+         "coverUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/pictures\\/[0-9a-f-]{36})?$"
          }
         },
         "additionalProperties": false
@@ -1424,6 +1432,19 @@
       }
      },
      {
+      "name": "sort",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "hot",
+       "type": "string",
+       "enum": [
+        "hot",
+        "new"
+       ]
+      }
+     },
+     {
       "name": "q",
       "required": false,
       "in": "query",
@@ -1653,6 +1674,14 @@
            "request",
            "moderators"
           ]
+         },
+         "coverUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/pictures\\/[0-9a-f-]{36})?$"
+         },
+         "backgroundUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/pictures\\/[0-9a-f-]{36})?$"
          }
         },
         "additionalProperties": false
@@ -2136,6 +2165,69 @@
     },
     "responses": {
      "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Rooms"
+    ]
+   }
+  },
+  "/v1/rooms/{id}/emoji": {
+   "post": {
+    "operationId": "RoomsController_emoji",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "emoji": {
+          "type": "string",
+          "enum": [
+           "laugh",
+           "love",
+           "clap",
+           "wow",
+           "cry",
+           "fire",
+           "party",
+           "kiss",
+           "angry",
+           "rose",
+           "thumb",
+           "pray"
+          ]
+         }
+        },
+        "required": [
+         "emoji"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
       "description": ""
      }
     },
@@ -7253,6 +7345,122 @@
     },
     "tags": [
      "Admin: support"
+    ]
+   }
+  },
+  "/v1/me/pictures": {
+   "post": {
+    "operationId": "PicturesController_upload",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "image/jpeg": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      },
+      "image/png": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pictures"
+    ]
+   }
+  },
+  "/v1/pictures/{id}": {
+   "get": {
+    "operationId": "PicturesController_read",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pictures"
+    ]
+   }
+  },
+  "/v1/users/{id}/gifts": {
+   "get": {
+    "operationId": "PicturesController_wall",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Pictures"
+    ]
+   }
+  },
+  "/v1/admin/users/{id}/pictures": {
+   "delete": {
+    "operationId": "PicturesController_clear",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Pictures"
     ]
    }
   },
