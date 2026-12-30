@@ -8,12 +8,12 @@ Last updated: 30 December 2026 · version 0.2.0 in progress. **Not a finished pr
 | 2 Home, profiles, navigation | Profile, edit, settings and account deletion connected. Home waits for rooms; photo upload needs file storage |
 | 3 Voice rooms and microphones | Tables only. Old backend has rooms; never tried with real voice |
 | 4 Gifts and animations | Tables and starter gifts only |
-| 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. No purchases |
-| 6 Withdrawals and sellers | Tables only |
+| 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. Recharge packages, orders, receipts, manual payment review and refunds built and tested on the server and in the panel; closed by default. No app screens, no payment company connected |
+| 6 Withdrawals and sellers | Built and tested on the server and in the panel, both channels; seller dashboard on the web at `/partner/seller`. Closed by default. No app screens |
 | 7 Hosts and agencies | Tables only |
 | 8 VIP, SVIP, frames, Golden Glory | Tables; Golden Glory rules enforced by the database. No screens, no artwork |
 | 9 Games, family, social | Tables only |
-| 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
+| 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, recharge, withdrawals, coin sellers, money settings, administrators and roles, activity log. The other modules of section 2 are not built |
 | 11 Security, reconciliation, QA | Continuous |
 | 12 Deployment and release | Not started |
 
@@ -27,7 +27,8 @@ Phase 3: rooms over WebSocket in `server/`, then open the room screens in the co
 2. A host for the server (DEPLOYMENT_GUIDE.md, "Try it online"), then the GitHub variable `API_URL`.
 3. LiveKit or Agora account for voice (Phase 3).
 4. VIP and SVIP prices and benefits.
-5. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
+5. How many PKR to pay per withdrawn US dollar. The server records the PKR really sent and sets no rate.
+6. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
 
 ---
 
