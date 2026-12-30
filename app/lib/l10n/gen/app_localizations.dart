@@ -2549,12 +2549,6 @@ abstract class L {
   /// **'Salam, {value}'**
   String welcomeName(String value);
 
-  /// No description provided for @roomsComing.
-  ///
-  /// In en, this message translates to:
-  /// **'Voice rooms are being built and will open here.'**
-  String get roomsComing;
-
   /// No description provided for @txRefund.
   ///
   /// In en, this message translates to:
@@ -2608,6 +2602,240 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Promotion'**
   String get txPromo;
+
+  /// No description provided for @myRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'My rooms'**
+  String get myRooms;
+
+  /// No description provided for @roomIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed now'**
+  String get roomIdle;
+
+  /// No description provided for @micPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Who may take the mic'**
+  String get micPermission;
+
+  /// No description provided for @micOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get micOpen;
+
+  /// No description provided for @micByRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask first'**
+  String get micByRequest;
+
+  /// No description provided for @micByInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderators choose'**
+  String get micByInvite;
+
+  /// No description provided for @askMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for the mic'**
+  String get askMic;
+
+  /// No description provided for @cancelMicRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel my mic request'**
+  String get cancelMicRequest;
+
+  /// No description provided for @micAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. A moderator will answer.'**
+  String get micAsked;
+
+  /// No description provided for @micChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'In this room moderators choose who speaks.'**
+  String get micChosen;
+
+  /// No description provided for @micRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic requests'**
+  String get micRequests;
+
+  /// No description provided for @moderator.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderator'**
+  String get moderator;
+
+  /// No description provided for @makeModerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Make moderator'**
+  String get makeModerator;
+
+  /// No description provided for @removeModerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove as moderator'**
+  String get removeModerator;
+
+  /// No description provided for @stopChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop messages'**
+  String get stopChat;
+
+  /// No description provided for @allowChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow messages'**
+  String get allowChat;
+
+  /// No description provided for @invitePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite by user ID'**
+  String get invitePerson;
+
+  /// No description provided for @keptOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed people'**
+  String get keptOut;
+
+  /// No description provided for @liveReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost. Reconnecting…'**
+  String get liveReconnecting;
+
+  /// No description provided for @voiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice is not set up on this server yet. Chat and mic seats work.'**
+  String get voiceOff;
+
+  /// No description provided for @voiceNoMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone in your phone settings to speak.'**
+  String get voiceNoMic;
+
+  /// No description provided for @leftKicked.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator removed you from this room.'**
+  String get leftKicked;
+
+  /// No description provided for @leftClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner closed this room.'**
+  String get leftClosed;
+
+  /// No description provided for @leftLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Mehfil Live locked this room.'**
+  String get leftLocked;
+
+  /// No description provided for @leftElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'You entered another room on another phone.'**
+  String get leftElsewhere;
+
+  /// No description provided for @leftBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account may not use rooms right now.'**
+  String get leftBlocked;
+
+  /// No description provided for @errorRoomPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong room password.'**
+  String get errorRoomPassword;
+
+  /// No description provided for @errorRoomInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'This room is only for invited people.'**
+  String get errorRoomInvite;
+
+  /// No description provided for @errorRoomNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner has not opened this room yet.'**
+  String get errorRoomNotOpen;
+
+  /// No description provided for @errorRoomFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This room is full.'**
+  String get errorRoomFull;
+
+  /// No description provided for @errorRoomExists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a room.'**
+  String get errorRoomExists;
+
+  /// No description provided for @errorSeatTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody is already using this mic.'**
+  String get errorSeatTaken;
+
+  /// No description provided for @errorNoSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'All mics are in use.'**
+  String get errorNoSeat;
+
+  /// No description provided for @errorSeatLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This mic is locked.'**
+  String get errorSeatLocked;
+
+  /// No description provided for @errorSeatReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'This mic is for the room owner.'**
+  String get errorSeatReserved;
+
+  /// No description provided for @errorSeatsBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the last mics first.'**
+  String get errorSeatsBusy;
+
+  /// No description provided for @errorMutedByModerator.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator muted your mic.'**
+  String get errorMutedByModerator;
+
+  /// No description provided for @errorChatMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator stopped your messages in this room.'**
+  String get errorChatMuted;
+
+  /// No description provided for @errorWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose different words.'**
+  String get errorWords;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

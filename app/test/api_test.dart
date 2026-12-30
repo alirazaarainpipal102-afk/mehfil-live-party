@@ -139,6 +139,8 @@ void main() {
     await t.tap(find.text('Verify'), warnIfMissed: false);
     await settle(t);
     expect(find.byType(ConnectedShell), findsOneWidget);
+    await t.tap(find.byIcon(Icons.person_outline).last);
+    await settle(t);
     expect(find.textContaining('Sana'), findsOneWidget);
     expect(store.value, contains('good'));
   });
@@ -199,6 +201,8 @@ void main() {
     await api.call('updateProfile', {'displayName': 'Noor', 'bio': '', 'gender': 'unspecified', 'country': 'PK', 'photoUrl': ''});
     await settle(t);
     expect(s.me['gender'], isNull);
+    await t.tap(find.byIcon(Icons.person_outline).last);
+    await settle(t);
     expect(find.textContaining('Noor'), findsOneWidget);
     await expectLater(api.call('updateProfile', {'username': 'taken'}), throwsA(isA<AppError>().having((e) => e.code, 'code', 'username_taken')));
   });

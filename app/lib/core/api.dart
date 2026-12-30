@@ -52,6 +52,9 @@ class Api {
   Future<bool>? _refreshing;
 
   String? get uid => _session?['userId'] as String?;
+
+  /// For the live connection. Call the server first, so that it is fresh.
+  String get accessToken => _session?['accessToken'] as String? ?? '';
   Stream<String?> changes() async* {
     await _load();
     yield uid;
@@ -131,7 +134,9 @@ class Api {
     // The codes the app already translates; see friendly().
     throw AppError(
       switch (code) {
-        'account_blocked' || 'wrong_code' || 'username_taken' || 'withdrawal_open' || 'insufficient_balance' => code,
+        'account_blocked' || 'wrong_code' || 'username_taken' || 'withdrawal_open' || 'insufficient_balance' ||
+        'wrong_room_password' || 'invite_only' || 'room_not_open' || 'room_full' || 'room_exists' || 'room_banned' || 'room_locked' || 'rooms_restricted' ||
+        'seat_taken' || 'no_free_seat' || 'seat_locked' || 'seat_reserved' || 'seats_busy' || 'mic_by_request' || 'mic_by_invite' || 'muted_by_moderator' || 'chat_muted' || 'words_not_allowed' => code,
         'not_configured' => 'unavailable',
         _ => switch (r.statusCode) { 400 => 'invalid-argument', 401 => 'unauthenticated', 403 => 'permission-denied', 404 => 'not-found', 409 => 'failed-precondition', 429 => 'resource-exhausted', _ => 'unavailable' },
       },
@@ -250,12 +255,12 @@ Doc userDoc(Json m) => Doc(m['id'] as String, {
 });
 
 /// Everything the connected app needs. Firebase is not started and Firestore is never touched.
-List<Override> apiOverrides(Api api, String deviceId, {Future<String?> Function()? googleToken}) => [
+List<Override> apiOverrides(Api api, String deviceId, {Future<String?> Function()? googleToken, Voice? voice}) => [
   connectedProvider.overrideWithValue(true),
   apiProvider.overrideWithValue(api),
   authProvider.overrideWithValue(ApiAuth(api, deviceId, googleToken: googleToken)),
   backendProvider.overrideWith((ref) => ApiBackend(api, () => ref.invalidate(meProvider))),
-  voiceProvider.overrideWithValue(AgoraVoice()),
+  voiceProvider.overrideWithValue(voice ?? AgoraVoice()),
   meProvider.overrideWith((ref) async* {
     if (ref.watch(uidProvider).value == null) {
       yield null;

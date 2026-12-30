@@ -2,13 +2,13 @@
 ## New server and admin panel (30 December 2026)
 | Check | Result |
 |---|---|
-| Server tests on real PostgreSQL 16 and Redis 7, using the restricted database role | 36 of 36 pass |
-| App tests: 16 older, 11 for the connected app (English and Urdu, 340×640) | 27 of 27 pass |
-| The app's client code against the real server started with `deploy/start.sh`: sign-in with a test number, profile in Urdu, wallet, token renewal, deletion | Pass |
-| Admin panel in Chromium against the production builds: first sign-in, two-step, search, ban, adjustments, approval, reconciliation, new administrator, log, phone width, sign-out | Pass |
+| Server tests on real PostgreSQL 16 and Redis 7, using the restricted database role | 60 of 60 pass, 11 of them for hosts and agencies |
+| App tests: 16 older, 20 for the connected app (English and Urdu, 340×640) | 36 of 36 pass |
+| The app's client code against the real server started with `deploy/start.sh`: sign-in with a test number, profile in Urdu, wallet, token renewal, deletion; then two phones' code in one password room: seats, chat, mic request, mute, voice pass, kick, closing | Pass |
+| Admin panel in Chromium against the production builds: first sign-in, two-step, search, ban, adjustments, approval, reconciliation, editing, muting, locking and creating rooms, new administrator, log, phone width, sign-out | Pass |
 | Dump and restore | Tried once on a small database |
 
-Covered: twenty gifts racing for the same coins, gifts crossing in both directions, repeated requests, unbalanced postings, direct balance edits, stolen refresh tokens, guessed codes, forged Google tokens, each admin route without a session, role limits, dual approval.
+Covered: twenty gifts racing for the same coins, gifts crossing in both directions, repeated requests, unbalanced postings, direct balance edits, stolen refresh tokens, guessed codes, forged Google tokens, each admin route without a session, role limits, dual approval, twenty people reaching for one microphone, joining two rooms at once, guessed room passwords, moderators acting above their rank, silent phones, live connections from strangers.
 
 ## Hosts and agencies (30 December 2026)
 | Check | Result |
@@ -18,7 +18,7 @@ Covered: twenty gifts racing for the same coins, gifts crossing in both directio
 
 Hours and gifts in the browser test were placed directly in the test database, not made by real calls.
 
-**Not tested:** the app on a real phone, real SMS, a real Google account, any deployment (`render.yaml` was never run on Render), load.
+**Not tested:** real sound (voice passes were only read back with Agora's own library), the app on a real phone, real SMS, a real Google account, any deployment (`render.yaml` was never run on Render), load.
 
 To run: `cd server && npm ci && npm test` (`TEST_DATABASE_URL`, default `postgres://postgres:postgres@127.0.0.1:5432/postgres`; Redis on 6379), then build both parts and run `scripts/e2e.sh`.
 

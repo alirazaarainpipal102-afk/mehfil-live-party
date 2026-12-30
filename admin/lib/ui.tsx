@@ -73,7 +73,7 @@ export function ConfirmHost() {
   );
 }
 
-const good = ['active', 'approved', 'posted', 'paid', 'signed_in'], bad = ['banned', 'suspended', 'rejected', 'held', 'locked', 'wrong_password', 'wrong_code', 'unknown_email'];
+const good = ['active', 'approved', 'posted', 'paid', 'signed_in', 'live'], bad = ['banned', 'suspended', 'rejected', 'held', 'locked', 'wrong_password', 'wrong_code', 'unknown_email'];
 export const Status = ({ value }: { value: string }) => <span className={`status ${good.includes(value) ? 'ok' : bad.includes(value) ? 'no' : ''}`}>{value.replace(/_/g, ' ')}</span>;
 /** A heading takes the side of its column: right for number cells (class "n"). */
 type Cell = { className?: string; children?: ReactNode };

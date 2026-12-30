@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/login.dart';
+import '../live/rooms_home.dart';
 import '../profile/profile.dart';
 
 /// Main tabs while modules move to the new server: only what really works is shown.
@@ -42,21 +43,8 @@ class _ConnectedShellState extends ConsumerState<ConnectedShell> {
       decoration: const BoxDecoration(gradient: C.page),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: RefreshIndicator(
-            onRefresh: reload,
-            child: _tab == 1
-                ? const MeTab()
-                : ListView(padding: const EdgeInsets.all(24), children: [
-                    const SizedBox(height: 40),
-                    const Logo(size: 110),
-                    const SizedBox(height: 32),
-                    UserText(t.welcomeName(u.name), align: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 16),
-                    Panel(child: Row(children: [const Icon(Icons.mic_none, color: C.gold), const SizedBox(width: 12), Expanded(child: Text(t.roomsComing))])),
-                  ]),
-          ),
-        ),
+        body: SafeArea(child: _tab == 1 ? RefreshIndicator(onRefresh: reload, child: const MeTab()) : const RoomsHome()),
+        floatingActionButton: _tab == 1 ? null : FloatingActionButton.extended(backgroundColor: C.gold, foregroundColor: C.ink, onPressed: () => sheet<void>(context, const OpenMyRoom()), icon: const Icon(Icons.mic), label: Text(t.createRoom)),
         bottomNavigationBar: NavigationBar(
           backgroundColor: C.night, selectedIndex: _tab, onDestinationSelected: (i) => setState(() => _tab = i),
           destinations: [

@@ -1305,9 +1305,6 @@ class LUr extends L {
   }
 
   @override
-  String get roomsComing => 'آواز والے کمرے تیار ہو رہے ہیں اور یہیں کھلیں گے۔';
-
-  @override
   String get txRefund => 'رقم کی واپسی';
 
   @override
@@ -1333,4 +1330,121 @@ class LUr extends L {
 
   @override
   String get txPromo => 'پروموشن';
+
+  @override
+  String get myRooms => 'میرے کمرے';
+
+  @override
+  String get roomIdle => 'ابھی بند ہے';
+
+  @override
+  String get micPermission => 'مائیک کون لے سکتا ہے';
+
+  @override
+  String get micOpen => 'کوئی بھی';
+
+  @override
+  String get micByRequest => 'پہلے پوچھیں';
+
+  @override
+  String get micByInvite => 'ماڈریٹر چنیں';
+
+  @override
+  String get askMic => 'مائیک مانگیں';
+
+  @override
+  String get cancelMicRequest => 'مائیک کی درخواست واپس لیں';
+
+  @override
+  String get micAsked => 'درخواست بھیج دی گئی۔ ماڈریٹر جواب دیں گے۔';
+
+  @override
+  String get micChosen => 'اس کمرے میں ماڈریٹر چنتے ہیں کہ کون بولے گا۔';
+
+  @override
+  String get micRequests => 'مائیک کی درخواستیں';
+
+  @override
+  String get moderator => 'ماڈریٹر';
+
+  @override
+  String get makeModerator => 'ماڈریٹر بنائیں';
+
+  @override
+  String get removeModerator => 'ماڈریٹر سے ہٹائیں';
+
+  @override
+  String get stopChat => 'پیغام بند کریں';
+
+  @override
+  String get allowChat => 'پیغام کی اجازت دیں';
+
+  @override
+  String get invitePerson => 'آئی ڈی سے دعوت دیں';
+
+  @override
+  String get keptOut => 'نکالے گئے لوگ';
+
+  @override
+  String get liveReconnecting => 'رابطہ ٹوٹ گیا۔ دوبارہ جڑ رہا ہے…';
+
+  @override
+  String get voiceOff => 'اس سرور پر آواز ابھی شروع نہیں ہوئی۔ چیٹ اور سیٹیں کام کرتی ہیں۔';
+
+  @override
+  String get voiceNoMic => 'بولنے کے لیے فون کی سیٹنگز میں مائیک کی اجازت دیں۔';
+
+  @override
+  String get leftKicked => 'ماڈریٹر نے آپ کو اس کمرے سے نکال دیا۔';
+
+  @override
+  String get leftClosed => 'مالک نے یہ کمرہ بند کر دیا۔';
+
+  @override
+  String get leftLocked => 'محفل لائیو نے یہ کمرہ بند کیا ہے۔';
+
+  @override
+  String get leftElsewhere => 'آپ کسی دوسرے فون پر دوسرے کمرے میں چلے گئے۔';
+
+  @override
+  String get leftBlocked => 'آپ کا اکاؤنٹ ابھی کمرے استعمال نہیں کر سکتا۔';
+
+  @override
+  String get errorRoomPassword => 'کمرے کا پاس ورڈ غلط ہے۔';
+
+  @override
+  String get errorRoomInvite => 'یہ کمرہ صرف بلائے گئے لوگوں کے لیے ہے۔';
+
+  @override
+  String get errorRoomNotOpen => 'مالک نے ابھی یہ کمرہ نہیں کھولا۔';
+
+  @override
+  String get errorRoomFull => 'یہ کمرہ بھر گیا ہے۔';
+
+  @override
+  String get errorRoomExists => 'آپ کا کمرہ پہلے سے موجود ہے۔';
+
+  @override
+  String get errorSeatTaken => 'یہ مائیک کوئی اور لے چکا ہے۔';
+
+  @override
+  String get errorNoSeat => 'تمام مائیک مصروف ہیں۔';
+
+  @override
+  String get errorSeatLocked => 'یہ مائیک بند ہے۔';
+
+  @override
+  String get errorSeatReserved => 'یہ مائیک کمرے کے مالک کا ہے۔';
+
+  @override
+  String get errorSeatsBusy => 'پہلے آخری مائیک خالی کریں۔';
+
+  @override
+  String get errorMutedByModerator => 'ماڈریٹر نے آپ کا مائیک بند کیا ہے۔';
+
+  @override
+  String get errorChatMuted => 'ماڈریٹر نے اس کمرے میں آپ کے پیغام بند کیے ہیں۔';
+
+  @override
+  String get errorWords => 'براہ کرم دوسرے الفاظ لکھیں۔';
 }

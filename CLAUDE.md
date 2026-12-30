@@ -17,9 +17,9 @@ Read DEVELOPMENT_PROGRESS.md first: it holds the exact stopping point and the ne
 
 ## Map
 - `app/lib/core` services, models, theme, voice; `app/lib/features/*` screens; `app/lib/preview` in-memory sample backend.
-- `server/src`: `common` (config, db, access, limits), `auth`, `ledger`, `admin`, `cli`. `server/migrations`: the schema. `admin/`: Next.js panel. `docs/openapi.json`: generated API documentation.
+- `server/src`: `common` (config, db, access, limits), `auth`, `ledger`, `rooms` (`Rooms.change()` for every change to a room, `Live.publish()` for events), `admin`, `cli`. `server/migrations`: the schema. `admin/`: Next.js panel. `docs/openapi.json`: generated API documentation.
 - Hosts and agencies: `server/src/hosts`, `server/src/admin/hosts.ts` and `payroll.ts`; web pages for app users in `admin/app/partner` (sign-in shell `admin/lib/partner.tsx`, allowed API paths in `admin/proxy.ts`). `HOST_MONTH` and `AGENCY_MONTH` in `hosts.ts` are the only place pay is worked out.
-- App modes (`core/env.dart`): `API_URL` = connected to `server/` (`core/api.dart`; only routes in `_onServer` in `app.dart` open), `FIREBASE_*` = old backend, neither = preview.
+- App modes (`core/env.dart`): `API_URL` = connected to `server/` (`core/api.dart`; only routes in `_onServer` in `app.dart` and `features/live` rooms open), `FIREBASE_*` = old backend, neither = preview.
 - `render.yaml` and `deploy/start.sh`: one-service hosting.
 - `functions/src` (old): core, settings, ledger, users, rooms, gifts, payments, withdrawals, groups, admin, games.
 - Flutter 3.50 ships Material separately: import `package:material_ui/material_ui.dart`.
@@ -37,4 +37,4 @@ firebase emulators:exec --only firestore,storage --project demo-mehfil "npm --pr
 firebase emulators:exec --only auth,functions,firestore,storage --project demo-mehfil "node functions/test/smoke.mjs"
 ```
 The emulators need Java 25, plus two git-ignored files with dummy values; `.github/workflows/ci.yml` shows how to create them.
-Screenshots: `cd app && flutter test tool/screenshots_test.dart --update-goldens` writes `docs/screenshots`.
+Screenshots: `cd app && flutter test tool/screenshots_test.dart --update-goldens` writes `docs/screenshots`; the same with `tool/live_screenshots_test.dart` for the connected app.

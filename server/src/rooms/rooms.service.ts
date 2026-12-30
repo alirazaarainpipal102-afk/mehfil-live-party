@@ -26,6 +26,8 @@ export type PersonAction = (typeof PERSON_ACTIONS)[number];
 /** Without contact for this long, a person has left. */
 const AWAY = `interval '60 seconds'`;
 const ADMIN = 4, OWNER = 3, MODERATOR = 2, MEMBER = 1;
+/** SQL: who I am in the room, NULL for a stranger. Needs rooms r, my room_members row as m, and my id as $1. */
+const MY_ROLE = `CASE WHEN r.owner_id = $1 THEN 'owner' WHEN m.role = 'moderator' THEN 'moderator' WHEN m.invited THEN 'invited' END`;
 /** Short, so a removed speaker's voice pass runs out soon. */
 const VOICE_SECONDS = 900;
 
@@ -86,16 +88,16 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
   list(userId: string, q: { category?: string; q: string; offset: number; limit: number }) {
     const like = `%${q.q.replace(/[\\%_]/g, '\\$&')}%`;
     return this.db.query(
-      `SELECT ${ROOM} FROM ${ROOM_FROM} WHERE r.status = 'live' AND ($2::text IS NULL OR r.category = $2) AND ($3 = '' OR r.public_id::text = $3 OR r.title ILIKE $4)
-         AND (r.visibility <> 'invite' OR r.owner_id = $1 OR EXISTS (SELECT 1 FROM room_members m WHERE m.room_id = r.id AND m.user_id = $1 AND (m.invited OR m.role = 'moderator')))
+      `SELECT ${ROOM}, ${MY_ROLE} AS "myRole" FROM ${ROOM_FROM} LEFT JOIN room_members m ON m.room_id = r.id AND m.user_id = $1
+       WHERE r.status = 'live' AND ($2::text IS NULL OR r.category = $2) AND ($3 = '' OR r.public_id::text = $3 OR r.title ILIKE $4) AND (r.visibility <> 'invite' OR ${MY_ROLE} IS NOT NULL)
        ORDER BY online DESC, r.live_since DESC, r.id LIMIT $5 OFFSET $6`, [userId, q.category ?? null, q.q, like, q.limit, q.offset]);
   }
   /** Rooms I own, moderate or was invited to, open or not. */
   mine(userId: string) {
     return this.db.query(
-      `SELECT ${ROOM}, CASE WHEN r.owner_id = $1 THEN 'owner' WHEN m.role = 'moderator' THEN 'moderator' ELSE 'invited' END AS "myRole"
+      `SELECT ${ROOM}, ${MY_ROLE} AS "myRole"
        FROM ${ROOM_FROM} LEFT JOIN room_members m ON m.room_id = r.id AND m.user_id = $1
-       WHERE r.status <> 'closed' AND (r.owner_id = $1 OR m.role = 'moderator' OR m.invited) ORDER BY r.owner_id = $1 DESC, r.live_since DESC NULLS LAST, r.id LIMIT 50`, [userId]);
+       WHERE r.status <> 'closed' AND ${MY_ROLE} IS NOT NULL ORDER BY r.owner_id = $1 DESC, r.live_since DESC NULLS LAST, r.id LIMIT 50`, [userId]);
   }
   async layouts() { return (await this.db.query('SELECT seats FROM seat_layouts WHERE enabled ORDER BY seats')).map((r) => r.seats as number); }
 

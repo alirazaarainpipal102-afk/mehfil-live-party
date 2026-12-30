@@ -17,6 +17,7 @@ import 'features/home/home.dart';
 import 'features/home/rankings.dart';
 import 'features/profile/profile.dart';
 import 'features/profile/settings.dart';
+import 'features/live/live_room_screen.dart';
 import 'features/room/room_screen.dart';
 import 'features/social/chat.dart';
 import 'features/wallet/sellers.dart';
@@ -38,14 +39,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!uid.hasValue) return s.matchedLocation == '/splash' ? null : '/splash';
       final open = s.matchedLocation == '/login' || s.matchedLocation == '/splash';
       if (uid.value == null) return s.matchedLocation == '/login' ? null : '/login';
-      if (ref.read(connectedProvider) && !_onServer.contains(s.matchedLocation)) return '/';
+      if (ref.read(connectedProvider) && !_onServer.contains(s.matchedLocation) && !s.matchedLocation.startsWith('/room/')) return '/';
       return open ? '/' : null;
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const Splash()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/', builder: (_, _) => ref.read(connectedProvider) ? const ConnectedShell() : const Shell()),
-      GoRoute(path: '/room/:id', builder: (_, s) => RoomScreen(roomId: s.pathParameters['id']!, password: s.extra as String?)),
+      GoRoute(path: '/room/:id', builder: (_, s) => ref.read(connectedProvider) ? LiveRoomScreen(id: s.pathParameters['id']!, password: s.extra as String?) : RoomScreen(roomId: s.pathParameters['id']!, password: s.extra as String?)),
       GoRoute(path: '/user/:id', builder: (_, s) => UserScreen(uid: s.pathParameters['id']!)),
       GoRoute(path: '/edit-profile', builder: (_, _) => const EditProfile()),
       GoRoute(path: '/chat/:uid', builder: (_, s) => ChatScreen(other: s.pathParameters['uid']!)),
