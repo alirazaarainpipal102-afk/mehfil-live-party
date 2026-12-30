@@ -8,7 +8,7 @@ export const HOST_MONTH = `
   SELECT h.user_id AS host_id, coalesce(d.minutes, 0)::int AS minutes, coalesce(d.days, 0)::int AS days, coalesce(g.earnings, 0) AS gift_earnings, coalesce(g.gifts, 0) AS gifts,
     w.id AS rule_id, w.name AS rule_name, coalesce(w.reward_earnings, 0) AS reward
   FROM hosts h
-  LEFT JOIN (SELECT host_id, sum(minutes) AS minutes, count(*) FILTER (WHERE minutes > 0) AS days FROM host_days WHERE ${dayInMonth('day', '$1')} GROUP BY 1) d ON d.host_id = h.user_id
+  LEFT JOIN (SELECT host_id, div(sum(seconds), 60) AS minutes, count(*) FILTER (WHERE seconds >= 60) AS days FROM host_days WHERE ${dayInMonth('day', '$1')} GROUP BY 1) d ON d.host_id = h.user_id
   LEFT JOIN (SELECT host_id, sum(earnings) AS earnings, count(*) AS gifts FROM host_gifts WHERE ${inMonth('created_at', '$1')} GROUP BY 1) g ON g.host_id = h.user_id
   LEFT JOIN LATERAL (SELECT r.id, r.name, r.reward_earnings FROM compensation_rules r
     WHERE ${ruleInMonth('$1')} AND coalesce(d.minutes, 0) >= r.min_minutes AND coalesce(g.earnings, 0) >= r.min_gift_earnings
@@ -92,12 +92,12 @@ export class Hosts {
          FROM (SELECT m.*, rank() OVER (ORDER BY m.gift_earnings DESC)::int AS rank, count(*) OVER ()::int AS of FROM (${HOST_MONTH}) m JOIN hosts h ON h.user_id = m.host_id WHERE h.status = 'approved' OR h.user_id = $2) x
          WHERE x.host_id = $2`, [day, hostId]),
       this.db.query(
-        `SELECT d::date AS day, coalesce((SELECT minutes FROM host_days x WHERE x.host_id = $2 AND x.day = d::date), 0)::int AS minutes,
+        `SELECT d::date AS day, coalesce((SELECT seconds / 60 FROM host_days x WHERE x.host_id = $2 AND x.day = d::date), 0)::int AS minutes,
            coalesce((SELECT sum(earnings) FROM host_gifts g WHERE g.host_id = $2 AND g.created_at >= d AT TIME ZONE 'Asia/Karachi' AND g.created_at < (d + interval '1 day') AT TIME ZONE 'Asia/Karachi'), 0) AS "giftEarnings"
          FROM generate_series($1::date::timestamp, least($1::date + interval '1 month' - interval '1 day', (now() AT TIME ZONE 'Asia/Karachi')::date), interval '1 day') d ORDER BY 1`, [day, hostId]),
       this.db.query(
         `SELECT to_char(m, 'YYYY-MM') AS month,
-           coalesce((SELECT sum(minutes) FROM host_days x WHERE x.host_id = $1 AND x.day >= m::date AND x.day < m + interval '1 month'), 0)::int AS minutes,
+           coalesce((SELECT div(sum(seconds), 60) FROM host_days x WHERE x.host_id = $1 AND x.day >= m::date AND x.day < m + interval '1 month'), 0)::int AS minutes,
            coalesce((SELECT sum(earnings) FROM host_gifts g WHERE g.host_id = $1 AND g.created_at >= m AT TIME ZONE 'Asia/Karachi' AND g.created_at < (m + interval '1 month') AT TIME ZONE 'Asia/Karachi'), 0) AS "giftEarnings",
            l.amount AS reward, l.status, l.paid_at AS "paidAt", c.first_paid_at IS NOT NULL AS closed
          FROM hosts h, generate_series(greatest(date_trunc('month', h.approved_at AT TIME ZONE 'Asia/Karachi'), date_trunc('month', now() AT TIME ZONE 'Asia/Karachi') - interval '11 months'), date_trunc('month', now() AT TIME ZONE 'Asia/Karachi'), interval '1 month') m
@@ -119,7 +119,7 @@ export class Hosts {
       this.db.query(
         `WITH spells AS (SELECT * FROM agency_membership_history WHERE agency_id = $2 AND ${`joined_at < ($1::date + interval '1 month') AT TIME ZONE 'Asia/Karachi' AND (left_at IS NULL OR left_at >= $1::date::timestamp AT TIME ZONE 'Asia/Karachi')`}),
            who AS (SELECT user_id FROM spells UNION SELECT user_id FROM agency_members WHERE agency_id = $2),
-           mins AS (SELECT host_id, sum(minutes)::int AS minutes FROM host_days d WHERE ${dayInMonth('d.day', '$1')} AND EXISTS (SELECT 1 FROM spells s WHERE s.user_id = d.host_id AND s.role = 'host'
+           mins AS (SELECT host_id, div(sum(seconds), 60)::int AS minutes FROM host_days d WHERE ${dayInMonth('d.day', '$1')} AND EXISTS (SELECT 1 FROM spells s WHERE s.user_id = d.host_id AND s.role = 'host'
              AND d.day >= (s.joined_at AT TIME ZONE 'Asia/Karachi')::date AND (s.left_at IS NULL OR d.day <= (s.left_at AT TIME ZONE 'Asia/Karachi')::date)) GROUP BY 1),
            gifts AS (SELECT host_id, sum(earnings) AS earnings FROM host_gifts WHERE agency_id = $2 AND ${inMonth('created_at', '$1')} GROUP BY 1)
          SELECT u.id AS "userId", ${PERSON}, m.role, m.joined_at AS "joinedAt", m.user_id IS NOT NULL AS current, h.status AS "hostStatus",

@@ -150,9 +150,15 @@ BEGIN
 END $$;
 CREATE TRIGGER payroll_lines_keep_paid BEFORE UPDATE OR DELETE ON payroll_lines FOR EACH ROW EXECUTE FUNCTION keep_paid_line();
 
--- Minutes on a microphone per host and Pakistan calendar day. Everything reads this view, so the source can
--- change to the voice rooms' own records without touching the rest.
-CREATE VIEW host_days AS SELECT host_id, day, minutes FROM host_activity;
+-- Time on a microphone per host and Pakistan calendar day, from approval on. Added up from the voice rooms'
+-- own records, so it cannot be typed in by anyone.
+DROP TABLE host_activity;
+CREATE VIEW host_days AS
+  SELECT s.user_id AS host_id, d::date AS day,
+         sum(extract(epoch FROM least(s.ended_at, (d + interval '1 day') AT TIME ZONE 'Asia/Karachi') - greatest(s.started_at, h.approved_at, d AT TIME ZONE 'Asia/Karachi')))::bigint AS seconds
+  FROM mic_sessions s JOIN hosts h ON h.user_id = s.user_id AND s.ended_at > h.approved_at,
+    generate_series(date_trunc('day', greatest(s.started_at, h.approved_at) AT TIME ZONE 'Asia/Karachi'), s.ended_at AT TIME ZONE 'Asia/Karachi', interval '1 day') d
+  GROUP BY 1, 2;
 
 -- Gifts that count as host work, with the agency the host belonged to when each arrived.
 CREATE VIEW host_gifts AS

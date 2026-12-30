@@ -8,7 +8,7 @@ import { http, newAdmin, newUser, setup, type T } from './helpers.js';
 let t: T;
 type A = Awaited<ReturnType<typeof newAdmin>>;
 type U = Awaited<ReturnType<typeof newUser>> & { publicId: number };
-let boss: A, boss2: A, agent: A, finance: A, moderator: A, fan: U, giftId: string;
+let boss: A, boss2: A, agent: A, finance: A, moderator: A, fan: U, giftId: string, roomId: string;
 const THIS = currentMonth(), LAST = (() => { const [y, m] = THIS.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; })();
 const as = (a: A, method: string, url: string, body?: object) => http(t.app, method, `/v1/admin${url}`, { cookie: a.cookie, body });
 const me = (u: U, method: string, url: string, body?: object) => http(t.app, method, `/v1/me${url}`, { token: u.accessToken, body });
@@ -44,7 +44,8 @@ const gift = (to: U, amount: number, at: string) => t.db.tx(async (tx) => {
   const l = await post(tx, { type: 'gift', reference: `test-gift:${++n}`, entries: [{ user: to.userId, account: 'eligible_earnings', amount }, { account: 'sys_earnings_issued', amount: -amount }] });
   return (await tx.one(`INSERT INTO gift_transactions (gift_id, sender_id, receiver_id, quantity, unit_coins, total_coins, receiver_earnings, ledger_transaction_id, created_at) VALUES ($1,$2,$3,1,$4,$4,$4,$5,$6) RETURNING id`, [giftId, fan.userId, to.userId, amount, l, at]))!.id as string;
 });
-const minutes = (u: U, day: string, m: number) => t.db.query('INSERT INTO host_activity (host_id, day, minutes) VALUES ($1,$2,$3)', [u.userId, day, m]);
+const onMic = (u: U, from: string, to: string) => t.db.query('INSERT INTO mic_sessions (room_id, user_id, started_at, ended_at) VALUES ($1,$2,$3,$4)', [roomId, u.userId, from, to]);
+const minutes = (u: U, day: string, m: number) => onMic(u, `${day}T00:00:00+05:00`, new Date(Date.parse(`${day}T00:00:00+05:00`) + m * 60_000).toISOString());
 const mid = `${LAST}-15T12:00:00+05:00`;
 const rule = (o: object) => as(agent, 'POST', '/host-pay-rules', { name: 'Rule', minMinutes: 0, minGiftEarnings: 0, rewardEarnings: 1, from: THIS, reason, ...o });
 /** Rules can only be created from the current month on; tests move one back to cover last month. */
@@ -57,6 +58,7 @@ before(async () => {
   [boss, boss2, agent, finance, moderator] = [await newAdmin(t, ['super_admin']), await newAdmin(t, ['super_admin']), await newAdmin(t, ['agency_admin']), await newAdmin(t, ['finance_admin']), await newAdmin(t, ['moderator'])];
   fan = await person();
   giftId = (await t.db.one(`SELECT id FROM gifts WHERE code = 'rose'`))!.id;
+  roomId = (await t.db.one(`INSERT INTO rooms (title, owner_id) VALUES ('Test room', $1) RETURNING id`, [fan.userId]))!.id;
 });
 after(() => t.close());
 
@@ -236,6 +238,21 @@ test('a large month needs two administrators', async () => {
   const before = await earnings(h);
   assert.equal(ok(await pay(boss2)).total, 10_000_000);
   assert.equal(await earnings(h), before + 10_000_000);
+});
+
+test('microphone time: split at midnight in Pakistan, added in seconds, counted from approval', async () => {
+  const h = await host();
+  await onMic(h, `${LAST}-10T23:30:00+05:00`, `${LAST}-11T00:45:00+05:00`);
+  for (const at of ['10:00:00', '11:00:00']) await onMic(h, `${LAST}-11T${at}+05:00`, new Date(Date.parse(`${LAST}-11T${at}+05:00`) + 90_000).toISOString());
+  // The last evening of the month before runs into this month: only the part after midnight counts.
+  await onMic(h, new Date(Date.parse(`${LAST}-01T00:00:00+05:00`) - 3_600_000).toISOString(), `${LAST}-01T00:10:00+05:00`);
+  const get = async () => ok(await as(agent, 'GET', `/hosts/${h.userId}?month=${LAST}`)).report;
+  let r = await get();
+  assert.equal(r.stats.minutes, 75 + 3 + 10);
+  assert.deepEqual(r.daily.filter((d: any) => d.minutes).map((d: any) => [d.day.slice(8), d.minutes]), [['01', 10], ['10', 30], ['11', 48]]);
+  await t.owner.query('UPDATE hosts SET approved_at = $2 WHERE user_id = $1', [h.userId, `${LAST}-11T00:15:00+05:00`]);
+  r = await get();
+  assert.equal(r.stats.minutes, 30 + 3);
 });
 
 test('rules and commission cannot be changed for a past month', async () => {
