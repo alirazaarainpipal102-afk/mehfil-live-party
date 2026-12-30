@@ -118,7 +118,7 @@ void main() {
 
   test('where notifications lead, and how reasons become reports', () {
     String? to(String kind, [Json data = const {}]) => inboxTarget(Doc('1', {'kind': kind, 'data': data}));
-    expect([to('room_invite', {'roomId': 'r'}), to('support', {'ticketId': 't'}), to('report'), to('withdrawal'), to('warning'), to('room_invite')], ['/room/r', '/support/t', '/reports', '/wallet', null, null]);
+    expect([to('room_invite', {'roomId': 'r'}), to('support', {'ticketId': 't'}), to('report'), to('withdrawal'), to('recharge', {'orderId': 'o'}), to('warning'), to('room_invite')], ['/room/r', '/support/t', '/reports', '/withdraw', '/recharge/o', null, null]);
     expect(reportBody(const ReportedPerson('u', roomId: 'r'), 'abuse', '', []), {'kind': 'harassment', 'userId': 'u', 'roomId': 'r', 'details': 'Reason: abuse'});
     expect(reportBody(const ReportedMessage(5), 'spam', 'x', ['p']), {'kind': 'chat', 'messageId': 5, 'details': 'Reason: spam\nx', 'attachmentIds': ['p']});
     expect(reportBody(const ReportedRoom('r'), 'fraud', '', [])['kind'], 'room', reason: 'a room report always names the room');

@@ -1618,4 +1618,158 @@ class LUr extends L {
 
   @override
   String get gloryComplete => 'گولڈن گلوری مکمل';
+
+  @override
+  String get bankTransfer => 'بینک ٹرانسفر';
+
+  @override
+  String get copy => 'کاپی کریں';
+
+  @override
+  String get copiedText => 'کاپی ہو گیا';
+
+  @override
+  String get bonus => 'بونس';
+
+  @override
+  String get order => 'آرڈر';
+
+  @override
+  String get myOrders => 'میرے آرڈر';
+
+  @override
+  String get makeOrder => 'آرڈر بنائیں';
+
+  @override
+  String get orderHow =>
+      'قیمت 72 گھنٹے کے لیے طے رہے گی۔ رقم بھیج کر اس کا ٹرانزیکشن نمبر یہاں لکھیں۔ ہماری ٹیم کی جانچ کے بعد کوائنز آپ کو ملیں گے۔';
+
+  @override
+  String get rechargeClosed => 'کوائنز کی خریداری ابھی شروع نہیں ہوئی۔';
+
+  @override
+  String get stToPay => 'آپ کی ادائیگی کا انتظار';
+
+  @override
+  String get stCoinsAdded => 'کوائنز مل گئے';
+
+  @override
+  String get stRefunded => 'واپس کر دیا گیا';
+
+  @override
+  String get stExpired => 'وقت ختم';
+
+  @override
+  String get stSending => 'رقم بھیجی جا رہی ہے';
+
+  @override
+  String get payBefore => 'ادائیگی کی آخری تاریخ';
+
+  @override
+  String get payWith => 'ادائیگی کا طریقہ';
+
+  @override
+  String get payStep => '1۔ رقم بھیجیں';
+
+  @override
+  String get paidStep => '2۔ ہمیں بتائیں';
+
+  @override
+  String get payAsk => 'ادائیگی کی تفصیل موجود نہیں۔ رقم بھیجنے سے پہلے سپورٹ سے پوچھیں۔';
+
+  @override
+  String get transactionNumber => 'ٹرانزیکشن نمبر';
+
+  @override
+  String get addReceipt => 'رسید کی تصویر لگائیں';
+
+  @override
+  String get paySafety => 'پوری رقم بھیجیں۔ اپنا پن یا کوڈ کسی کو نہ بتائیں۔';
+
+  @override
+  String get iHavePaid => 'میں نے ادائیگی کر دی';
+
+  @override
+  String get paymentSent => 'بھیج دیا گیا۔ ہم آپ کی ادائیگی کی جانچ کریں گے۔';
+
+  @override
+  String get referenceShort => 'رسید سے ٹرانزیکشن نمبر لکھیں۔';
+
+  @override
+  String get reviewNote => 'ہماری ٹیم ادائیگی کی جانچ کر رہی ہے۔ کوائنز آنے پر آپ کو بتا دیا جائے گا۔';
+
+  @override
+  String get orderExpired => 'اس آرڈر کا وقت ختم ہو گیا۔ نیا آرڈر بنائیں۔ اگر رقم بھیج چکے ہیں تو سپورٹ سے رابطہ کریں۔';
+
+  @override
+  String get payoutsClosed => 'رقم نکالنا ابھی شروع نہیں ہوا۔ آپ کی کمائی والٹ میں محفوظ ہے۔';
+
+  @override
+  String get amountUsd => 'رقم امریکی ڈالر میں';
+
+  @override
+  String get amountWrong => 'رقم لکھیں، جیسے 10 یا 12.50';
+
+  @override
+  String get mobileWrong => 'اکاؤنٹ نمبر اس طرح لکھیں: 03001234567';
+
+  @override
+  String get ibanWrong => 'پورا IBAN لکھیں۔ یہ PK سے شروع ہوتا ہے اور اس میں 24 حروف ہوتے ہیں۔';
+
+  @override
+  String get nameWrong => 'اکاؤنٹ پر لکھا نام لکھیں۔';
+
+  @override
+  String get chooseSeller => 'سیلر چنیں۔';
+
+  @override
+  String get sellerPayoutNote => 'سیلر آپ کو رقم بھیجے گا۔ پھر آپ یہاں تصدیق کریں گے کہ رقم مل گئی۔';
+
+  @override
+  String get contact => 'رابطہ';
+
+  @override
+  String get sentAmount => 'بھیجی گئی رقم';
+
+  @override
+  String get confirmReceiptNote => 'تصدیق صرف تب کریں جب رقم آپ کے اکاؤنٹ میں نظر آئے۔ یہ واپس نہیں ہو سکتی۔';
+
+  @override
+  String get moneyArrived => 'مجھے رقم مل گئی';
+
+  @override
+  String get cancelPayout => 'درخواست منسوخ کریں';
+
+  @override
+  String get complain => 'شکایت کریں';
+
+  @override
+  String get sellerSafety =>
+      'سیلر سے رابطہ کریں اور اپنی آئی ڈی دیں۔ صرف اس فہرست کے سیلرز کو رقم دیں، اور اپنا پن یا کوڈ کسی کو نہ بتائیں۔';
+
+  @override
+  String get sellerPurchases => 'سیلرز سے خریدے گئے';
+
+  @override
+  String get myComplaints => 'میری شکایتیں';
+
+  @override
+  String get errorReferenceUsed => 'یہ ٹرانزیکشن نمبر پہلے استعمال ہو چکا ہے۔';
+
+  @override
+  String get errorManyOrders => 'آپ کے پانچ آرڈر کھلے ہیں۔ پہلے انہیں مکمل کریں۔';
+
+  @override
+  String get errorPictureUsed => 'یہ تصویر پہلے ہی کسی اور ادائیگی کے ساتھ لگی ہے۔';
+
+  @override
+  String get errorComplaintOpen => 'اس بارے میں شکایت پہلے سے کھلی ہے۔';
+
+  @override
+  String get errorTooLate => 'اب یہ تبدیل نہیں ہو سکتا۔';
+
+  @override
+  String officialTime(int n) {
+    return 'عام طور پر $n گھنٹوں میں';
+  }
 }

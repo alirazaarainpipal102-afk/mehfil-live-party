@@ -12,6 +12,7 @@ import 'package:mehfil_live_party/features/help/reports.dart';
 import 'package:mehfil_live_party/features/live/gifts.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/live/live_room.dart';
+import 'package:mehfil_live_party/features/money/money.dart';
 
 import '../test/help_test.dart' show pixel;
 import '../test/live_room_test.dart' show FakeVoice;
@@ -82,6 +83,11 @@ void main() {
       fail('never happened: $what');
     }
 
+    Future<void> money(List<String> what) async {
+      final r = await Process.run('node', ['../scripts/test-money.mjs', ...what]);
+      expect(r.exitCode, 0, reason: '${r.stderr}');
+    }
+
     final numbers = Platform.environment['TEST_PHONES']!.split(' ');
     final ali = await phone(numbers[0], 'Ali'), sana = await phone(numbers[1], 'Sana');
     final id = await ali.box.read(roomsApi).create({'title': 'شام کی محفل', 'category': 'poetry', 'visibility': 'password', 'password': 'chai1234', 'seatCount': 32, 'seatPermission': 'request'});
@@ -111,8 +117,7 @@ void main() {
     expect(shelf.open, true);
     Future<Object?> give(String request) => wallet.call('POST', '/v1/gifts/send', {'giftId': gift.id, 'receiverId': ali.uid, 'roomId': id, 'quantity': 2, 'priceCoins': gift.i('priceCoins'), 'requestId': request});
     await expectLater(give(newRequestId()), throwsA(isA<AppError>().having((e) => e.code, 'code', 'insufficient_balance')));
-    final coins = await Process.run('node', ['../scripts/test-coins.mjs', sana.uid, '15000000']);
-    expect(coins.exitCode, 0, reason: '${coins.stderr}');
+    await money(['coins', sana.uid, '15000000']);
     final shown = <Doc>[], request = newRequestId();
     ali.box.read(a.notifier).gifts.listen(shown.add);
     expect(await give(request), await give(request));
@@ -120,6 +125,31 @@ void main() {
     expect((shown.single.s('name'), shown.single.i('count'), shown.single.s('effect')), ('Sana', 2, 'fullscreen'));
     expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, containsPair('purchasedCoins', 5000000));
     expect((await sana.box.read(gloryProvider(ali.uid).future)).collected, 1);
+
+    // Money is closed until the owner opens it.
+    final till = sana.box.read(moneyApi);
+    Matcher refusal(String code) => throwsA(isA<AppError>().having((e) => e.code, 'code', code));
+    expect((await till.rechargeOptions()).open, false);
+    expect((await till.payoutOptions()).rules.b('enabled'), false);
+    await money(['open']);
+    // An order made twice is one order, and saying "I have paid" adds no coins.
+    final offer = await till.rechargeOptions(), pack = offer.packages.singleWhere((p) => p.s('name') == 'Test').id, buy = newRequestId(), order = await till.buy(pack, buy);
+    expect((await till.buy(pack, buy)).id, order.id);
+    await till.paid(order.id, {'method': offer.methods.single.id, 'reference': bareReference('tid ۱۲۳-456'), 'receiptFileId': await till.receipt(pixel)});
+    expect(((await till.order(order.id)).s('status'), (await till.order(order.id)).s('reference')), ('under_review', 'TID123456'));
+    expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, containsPair('purchasedCoins', 5000000));
+    // Withdrawal: earnings only, set aside at once and returned on cancel. Purchased Coins cannot leave.
+    final rules = (await till.payoutOptions()).rules, least = rules.i('minimumEarnings');
+    Json out() => {'channel': 'official', 'earnings': least, 'payoutMethod': 'jazzcash', 'payoutAccount': '03001234567', 'payoutName': 'Sana Test', 'requestId': newRequestId()};
+    await expectLater(till.withdraw(out()), refusal('insufficient_balance'));
+    await money(['earnings', sana.uid, '$least']);
+    await till.withdraw(out());
+    await expectLater(till.withdraw(out()), refusal('withdrawal_open'));
+    expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, allOf(containsPair('eligibleEarnings', 0), containsPair('reservedForWithdrawal', least)));
+    await till.cancelPayout((await till.payouts()).single.id);
+    expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, allOf(containsPair('eligibleEarnings', least), containsPair('reservedForWithdrawal', 0)));
+    expect((await till.payouts()).single.s('status'), 'cancelled');
+    expect([await till.sellers(), await till.purchases(), await till.complaints()], everyElement(isEmpty));
 
     // Reports: a message and a person, each only once.
     final help = sana.box.read(helpApi), line = sv().lines.firstWhere((l) => l.body == 'السلام علیکم');

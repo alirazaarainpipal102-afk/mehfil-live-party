@@ -8,8 +8,8 @@ Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished pr
 | 2 Home, profiles, navigation | Profile, edit, settings and account deletion connected. Home shows rooms; photo upload needs file storage |
 | 3 Voice rooms and microphones | Built and tested: rooms, 8/12/16/32 microphones, requests and invitations, moderation, live chat, room screens in the app, rooms in the admin panel. **Never tried with real sound or on a phone.** People, messages and rooms can be reported from inside. Shared music and karaoke: no app buttons yet |
 | 4 Gifts and animations | Server and admin pages built and tested: gift list, sending, room event, analytics, reversal, uploads. In the app: gift shelf, sending to several people, animation and chat line in the room, Golden Glory on a person. No artwork yet; gift history has no screen |
-| 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. Recharge packages, orders, receipts, manual payment review and refunds built and tested on the server and in the panel; closed by default. No app screens, no payment company connected |
-| 6 Withdrawals and sellers | Built and tested on the server and in the panel, both channels; seller dashboard on the web at `/partner/seller`. Closed by default. No app screens |
+| 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. Recharge packages, orders, receipts, manual payment review and refunds built and tested on the server and in the panel; closed by default. In the app: packages, order, payment instructions, transaction number and receipt, progress. No payment company connected |
+| 6 Withdrawals and sellers | Built and tested on the server and in the panel, both channels; seller dashboard on the web at `/partner/seller`. Closed by default. In the app: withdrawal request, progress, cancel and confirm; seller list, purchases and complaints |
 | 7 Hosts and agencies | Built and tested on the server, in the panel (Hosts, Agencies, Host pay) and as web dashboards at `/partner` (English and Urdu). No pay rule, target or commission is set: the owner decides them. Not yet shown inside the Android app |
 | 8 VIP, SVIP, frames, Golden Glory | Golden Glory, frames, entrances, badges, bag and banners: server and admin pages built and tested. VIP and SVIP: tables only. No artwork; app screens not connected |
 | 9 Games, family, social | Tables only |
@@ -20,7 +20,8 @@ Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished pr
 "Tables only" means the database is ready and nothing uses it.
 
 ## Next task
-App screens for modules that so far exist only on the server and in the panel: recharge, withdrawals and coin sellers. Done: rooms and gifts (`app/lib/features/live`); notifications, reports and support (`app/lib/features/help`). Push registration (`/v1/me/push-device`) waits for the Firebase project.
+Publish the branches: `claude/combined` (pull requests 1 to 6 in one), then `claude/app-screens` on top. After that: gift history, bag and store (frames, entrances, badges) and banners in the app, then hosts and agencies inside the app, then phase 9.
+App screens on the new server: rooms and gifts (`app/lib/features/live`), notifications, reports and support (`features/help`), purchases, withdrawals and coin sellers (`features/money`). Push registration (`/v1/me/push-device`) waits for the Firebase project.
 
 ## Needs the owner
 1. A Google Cloud OAuth client (free) for Google sign-in; an SMS provider for phone codes.

@@ -27,7 +27,9 @@ String? inboxTarget(Doc n) {
     'room_invite' when data.s('roomId').isNotEmpty => '/room/${data.s('roomId')}',
     'support' when data.s('ticketId').isNotEmpty => '/support/${data.s('ticketId')}',
     'report' => '/reports',
-    'recharge' || 'withdrawal' => '/wallet',
+    'recharge' when data.s('orderId').isNotEmpty => '/recharge/${data.s('orderId')}',
+    'recharge' => '/wallet',
+    'withdrawal' => '/withdraw',
     _ => null,
   };
 }

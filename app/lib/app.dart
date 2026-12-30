@@ -21,6 +21,9 @@ import 'features/home/rankings.dart';
 import 'features/profile/profile.dart';
 import 'features/profile/settings.dart';
 import 'features/live/live_room_screen.dart';
+import 'features/money/payouts.dart';
+import 'features/money/recharge.dart';
+import 'features/money/sellers.dart';
 import 'features/room/room_screen.dart';
 import 'features/social/chat.dart';
 import 'features/wallet/sellers.dart';
@@ -30,8 +33,8 @@ import 'features/wallet/withdraw.dart';
 import 'l10n/gen/app_localizations.dart';
 
 /// Screens that work with server/ today. The others open again as their modules move there.
-const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support'};
-const _onServerPrefixes = ['/room/', '/support/'];
+const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers'};
+const _onServerPrefixes = ['/room/', '/support/', '/recharge/'];
 
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
@@ -62,9 +65,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/support/new', builder: (_, _) => const NewTicketScreen()),
       GoRoute(path: '/support/:id', builder: (_, s) => TicketScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/wallet', builder: (_, _) => ref.read(connectedProvider) ? const ApiWalletScreen() : const WalletScreen()),
-      GoRoute(path: '/sellers', builder: (_, _) => const SellersScreen()),
+      GoRoute(path: '/sellers', builder: (_, _) => ref.read(connectedProvider) ? const CoinSellersScreen() : const SellersScreen()),
       GoRoute(path: '/trades', builder: (_, _) => const TradesScreen()),
-      GoRoute(path: '/withdraw', builder: (_, _) => const WithdrawScreen()),
+      GoRoute(path: '/withdraw', builder: (_, _) => ref.read(connectedProvider) ? const PayoutsScreen() : const WithdrawScreen()),
+      GoRoute(path: '/recharge', builder: (_, _) => const RechargeScreen()),
+      GoRoute(path: '/recharge/:id', builder: (_, s) => OrderScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/rankings', builder: (_, _) => const RankingsScreen()),
       GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
       GoRoute(path: '/families', builder: (_, _) => const FamiliesScreen()),

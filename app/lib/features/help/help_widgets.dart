@@ -24,11 +24,15 @@ class Refreshed<T> extends StatelessWidget {
 /// An empty list that can still be pulled down.
 Widget emptyList(String text) => ListView(children: [Padding(padding: const EdgeInsets.only(top: 80), child: Empty(text))]);
 
-/// Up to four pictures, uploaded as soon as they are chosen.
+/// A few pictures, uploaded as soon as they are chosen.
 class Pictures extends ConsumerStatefulWidget {
-  const Pictures({super.key, required this.onChanged});
+  const Pictures({super.key, required this.onChanged, this.max = 4, this.upload, this.label});
   final ValueChanged<List<String>> onChanged;
-  static const max = 4;
+  final int max;
+
+  /// Where the picture goes. Support and reports when null.
+  final Future<String> Function(Uint8List)? upload;
+  final String? label;
   @override
   ConsumerState<Pictures> createState() => _PicturesState();
 }
@@ -40,7 +44,7 @@ class _PicturesState extends ConsumerState<Pictures> {
   Future<void> _add() => run(context, () async {
     final bytes = await ref.read(choosePicture)();
     if (bytes == null) return;
-    final id = await ref.read(helpApi).upload(bytes);
+    final id = await (widget.upload ?? ref.read(helpApi).upload)(bytes);
     if (!mounted) return;
     setState(() => _added.add((id: id, bytes: bytes)));
     _tell();
@@ -56,7 +60,7 @@ class _PicturesState extends ConsumerState<Pictures> {
           onPressed: () { setState(() => _added.remove(p)); _tell(); },
         )),
       ]),
-    if (_added.length < Pictures.max) BusyButton(small: true, outlined: true, icon: Icons.add_photo_alternate_outlined, label: context.t.addPicture, onPressed: _add),
+    if (_added.length < widget.max) BusyButton(small: true, outlined: true, icon: Icons.add_photo_alternate_outlined, label: widget.label ?? context.t.addPicture, onPressed: _add),
   ]);
 }
 
@@ -67,14 +71,21 @@ class _Broken extends StatelessWidget {
   Widget build(BuildContext context) => Container(width: size, height: size, color: C.line, child: const Icon(Icons.broken_image_outlined, color: C.muted));
 }
 
-/// A private picture. Tap to see it in full.
-class Attachment extends ConsumerWidget {
+class Attachment extends StatelessWidget {
   const Attachment(this.id, {super.key});
   final String id;
   @override
+  Widget build(BuildContext context) => PrivatePicture(attachmentProvider(id));
+}
+
+/// A picture only its owner may load. Tap to see it in full.
+class PrivatePicture extends ConsumerWidget {
+  const PrivatePicture(this.source, {super.key});
+  final FutureProvider<Uint8List> source;
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final v = ref.watch(attachmentProvider(id)), bytes = v.value;
-    if (bytes == null) return v.hasError ? InkWell(onTap: () => ref.invalidate(attachmentProvider(id)), child: const _Broken(96)) : const SizedBox.square(dimension: 96, child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+    final v = ref.watch(source), bytes = v.value;
+    if (bytes == null) return v.hasError ? InkWell(onTap: () => ref.invalidate(source), child: const _Broken(96)) : const SizedBox.square(dimension: 96, child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
     return Semantics(
       button: true, label: context.t.picture,
       child: InkWell(

@@ -14,7 +14,8 @@ import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/api_test.dart' show MemoryStore, session;
-import '../test/gifts_test.dart' show GiftServer, gift;
+import '../test/gifts_test.dart' show gift;
+import '../test/money_test.dart' show MoneyServer;
 import '../test/live_room_test.dart' show FakeLink, FakeVoice, ali, person, sana, zara;
 
 void main() {
@@ -44,7 +45,7 @@ void main() {
       // ignore: invalid_use_of_visible_for_testing_member
       SharedPreferences.setMockInitialValues({'lang': lang});
       final prefs = await SharedPreferences.getInstance(), link = FakeLink(), voice = FakeVoice();
-      final s = GiftServer(owner: sana, count: seats, rule: 'request')
+      final s = MoneyServer(owner: sana, count: seats, rule: 'request')
         ..taken.addAll({1: sana, 2: ali, 3: zara, 6: person('u4', 'Bilal Khan'), 7: person('u5', 'Hamza')})
         ..requests.add({'kind': 'request', 'user': person('u6', 'Zoya Shah')});
       const looks = [('rose', 'Rose', 'گلاب', 2000), ('chai', 'Chai', 'چائے', 10000), ('heart', 'Dil', 'دل', 50000), ('lantern', 'Lantern', 'فانوس', 100000), ('crown', 'Crown', 'تاج', 500000), ('car', 'Royal Car', 'شاہی گاڑی', 1000000), ('lion', 'Lion', 'شیر', 4000000), ('palace', 'Sheesh Mahal', 'شیش محل', 10000000)];
@@ -81,7 +82,7 @@ void main() {
       await t.tap(find.byIcon(Icons.tune));
       await settle();
       await shot('settings');
-      for (final (page, name) in [('/notifications', 'inbox'), ('/support/t1', 'support'), ('/support/new', 'ask')]) {
+      for (final (page, name) in [('/notifications', 'inbox'), ('/support/t1', 'support'), ('/support/new', 'ask'), ('/wallet', 'wallet'), ('/recharge', 'recharge'), ('/recharge/o1', 'order'), ('/withdraw', 'withdraw'), ('/sellers', 'sellers')]) {
         box.read(routerProvider).go('/');
         await settle();
         unawaited(box.read(routerProvider).push(page));

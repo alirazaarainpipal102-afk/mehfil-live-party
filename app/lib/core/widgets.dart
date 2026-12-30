@@ -47,6 +47,15 @@ String friendly(BuildContext c, Object e) {
     'words_not_allowed' => c.t.errorWords,
     'insufficient_balance' => c.t.errorCoins,
     'price_changed' => c.t.errorPrice,
+    'payments_off' => c.t.rechargeClosed,
+    'withdrawals_off' => c.t.payoutsClosed,
+    'trading_off' => c.t.tradingClosed,
+    'reference_used' => c.t.errorReferenceUsed,
+    'too_many_orders' => c.t.errorManyOrders,
+    'expired' => c.t.orderExpired,
+    'file_used' => c.t.errorPictureUsed,
+    'complaint_open' => c.t.errorComplaintOpen,
+    'too_late' => c.t.errorTooLate,
     'gifts_closed' => c.t.giftsClosed,
     'not_in_room' => c.t.errorNotInRoom,
     'already_reported' => c.t.errorReported,
@@ -270,11 +279,11 @@ class Amount extends StatelessWidget {
   final bool diamond, exact;
   final double size;
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Row(mainAxisSize: MainAxisSize.min, children: [
     CoinIcon(size: size + 4, diamond: diamond),
     const SizedBox(width: 5),
     Text(exact ? full(value) : compact(value), style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, color: diamond ? const Color(0xFF9BE7FF) : C.cream)),
-  ]);
+  ]));
 }
 
 class GiftArt extends StatelessWidget {

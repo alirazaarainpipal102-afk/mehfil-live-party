@@ -3178,6 +3178,306 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Golden Glory complete'**
   String get gloryComplete;
+
+  /// No description provided for @bankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get bankTransfer;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copiedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copiedText;
+
+  /// No description provided for @bonus.
+  ///
+  /// In en, this message translates to:
+  /// **'bonus'**
+  String get bonus;
+
+  /// No description provided for @order.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get order;
+
+  /// No description provided for @myOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'My orders'**
+  String get myOrders;
+
+  /// No description provided for @makeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Make order'**
+  String get makeOrder;
+
+  /// No description provided for @orderHow.
+  ///
+  /// In en, this message translates to:
+  /// **'The price is held for 72 hours. You send the money, then type its transaction number here. Coins are added after our team has checked the payment.'**
+  String get orderHow;
+
+  /// No description provided for @rechargeClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying coins is not open yet.'**
+  String get rechargeClosed;
+
+  /// No description provided for @stToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your payment'**
+  String get stToPay;
+
+  /// No description provided for @stCoinsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins added'**
+  String get stCoinsAdded;
+
+  /// No description provided for @stRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get stRefunded;
+
+  /// No description provided for @stExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get stExpired;
+
+  /// No description provided for @stSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Being sent'**
+  String get stSending;
+
+  /// No description provided for @payBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay before'**
+  String get payBefore;
+
+  /// No description provided for @payWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with'**
+  String get payWith;
+
+  /// No description provided for @payStep.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Send the money'**
+  String get payStep;
+
+  /// No description provided for @paidStep.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Tell us about it'**
+  String get paidStep;
+
+  /// No description provided for @payAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment details are missing. Please ask support before you send money.'**
+  String get payAsk;
+
+  /// No description provided for @transactionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction number'**
+  String get transactionNumber;
+
+  /// No description provided for @addReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add receipt picture'**
+  String get addReceipt;
+
+  /// No description provided for @paySafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the exact amount. Never share a PIN or sign-in code with anyone.'**
+  String get paySafety;
+
+  /// No description provided for @iHavePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'I have paid'**
+  String get iHavePaid;
+
+  /// No description provided for @paymentSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. We will check your payment.'**
+  String get paymentSent;
+
+  /// No description provided for @referenceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the transaction number from your receipt.'**
+  String get referenceShort;
+
+  /// No description provided for @reviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team is checking your payment. We will tell you when the coins arrive.'**
+  String get reviewNote;
+
+  /// No description provided for @orderExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has expired. Please make a new one. If you already paid, ask support for help.'**
+  String get orderExpired;
+
+  /// No description provided for @payoutsClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawals are not open yet. Your earnings stay safe in your wallet.'**
+  String get payoutsClosed;
+
+  /// No description provided for @amountUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in US dollars'**
+  String get amountUsd;
+
+  /// No description provided for @amountWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an amount such as 10 or 12.50.'**
+  String get amountWrong;
+
+  /// No description provided for @mobileWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the account number like 03001234567.'**
+  String get mobileWrong;
+
+  /// No description provided for @ibanWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the full IBAN. It starts with PK and has 24 characters.'**
+  String get ibanWrong;
+
+  /// No description provided for @nameWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the name on the account.'**
+  String get nameWrong;
+
+  /// No description provided for @chooseSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a seller.'**
+  String get chooseSeller;
+
+  /// No description provided for @sellerPayoutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller sends you the money. Then you confirm here that it arrived.'**
+  String get sellerPayoutNote;
+
+  /// No description provided for @contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get contact;
+
+  /// No description provided for @sentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount sent'**
+  String get sentAmount;
+
+  /// No description provided for @confirmReceiptNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm only after you see the money in your account. This cannot be undone.'**
+  String get confirmReceiptNote;
+
+  /// No description provided for @moneyArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'I received the money'**
+  String get moneyArrived;
+
+  /// No description provided for @cancelPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel withdrawal'**
+  String get cancelPayout;
+
+  /// No description provided for @complain.
+  ///
+  /// In en, this message translates to:
+  /// **'Complain'**
+  String get complain;
+
+  /// No description provided for @sellerSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact a seller and give them your ID. Pay only sellers on this list, and never share a PIN or sign-in code.'**
+  String get sellerSafety;
+
+  /// No description provided for @sellerPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought from sellers'**
+  String get sellerPurchases;
+
+  /// No description provided for @myComplaints.
+  ///
+  /// In en, this message translates to:
+  /// **'My complaints'**
+  String get myComplaints;
+
+  /// No description provided for @errorReferenceUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction number was already used.'**
+  String get errorReferenceUsed;
+
+  /// No description provided for @errorManyOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'You have five open orders. Finish those first.'**
+  String get errorManyOrders;
+
+  /// No description provided for @errorPictureUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture is already attached to another payment.'**
+  String get errorPictureUsed;
+
+  /// No description provided for @errorComplaintOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'A complaint about this is already open.'**
+  String get errorComplaintOpen;
+
+  /// No description provided for @errorTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'This can no longer be changed.'**
+  String get errorTooLate;
+
+  /// No description provided for @officialTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually within {n} hours'**
+  String officialTime(int n);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

@@ -1614,4 +1614,159 @@ class LEn extends L {
 
   @override
   String get gloryComplete => 'Golden Glory complete';
+
+  @override
+  String get bankTransfer => 'Bank transfer';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copiedText => 'Copied';
+
+  @override
+  String get bonus => 'bonus';
+
+  @override
+  String get order => 'Order';
+
+  @override
+  String get myOrders => 'My orders';
+
+  @override
+  String get makeOrder => 'Make order';
+
+  @override
+  String get orderHow =>
+      'The price is held for 72 hours. You send the money, then type its transaction number here. Coins are added after our team has checked the payment.';
+
+  @override
+  String get rechargeClosed => 'Buying coins is not open yet.';
+
+  @override
+  String get stToPay => 'Waiting for your payment';
+
+  @override
+  String get stCoinsAdded => 'Coins added';
+
+  @override
+  String get stRefunded => 'Refunded';
+
+  @override
+  String get stExpired => 'Expired';
+
+  @override
+  String get stSending => 'Being sent';
+
+  @override
+  String get payBefore => 'Pay before';
+
+  @override
+  String get payWith => 'Paid with';
+
+  @override
+  String get payStep => '1. Send the money';
+
+  @override
+  String get paidStep => '2. Tell us about it';
+
+  @override
+  String get payAsk => 'Payment details are missing. Please ask support before you send money.';
+
+  @override
+  String get transactionNumber => 'Transaction number';
+
+  @override
+  String get addReceipt => 'Add receipt picture';
+
+  @override
+  String get paySafety => 'Send the exact amount. Never share a PIN or sign-in code with anyone.';
+
+  @override
+  String get iHavePaid => 'I have paid';
+
+  @override
+  String get paymentSent => 'Sent. We will check your payment.';
+
+  @override
+  String get referenceShort => 'Type the transaction number from your receipt.';
+
+  @override
+  String get reviewNote => 'Our team is checking your payment. We will tell you when the coins arrive.';
+
+  @override
+  String get orderExpired =>
+      'This order has expired. Please make a new one. If you already paid, ask support for help.';
+
+  @override
+  String get payoutsClosed => 'Withdrawals are not open yet. Your earnings stay safe in your wallet.';
+
+  @override
+  String get amountUsd => 'Amount in US dollars';
+
+  @override
+  String get amountWrong => 'Type an amount such as 10 or 12.50.';
+
+  @override
+  String get mobileWrong => 'Type the account number like 03001234567.';
+
+  @override
+  String get ibanWrong => 'Type the full IBAN. It starts with PK and has 24 characters.';
+
+  @override
+  String get nameWrong => 'Type the name on the account.';
+
+  @override
+  String get chooseSeller => 'Choose a seller.';
+
+  @override
+  String get sellerPayoutNote => 'The seller sends you the money. Then you confirm here that it arrived.';
+
+  @override
+  String get contact => 'Contact';
+
+  @override
+  String get sentAmount => 'Amount sent';
+
+  @override
+  String get confirmReceiptNote => 'Confirm only after you see the money in your account. This cannot be undone.';
+
+  @override
+  String get moneyArrived => 'I received the money';
+
+  @override
+  String get cancelPayout => 'Cancel withdrawal';
+
+  @override
+  String get complain => 'Complain';
+
+  @override
+  String get sellerSafety =>
+      'Contact a seller and give them your ID. Pay only sellers on this list, and never share a PIN or sign-in code.';
+
+  @override
+  String get sellerPurchases => 'Bought from sellers';
+
+  @override
+  String get myComplaints => 'My complaints';
+
+  @override
+  String get errorReferenceUsed => 'This transaction number was already used.';
+
+  @override
+  String get errorManyOrders => 'You have five open orders. Finish those first.';
+
+  @override
+  String get errorPictureUsed => 'This picture is already attached to another payment.';
+
+  @override
+  String get errorComplaintOpen => 'A complaint about this is already open.';
+
+  @override
+  String get errorTooLate => 'This can no longer be changed.';
+
+  @override
+  String officialTime(int n) {
+    return 'Usually within $n hours';
+  }
 }
