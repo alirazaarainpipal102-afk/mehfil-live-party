@@ -1,8 +1,10 @@
 import type { Sql } from '../common/db.js';
+import { forgetGames } from '../games/games.js';
 import { notify } from '../notifications/notify.js';
 
 /** Part of deleting an account: ends friendships, blocks and membership, and empties the person's private and family messages. */
 export async function forget(tx: Sql, userId: string) {
+  await forgetGames(tx, userId);
   await tx.query('DELETE FROM friendships WHERE $1 IN (requester_id, addressee_id)', [userId]);
   await tx.query('DELETE FROM follows WHERE $1 IN (follower_id, followed_id)', [userId]);
   await tx.query('DELETE FROM user_blocks WHERE $1 IN (blocker_id, blocked_id)', [userId]);

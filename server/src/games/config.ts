@@ -1,0 +1,25 @@
+import { z } from 'zod';
+
+/** Games that are played at a table and give points. */
+export const GAMES = ['ludo', 'trivia', 'word', 'mini'] as const;
+export type Game = (typeof GAMES)[number];
+export const gameParam = z.enum(GAMES);
+export const LEVELS = { mixed: [1, 5], easy: [1, 2], hard: [3, 5] } as const;
+export const MODES: Record<Game, readonly [string, ...string[]]> = { ludo: ['classic', 'quick'], trivia: ['mixed', 'easy', 'hard'], word: ['mixed', 'easy', 'hard'], mini: ['cards', 'domino', 'truth'] };
+export const isQuiz = (g: string) => g === 'trivia' || g === 'word';
+
+const whole = (min: number, max: number) => z.number().int().min(min).max(max);
+const table = (g: Game, seconds: number) => ({
+  modes: z.array(z.enum(MODES[g])).min(1).refine((m) => new Set(m).size === m.length, 'a mode is listed twice').default([...MODES[g]]),
+  /** Time for a turn or a question. */
+  seconds: whole(10, 120).default(seconds),
+  /** Ranking points for the first four places. */
+  points: z.tuple([whole(0, 1000), whole(0, 1000), whole(0, 1000), whole(0, 1000)]).refine((p) => p.every((x, i) => !i || x <= p[i - 1]), 'a better place must not give fewer points').default([30, 15, 8, 4]),
+  /** Only this many games a day give a person points. */
+  dailyCounted: whole(0, 500).default(20),
+});
+const quiz = (g: Game, seconds: number) => z.object({ ...table(g, seconds), questions: whole(3, 20).default(10), perCorrect: whole(1, 1000).default(100), speedBonus: whole(0, 1000).default(50) }).strict();
+export const CONFIG_OF = { ludo: z.object(table('ludo', 25)).strict(), mini: z.object(table('mini', 25)).strict(), trivia: quiz('trivia', 15), word: quiz('word', 40) };
+export type GameConfig = z.output<typeof CONFIG_OF.ludo> & Partial<Pick<z.output<typeof CONFIG_OF.trivia>, 'questions' | 'perCorrect' | 'speedBonus'>>;
+/** Missing values fall back to the ones above. */
+export const configOf = (g: Game, saved: unknown) => CONFIG_OF[g].parse(saved ?? {}) as GameConfig;

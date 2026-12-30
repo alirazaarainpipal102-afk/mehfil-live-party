@@ -11,6 +11,8 @@ export const KINDS = ['user', 'room', 'chat', 'harassment', 'fraud', 'payment', 
 const reportBody = z.object({
   kind: z.enum(KINDS),
   userId: z.uuid().optional(), roomId: z.uuid().optional(), familyId: z.uuid().optional(),
+  /** The game in which somebody cheated. Both must have played in it. */
+  gameId: z.uuid().optional(),
   /** The reported message. Its sender becomes the reported person. */
   messageId: z.number().int().positive().optional(),
   /** Needed for payment disputes. */
@@ -57,6 +59,12 @@ export class ReportsController {
           evidence.family = family;
           if (b.kind === 'family') target = owner_id;
         }
+        if (b.gameId) {
+          const g = await tx.one(`SELECT s.id, s.game_key AS game, s.mode, s.status, s.created_at AS "createdAt" FROM game_sessions s WHERE s.id = $1
+            AND EXISTS (SELECT 1 FROM game_players p WHERE p.session_id = s.id AND p.user_id = $2) AND EXISTS (SELECT 1 FROM game_players p WHERE p.session_id = s.id AND p.user_id = $3)`, [b.gameId, me.id, b.userId ?? null]);
+          if (!g) throw notFound('Game');
+          evidence.game = g;
+        }
         if (b.messageId) { const m = await this.conversation(tx, me.id, b.messageId); evidence.messages = m.messages; target = m.sender; }
         if (target) {
           const u = await tx.one(
@@ -68,11 +76,11 @@ export class ReportsController {
           if (b.kind === 'seller' && !seller) throw bad('not_a_seller', 'This person is not a coin seller.');
           evidence.user = user;
         }
-        const key = [b.kind, target, b.roomId, b.messageId, b.familyId, b.transactionReference].map((x) => x ?? '').join('|');
+        const key = [b.kind, target, b.roomId, b.messageId, b.familyId, b.transactionReference, ...(b.gameId ? [b.gameId] : [])].map((x) => x ?? '').join('|');
         const r = (await tx.one(
-          `INSERT INTO reports (reporter_id, kind, target_user_id, target_room_id, target_message_id, target_family_id, transaction_reference, details, evidence, subject_key)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id, number`,
-          [me.id, b.kind, target, b.roomId ?? null, b.messageId ?? null, b.familyId ?? null, b.transactionReference ?? null, b.details, evidence, key]))!;
+          `INSERT INTO reports (reporter_id, kind, target_user_id, target_room_id, target_message_id, target_family_id, transaction_reference, details, evidence, subject_key, target_game_id)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id, number`,
+          [me.id, b.kind, target, b.roomId ?? null, b.messageId ?? null, b.familyId ?? null, b.transactionReference ?? null, b.details, evidence, key, b.gameId ?? null]))!;
         await attach(tx, me.id, b.attachmentIds, { report: r.id });
         return { id: r.id as string, number: r.number as number };
       });
