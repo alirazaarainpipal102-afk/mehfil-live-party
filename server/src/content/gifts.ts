@@ -10,6 +10,7 @@ import { notify } from '../notifications/notify.js';
 import { Live, type Outgoing } from '../rooms/live.js';
 import { PERSON } from '../rooms/snapshot.js';
 import { once, post, type Entry } from '../ledger/ledger.js';
+import { ITEM_OF_ROW } from './item.js';
 
 export const requestId = z.string().regex(/^[A-Za-z0-9-]{8,64}$/);
 export const GIFT = `g.id, g.code, g.name, g.name_ur AS "nameUr", g.category, g.price_coins AS "priceCoins", g.image_url AS "imageUrl", g.animation_url AS "animationUrl", g.animation_ms AS "animationMs", g.golden_glory_position AS "goldenGloryPosition"`;
@@ -178,10 +179,7 @@ export class GiftsController {
   async showcase(@Param('id', { schema: z.uuid() }) id: string) {
     if (!await this.db.one(`SELECT 1 FROM users WHERE id = $1 AND status <> 'deleted'`, [id])) throw notFound('User');
     const [goldenGlory, levels, wearing] = await Promise.all([this.glory.showcase(this.db, id), this.db.one(`SELECT ${LEVEL('vip', '$1')} AS vip, ${LEVEL('svip', '$1')} AS svip`, [id]), this.db.query(
-      `SELECT x.kind, x.id, x.name, x.asset_url AS "assetUrl", x.animated, x.animation_ms AS "animationMs" FROM inventory i JOIN LATERAL (
-         SELECT 'frame' AS kind, id, name, asset_url, animated, NULL::int AS animation_ms FROM frames WHERE id = i.frame_id
-         UNION ALL SELECT 'entrance', id, name, asset_url, animated, animation_ms FROM entrance_effects WHERE id = i.entrance_effect_id
-         UNION ALL SELECT 'badge', id, name, asset_url, animated, NULL FROM badges WHERE id = i.badge_id) x ON true
+      `SELECT rtrim(x.kind, 's') AS kind, x.id, x.name, x.asset_url AS "assetUrl", x.animated, x.animation_ms AS "animationMs" FROM inventory i JOIN ${ITEM_OF_ROW} x ON true
        WHERE i.user_id = $1 AND i.equipped AND i.revoked_at IS NULL AND (i.expires_at IS NULL OR i.expires_at > now()) ORDER BY i.acquired_at`, [id])]);
     return { goldenGlory, goldenGloryTag: !!goldenGlory.completedAt, ...levels, wearing };
   }

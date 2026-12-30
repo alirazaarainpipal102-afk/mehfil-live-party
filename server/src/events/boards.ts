@@ -1,10 +1,11 @@
 import { BLOCKED } from '../common/access.js';
 import type { Sql } from '../common/db.js';
+import { FRAME, LEVEL } from '../membership/levels.js';
 
 export const BOARDS = ['givers', 'receivers', 'rooms', 'hosts', 'families', 'agencies', 'players'] as const;
 export type Board = (typeof BOARDS)[number];
 
-const PERSON_ROW = `u.id, p.display_name AS name, u.public_id::text AS code, p.photo_url AS "photoUrl", NULL::int AS members`;
+const PERSON_ROW = `u.id, p.display_name AS name, u.public_id::text AS code, p.photo_url AS "photoUrl", NULL::int AS members, ${LEVEL('vip', 'u.id')} AS vip, ${LEVEL('svip', 'u.id')} AS svip, ${FRAME('u.id')} AS "frameUrl"`;
 const PEOPLE = 'users u JOIN profiles p ON p.user_id = u.id';
 /**
  * Where each board finds its gifts (g), who is listed, and who receives a reward for it. Values are fixed here and safe to place in SQL.

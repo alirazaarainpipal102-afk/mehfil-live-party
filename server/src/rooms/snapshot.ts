@@ -1,13 +1,13 @@
 import type { Sql } from '../common/db.js';
-import { FRAME, HAS, LEVEL } from '../membership/levels.js';
+import { FRAME, HAS, LEVEL, WEAR } from '../membership/levels.js';
 
 /** SQL: what everyone may see about a person. Needs users u and profiles p. */
 export const PERSON = `json_build_object('id', u.id, 'publicId', u.public_id, 'name', p.display_name, 'photoUrl', p.photo_url, 'level', p.level,
-  'vip', ${LEVEL('vip', 'u.id')}, 'svip', ${LEVEL('svip', 'u.id')}, 'goldName', ${HAS('u.id', 'goldName')}, 'frameUrl', ${FRAME('u.id')})`;
+  'vip', ${LEVEL('vip', 'u.id')}, 'svip', ${LEVEL('svip', 'u.id')}, 'goldName', ${HAS('u.id', 'goldName')}, 'frameUrl', ${FRAME('u.id')}, 'wear', ${WEAR('u.id')})`;
 /** SQL: people in the room now. Needs rooms r. */
 export const ONLINE = `(SELECT count(*)::int FROM room_visits v WHERE v.room_id = r.id AND v.left_at IS NULL)`;
 /** SQL columns of a room for lists. Needs rooms r, and the owner as u and p. */
-export const ROOM = `r.id, r.public_id AS "publicId", r.title, r.category, r.visibility, r.cover_url AS "coverUrl", r.background_url AS "backgroundUrl", r.announcement,
+export const ROOM = `r.id, r.public_id AS "publicId", r.title, r.category, r.visibility, r.cover_url AS "coverUrl", coalesce((SELECT d.asset_url FROM inventory i JOIN decorations d ON d.id = i.decoration_id WHERE i.user_id = r.owner_id AND i.decoration_kind = 'background' AND i.equipped AND i.revoked_at IS NULL AND (i.expires_at IS NULL OR i.expires_at > now()) AND d.asset_url <> ''), r.background_url) AS "backgroundUrl", r.announcement,
   r.seat_count AS "seatCount", r.seat_permission AS "seatPermission", r.status, r.live_since AS "liveSince", ${PERSON} AS owner, ${ONLINE} AS online`;
 export const ROOM_FROM = 'rooms r JOIN users u ON u.id = r.owner_id JOIN profiles p ON p.user_id = r.owner_id';
 
