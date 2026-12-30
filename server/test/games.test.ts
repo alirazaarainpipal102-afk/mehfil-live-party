@@ -172,7 +172,7 @@ test('practice alone gives no points, and new questions come first', async () =>
 
 test('a table in a room: only for people inside, and the room hears about it', async () => {
   const [ali, sana, zara] = [await person('Ali'), await person('Sana'), await person('Zara')];
-  const room = (await ok(ali, 'POST', '/rooms', { title: 'Game Night', category: 'game', visibility: 'public', seatCount: 8 })).id;
+  const room = (await ok(ali, 'POST', '/rooms', { title: 'Game Night', category: 'game', visibility: 'public', seatCount: 9 })).id;
   await no('not_in_room', ali, 'POST', '/games/tables', { game: 'mini', mode: 'truth', roomId: room });
   for (const u of [ali, sana]) await ok(u, 'POST', `/rooms/${room}/join`, {});
   sent.length = 0;

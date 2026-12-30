@@ -16,6 +16,9 @@ class SampleGifts {
           ],
         };
       })
+      ..on('GET', '/v1/users/:id/gifts', (a) => [
+        for (final g in [...shelf]..sort((x, y) => (y['priceCoins'] as int).compareTo(x['priceCoins'] as int))) if ((_got[s.people.person(a['id'])['id']]?[g['id']] ?? 0) > 0) {...g, 'count': _got[a['id']]![g['id']]},
+      ])
       ..on('POST', '/v1/gifts/send', (a) {
         final b = a.body, id = '${b['requestId']}';
         return _done[id] ??= () {
@@ -28,6 +31,10 @@ class SampleGifts {
   }
   final Sample s;
   final _done = <String, Json>{}, _glory = <String, Set<String>>{};
+  /// How many of each gift a person has received.
+  late final _got = <String, Map<String, int>>{
+    for (final (i, id) in s.people.all.keys.indexed) id: {for (final (k, g) in shelf.indexed) if (id == meId ? k < 3 : k < 3 + i % 6) g['id'] as String: (id == meId ? 4 : 60) ~/ (k + 1)},
+  };
   static const _tabs = [('normal', 'Normal', 'عام'), ('love', 'Love', 'محبت'), ('flowers', 'Flowers', 'پھول'), ('luxury', 'Luxury', 'پرتعیش'), ('golden_glory', 'Golden Glory', 'گولڈن گلوری')];
 
   /// The gifts `server/` starts with.
@@ -42,6 +49,8 @@ class SampleGifts {
 
   void give(String from, String to, Json gift, int count, String? room) {
     if (room != null) s.tell({'type': 'gift', 'id': 'gift${s.nextId()}', 'quantity': count, 'gift': gift, 'sender': s.people.person(from), 'receiver': s.people.person(to), 'goldenGloryCompleted': false}, room: room);
+    (_got[to] ??= {}).update(gift['id'] as String, (n) => n + count, ifAbsent: () => count);
+    if (room != null) s.rooms.received(room, to, (gift['priceCoins'] as int) * count);
     if (gift['goldenGloryPosition'] != null) (_glory[to] ??= {}).add(gift['id'] as String);
     if (to == meId) s.money.earn((gift['priceCoins'] as int) * count ~/ 2, 'gift');
   }

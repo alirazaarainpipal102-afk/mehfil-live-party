@@ -163,7 +163,7 @@ void main() {
     final s = PeopleServer();
     await start(t, s);
     expect(jsonDecode(links.single.sent.single), {'token': 'good'}, reason: 'my own connection names no room');
-    expect(find.descendant(of: find.byType(NavigationBar), matching: find.text('2')), findsWidgets);
+    expect(find.descendant(of: find.byType(BottomAppBar), matching: find.text('2')), findsWidgets);
     await tap(t, find.byIcon(Icons.chat_bubble_outline));
     expect(find.text('Ali Host'), findsOneWidget);
     expect(find.text('Theek! Aap?'), findsOneWidget);
@@ -176,7 +176,7 @@ void main() {
     await tap(t, find.text('Ali Host'));
     expect(find.text('سلام، کیسے ہیں؟'), findsOneWidget);
     expect(s.calls, contains('POST /chats/u2/read {"upTo":3}'));
-    expect(find.descendant(of: find.byType(NavigationBar, skipOffstage: false), matching: find.text('3', skipOffstage: false), skipOffstage: false), findsNothing, reason: 'the badge is gone');
+    expect(find.descendant(of: find.byType(BottomAppBar, skipOffstage: false), matching: find.text('3', skipOffstage: false), skipOffstage: false), findsNothing, reason: 'the badge is gone');
     // They read mine, write again, and take a message back.
     expect(find.byIcon(Icons.done_all), findsNothing);
     links.single.push({'type': 'chat_read', 'userId': 'u2', 'upTo': 3});
@@ -366,7 +366,7 @@ void main() {
     await menu(t, 'Close family');
     await tap(t, find.widgetWithText(FilledButton, 'Close family'));
     expect(s.calls, contains('DELETE /families/f1'));
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(BottomAppBar), findsOneWidget);
     await close(t);
   });
 

@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart' show ImageProvider;
 
 import 'env.dart';
 import 'models.dart';
@@ -241,6 +243,7 @@ class ApiBackend implements Backend {
         await _api.call('PATCH', '/v1/me', {
           'displayName': data['displayName'], 'bio': data['bio'], 'gender': gender == 'unspecified' ? null : gender, 'country': country.isEmpty ? null : country,
           if (data['username'] != null) 'username': data['username'],
+          if (data['photoUrl'] != null) 'photoUrl': data['photoUrl'], if (data['coverUrl'] != null) 'coverUrl': data['coverUrl'],
         });
         _changed();
       case 'deleteAccount':
@@ -275,9 +278,10 @@ Doc userDoc(Json m) => Doc(m['id'] as String, {
 });
 
 /// Everything the connected app needs. Firebase is not started and Firestore is never touched.
-List<Override> apiOverrides(Api api, String deviceId, {Future<String?> Function()? googleToken, Voice? voice}) => [
+List<Override> apiOverrides(Api api, String deviceId, {Future<String?> Function()? googleToken, Voice? voice, ImageProvider Function(String url)? photo}) => [
   connectedProvider.overrideWithValue(true),
   apiProvider.overrideWithValue(api),
+  photos.overrideWithValue(photo ?? (url) => CachedNetworkImageProvider(url.startsWith('/') ? '${api.base}$url' : url)),
   authProvider.overrideWithValue(ApiAuth(api, deviceId, googleToken: googleToken)),
   backendProvider.overrideWith((ref) => ApiBackend(api, () => ref.invalidate(meProvider))),
   voiceProvider.overrideWithValue(voice ?? AgoraVoice()),

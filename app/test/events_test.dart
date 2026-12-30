@@ -176,7 +176,7 @@ void main() {
     await settle(t);
     expect(find.byIcon(Icons.cloud_off), findsOneWidget);
     s.down = true;
-    unawaited(box.read(routerProvider).push('/rankings'));
+    unawaited(box.read(routerProvider).push('/rankings?board=receivers'));
     await settle(t);
     expect(find.text('Try again'), findsOneWidget);
     s.down = false;

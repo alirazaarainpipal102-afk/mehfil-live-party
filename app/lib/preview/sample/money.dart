@@ -21,6 +21,7 @@ class SampleMoney {
       ..on('POST', '/v1/recharge/orders/:id/payment', (a) => _order(a['id'])..addAll({'status': 'under_review', 'method': a.body['method'], 'reference': a.body['reference']}))
       ..on('POST', '/v1/recharge/orders/:id/cancel', (a) => _order(a['id'])..['status'] = 'cancelled')
       ..on('POST', '/v1/files/:purpose', (a) => _keep(a.bytes))
+      ..on('POST', '/v1/me/pictures', (a) => _keep(a.bytes))
       ..on('GET', '/v1/files/:id', (a) => pictures[a['id']] ?? (throw missing))
       ..on('GET', '/v1/withdrawals/options', (_) => {'enabled': true, 'earningsPerUsd': 2000000, 'minimumEarnings': 2000000, 'officialHours': 72, 'sellers': [_seller]})
       ..on('GET', '/v1/withdrawals', (_) => _payouts.reversed.toList())

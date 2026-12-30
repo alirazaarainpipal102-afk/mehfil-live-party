@@ -11,9 +11,10 @@ import 'package:mehfil_live_party/core/api.dart';
 import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/core/voice.dart';
+import 'package:mehfil_live_party/features/home/home.dart' show CreateRoomButton;
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/live/live_room_screen.dart';
-import 'package:mehfil_live_party/features/room/room_screen.dart' show SeatTile;
+import 'package:mehfil_live_party/features/live/live_seats.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_test.dart' show MemoryStore, error, json, session;
@@ -77,7 +78,7 @@ class RoomServer {
       'GET /me/wallet' => json({'purchasedCoins': 0, 'eligibleEarnings': 0}),
       'GET /rooms' || 'GET /rooms/mine' => json([if (hasRoom) {...room, if (r.url.path.endsWith('mine')) 'myRole': 'owner'}]),
       'POST /rooms' => json({'id': 'r1', 'publicId': 500001}, 201),
-      'GET /rooms/layouts' => json([8, 12, 16, 32]),
+      'GET /rooms/layouts' => json([9, 13, 17, 25]),
       'GET /rooms/r1/people' => json([{'person': owner ?? ali, 'role': 'owner', 'chatMuted': false}, {'person': zara, 'role': 'member', 'chatMuted': false}]),
       'GET /rooms/r1/banned' => json([{'person': zara, 'until': '2126-01-01T00:00:00Z'}]),
       'POST /rooms/r1/join' => joinAnswer ?? json(room),
@@ -152,7 +153,7 @@ void main() {
     expect(find.text('wah wah'), findsOneWidget);
     links.single.push({'type': 'message_deleted', 'id': 1});
 
-    await t.tap(find.byType(SeatTile).at(1));
+    await t.tap(find.byType(LiveSeat).at(1));
     await settle(t);
     expect(s.calls, contains('POST /rooms/r1/seats {"action":"take","position":2}'));
     s.taken[2] = sana;
@@ -240,7 +241,7 @@ void main() {
       final s = RoomServer(owner: sana, count: 32, rule: 'request')..requests.add({'kind': 'request', 'user': zara});
       await start(t, s, lang: lang, open: null);
       expect(t.takeException(), isNull, reason: 'home');
-      await t.tap(find.byType(FloatingActionButton));
+      await t.tap(find.byType(CreateRoomButton));
       await settle(t);
       await t.tap(find.byType(FilledButton).last);
       await settle(t);
@@ -250,7 +251,7 @@ void main() {
       links.single.push({'type': 'room', 'room': s.room});
       await settle(t);
       final nav = Navigator.of(t.element(find.byType(LiveRoomScreen)), rootNavigator: true);
-      for (final open in [find.byIcon(Icons.tune), find.byType(ActionChip), find.byIcon(Icons.pan_tool_outlined), find.byType(SeatTile).at(1), find.byType(SeatTile).at(2)]) {
+      for (final open in [find.byIcon(Icons.tune), find.byType(ActionChip), find.byIcon(Icons.pan_tool_outlined), find.byType(LiveSeat).at(1), find.byType(LiveSeat).at(2)]) {
         await t.tap(open.first);
         await settle(t);
         expect(t.takeException(), isNull, reason: '$open');
@@ -265,21 +266,23 @@ void main() {
   testWidgets('a person without a room makes one with the server\'s microphone counts', (t) async {
     final s = RoomServer(owner: sana)..hasRoom = false;
     await start(t, s, open: null);
-    await t.tap(find.byType(FloatingActionButton));
+    await t.tap(find.byType(CreateRoomButton));
     await settle(t);
     await t.enterText(find.byType(TextField), 'Meri mehfil');
-    for (final n in ['8', '12', '16', '32']) {
+    for (final n in ['Host and 8', 'Host and 12', 'Host and 16', 'Host and 24']) {
       expect(find.text(n), findsOneWidget);
     }
-    await t.ensureVisible(find.text('32'));
+    FocusManager.instance.primaryFocus?.unfocus();
     await settle(t);
-    await t.tap(find.text('32'));
+    await t.ensureVisible(find.text('Host and 24'));
+    await settle(t);
+    await t.tap(find.text('Host and 24'));
     await t.pump();
     await t.ensureVisible(find.text('Start mehfil'));
     await settle(t);
     await t.tap(find.text('Start mehfil'));
     await settle(t);
-    expect(s.calls, contains('POST /rooms {"title":"Meri mehfil","category":"friendship","visibility":"public","seatCount":32,"seatPermission":"open"}'));
+    expect(s.calls, contains('POST /rooms {"title":"Meri mehfil","category":"friendship","visibility":"public","seatCount":25,"seatPermission":"open"}'));
     expect(find.byType(LiveRoomScreen), findsOneWidget);
     await close(t);
   });

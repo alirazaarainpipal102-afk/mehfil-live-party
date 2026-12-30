@@ -121,6 +121,8 @@ class Sample {
     }
   }
 
+  static final _nothing = Uint8List(0);
+
   // ---- Live connections
 
   final _links = <SampleLink>{};
@@ -135,7 +137,7 @@ class Sample {
 
   /// What the app starts with when it is built without a server.
   List<Override> overrides({bool signedIn = false}) => [
-    ...apiOverrides(Api('https://preview.invalid/api', SampleStore(signedIn: signedIn), client: MockClient(handle)), 'preview', googleToken: () async => 'preview', voice: PreviewVoice()),
+    ...apiOverrides(Api('https://preview.invalid/api', SampleStore(signedIn: signedIn), client: MockClient(handle)), 'preview', googleToken: () async => 'preview', voice: PreviewVoice(), photo: (url) => MemoryImage(money.pictures[url.split('/').last] ?? _nothing)),
     liveOpenProvider.overrideWithValue(open), mailOpenProvider.overrideWithValue(open),
     artLoader.overrideWithValue((url, missing) => Image.asset('assets/sample/${url.split('/').last}.webp', fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => missing)),
   ];

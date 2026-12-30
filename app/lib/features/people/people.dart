@@ -10,9 +10,9 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../help/help_widgets.dart';
 import '../help/reports.dart';
-import '../live/gifts.dart' show GloryRow;
+import '../live/gifts.dart' show BadgeRow, GloryRow;
 import '../live/live_api.dart';
-import '../profile/profile.dart' show ProfileHeader;
+import '../profile/profile.dart' show GiftWall, ProfileHeader;
 import 'people_api.dart';
 
 /// A long list that loads more at the end, and loads again when [version] changes.
@@ -234,7 +234,7 @@ class PersonScreen extends ConsumerWidget {
       body: Refreshed(
         value: value, reload: () => ref.refresh(personProvider(id).future).then<void>((_) {}, onError: (_) {}),
         builder: (d) => ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-          ProfileHeader(User(Doc(id, {...p!.d.data, ...d.data, 'displayName': p.name, 'familyTag': family?.s('tag')}))), Center(child: GloryRow(id)), const SizedBox(height: 16),
+          ProfileHeader(User(Doc(id, {...p!.d.data, ...d.data, 'displayName': p.name, 'familyTag': family?.s('tag')}))), BadgeRow(id), Center(child: GloryRow(id)), const SizedBox(height: 16),
           if (!mine && d.b('iBlocked')) ...[
             Text(t.youBlocked, textAlign: TextAlign.center, style: const TextStyle(color: C.muted)), const SizedBox(height: 10),
             BusyButton(label: t.unblock, outlined: true, onPressed: () => set('block', false, t.done)),
@@ -254,6 +254,7 @@ class PersonScreen extends ConsumerWidget {
             const Icon(Icons.diversity_3, color: C.gold), const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t.catFamily, style: const TextStyle(fontSize: 12, color: C.muted)), Text(family.s('name'), style: const TextStyle(fontWeight: FontWeight.w600))])), const Icon(Icons.chevron_right, color: C.muted),
           ])),
+          GiftWall(id),
         ]),
       ),
     );

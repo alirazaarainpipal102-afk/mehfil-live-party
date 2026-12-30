@@ -94,13 +94,13 @@ void main() {
 
     final numbers = Platform.environment['TEST_PHONES']!.split(' ');
     final ali = await phone(numbers[0], 'Ali'), sana = await phone(numbers[1], 'Sana');
-    final id = await ali.box.read(roomsApi).create({'title': 'شام کی محفل', 'category': 'poetry', 'visibility': 'password', 'password': 'chai1234', 'seatCount': 32, 'seatPermission': 'request'});
+    final id = await ali.box.read(roomsApi).create({'title': 'شام کی محفل', 'category': 'poetry', 'visibility': 'password', 'password': 'chai1234', 'seatCount': 25, 'seatPermission': 'request'});
     final a = liveRoomProvider((id: id, password: null)), s = liveRoomProvider((id: id, password: 'chai1234'));
     ali.box.listen(a, (_, _) {});
     LiveState av() => ali.box.read(a);
     LiveState sv() => sana.box.read(s);
     await until('the owner sits on place 1 and speaks', () => av().online && av().seats.firstOrNull?.uid == ali.uid && ali.voice.speaker == true);
-    expect(av().seats.length, 32);
+    expect(av().seats.length, 25);
 
     expect((await sana.box.read(roomsApi).list(q: 'محفل')).map((r) => r.id), contains(id));
     sana.box.listen(s, (_, _) {});
@@ -108,6 +108,12 @@ void main() {
     await sana.box.read(s.notifier).say('السلام علیکم');
     await until('the message arrives', () => av().lines.any((l) => l.body == 'السلام علیکم'));
     expect(sv().lines.where((l) => l.body == 'السلام علیکم').length, 1);
+    final rooms = ali.box.read(roomsApi), cover = await rooms.picture(pixel);
+    await rooms.update(id, {'coverUrl': cover, 'backgroundUrl': cover});
+    await until('the new background arrives', () => sv().room!.d.s('backgroundUrl') == cover);
+    await expectLater(sana.box.read(backendProvider).call('updateProfile', {'displayName': 'Sana', 'bio': '', 'country': 'PK', 'coverUrl': cover}), throwsA(isA<AppError>()), reason: 'somebody else\'s picture');
+    await rooms.emoji(id, 'clap');
+    await until('the emoji shows over the owner', () => sv().emoji[ali.uid] == '👏');
     await expectLater(sana.box.read(s.notifier).seat({'action': 'take', 'position': 5}), throwsA(isA<AppError>().having((e) => e.code, 'code', 'mic_by_request')));
     await sana.box.read(s.notifier).seat({'action': 'request'});
     await until('the request shows', () => av().requests.singleOrNull?.id == sana.uid && sv().asked);

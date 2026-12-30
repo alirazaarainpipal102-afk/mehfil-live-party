@@ -9,9 +9,14 @@ import { EXTRA_MODERATORS, FULL_ROOM_EXTRA, HAS, ITEM } from '../membership/leve
 import { refuseWords } from '../common/text.js';
 import { notify } from '../notifications/notify.js';
 import { Live, type Outgoing } from './live.js';
+import { mustOwn } from '../social/pictures.js';
 import { MESSAGE, PERSON, ROOM, ROOM_FROM, roomState } from './snapshot.js';
 
 export const CATEGORIES = ['music', 'game', 'poetry', 'friendship', 'funny', 'family'] as const;
+/** What moderators may change; the rest is for the owner. */
+const MODERATOR_MAY = ['announcement', 'coverUrl', 'backgroundUrl'];
+/** Quick feelings, shown over a person's seat for a moment. */
+export const EMOJI = ['laugh', 'love', 'clap', 'wow', 'cry', 'fire', 'party', 'kiss', 'angry', 'rose', 'thumb', 'pray'] as const;
 export type LeaveReason = 'left' | 'elsewhere' | 'timeout' | 'kicked' | 'banned' | 'closed' | 'locked' | 'blocked';
 export interface RoomPatch {
   title?: string; category?: string; announcement?: string; visibility?: 'public' | 'password' | 'invite'; password?: string;
@@ -84,12 +89,12 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
   // ---- Finding rooms
 
   /** Invite-only rooms appear only to people who may enter them. */
-  list(userId: string, q: { category?: string; q: string; offset: number; limit: number }) {
+  list(userId: string, q: { category?: string; sort?: 'hot' | 'new'; q: string; offset: number; limit: number }) {
     const like = `%${q.q.replace(/[\\%_]/g, '\\$&')}%`;
     return this.db.query(
       `SELECT ${ROOM}, ${MY_ROLE} AS "myRole" FROM ${ROOM_FROM} LEFT JOIN room_members m ON m.room_id = r.id AND m.user_id = $1
        WHERE r.status = 'live' AND ($2::text IS NULL OR r.category = $2) AND ($3 = '' OR r.public_id::text = $3 OR r.title ILIKE $4) AND (r.visibility <> 'invite' OR ${MY_ROLE} IS NOT NULL)
-       ORDER BY online DESC, r.live_since DESC, r.id LIMIT $5 OFFSET $6`, [userId, q.category ?? null, q.q, like, q.limit, q.offset]);
+       ORDER BY ${q.sort === 'new' ? '' : 'online DESC, '}r.live_since DESC, r.id LIMIT $5 OFFSET $6`, [userId, q.category ?? null, q.q, like, q.limit, q.offset]);
   }
   /** Rooms I own, moderate or was invited to, open or not. */
   mine(userId: string) {
@@ -144,7 +149,8 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
       const { tx, room } = c;
       if (userId) {
         const rank = await this.rank(tx, room, userId);
-        if (rank < MODERATOR || (rank < OWNER && Object.keys(p).some((k) => k !== 'announcement'))) throw forbidden('owner_only', 'Only the room owner can do this.');
+        if (rank < MODERATOR || (rank < OWNER && Object.keys(p).some((k) => !MODERATOR_MAY.includes(k)))) throw forbidden('owner_only', 'Only the room owner can do this.');
+        await mustOwn(tx, userId, p.coverUrl, p.backgroundUrl);
         const s = await this.settings(tx);
         if (p.visibility && p.visibility !== room.visibility) this.checkVisibility(s, p.visibility);
         refuseWords(s.blockedWords, p.title, p.announcement);
@@ -460,6 +466,16 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
       `WITH m AS (INSERT INTO messages (room_id, sender_id, body) VALUES ($1, $2, $3) RETURNING *) SELECT ${MESSAGE} FROM m JOIN users u ON u.id = m.sender_id JOIN profiles p ON p.user_id = u.id`, [roomId, userId, body]))!;
     await this.live.publish([{ roomId, event: { type: 'message', message } }]);
     return message;
+  }
+  /** Not kept: phones show it over the person's seat and forget it. */
+  async emoji(roomId: string, userId: string, emoji: (typeof EMOJI)[number]) {
+    await this.limiter.hit(`emoji:${userId}`, 20, 30);
+    const p = await this.db.one(
+      `SELECT ${PERSON} AS person, m.chat_muted_until > now() AS muted FROM room_visits v JOIN users u ON u.id = v.user_id JOIN profiles p ON p.user_id = u.id
+       LEFT JOIN room_members m ON m.room_id = v.room_id AND m.user_id = v.user_id WHERE v.room_id = $1 AND v.user_id = $2 AND v.left_at IS NULL`, [roomId, userId]);
+    if (!p) throw forbidden('not_in_room', 'Join the room first.');
+    if (p.muted) throw forbidden('chat_muted', 'A moderator stopped your messages in this room.');
+    await this.live.publish([{ roomId, event: { type: 'emoji', person: p.person, emoji } }]);
   }
   /** The writer, or somebody ranked above them. The row stays for reports. */
   async unsay(roomId: string, userId: string, messageId: number) {

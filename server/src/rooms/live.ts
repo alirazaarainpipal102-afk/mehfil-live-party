@@ -27,7 +27,7 @@ const personal = (userId: string) => `me:${userId}`, isRoom = (key: string) => !
 
 /**
  * Live connection of phones to their room, at /v1/live. The first message is {"token", "roomId"}; after that only the server
- * speaks: `room` (full state), `messages`, `message`, `message_deleted`, `gift`, `joined`, `game_table`, `left`. Actions go through the HTTP API.
+ * speaks: `room` (full state), `messages`, `message`, `message_deleted`, `emoji`, `gift`, `joined`, `game_table`, `left`. Actions go through the HTTP API.
  * Without a roomId it is the person's own connection, for private and family chat: `ready`, `chat`, `chat_deleted`, `chat_read`, `people`, `family`, `game`.
  * Close codes: 4401 sign in again, 4403 join the room first, 4400 bad first message.
  * Events travel through Redis, so several copies of the server can run side by side.
