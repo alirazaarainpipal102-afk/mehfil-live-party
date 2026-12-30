@@ -94,7 +94,7 @@ export class ReportsController {
     const near = (op: string, order: string) =>
       `(SELECT x.id, x.sender_id, x.kind, x.body, x.media_url, x.created_at FROM messages x WHERE x.${column} = $1 AND x.id ${op} $2 ORDER BY x.id ${order} LIMIT ${op === '=' ? 1 : 5})`;
     const messages = await tx.query(
-      `SELECT x.id, x.id = $2 AS reported, u.public_id AS "senderPublicId", p.display_name AS "senderName", x.kind, x.body, x.media_url AS "mediaUrl", x.created_at AS "createdAt"
+      `SELECT x.id, x.id = $2 AS reported, u.public_id AS "senderPublicId", p.display_name AS "senderName", x.kind, x.body, x.media_url AS "mediaUrl", (SELECT y.id FROM attachments y WHERE y.message_id = x.id) AS "pictureId", x.created_at AS "createdAt"
        FROM (${near('<', 'DESC')} UNION ALL ${near('=', 'ASC')} UNION ALL ${near('>', 'ASC')}) x JOIN users u ON u.id = x.sender_id JOIN profiles p ON p.user_id = u.id ORDER BY x.id`, [m[column], id]);
     return { sender: m.sender_id as string, messages };
   }

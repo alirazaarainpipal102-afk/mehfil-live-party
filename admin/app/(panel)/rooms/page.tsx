@@ -28,7 +28,7 @@ function Settings({ data, onClose, onDone }: { data: any; onClose: () => void; o
         <label>Most people in one room<input name="maxPeople" type="number" min={10} max={5000} required defaultValue={data.maxPeople} /></label>
         <label>Most moderators in one room<input name="maxModerators" type="number" min={0} max={50} required defaultValue={data.maxModerators} /></label>
         <label>Lowest level that may use a microphone<input name="micMinLevel" type="number" min={1} max={100} required defaultValue={data.micMinLevel} /></label>
-        <label>Blocked words, one per line<textarea name="words" rows={4} defaultValue={data.blockedWords.join('\n')} /></label>
+        <label>Blocked words, one per line. They also apply to families and private chat<textarea name="words" rows={4} defaultValue={data.blockedWords.join('\n')} /></label>
         <Reason />
       </ActionForm>
     </Modal>

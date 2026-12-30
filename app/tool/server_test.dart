@@ -13,6 +13,7 @@ import 'package:mehfil_live_party/features/live/gifts.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/live/live_room.dart';
 import 'package:mehfil_live_party/features/money/money.dart';
+import 'package:mehfil_live_party/features/people/people_api.dart';
 
 import '../test/help_test.dart' show pixel;
 import '../test/live_room_test.dart' show FakeVoice;
@@ -171,6 +172,58 @@ void main() {
     await help.resolve(ticket);
     expect((await sana.box.read(ticketsProvider.future)).single.s('status'), 'resolved');
     expect((await help.inbox()).items, isEmpty);
+
+    // People: found by ID, friends on both sides, and a private chat that arrives live.
+    final sanaMail = <Json>[], aliMail = <Json>[], pa = ali.box.read(peopleApi), ps = sana.box.read(peopleApi);
+    for (final (p, mail) in [(ali, aliMail), (sana, sanaMail)]) {
+      p.box.listen(mailbox, (_, _) {});
+      p.box.read(mailbox.notifier).events.listen(mail.add);
+    }
+    await until('both phones have their own connection', () => aliMail.any((e) => e['type'] == 'ready') && sanaMail.any((e) => e['type'] == 'ready'));
+    final sanaId = Person.of((await ps.person(sana.uid)).data['person']).publicId;
+    expect((await pa.find('$sanaId'))?.id, sana.uid);
+    final chat = Talk.person(sana.uid), back = Talk.person(ali.uid);
+    expect((await pa.open(chat)).about.data['messagesLeft'], 3);
+    await pa.bond(sana.uid, 'friend', on: true);
+    await until('the friend request shows', () => sanaMail.any((e) => e['type'] == 'people'));
+    await ps.bond(ali.uid, 'friend', on: true);
+    expect((await pa.person(sana.uid)).s('friendship'), 'friends');
+    final once = newUuid(), said = await pa.say(chat, requestId: once, body: 'کیسی ہیں آپ؟');
+    expect((await pa.say(chat, requestId: once, body: 'کیسی ہیں آپ؟')).id, said.id, reason: 'sent twice, stored once');
+    await until('the private message arrives', () => sanaMail.any((e) => e['type'] == 'chat' && e['userId'] == ali.uid && (e['message'] as Map)['body'] == 'کیسی ہیں آپ؟'));
+    expect(await ps.unread(), (private: 1, family: 0));
+    await ps.read(back, int.parse(said.id));
+    await until('it was read', () => aliMail.any((e) => e['type'] == 'chat_read' && e['upTo'] == int.parse(said.id)));
+    final photo = await pa.say(chat, requestId: newUuid(), picture: await ali.box.read(helpApi).upload(pixel));
+    expect(await sana.box.read(attachmentProvider(photo.s('pictureId')).future), pixel);
+    await pa.unsay(chat, photo.id);
+    expect((await ps.open(back)).messages.map((m) => m.id), [said.id]);
+
+    // A family: made, asked, accepted, chatted in, ranked by a real gift, and closed.
+    final home = await pa.create({'name': 'Lahore ${ali.uid.substring(0, 6)}', 'tag': 'LHR', 'notice': '', 'joinMode': 'request'});
+    expect(await ps.join(home), false);
+    expect((await pa.requests(home)).single['kind'], 'request');
+    await pa.answer(home, sana.uid, accept: true);
+    await until('Sana hears that she is in', () => sanaMail.any((e) => e['type'] == 'family' && e['familyId'] == home));
+    expect((await ps.mine()).family?.s('myRole'), 'member');
+    final hello = await ps.say(Talk.family(home), requestId: newUuid(), body: 'سب کو سلام');
+    await until('the family message arrives', () => aliMail.any((e) => e['type'] == 'chat' && e['familyId'] == home));
+    expect((await pa.unread()).family, 1);
+    await pa.read(Talk.family(home), int.parse(hello.id));
+    expect((await pa.unread()).family, 0);
+    expect((await pa.family(home)).data['week'], isNull);
+    await money(['coins', sana.uid, '5000000']);
+    await give(newRequestId());
+    final board = await ps.ranking('week'), mine = board.m('mine');
+    expect((mine['familyId'], mine['rank'], mine['coins']), (home, 1, 2 * gift.i('priceCoins')));
+    await ali.box.read(helpApi).report(reportBody(ReportedMessage(int.parse(hello.id)), 'spam', '', []));
+    await expectLater(ps.close(home), refusal('family_owner_only'));
+    await expectLater(pa.leave(home), refusal('owner_must_hand_over'));
+    await pa.close(home);
+    expect((await ps.mine()).family, isNull);
+    await ps.bond(ali.uid, 'block', on: true);
+    await expectLater(pa.say(chat, requestId: newUuid(), body: 'hello?'), refusal('contact_refused'));
+    await ps.bond(ali.uid, 'block', on: false);
 
     // Joining again, as after a lost connection, needs no password and keeps the place.
     await sana.box.read(roomsApi).join(id, null);

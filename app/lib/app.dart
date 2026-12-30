@@ -18,6 +18,9 @@ import 'features/help/tickets.dart';
 import 'features/home/connected_shell.dart';
 import 'features/home/home.dart';
 import 'features/home/rankings.dart';
+import 'features/people/chats.dart';
+import 'features/people/families.dart';
+import 'features/people/people.dart';
 import 'features/profile/profile.dart';
 import 'features/profile/settings.dart';
 import 'features/live/live_room_screen.dart';
@@ -33,8 +36,8 @@ import 'features/wallet/withdraw.dart';
 import 'l10n/gen/app_localizations.dart';
 
 /// Screens that work with server/ today. The others open again as their modules move there.
-const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers'};
-const _onServerPrefixes = ['/room/', '/support/', '/recharge/'];
+const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/friends', '/families', '/families/ranking'};
+const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/'];
 
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
@@ -54,10 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/', builder: (_, _) => ref.read(connectedProvider) ? const ConnectedShell() : const Shell()),
       GoRoute(path: '/room/:id', builder: (_, s) => ref.read(connectedProvider) ? LiveRoomScreen(id: s.pathParameters['id']!, password: s.extra as String?) : RoomScreen(roomId: s.pathParameters['id']!, password: s.extra as String?)),
-      GoRoute(path: '/user/:id', builder: (_, s) => UserScreen(uid: s.pathParameters['id']!)),
+      GoRoute(path: '/user/:id', builder: (_, s) => ref.read(connectedProvider) ? PersonScreen(id: s.pathParameters['id']!) : UserScreen(uid: s.pathParameters['id']!)),
       GoRoute(path: '/edit-profile', builder: (_, _) => const EditProfile()),
-      GoRoute(path: '/chat/:uid', builder: (_, s) => ChatScreen(other: s.pathParameters['uid']!)),
-      GoRoute(path: '/friends', builder: (_, _) => const FriendsScreen()),
+      GoRoute(path: '/chat/:uid', builder: (_, s) => ref.read(connectedProvider) ? PrivateChatScreen(id: s.pathParameters['uid']!) : ChatScreen(other: s.pathParameters['uid']!)),
+      GoRoute(path: '/friends', builder: (_, s) => ref.read(connectedProvider) ? PeopleScreen(tab: s.uri.queryParameters['tab']) : const FriendsScreen()),
       GoRoute(path: '/notifications', builder: (_, _) => ref.read(connectedProvider) ? const InboxScreen() : const NotificationsScreen()),
       // Only in the connected app; nothing in the preview links here.
       GoRoute(path: '/reports', builder: (_, _) => const ReportsScreen()),
@@ -72,8 +75,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/recharge/:id', builder: (_, s) => OrderScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/rankings', builder: (_, _) => const RankingsScreen()),
       GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
-      GoRoute(path: '/families', builder: (_, _) => const FamiliesScreen()),
-      GoRoute(path: '/family/:id', builder: (_, s) => FamilyScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/families', builder: (_, _) => ref.read(connectedProvider) ? const FamilyListScreen() : const FamiliesScreen()),
+      GoRoute(path: '/families/ranking', builder: (_, _) => const FamilyRankingScreen()),
+      GoRoute(path: '/family/:id', builder: (_, s) => ref.read(connectedProvider) ? FamilyPage(id: s.pathParameters['id']!) : FamilyScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/family/:id/chat', builder: (_, s) => FamilyChatScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/host', builder: (_, _) => const HostCenter()),
       GoRoute(path: '/games', builder: (_, s) => GamesLobby(roomId: s.uri.queryParameters['room'])),
       GoRoute(path: '/game/:id', builder: (_, s) => GameScreen(id: s.pathParameters['id']!)),

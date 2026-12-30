@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models.dart';
@@ -63,7 +64,10 @@ class LivePersonSheet extends ConsumerWidget {
             if (await run(context, () => api.person(r.id, id, 'ban'), done: t.done) && context.mounted) nav.pop();
           }),
         ]),
-        if (id != my) TextButton.icon(onPressed: () => openReport(context, ReportedPerson(id, roomId: r.id)), icon: const Icon(Icons.flag_outlined, size: 18), label: Text(t.report)),
+        if (id != my) Wrap(alignment: WrapAlignment.center, children: [
+          TextButton.icon(onPressed: () { final router = GoRouter.of(context); Navigator.pop(context); unawaited(router.push('/user/$id')); }, icon: const Icon(Icons.person_outline, size: 18), label: Text(t.profile)),
+          TextButton.icon(onPressed: () => openReport(context, ReportedPerson(id, roomId: r.id)), icon: const Icon(Icons.flag_outlined, size: 18), label: Text(t.report)),
+        ]),
       ]),
     );
   }
