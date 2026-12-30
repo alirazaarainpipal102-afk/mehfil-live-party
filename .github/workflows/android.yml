@@ -48,6 +48,13 @@ jobs:
           for f in build/app/outputs/flutter-apk/app-*-release.apk; do "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$f" | head -1; done
           unzip -tq build/app/outputs/bundle/release/app-release.aab
           (cd build/app/outputs && sha256sum flutter-apk/app-*-release.apk bundle/release/app-release.aab)
+      # Nearly every phone uses this one. A single file, so a phone can open it without unpacking.
+      - run: cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "$RUNNER_TEMP/mehfil-live-$GITHUB_RUN_NUMBER.apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          if-no-files-found: error
+          path: ${{ runner.temp }}/mehfil-live-${{ github.run_number }}.apk
       - uses: actions/upload-artifact@v7
         with:
           name: mehfil-android-${{ github.run_number }}
