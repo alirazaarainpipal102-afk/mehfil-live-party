@@ -12,6 +12,11 @@ val keys = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+// Set by the "Android build" workflow for the phone test app (ORG_GRADLE_PROJECT_testBuild=<run number>).
+// Test builds have no permanent signing key, and Android refuses to replace an app signed with another key,
+// so each one gets its own id and name and installs next to any earlier one.
+val testBuild = providers.gradleProperty("testBuild").orNull
+
 android {
     namespace = "com.mehfilparty.app"
     compileSdk = 37 // required by permission_handler; targetSdk is unchanged
@@ -34,6 +39,14 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = if (testBuild == null) "@string/app_name" else "Mehfil Test $testBuild"
+        if (testBuild != null) applicationIdSuffix = ".test$testBuild"
+    }
+
+    if (testBuild != null) packaging {
+        // One file for 32-bit and 64-bit phones, compressed to keep the download small.
+        jniLibs.useLegacyPackaging = true
+        jniLibs.excludes += listOf("lib/x86/**", "lib/x86_64/**")
     }
 
     signingConfigs {
