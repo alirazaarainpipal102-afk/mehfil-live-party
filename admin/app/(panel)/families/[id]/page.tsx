@@ -8,6 +8,7 @@ import { ActionForm, Loaded, Modal, Status, Table, useCan, useLoad } from '../..
 import { Reason } from '../../rooms/fields';
 
 interface Act { title: string; submit: string; danger?: boolean; note?: string; send: (reason: string) => Promise<unknown> }
+const place = (p: any) => (p ? `${num(p.rank)}, with ${num(p.coins)} coins of gifts` : 'None yet');
 const LOG: Record<string, string> = { created: 'Created', edited: 'Changed', joined: 'Joined', left: 'Left', remove: 'Removed', make_elder: 'Made elder', remove_elder: 'No longer elder', make_owner: 'Made owner', suspended: 'Suspended', reinstated: 'Reinstated', closed: 'Closed', account_deleted: 'Deleted the account' };
 const FIELD: Record<string, string> = { name: 'Name', tag: 'Tag', notice: 'Notice', joinMode: 'Who may join' };
 
@@ -35,7 +36,7 @@ export default function FamilyPage() {
           <div className="two gap">
             <div className="card"><h2>Family</h2><dl><dt>Status</dt><dd><Status value={f.status} />{f.statusReason && <><br /><span className="muted">{f.statusReason}</span></>}</dd><dt>Owner</dt><dd>{name(f.owner)} <span className="muted">{f.owner.publicId}</span></dd>
               <dt>Members</dt><dd>{num(f.members)}</dd><dt>Who may join</dt><dd>{{ open: 'Anyone', request: 'People the owner or an elder accepts', invite: 'Invited people only' }[f.joinMode as string]}</dd><dt>Created</dt><dd>{when(f.createdAt)}</dd><dt>Notice</dt><dd dir="auto" style={{ whiteSpace: 'pre-line' }}>{f.notice || '—'}</dd></dl></div>
-            <div className="card"><h2>Last 30 days</h2><dl><dt>Messages</dt><dd>{num(f.activity.messages)} by {num(f.activity.writers)} {f.activity.writers === 1 ? 'person' : 'people'}</dd><dt>Joined</dt><dd>{num(f.activity.joined)}</dd><dt>Left or removed</dt><dd>{num(f.activity.gone)}</dd><dt>Active this week</dt><dd>{num(f.activity.activeThisWeek)}</dd></dl>
+            <div className="card"><h2>Last 30 days</h2><dl><dt>Messages</dt><dd>{num(f.activity.messages)} by {num(f.activity.writers)} {f.activity.writers === 1 ? 'person' : 'people'}</dd><dt>Joined</dt><dd>{num(f.activity.joined)}</dd><dt>Left or removed</dt><dd>{num(f.activity.gone)}</dd><dt>Place this week</dt><dd>{place(f.week)}</dd><dt>Place this month</dt><dd>{place(f.month)}</dd><dt>Active this week</dt><dd>{num(f.activity.activeThisWeek)}</dd></dl>
               <p className="muted">Family chat is private. A message is shown to staff only when a member reports it.</p></div>
           </div>
           <h2>Members</h2>

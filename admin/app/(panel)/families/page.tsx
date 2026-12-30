@@ -12,7 +12,7 @@ export default function Families() {
   const state = useLoad(`/families?${new URLSearchParams({ q, page: String(page), reported: String(reported), ...(status && { status }) })}`), settings = useLoad('/families/settings');
   return (
     <>
-      <div className="top"><h1>Families</h1><button disabled={!settings.data} onClick={() => { setDone(''); setOpen(true); }}>Family and chat limits</button></div>
+      <div className="top"><h1>Families</h1><div className="row"><Link className="button" href="/families/ranking">Ranking</Link><button disabled={!settings.data} onClick={() => { setDone(''); setOpen(true); }}>Family and chat limits</button></div></div>
       {done && <p className="notice good" role="status">{done}</p>}
       <div className="row" style={{ marginBottom: 16 }}>
         <input type="search" aria-label="Search families" placeholder="Family ID, name, tag or owner" size={28} value={text} onChange={(e) => setText(e.target.value)} />

@@ -372,15 +372,19 @@ test('family ranking: a gift counts for the family its sender was in at that mom
   const month = await board(ali, 'month');
   assert.equal(new Date(month.from).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', day: 'numeric', hour: '2-digit', minute: '2-digit' }), '1, 00:00');
   // The same history moved back by a week, past the rule that history cannot change.
-  await t.db.tx(async (tx) => {
-    await tx.query('SET LOCAL session_replication_role = replica');
-    await tx.query(`UPDATE family_log SET at = at - interval '7 days' WHERE family_id = ANY($1)`, [[lions, stars]]);
-    await tx.query(`UPDATE gift_transactions SET created_at = created_at - interval '7 days' WHERE receiver_id = $1`, [far.userId]);
-  });
+  const rewrite = async (...changes: [string, unknown[]][]) => {
+    await t.owner.query('BEGIN'); await t.owner.query('SET LOCAL session_replication_role = replica');
+    for (const [sql, args] of changes) await t.owner.query(sql, args);
+    await t.owner.query('COMMIT');
+  };
+  await rewrite(
+    [`UPDATE family_log SET at = at - interval '7 days' WHERE family_id = ANY($1)`, [[lions, stars]]],
+    [`UPDATE gift_transactions SET created_at = created_at - interval '7 days' WHERE receiver_id = $1`, [far.userId]],
+  );
   assert.deepEqual((await board(ali)).families, []);
   assert.deepEqual((await board(ali, 'last_week')).families, [[stars, 4, 2], [lions, 3, 2]]);
   // A reversed gift and a suspended family drop out.
-  await t.db.tx(async (tx) => { await tx.query('SET LOCAL session_replication_role = replica'); await tx.query(`UPDATE gift_transactions SET status = 'reversed' WHERE sender_id = $1 AND receiver_id = $2`, [ali.userId, far.userId]); });
+  await rewrite([`UPDATE gift_transactions SET status = 'reversed' WHERE sender_id = $1 AND receiver_id = $2`, [ali.userId, far.userId]]);
   assert.equal((await as(staff, 'POST', `/families/${stars}/status`, { action: 'suspend', reason: 'Checking the ranking' })).status, 204);
   assert.deepEqual((await board(ali, 'last_week')).families, [[lions, 2, 1]]);
   const seen = await as(staff, 'GET', '/families/ranking?period=last_week');

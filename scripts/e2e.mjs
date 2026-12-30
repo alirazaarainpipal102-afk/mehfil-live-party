@@ -248,6 +248,12 @@ await dialog.getByLabel('Most people in one family').fill('50');
 await dialog.getByLabel('Reason').fill('Smaller families for the launch');
 await click('Save limits', dialog);
 await page.getByText('Limits saved.').waitFor();
+await page.getByRole('link', { name: 'Ranking', exact: true }).click();
+await page.getByText('No family has sent gifts in this time.').waitFor();
+await phoneApi('POST', '/gifts/send', sana.accessToken, { giftId: attar.id, priceCoins: 30000, receiverId: friend.userId, quantity: 1, requestId: crypto.randomUUID() });
+await click('Refresh');
+await page.getByRole('row', { name: /1 Lahore Lights.*30,000/ }).waitFor();
+await shot('admin-family-ranking');
 await page.getByRole('link', { name: 'Lahore Lights' }).click();
 const familyPage = `/families/${family.id}`;
 await page.getByText('1 by 1 person').waitFor();
@@ -333,7 +339,7 @@ await page.getByText('signed in').first().waitFor();
 
 // Phone width: nothing may be wider than the screen.
 await page.setViewportSize({ width: 390, height: 844 });
-for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/families', familyPage, '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/banners', '/gift-transactions', '/approvals']) {
+for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/families', '/families/ranking', familyPage, '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/banners', '/gift-transactions', '/approvals']) {
   await page.goto(base + path);
   await page.locator('h1').waitFor();
   await page.waitForTimeout(400);
