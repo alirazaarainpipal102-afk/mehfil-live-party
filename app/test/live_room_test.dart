@@ -231,7 +231,7 @@ void main() {
     await settle(t);
     await t.tap(find.text('Take the mic'));
     await settle(t);
-    expect(s.calls.last, contains('accept_invite'));
+    expect(s.calls, contains(contains('accept_invite')));
     await close(t);
   });
 

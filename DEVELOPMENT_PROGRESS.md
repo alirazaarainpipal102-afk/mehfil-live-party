@@ -12,16 +12,16 @@ Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished pr
 | 6 Withdrawals and sellers | Built and tested on the server and in the panel, both channels; seller dashboard on the web at `/partner/seller`. Closed by default. In the app: withdrawal request, progress, cancel and confirm; seller list, purchases and complaints |
 | 7 Hosts and agencies | Built and tested on the server, in the panel (Hosts, Agencies, Host pay) and as web dashboards at `/partner` (English and Urdu). No pay rule, target or commission is set: the owner decides them. Not yet shown inside the Android app |
 | 8 VIP, SVIP, frames, Golden Glory | Golden Glory, frames, entrances, badges, bag and banners: server and admin pages built and tested. VIP and SVIP: tables only. No artwork; app screens not connected |
-| 9 Games, family, social | Tables only |
-| 10 Super Admin Panel | Built: dashboard, users, moderation, rooms and microphones, reports, support, notifications, gifts, gift transactions, Golden Glory, frames and entrances, banners, hosts, agencies, host pay, recharge, withdrawals, coin sellers, money settings, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
+| 9 Games, family, social | Friends, follows, blocking, private chat with pictures, families with chat, and the weekly and monthly family ranking: built and tested on the server, in the panel (Families) and in the app. Not built: voice notes, family logos, moments, games. Agency and general rankings: not built |
+| 10 Super Admin Panel | Built: dashboard, users, moderation, rooms and microphones, families and family ranking, reports, support, notifications, gifts, gift transactions, Golden Glory, frames and entrances, banners, hosts, agencies, host pay, recharge, withdrawals, coin sellers, money settings, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
 | 11 Security, reconciliation, QA | Continuous |
 | 12 Deployment and release | Not started |
 
 "Tables only" means the database is ready and nothing uses it.
 
 ## Next task
-Publish the branches: `claude/combined` (pull requests 1 to 6 in one), then `claude/app-screens` on top. After that: gift history, bag and store (frames, entrances, badges) and banners in the app, then hosts and agencies inside the app, then phase 9.
-App screens on the new server: rooms and gifts (`app/lib/features/live`), notifications, reports and support (`features/help`), purchases, withdrawals and coin sellers (`features/money`). Push registration (`/v1/me/push-device`) waits for the Firebase project.
+Publish the branches: `claude/combined` (pull requests 1 to 6 in one), then `claude/app-screens` on top. After that: gift history, bag and store (frames, entrances, badges) and banners in the app, then hosts and agencies inside the app, then the games of phase 9.
+App screens on the new server: rooms and gifts (`app/lib/features/live`), notifications, reports and support (`features/help`), people, private chat and families (`features/people`), purchases, withdrawals and coin sellers (`features/money`). Push registration (`/v1/me/push-device`) waits for the Firebase project.
 
 ## Needs the owner
 1. A Google Cloud OAuth client (free) for Google sign-in; an SMS provider for phone codes.

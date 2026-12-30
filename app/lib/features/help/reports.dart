@@ -7,7 +7,7 @@ import '../../core/widgets.dart';
 import 'help_api.dart';
 import 'help_widgets.dart';
 
-/// What is being reported: a person, a room, or one message.
+/// What is being reported: a person, a room, a family, or one message.
 sealed class Reported {
   const Reported();
 }
@@ -23,6 +23,11 @@ class ReportedRoom extends Reported {
   final String id;
 }
 
+class ReportedFamily extends Reported {
+  const ReportedFamily(this.id);
+  final String id;
+}
+
 class ReportedMessage extends Reported {
   const ReportedMessage(this.id);
   final int id;
@@ -32,6 +37,7 @@ class ReportedMessage extends Reported {
 Json reportBody(Reported what, String reason, String details, List<String> pictures) => {
   'kind': switch (what) {
     ReportedRoom() => 'room',
+    ReportedFamily() => 'family',
     _ when reason == 'abuse' => 'harassment',
     _ when reason == 'fraud' => 'fraud',
     ReportedPerson() => 'user',
@@ -40,6 +46,7 @@ Json reportBody(Reported what, String reason, String details, List<String> pictu
   ...switch (what) {
     ReportedPerson(:final id, :final roomId) => {'userId': id, 'roomId': ?roomId},
     ReportedRoom(:final id) => {'roomId': id},
+    ReportedFamily(:final id) => {'familyId': id},
     ReportedMessage(:final id) => {'messageId': id},
   },
   'details': 'Reason: $reason${details.isEmpty ? '' : '\n$details'}',

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../people/people.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -20,7 +21,7 @@ class SettingsScreen extends ConsumerWidget {
       title: t.settings,
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Section(t.language), Choices(options: const {'en': 'English', 'ur': 'اردو'}, value: lang, onChanged: ref.read(localeProvider.notifier).set), const SizedBox(height: 14),
-        if (!connected) ListTile(leading: const Icon(Icons.block), title: Text(t.blockedUsers), onTap: () => sheet<void>(context, const _Blocked(), tall: true)),
+        ListTile(leading: const Icon(Icons.block), title: Text(t.blockedUsers), onTap: () => sheet<void>(context, connected ? const BlockedPeople() : const _Blocked(), tall: true)),
         ListTile(leading: const Icon(Icons.privacy_tip_outlined), title: Text(t.privacyPolicy), onTap: () => info(t.privacyPolicy, t.privacySummary)),
         ListTile(leading: const Icon(Icons.rule), title: Text(t.communityRules), onTap: () => info(t.communityRules, t.rulesText)),
         ListTile(leading: const Icon(Icons.article_outlined), title: Text(t.licenses), onTap: () => showLicensePage(context: context, applicationName: t.appName)),
