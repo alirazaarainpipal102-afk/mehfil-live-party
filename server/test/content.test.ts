@@ -365,3 +365,79 @@ test('a room shows what its gifts are worth, in all, today and for each person',
   const three = await g();
   assert.deepEqual([three.total, three.today, three.senders], [40_000, 0, []]);
 });
+
+test('the drawer: tabs, combos, the Prime badge, the banner in every room, and the lucky and Golden Glory rankings', async () => {
+  await t.app.get(Limiter).redis.del('rl:otp:ip:127.0.0.1', 'rl:otpv:ip:127.0.0.1');
+  await as(boss, 'PUT', '/gifts/lucky', { enabled: true, odds: [{ multiplier: 500, weight: 1 }], reason: 'a test of the banner' });
+  const a = await newUser(t), b = await newUser(t);
+  await fund(a, 200_000_000);
+  const { gifts, hot } = (await by(a, 'GET', '/gifts')).body, of = (code: string) => gifts.find((g: any) => g.code === code);
+  assert.deepEqual([...new Set(gifts.map((g: any) => g.tab))].sort(), ['golden_glory', 'lucky', 'premium', 'prime', 'standard']);
+  assert.ok(gifts.every((g: any) => (g.tab === 'premium' ? g.priceCoins >= 200_000 : g.tab !== 'standard' || g.priceCoins < 200_000)));
+  assert.deepEqual([gifts.filter((g: any) => g.tab === 'prime').length, gifts.filter((g: any) => g.tab === 'golden_glory').length], [8, 10]);
+  assert.deepEqual([hot.length, new Set(hot).size, hot.every((id: string) => gifts.some((g: any) => g.id === id))], [12, 12, true]);
+
+  const place = async (visibility: string) => {
+    const id = (await by(a, 'POST', '/rooms', { title: `Drawer ${visibility}`, category: 'music', visibility, seatCount: 8 })).body.id as string;
+    await t.owner.query('INSERT INTO room_visits (room_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [id, b.userId]);
+    assert.equal((await by(a, 'POST', `/rooms/${id}/join`, {})).status, 200);
+    return id;
+  };
+  const room = await place('public');
+  const heard: any[] = [], sub = t.app.get(Limiter).redis.duplicate();
+  await sub.subscribe('mehfil:live');
+  sub.on('message', (_, m) => heard.push(...JSON.parse(m)));
+  const told = async () => { await new Promise((r) => setTimeout(r, 200)); return heard.splice(0).filter((o) => o.everywhere).map((o) => o.event); };
+
+  // The same gift, person and quantity within ten seconds; anything else starts again.
+  const rose = of('rose'), combo = async (more: object = {}) => (await send(a, b, rose, { roomId: room, quantity: 10, ...more })).body.combo;
+  assert.deepEqual([await combo(), await combo(), await combo({ quantity: 1 }), await combo()], [1, 2, 1, 3]);
+  await new Promise((r) => setTimeout(r, 200));
+  assert.deepEqual(heard.map((o) => o.event.combo), [1, 2, 1, 3]);
+  await t.owner.query('BEGIN'); await t.owner.query('SET LOCAL session_replication_role = replica');
+  await t.owner.query(`UPDATE gift_transactions SET created_at = created_at - interval '11 seconds' WHERE sender_id = $1`, [a.userId]);
+  await t.owner.query('COMMIT');
+  assert.equal(await combo(), 1);
+  assert.deepEqual(await told(), [], 'small gifts stay in their room');
+
+  // The sender of a Prime gift wears its badge; without any Prime gift left it goes.
+  const badge = async () => (await by(a, 'GET', '/me/bag')).body.filter((i: any) => i.name === 'Prime');
+  const ring = [await send(a, b, of('prime_ring'), { roomId: room }), await send(a, b, of('prime_ring'), { roomId: room })];
+  assert.deepEqual(ring.map((r) => r.body.primeBadgeNew), [true, false]);
+  assert.deepEqual((await badge()).map((i: any) => [i.kind, i.equipped, !!i.assetUrl]), [['badges', true, true]]);
+  const undo = (id: string) => as(finance, 'POST', `/gifts/transactions/${id}/reverse`, { reason: 'sent by mistake', requestId: rid() });
+  await undo(ring[1]!.body.id);
+  assert.equal((await badge()).length, 1);
+  await undo(ring[0]!.body.id);
+  assert.equal((await badge()).length, 0);
+  assert.deepEqual(await told(), []);
+
+  // The biggest gifts, and the biggest lucky draws, are announced everywhere. A private room is never named.
+  const glory = of('golden_glory_1');
+  await send(a, b, glory, { roomId: room });
+  await send(a, b, of('lucky_clover'), { roomId: room, quantity: 2 });
+  const [big, luck] = await told();
+  assert.deepEqual([big.type, big.gift.code, big.sender.id, big.receiver.id, big.room.id, big.room.title, big.roomCoins], ['gift_banner', glory.code, a.userId, b.userId, room, 'Drawer public', undefined]);
+  assert.deepEqual([luck.gift.code, luck.lucky], ['lucky_clover', { points: 1000, best: 500 }]);
+  await send(a, b, glory);
+  assert.deepEqual(await told(), [], 'only from a room');
+  await t.owner.query(`UPDATE rooms SET visibility = 'invite' WHERE id = $1`, [room]);
+  await send(a, b, glory, { roomId: room });
+  assert.deepEqual((await told()).map((e) => e.room), [null]);
+  const settings = { receiverShareBps: 5000, sendingEnabled: true, reason: 'owner decided' };
+  assert.equal((await as(boss, 'PUT', '/gifts/settings', { ...settings, bannerMinCoins: 5 })).status, 400);
+  assert.equal((await as(boss, 'PUT', '/gifts/settings', { ...settings, bannerMinCoins: 6_000_000 })).status, 204);
+  await send(a, b, glory, { roomId: room });
+  assert.deepEqual(await told(), []);
+  sub.disconnect();
+  await as(boss, 'PUT', '/gifts/settings', settings);
+  assert.equal((await as(boss, 'GET', '/audit?targetId=gifts')).body[0].detail.after.bannerMinCoins, 6_000_000, 'left out means unchanged');
+
+  // Rankings of today. Lucky counts points, Golden Glory counts what was sent of that set.
+  const board = async (key: string) => (await by(a, 'GET', `/rankings/${key}?period=today`)).body;
+  const { id, score } = (await board('golden_glory')).mine;
+  assert.deepEqual([id, score], [a.userId, 20_000_000]);
+  assert.equal((await board('lucky')).items.find((x: any) => x.id === a.userId).score, 1000);
+  assert.equal((await board('receivers')).items.some((x: any) => x.id === b.userId), true);
+  await healthy();
+});

@@ -5,10 +5,11 @@ import { GAMES } from '../../../lib/games';
 import { when } from '../../../lib/format';
 import { Loaded, useLoad } from '../../../lib/ui';
 
-const PERIODS = { week: 'This week', last_week: 'Last week', month: 'This month' };
+const PERIODS = { today: 'Today', week: 'This week', last_week: 'Last week', month: 'This month' };
 const NOTE: Record<string, string> = {
   givers: 'Coins each person spent on gifts.', receivers: 'Coins of the gifts each person received.', rooms: 'Coins of the gifts sent inside the room. Invite-only rooms are left out.', hosts: 'Coins of the gifts each approved host received since their approval.',
   families: 'Coins that members spent on gifts while they were in the family.', agencies: 'Coins of the gifts that hosts received while they were in the agency.',
+  lucky: 'Lucky points from lucky gifts. They are not coins.', golden_glory: 'Coins each person spent on Golden Glory gifts.',
   players: 'Points from finished games. They are not coins.',
 };
 

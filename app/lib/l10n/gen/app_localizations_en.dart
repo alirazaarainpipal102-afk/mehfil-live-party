@@ -2632,4 +2632,77 @@ class LEn extends L {
 
   @override
   String get seatReceived => 'Gifts received here today';
+
+  @override
+  String get tabHot => 'Hot';
+
+  @override
+  String get tabStandard => 'Standard';
+
+  @override
+  String get tabPremium => 'Premium';
+
+  @override
+  String get tabLucky => 'Lucky';
+
+  @override
+  String get tabPrime => 'Prime Set';
+
+  @override
+  String get backpack => 'Backpack';
+
+  @override
+  String get allOnMic => 'All on mic';
+
+  @override
+  String comboTimes(int n) {
+    return 'Combo ×$n';
+  }
+
+  @override
+  String get comboAgain => 'Combo';
+
+  @override
+  String get primeBadgeNote => 'Sending a Prime gift gives you the Prime badge for 30 days.';
+
+  @override
+  String get primeBadgeWon => 'You now wear the Prime badge';
+
+  @override
+  String get gloryNote => 'These gifts are announced in every room.';
+
+  @override
+  String bannerIn(String room) {
+    return 'in $room';
+  }
+
+  @override
+  String goToRoom(String room) {
+    return 'Go to the room $room?';
+  }
+
+  @override
+  String get bagPlay => 'Your frames, entrances and badges. Tap one to wear it or take it off.';
+
+  @override
+  String get topLucky => 'Lucky';
+
+  @override
+  String get noteLucky => 'Ranked by the lucky points from lucky gifts. A new day starts at midnight, Pakistan time.';
+
+  @override
+  String get ruleLucky => 'Send lucky gifts. The lucky points you get count.';
+
+  @override
+  String get noteGlory =>
+      'Ranked by the coins spent on Golden Glory gifts. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get ruleGlory => 'Send Golden Glory gifts. Every coin you spend on them counts.';
+
+  @override
+  String get luckyDaily => 'Today\'s lucky ranking';
+
+  @override
+  String get gloryRanking => 'Golden Glory ranking';
 }

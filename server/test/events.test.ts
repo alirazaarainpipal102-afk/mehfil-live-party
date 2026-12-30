@@ -181,9 +181,12 @@ test('repeating events, new accounts, announcements and cancelling', async () =>
   assert.deepEqual([+tomorrow.starts_at - +old.starts_at, +tomorrow.ends_at - +old.ends_at, tomorrow.repeats], [86_400_000, 86_400_000, true]);
   await done('POST', `/events/${tomorrow.id}/cancel`, { reason: 'Enough days' });
   assert.equal((await call(ali, 'GET', `/events/${tomorrow.id}`)).status, 404);
+  // The daily lucky event is there from the start.
+  const lucky = (await ok(ali, 'GET', '/events')).running.find((e: any) => e.board === 'lucky');
+  assert.deepEqual([lucky.title, lucky.kind], ['Lucky Champion of the day', 'daily']);
   const news = await make({ kind: 'promotion', board: null });
   await started(news);
-  assert.deepEqual([(await ok(ali, 'GET', `/events/${news}`)).items, (await ok(ali, 'GET', '/events')).running.map((e: any) => e.id)], [[], [news]]);
+  assert.deepEqual([(await ok(ali, 'GET', `/events/${news}`)).items, (await ok(ali, 'GET', '/events')).running.map((e: any) => e.id).filter((id: string) => id !== lucky.id)], [[], [news]]);
   await ended(news); await settle();
   assert.equal((await ok(ali, 'GET', `/events/${news}`)).state, 'ended');
   const past = await done('POST', '/events', draft({ startsAt: at(-60) }));

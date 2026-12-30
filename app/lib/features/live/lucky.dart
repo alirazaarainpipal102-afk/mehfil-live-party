@@ -67,6 +67,7 @@ class LuckySheet extends ConsumerWidget {
         if (d.b('open')) FilledButton.icon(onPressed: onSend, icon: const Icon(Icons.auto_awesome, size: 18), label: Text(t.luckySend)) else Text(t.luckyClosed, textAlign: TextAlign.center, style: const TextStyle(color: C.muted)),
         const SizedBox(height: 8),
         OutlinedButton.icon(onPressed: () { final r = GoRouter.of(context); Navigator.pop(context); unawaited(r.push('/blind-box')); }, icon: const Icon(Icons.redeem, size: 18), label: Text(t.luckyFree)),
+        OutlinedButton.icon(onPressed: () { final r = GoRouter.of(context); Navigator.pop(context); unawaited(r.push('/rankings?board=lucky&period=today')); }, icon: const Icon(Icons.emoji_events_outlined, size: 18), label: Text(t.luckyDaily)),
         const SizedBox(height: 14), const LuckyOdds(),
         const SizedBox(height: 8), Text(t.luckyRule, style: const TextStyle(fontSize: 12, color: C.muted)),
         Section(t.luckyRewards),

@@ -2630,4 +2630,78 @@ class LUr extends L {
 
   @override
   String get seatReceived => 'آج یہاں ملنے والے تحفے';
+
+  @override
+  String get tabHot => 'مشہور';
+
+  @override
+  String get tabStandard => 'عام';
+
+  @override
+  String get tabPremium => 'پریمیم';
+
+  @override
+  String get tabLucky => 'لکی';
+
+  @override
+  String get tabPrime => 'پرائم سیٹ';
+
+  @override
+  String get backpack => 'بیگ';
+
+  @override
+  String get allOnMic => 'مائیک پر سب';
+
+  @override
+  String comboTimes(int n) {
+    return 'کومبو ×$n';
+  }
+
+  @override
+  String get comboAgain => 'کومبو';
+
+  @override
+  String get primeBadgeNote => 'پرائم تحفہ بھیجنے پر آپ کو 30 دن کے لیے پرائم بیج ملتا ہے۔';
+
+  @override
+  String get primeBadgeWon => 'اب آپ نے پرائم بیج لگا لیا ہے';
+
+  @override
+  String get gloryNote => 'ان تحفوں کا اعلان ہر روم میں ہوتا ہے۔';
+
+  @override
+  String bannerIn(String room) {
+    return 'روم: $room';
+  }
+
+  @override
+  String goToRoom(String room) {
+    return 'روم $room میں جائیں؟';
+  }
+
+  @override
+  String get bagPlay => 'آپ کے فریم، انٹری اور بیج۔ لگانے یا اتارنے کے لیے دبائیں۔';
+
+  @override
+  String get topLucky => 'لکی';
+
+  @override
+  String get noteLucky =>
+      'لکی تحفوں سے ملنے والے لکی پوائنٹس کے حساب سے۔ نیا دن رات 12 بجے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get ruleLucky => 'لکی تحفے بھیجیں۔ ملنے والے لکی پوائنٹس گنے جاتے ہیں۔';
+
+  @override
+  String get noteGlory =>
+      'گولڈن گلوری تحفوں پر خرچ ہونے والے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get ruleGlory => 'گولڈن گلوری تحفے بھیجیں۔ ان پر خرچ ہونے والا ہر کوائن گنا جاتا ہے۔';
+
+  @override
+  String get luckyDaily => 'آج کی لکی رینکنگ';
+
+  @override
+  String get gloryRanking => 'گولڈن گلوری رینکنگ';
 }

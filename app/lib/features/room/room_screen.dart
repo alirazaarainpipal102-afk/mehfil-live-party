@@ -185,7 +185,10 @@ class _VoiceBar extends ConsumerWidget {
 }
 
 class SeatGrid extends ConsumerWidget {
-  const SeatGrid({super.key, required this.seats, required this.onTap});
+  const SeatGrid({super.key, required this.seats, required this.onTap, this.gifts});
+
+  /// Small gifts play on the seat of whoever got them.
+  final Stream<Doc>? gifts;
   final List<Seat> seats;
   final void Function(Seat) onTap;
   @override
@@ -195,14 +198,15 @@ class SeatGrid extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: seats.length > 12 ? 5 : 4, mainAxisExtent: seats.any((s) => s.d.data['giftCoins'] != null) ? 104 : 92, crossAxisSpacing: 4),
       itemCount: seats.length,
-      itemBuilder: (_, i) => SeatTile(seats[i], talking: !seats[i].empty && !seats[i].muted && speaking.contains(seats[i].agoraUid), onTap: () => onTap(seats[i])),
+      itemBuilder: (_, i) => SeatTile(seats[i], talking: !seats[i].empty && !seats[i].muted && speaking.contains(seats[i].agoraUid), onTap: () => onTap(seats[i]), gifts: gifts),
     ),
   );
 }
 
 class SeatTile extends StatelessWidget {
-  const SeatTile(this.seat, {super.key, required this.talking, required this.onTap});
+  const SeatTile(this.seat, {super.key, required this.talking, required this.onTap, this.gifts});
   final Seat seat;
+  final Stream<Doc>? gifts;
   final bool talking;
   final VoidCallback onTap;
   @override
@@ -223,6 +227,7 @@ class SeatTile extends StatelessWidget {
             else
               FramedAvatar(seat.photo, frame: seat.frame, name: seat.name, size: 54, ring: seat.index == 0 ? C.gold : null),
             if (!seat.empty && seat.muted) const PositionedDirectional(bottom: 2, end: 2, child: CircleAvatar(radius: 10, backgroundColor: C.danger, child: Icon(Icons.mic_off, size: 12, color: Colors.white))),
+            if (!seat.empty && gifts != null) Positioned.fill(child: SeatGift(key: ValueKey(seat.uid), events: gifts!, uid: seat.uid)),
           ]),
         ),
         Text(seat.empty ? '${seat.index + 1}' : seat.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, height: 1.4, color: seat.empty ? C.muted : Colors.white)),

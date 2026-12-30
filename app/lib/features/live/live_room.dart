@@ -67,6 +67,10 @@ class LiveRoom extends Notifier<LiveState> {
 
   /// Gifts and entrances to animate, as they arrive.
   Stream<Doc> get gifts => _gifts.stream;
+  final _banners = StreamController<Doc>.broadcast();
+
+  /// Big gifts of every room, and lucky draws of this one.
+  Stream<Doc> get banners => _banners.stream;
   Completer<void>? _wait;
   Timer? _timer;
 
@@ -80,6 +84,7 @@ class LiveRoom extends Notifier<LiveState> {
     ref.onDispose(() {
       final inside = !_closed;
       unawaited(_gifts.close());
+      unawaited(_banners.close());
       _stop();
       unawaited(voice.leave().catchError((_) {}));
       if (inside) unawaited(api.leave(arg.id).catchError((_) {}));
@@ -149,8 +154,10 @@ class LiveRoom extends Notifier<LiveState> {
         }
         _add(ChatLine(--_joinLine, person, '', joined: true));
       case 'gift':
-        final show = giftShow(e, ref.read(apiProvider).base);
+        final show = giftShow(e, ref.read(apiProvider).base, seated: state.seatOf(Person.of(e['receiver']).id) != null);
         _gifts.add(show);
+        // From 500 on the server tells every room, this one too.
+        if (show.i('luckyBest') >= 50 && show.i('luckyBest') < 500) _banners.add(show);
         _add(ChatLine(--_joinLine, Person.of(e['sender']), '', gift: show));
         final room = state.room, to = Person.of(e['receiver']).id;
         if (room != null && e['roomCoins'] != null) {
@@ -159,6 +166,10 @@ class LiveRoom extends Notifier<LiveState> {
             seats: [for (final s in state.seats) if (s.uid == to) Seat(Doc(s.d.id, {...s.d.data, 'giftCoins': e['receiverCoins']})) else s],
           );
         }
+      case 'gift_banner':
+        final place = e['room'] is Map ? Doc('${(e['room'] as Map)['id']}', Map<String, dynamic>.from(e['room'] as Map)) : null;
+        final show = giftShow(e, ref.read(apiProvider).base);
+        _banners.add(Doc(show.id, {...show.data, if (place != null) ...{'roomId': place.id, 'roomTitle': place.s('title')}}));
       case 'game_table':
         _add(ChatLine(--_joinLine, Person.of(e['person']), '', game: Doc('${e['id']}', e)));
       case 'left':

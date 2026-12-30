@@ -166,7 +166,7 @@ export class Events implements OnModuleInit, OnModuleDestroy {
 @Controller('v1/rankings')
 export class RankingsController {
   constructor(@Inject(Events) private readonly events: Events) {}
-  /** The best 50 by the coins of the gifts sent or received, or for `players` by their game points (of one `game` if given), and `mine`: my own place, or that of my room, family or agency. */
+  /** The best 50 by the coins of the gifts sent or received, for `players` by their game points (of one `game` if given), for `lucky` by lucky points, for `golden_glory` by the coins of Golden Glory gifts sent, and `mine`: my own place, or that of my room, family or agency. */
   @Get(':board') @UserOnly()
   board(@Me() me: UserCtx, @Param('board', { schema: boardParam }) b: Board, @Query({ schema: rankingQuery }) q: z.output<typeof rankingQuery>) { return this.events.ranking(b, q.period, 50, me.id, q.game); }
 }

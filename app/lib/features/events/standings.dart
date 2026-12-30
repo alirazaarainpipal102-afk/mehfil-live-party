@@ -13,27 +13,29 @@ import '../live/live_api.dart';
 import '../people/chats.dart' show Crest;
 import 'events_api.dart';
 
-Map<String, String> boardNames(BuildContext c) => {'givers': c.t.topGifters, 'receivers': c.t.topReceivers, 'rooms': c.t.topRooms, 'hosts': c.t.topHosts, 'families': c.t.families, 'agencies': c.t.agencies, 'players': c.t.topPlayers};
+Map<String, String> boardNames(BuildContext c) => {'givers': c.t.topGifters, 'receivers': c.t.topReceivers, 'rooms': c.t.topRooms, 'hosts': c.t.topHosts, 'families': c.t.families, 'agencies': c.t.agencies, 'lucky': c.t.topLucky, 'golden_glory': c.t.goldenGlory, 'players': c.t.topPlayers};
+/// Boards of points. The others count coins of gifts.
+bool ofPoints(String board) => board == 'players' || board == 'lucky';
 String _note(BuildContext c, String board) => switch (board) {
-  'givers' => c.t.noteGivers, 'receivers' => c.t.noteReceivers, 'rooms' => c.t.noteRooms, 'hosts' => c.t.noteHosts, 'families' => c.t.noteFamilies, 'players' => c.t.notePlayers, _ => c.t.noteAgencies,
+  'givers' => c.t.noteGivers, 'receivers' => c.t.noteReceivers, 'rooms' => c.t.noteRooms, 'hosts' => c.t.noteHosts, 'families' => c.t.noteFamilies, 'players' => c.t.notePlayers, 'lucky' => c.t.noteLucky, 'golden_glory' => c.t.noteGlory, _ => c.t.noteAgencies,
 };
 
 /// Gold, silver and bronze for the first three.
 const _metals = [[Color(0xFFFFF1C2), Color(0xFFF3C04B), Color(0xFFA86E0C)], [Color(0xFFFFFFFF), Color(0xFFC3CBDA), Color(0xFF7D879C)], [Color(0xFFFFDCC2), Color(0xFFD08B5B), Color(0xFF7C4522)]];
 LinearGradient? metal(int place) => place < 1 || place > 3 ? null : LinearGradient(colors: _metals[place - 1], begin: Alignment.topLeft, end: Alignment.bottomRight);
 
-/// Weekly and monthly rankings of everybody.
+/// Daily, weekly and monthly rankings of everybody.
 class StandingsScreen extends StatefulWidget {
-  const StandingsScreen({super.key, this.board});
+  const StandingsScreen({super.key, this.board, this.period});
 
-  /// The board to begin with.
-  final String? board;
+  /// The board and the time to begin with.
+  final String? board, period;
   @override
   State<StandingsScreen> createState() => _StandingsState();
 }
 
 class _StandingsState extends State<StandingsScreen> {
-  String _period = 'week';
+  late String _period = widget.period ?? 'week';
   @override
   Widget build(BuildContext context) {
     final t = context.t, boards = boardNames(context);
@@ -41,7 +43,7 @@ class _StandingsState extends State<StandingsScreen> {
       title: t.rankings,
       bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [for (final b in boards.values) Tab(text: b)]),
       body: Column(children: [
-        Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 4), child: Choices(options: {'week': t.weekly, 'last_week': t.lastWeek, 'month': t.thisMonth}, value: _period, onChanged: (v) => setState(() => _period = v))),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 4), child: Choices(options: {'today': t.daily, 'week': t.weekly, 'last_week': t.lastWeek, 'month': t.thisMonth}, value: _period, onChanged: (v) => setState(() => _period = v))),
         Expanded(child: TabBarView(children: [for (final b in boards.keys) _Board(b, _period, key: ValueKey('$b$_period'))])),
       ]),
     ));
@@ -76,7 +78,7 @@ List<Widget> places(Standing s) {
 
 /// Opens the page of whoever is listed. Agencies have none in the app.
 VoidCallback? _open(BuildContext context, WidgetRef ref, String board, Doc x) => switch (board) {
-  'givers' || 'receivers' || 'hosts' || 'players' => () => unawaited(context.push('/user/${x.id}')),
+  'givers' || 'receivers' || 'hosts' || 'players' || 'lucky' || 'golden_glory' => () => unawaited(context.push('/user/${x.id}')),
   'families' => () => unawaited(context.push('/family/${x.id}')),
   // The list of open rooms knows whether a password is needed.
   'rooms' => () => unawaited(run(context, () async {
@@ -107,14 +109,14 @@ class _Face extends ConsumerWidget {
   }
 }
 
-/// Coins of gifts, or points on the board of game players.
+/// Coins of gifts, or points.
 class Score extends StatelessWidget {
   const Score(this.board, this.value, {super.key, this.size = 14});
   final String board;
   final int value;
   final double size;
   @override
-  Widget build(BuildContext context) => board != 'players' ? Amount(value, size: size) : FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+  Widget build(BuildContext context) => !ofPoints(board) ? Amount(value, size: size) : FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
     Icon(Icons.stars_rounded, size: size + 4, color: C.gold), const SizedBox(width: 4), Text(compact(value), style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, color: C.cream)),
   ]));
 }

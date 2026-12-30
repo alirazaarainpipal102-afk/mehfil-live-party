@@ -358,7 +358,8 @@ class GiftArt extends StatelessWidget {
     'balloons', 'biryani', 'bouquet', 'butterfly', 'cake', 'car', 'carriage', 'chai', 'chocolate', 'crown', 'dhol', 'falcon', 'fireworks', 'golden_glory_1',
     'golden_glory_10', 'golden_glory_2', 'golden_glory_3', 'golden_glory_4', 'golden_glory_5', 'golden_glory_6', 'golden_glory_7', 'golden_glory_8', 'golden_glory_9',
     'heart', 'heavy_bike', 'horse', 'jasmine', 'kitten', 'lantern', 'lion', 'lollipop', 'love_letter', 'lucky_box', 'lucky_clover', 'lucky_coin', 'lucky_diamond',
-    'lucky_lamp', 'lucky_wheel', 'mango', 'moon', 'palace', 'panda', 'parrot', 'peacock', 'perfume', 'private_jet', 'rickshaw', 'ring', 'rocket', 'rose', 'samosa',
+    'lucky_lamp', 'lucky_wheel', 'mango', 'moon', 'palace', 'panda', 'parrot', 'peacock', 'perfume', 'prime_butterfly',
+    'prime_car', 'prime_horse', 'prime_jet', 'prime_phoenix', 'prime_ring', 'prime_swans', 'prime_yacht', 'private_jet', 'rickshaw', 'ring', 'rocket', 'rose', 'samosa',
     'sceptre', 'sports_car', 'sunflower', 'swans', 'teddy', 'throne', 'tulip', 'watch', 'yacht',
   };
   @override

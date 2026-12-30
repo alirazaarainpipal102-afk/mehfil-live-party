@@ -31,13 +31,13 @@ export async function addArtwork(c: pg.Client): Promise<number> {
   return added + await addLucky(c, have);
 }
 
-/** The badges and frames that lucky points open. */
+/** The badges and frames that lucky points open, and the badges the server gives itself. */
 async function addLucky(c: pg.Client, have: Set<string>) {
   let added = 0;
-  for (const [key, table, name] of [['badge_lucky_star', 'badges', 'Lucky Star'], ['badge_lucky_legend', 'badges', 'Lucky Legend'], ['frame_lucky_clover', 'frames', 'Lucky Clover Frame'], ['frame_lucky_legend', 'frames', 'Lucky Legend Frame']] as const) {
+  for (const [key, table, name] of [['badge_lucky_star', 'badges', 'Lucky Star'], ['badge_lucky_legend', 'badges', 'Lucky Legend'], ['badge_lucky_champion', 'badges', 'Lucky Champion'], ['badge_prime', 'badges', 'Prime'], ['frame_lucky_clover', 'frames', 'Lucky Clover Frame'], ['frame_lucky_legend', 'frames', 'Lucky Legend Frame']] as const) {
     if (have.has(key)) continue;
     const media = await addPicture(c, key, false), column = table === 'frames' ? 'frame_id' : 'badge_id';
-    await c.query(`UPDATE ${table} SET asset_url = $1 WHERE name = $2 AND asset_url = '' AND id IN (SELECT ${column} FROM lucky_milestones)`, [`/v1/media/${media}`, name]);
+    await c.query(`UPDATE ${table} SET asset_url = $1 WHERE name = $2 AND asset_url = '' AND id IN (SELECT ${column} FROM lucky_milestones${table === 'badges' ? ' UNION SELECT badge_id FROM builtin_badges' : ''})`, [`/v1/media/${media}`, name]);
     added++;
   }
   return added;

@@ -113,7 +113,7 @@ LEAF = path('M64 62C44 58 34 40 42 28 50 18 60 22 64 32 68 22 78 18 86 28 94 40 
 CLOVER = line('M66 66C70 88 78 104 90 116', 'N', 7) + turn(LEAF, 4)
 A['lucky_clover'] = halo('#7BE3A6') + CLOVER + shine('M49 30C46 34 46 40 48 44', 3.5, .7) + dot(64, 62, 5, 'G') + spark(102, 22, 9) + spark(24, 104, 8)
 A['lucky_coin'] = halo() + g(ell(70, 66, 44, 46, '#8A5608') + ell(62, 64, 44, 46, 'G') + ell(62, 64, 35, 37, '#D9992B') + star(62, 64, 26, 'G') + turn(dot(62, 24, 2, '#8A5608'), 20, 62, 64), 'rotate(-8 64 64)') + shine('M28 50C32 38 40 30 50 26', 5, .7) + spark(104, 20, 11) + spark(18, 98, 8)
-A['lucky_box'] = shadow() + halo() + path('M64 52L34 6 46 4 64 40 82 4 94 6Z', 'Y', opacity=.55) + box(20, 60, 88, 54, 'V', 5) + box(56, 60, 16, 54, 'G') + g(box(14, 42, 100, 20, 'R', 5) + box(56, 42, 16, 20, 'G'), 'rotate(-7 20 60)') + path('M62 38C44 14 24 26 34 36 42 43 54 40 62 38 70 34 88 32 88 22 84 10 66 16 62 38Z', 'G') + g(LEAF.replace('<path', '<path'), 'translate(12 60) scale(.42)') + star(40, 88, 8, 'G') + star(88, 88, 8, 'G') + spark(108, 26, 8) + spark(18, 22, 7)
+A['lucky_box'] = shadow() + halo() + path('M64 52L34 6 46 4 64 40 82 4 94 6Z', 'Y', opacity=.55) + box(20, 60, 88, 54, 'V', 5) + box(56, 60, 16, 54, 'G') + g(box(14, 42, 100, 20, 'R', 5) + box(56, 42, 16, 20, 'G'), 'rotate(-7 20 60)') + path('M62 38C44 14 24 26 34 36 42 43 54 40 62 38 70 34 88 32 88 22 84 10 66 16 62 38Z', 'G') + g(LEAF, 'translate(12 60) scale(.42)') + star(40, 88, 8, 'G') + star(88, 88, 8, 'G') + spark(108, 26, 8) + spark(18, 22, 7)
 
 
 def slice_(i, k, c):
@@ -124,6 +124,8 @@ def slice_(i, k, c):
 A['lucky_wheel'] = shadow(122, 40) + path('M50 92H78L92 120H36Z', 'V') + box(30, 114, 68, 8, 'G', 3) + dot(64, 58, 50, 'G') + ''.join(slice_(i, 8, ('R', 'W', 'B', 'Y', 'N', 'W', 'V', 'O')[i]) for i in range(8)) + turn(dot(64, 12, 2.6, '#FFFFFF'), 16, 64, 58) + dot(64, 58, 13, 'G') + star(64, 58, 9, 'R') + path('M54 2H74L64 22Z', 'R', stroke='#FFF0C2', stroke_width=2)
 A['lucky_lamp'] = halo('#B48CFF') + path('M18 60C2 44 22 34 14 18 8 8 20 2 28 8 40 18 26 30 30 42 33 50 28 58 24 64Z', 'V', opacity=.85) + spark(28, 20, 9) + spark(48, 34, 6) + shadow(120, 36) + path('M6 60C20 58 26 66 38 66H92C94 86 80 100 62 100 38 100 34 74 6 60Z', 'G') + line('M92 72C122 62 122 96 86 92', 'G', 7) + path('M42 66C44 52 84 52 88 66Z', 'O') + box(38, 63, 54, 6, 'G', 3) + dot(65, 48, 6, 'R') + path('M54 100H74L86 116H42Z', 'G') + shine('M42 76C46 84 52 90 60 92', 4, .6) + ''.join(dot(x, 80, 3.4, c) for x, c in ((58, 'R'), (68, 'B'), (78, 'R')))
 A['lucky_diamond'] = halo('#7FD8FF', 60, .2) + path('M34 26H94L122 56 64 118 6 56Z', 'B') + path('M34 26L44 56 64 26 84 56 94 26Z', 'I') + path('M6 56H122L84 56 64 118 44 56Z', '#5FB4FF') + path('M44 56H84L64 118Z', 'I', opacity=.75) + path('M6 56L34 26 44 56Z', '#8FD6FF') + path('M122 56L94 26 84 56Z', '#8FD6FF') + line('M34 26H94L122 56 64 118 6 56ZM6 56H122M34 26L44 56 64 26 84 56 94 26M44 56L64 118 84 56', '#FFFFFF', 1.6, opacity=.75) + spark(102, 18, 12) + spark(22, 96, 9) + spark(64, 40, 8)
+PHOENIX = mirror(path('M60 60C50 34 30 14 4 10 8 20 12 26 18 30 10 30 6 30 2 28 8 40 16 46 24 48 18 50 12 50 8 50 18 62 34 70 58 74Z', 'O') + path('M59 62C48 42 32 28 14 20 20 34 34 54 58 70Z', 'Y') + line('M20 28C34 38 46 50 54 62M14 40C28 48 42 56 52 66', '#B4500E', 2, opacity=.6)) + \
+    path('M64 84C52 96 46 108 34 124 48 120 54 114 58 108 58 116 60 122 64 128 68 122 70 116 70 108 74 114 80 120 94 124 82 108 76 96 64 84Z', 'R') + path('M64 88C58 98 56 106 64 120 72 106 70 98 64 88Z', 'Y') + path('M52 74C50 58 54 46 60 38 58 28 62 22 68 22 76 22 78 30 74 36 78 48 80 62 76 76 72 90 56 90 52 74Z', 'O') + path('M74 27L86 31 74 34Z', 'G') + dot(69, 28, 2.6, '#1E0F33') + ''.join(line(f'M66 22C{x} 14 {x} 8 {x - 3} 4', 'R', 3.4) for x in (58, 65, 72)) + path('M58 58C62 66 70 66 74 58 74 74 58 74 58 58Z', 'Y', opacity=.7)
 SHIP = path('M6 84H122C116 104 104 114 92 114H36C22 114 12 104 6 84Z', 'C') + path('M6 84L0 70 24 84ZM122 84L128 66 102 84Z', 'G') + box(8, 82, 112, 7, 'G', 3) + line('M42 84V18M86 84V26', 'C', 5) + line('M64 84V6', 'C', 6) + path('M24 28H60C66 44 66 58 60 72H24C32 58 32 44 24 28Z', 'W') + path('M54 14H92C100 34 100 56 92 76H54C64 56 64 34 54 14Z', 'F') + path('M80 34H108C114 46 114 58 108 70H80C88 58 88 46 80 34Z', 'W') + path('M64 6L82 0 82 9 64 13Z', 'R') + star(76, 46, 10, 'V') + ''.join(dot(x, 99, 4, 'Y') for x in (38, 54, 70, 86)) + line('M2 120C16 112 26 124 42 118 58 110 70 124 86 118 102 110 112 122 126 116', 'B', 5)
 
 
@@ -132,17 +134,19 @@ def lum(h):
     return .35 * r + .5 * gr + .15 * b
 
 
-def gild(svg):
-    """Turns a picture to gold: every colour becomes a gold of the same lightness."""
-    ramp = [(0, (62, 28, 4)), (.25, (140, 80, 10)), (.5, (212, 146, 30)), (.75, (250, 206, 92)), (1, (255, 250, 226))]
+GOLDEN = [(0, (62, 28, 4)), (.25, (140, 80, 10)), (.5, (212, 146, 30)), (.75, (250, 206, 92)), (1, (255, 250, 226))]
+ROYAL = [(0, (30, 8, 70)), (.3, (86, 28, 176)), (.5, (150, 92, 250)), (.62, (232, 172, 60)), (.8, (252, 214, 110)), (1, (255, 250, 230))]
 
-    def gold(m):
+
+def tint(svg, ramp=GOLDEN):
+    """Redraws a picture in one scale of colours, keeping how light each part is."""
+    def one(m):
         v = lum(m[0])
         for (a, c), (b, d) in zip(ramp, ramp[1:]):
             if v <= b:
                 return '#' + ''.join(f'{round(x + (y - x) * (v - a) / (b - a)):02X}' for x, y in zip(c, d))
         return '#FFFAE2'
-    return re.sub(r'#[0-9A-Fa-f]{6}', gold, svg)
+    return re.sub(r'#[0-9A-Fa-f]{6}', one, svg)
 
 
 def defs(body):
@@ -159,17 +163,30 @@ def svg(body): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128
 def glory(name):
     """A Golden Glory gift: the gilded picture on a stand, in front of golden rays."""
     if name == 'ship':
-        inner = gild(svg(SHIP))
+        inner = tint(svg(SHIP))
     elif name in A:
-        inner = gild(svg(A[name]))
+        inner = tint(svg(A[name]))
     else:
-        inner = gild(open(f'{OUT}/{name}.svg').read())
-    d, body = re.search(r'<defs>(.*)</defs>(.*)</svg>', inner, re.S).groups()
-    d, body = re.sub(r'id="(\w+)"', r'id="i\1"', d), re.sub(r'url\(#(\w+)\)', r'url(#i\1)', body)
+        inner = tint(open(f'{OUT}/{name}.svg').read())
     rays = turn(path('M64 60L58 2H70Z', '#F3C04B', opacity=.32), 12) + turn(path('M64 60L61 6H67Z', '#FFF0C2', opacity=.4), 12, start=15)
     stand = ell(64, 118, 46, 8, '#8A5608') + ell(64, 114, 46, 8, 'G') + ''.join(dot(x, 116 + (abs(x - 64) < 20), 3, 'R') for x in (36, 50, 64, 78, 92))
-    mine = rays + stand
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs>{defs(mine)[6:-7]}{d}</defs>{mine}<g transform="translate(13 6) scale(.8)">{body}</g>{spark(108, 20, 9)}{spark(18, 30, 7)}</svg>'
+    return staged(rays + stand, inner, 'translate(13 6) scale(.8)')
+
+
+def staged(mine, inner, place):
+    """A finished picture on top of another drawing. Its gradients are renamed, so that the two do not mix."""
+    d, body = re.search(r'<defs>(.*)</defs>(.*)</svg>', inner, re.S).groups()
+    d, body = re.sub(r'id="(\w+)"', r'id="i\1"', d), re.sub(r'url\(#(\w+)\)', r'url(#i\1)', body)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs>{defs(mine)[6:-7]}{d}</defs>{mine}<g transform="{place}">{body}</g>{spark(108, 20, 9)}{spark(18, 30, 7)}</svg>'
+
+
+def prime(body):
+    """A Prime Set gift: gold and purple, inside a crowned ring."""
+    ring = dot(64, 64, 59, 'K') + dot(64, 64, 59, 'none', stroke=f('G'), stroke_width=4) + dot(64, 64, 53, 'none', stroke='#B48CFF', stroke_width=1, opacity=.7) + turn(dot(64, 5, 2.2, '#FFF0C2'), 16) + turn(path('M64 64L60 14H68Z', '#8E55F5', opacity=.35), 12)
+    crown = path('M46 14L42 -2 54 6 64 -6 74 6 86 -2 82 14Z', 'G', transform='translate(0 6) scale(1 .9)') + dot(64, 13, 3, 'R')
+    foot = path('M30 108C46 120 82 120 98 108L92 126H36Z', 'V') + path('M30 108C46 120 82 120 98 108', 'none', stroke=f('G'), stroke_width=3) + star(64, 120, 6, 'G')
+    out = staged(ring + box(0, 0, 0, 0, 'V') + box(0, 0, 0, 0, 'R'), tint(svg(body), ROYAL), 'translate(18 17) scale(.72)')  # the empty boxes bring the colours that the crown and foot need
+    return out.replace('</svg>', crown + foot + '</svg>')
 
 
 def frame(gem, leaf, rich):
@@ -190,12 +207,25 @@ def badge(rich):
     return svg(body + shine('M34 48C38 40 44 34 52 31', 4, .6) + spark(100, 28, 9))
 
 
+def prime_badge():
+    body = path('M64 4L112 20V66C112 94 90 114 64 124 38 114 16 94 16 66V20Z', 'G') + path('M64 14L103 27V66C103 88 86 105 64 114 42 105 25 88 25 66V27Z', 'V') + path('M64 14L103 27V66C103 88 86 105 64 114Z', '#3A1580', opacity=.35)
+    return svg(body + path('M38 78L33 44 50 57 64 34 78 57 95 44 90 78Z', 'G') + box(38, 80, 52, 8, 'G', 3) + star(64, 66, 9, 'I') + ''.join(dot(x, y, 4, 'R') for x, y in ((33, 42), (64, 32), (95, 42))) + shine('M32 34V62', 4, .5) + spark(100, 20, 9))
+
+
+def champion():
+    cup = path('M36 26H92C92 58 84 76 64 78 44 76 36 58 36 26Z', 'G') + line('M36 34C14 32 16 60 42 62M92 34C114 32 112 60 86 62', 'G', 6) + box(58, 76, 12, 18, 'G') + path('M42 94H86L92 110H36Z', 'V') + box(32, 108, 64, 8, 'G', 3)
+    return svg(halo('#7BE3A6', 62, .22) + turn(path('M64 6L68 20H60Z', '#F3C04B', opacity=.6), 16) + cup + g(CLOVER, 'translate(41 27) scale(.36)') + shine('M46 34C46 48 50 58 54 64', 4, .6) + spark(98, 18, 9))
+
+
 if __name__ == '__main__':
     os.makedirs(LUCKY, exist_ok=True)
     for name, body in A.items():
         open(f'{OUT}/{name}.svg', 'w').write(svg(body))
     for i, name in enumerate(('rose', 'lantern', 'falcon', 'crown', 'peacock', 'carriage', 'lion', 'ship', 'palace', 'throne'), 1):
         open(f'{OUT}/golden_glory_{i}.svg', 'w').write(glory(name))
-    for name, body in {'badge_lucky_star': badge(False), 'badge_lucky_legend': badge(True), 'frame_lucky_clover': frame('R', 'N', False), 'frame_lucky_legend': frame('B', 'V', True)}.items():
+    for name, of in {'ring': 'ring', 'swans': 'swans', 'butterfly': 'butterfly', 'horse': 'horse', 'car': 'sports_car', 'yacht': 'yacht', 'jet': 'private_jet'}.items():
+        open(f'{OUT}/prime_{name}.svg', 'w').write(prime(A[of]))
+    open(f'{OUT}/prime_phoenix.svg', 'w').write(prime(PHOENIX))
+    for name, body in {'badge_prime': prime_badge(), 'badge_lucky_champion': champion(), 'badge_lucky_star': badge(False), 'badge_lucky_legend': badge(True), 'frame_lucky_clover': frame('R', 'N', False), 'frame_lucky_legend': frame('B', 'V', True)}.items():
         open(f'{LUCKY}/{name}.svg', 'w').write(body)
-    print(len(A), 'gifts, 10 Golden Glory gifts, 4 lucky rewards')
+    print(len(A), 'gifts, 10 Golden Glory gifts, 8 Prime gifts, 6 rewards')

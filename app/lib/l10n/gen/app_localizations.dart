@@ -4978,6 +4978,138 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Gifts received here today'**
   String get seatReceived;
+
+  /// No description provided for @tabHot.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot'**
+  String get tabHot;
+
+  /// No description provided for @tabStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get tabStandard;
+
+  /// No description provided for @tabPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get tabPremium;
+
+  /// No description provided for @tabLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky'**
+  String get tabLucky;
+
+  /// No description provided for @tabPrime.
+  ///
+  /// In en, this message translates to:
+  /// **'Prime Set'**
+  String get tabPrime;
+
+  /// No description provided for @backpack.
+  ///
+  /// In en, this message translates to:
+  /// **'Backpack'**
+  String get backpack;
+
+  /// No description provided for @allOnMic.
+  ///
+  /// In en, this message translates to:
+  /// **'All on mic'**
+  String get allOnMic;
+
+  /// No description provided for @comboTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo ×{n}'**
+  String comboTimes(int n);
+
+  /// No description provided for @comboAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo'**
+  String get comboAgain;
+
+  /// No description provided for @primeBadgeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending a Prime gift gives you the Prime badge for 30 days.'**
+  String get primeBadgeNote;
+
+  /// No description provided for @primeBadgeWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You now wear the Prime badge'**
+  String get primeBadgeWon;
+
+  /// No description provided for @gloryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These gifts are announced in every room.'**
+  String get gloryNote;
+
+  /// No description provided for @bannerIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {room}'**
+  String bannerIn(String room);
+
+  /// No description provided for @goToRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the room {room}?'**
+  String goToRoom(String room);
+
+  /// No description provided for @bagPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your frames, entrances and badges. Tap one to wear it or take it off.'**
+  String get bagPlay;
+
+  /// No description provided for @topLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky'**
+  String get topLucky;
+
+  /// No description provided for @noteLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the lucky points from lucky gifts. A new day starts at midnight, Pakistan time.'**
+  String get noteLucky;
+
+  /// No description provided for @ruleLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Send lucky gifts. The lucky points you get count.'**
+  String get ruleLucky;
+
+  /// No description provided for @noteGlory.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins spent on Golden Glory gifts. A new week starts on Monday, Pakistan time.'**
+  String get noteGlory;
+
+  /// No description provided for @ruleGlory.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Golden Glory gifts. Every coin you spend on them counts.'**
+  String get ruleGlory;
+
+  /// No description provided for @luckyDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s lucky ranking'**
+  String get luckyDaily;
+
+  /// No description provided for @gloryRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden Glory ranking'**
+  String get gloryRanking;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

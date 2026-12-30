@@ -22,7 +22,7 @@ const gift = z.object({
   imageUrl: mediaPath, animationUrl: mediaPath, animationMs, enabled: z.boolean(), availableFrom: time, availableUntil: time, sortOrder: z.number().int().min(0).max(100_000),
 }).refine((g) => !g.availableFrom || !g.availableUntil || new Date(g.availableFrom) < new Date(g.availableUntil), 'the end must be after the start');
 type GiftInput = z.output<typeof gift>;
-const settings = z.object({ receiverShareBps: z.number().int().min(0).max(10_000), sendingEnabled: z.boolean(), reason: z.string().trim().min(5).max(500) });
+const settings = z.object({ receiverShareBps: z.number().int().min(0).max(10_000), sendingEnabled: z.boolean(), bannerMinCoins: z.number().int().min(100_000).max(1e12).optional(), reason: z.string().trim().min(5).max(500) });
 const lucky = z.object({
   enabled: z.boolean(), odds: z.array(z.object({ multiplier: z.number().int().min(1).max(1000), weight: z.number().int().min(1).max(1_000_000) })).min(1).max(12), reason: z.string().trim().min(5).max(500),
 }).refine((l) => new Set(l.odds.map((o) => o.multiplier)).size === l.odds.length, 'each multiplier may appear once');
@@ -67,9 +67,9 @@ export class AdminGiftsController {
   @Put('settings') @Perm('settings.manage', { confirm: true }) @HttpCode(204)
   async change(@Admin() a: AdminCtx, @Body({ schema: settings }) b: z.output<typeof settings>) {
     await this.db.tx(async (tx) => {
-      await tx.query(`SELECT 1 FROM app_settings WHERE key IN ('gift_receiver_share_bps', 'gifts_enabled') ORDER BY key FOR UPDATE`);
-      const { receiverShareBps, sendingEnabled } = await this.gifts.settings(tx), before = { receiverShareBps, sendingEnabled }, after = { receiverShareBps: b.receiverShareBps, sendingEnabled: b.sendingEnabled };
-      await tx.query(`UPDATE app_settings SET value = CASE key WHEN 'gifts_enabled' THEN to_jsonb($1::boolean) ELSE to_jsonb($2::int) END, updated_by = $3, updated_at = now() WHERE key IN ('gift_receiver_share_bps', 'gifts_enabled')`, [b.sendingEnabled, b.receiverShareBps, a.id]);
+      await tx.query(`SELECT 1 FROM app_settings WHERE key IN ('gift_banner_min_coins', 'gift_receiver_share_bps', 'gifts_enabled') ORDER BY key FOR UPDATE`);
+      const { luckyEnabled: _, ...before } = await this.gifts.settings(tx), after = { receiverShareBps: b.receiverShareBps, sendingEnabled: b.sendingEnabled, bannerMinCoins: b.bannerMinCoins ?? before.bannerMinCoins };
+      await tx.query(`UPDATE app_settings SET value = CASE key WHEN 'gifts_enabled' THEN to_jsonb($1::boolean) WHEN 'gift_banner_min_coins' THEN to_jsonb($4::bigint) ELSE to_jsonb($2::int) END, updated_by = $3, updated_at = now() WHERE key IN ('gift_banner_min_coins', 'gift_receiver_share_bps', 'gifts_enabled')`, [b.sendingEnabled, b.receiverShareBps, a.id, after.bannerMinCoins]);
       await audit(tx, a, 'gift.settings_changed', { type: 'settings', id: 'gifts' }, { before, after }, b.reason);
     });
   }

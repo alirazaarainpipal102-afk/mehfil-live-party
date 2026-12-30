@@ -8,7 +8,7 @@ import { ActionForm, Loaded, Modal, Status, Table, useCan, useLoad } from '../..
 type Category = { key: string; name: string };
 type Odds = { multiplier: number; weight: number };
 type Lucky = { enabled: boolean; odds: Odds[]; milestones: { points: number; name: string; kind: string; assetUrl: string }[] };
-type Settings = { receiverShareBps: number; sendingEnabled: boolean };
+type Settings = { receiverShareBps: number; sendingEnabled: boolean; bannerMinCoins: number };
 const BLANK: Omit<Gift, 'id'> = { name: '', nameUr: '', category: 'normal', priceCoins: 0, imageUrl: '', animationUrl: '', animationMs: 2000, enabled: true, availableFrom: null, availableUntil: null, sortOrder: 0, goldenGloryPosition: null };
 
 function GiftForm({ gift, categories, onClose, onDone }: { gift: Gift | null; categories: Category[]; onClose: () => void; onDone: (m: string) => void }) {
@@ -47,11 +47,12 @@ function SettingsForm({ s, onClose, onDone }: { s: Settings; onClose: () => void
   return (
     <Modal title="Gift settings" onClose={onClose}>
       <ActionForm submit="Save settings" onCancel={onClose} onSubmit={async (f) => {
-        await api('PUT', '/gifts/settings', { receiverShareBps: Math.round(percent * 100), sendingEnabled: f.get('sendingEnabled') === 'on', reason: f.get('reason') as string });
+        await api('PUT', '/gifts/settings', { receiverShareBps: Math.round(percent * 100), sendingEnabled: f.get('sendingEnabled') === 'on', bannerMinCoins: Number(f.get('bannerMinCoins')), reason: f.get('reason') as string });
         onDone('Gift settings saved. They apply to gifts sent from now on.');
       }}>
         <label>Receiver&apos;s share of the price, in percent<input type="number" required min={0} max={100} step={0.01} value={percent} onChange={(e) => setPercent(Number(e.target.value))} /></label>
         <p className="muted">A gift of 1,000,000 coins gives the receiver {num(Math.floor(percent * 10_000))} Eligible Earnings.</p>
+        <label>Announce in every room from this many coins<input name="bannerMinCoins" type="number" required min={100000} max={1e12} step={1} defaultValue={s.bannerMinCoins} /></label>
         <Check name="sendingEnabled" label="People can send gifts" value={s.sendingEnabled} />
         <label>Reason<textarea name="reason" required minLength={5} maxLength={500} rows={2} /></label>
       </ActionForm>
