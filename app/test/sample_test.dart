@@ -44,7 +44,7 @@ void main() {
 
   const pages = [
     '/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/family/f1', '/rankings', '/events', '/event/e1', '/event/e3',
-    '/games', '/games/history', '/blind-box', '/user/ayesha', '/user/sana', '/chat/ayesha', '/room/r1', '/room/r3',
+    '/games', '/games/history', '/blind-box', '/host', '/host?tab=agency', '/user/ayesha', '/user/sana', '/chat/ayesha', '/room/r1', '/room/r3',
   ];
   for (final lang in ['en', 'ur']) {
     testWidgets('every page opens on the sample server ($lang)', (t) async {
@@ -70,6 +70,7 @@ void main() {
       expect(t.takeException(), isNull, reason: '$icon');
     }
     expect(find.text('Gift wall'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Host and agency'), 200, scrollable: find.byType(Scrollable).last);
     await t.tap(find.byType(CreateRoomButton));
     await settle(t);
     expect(find.text('Host and 8'), findsOneWidget);

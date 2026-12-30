@@ -5008,6 +5008,354 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Received in this room'**
   String get receivedHere;
+
+  /// No description provided for @rank.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank'**
+  String get rank;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @lastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get lastMonth;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @stSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get stSuspended;
+
+  /// No description provided for @stHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold'**
+  String get stHeld;
+
+  /// No description provided for @stPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get stPaid;
+
+  /// No description provided for @hostSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Your host account is suspended.'**
+  String get hostSuspended;
+
+  /// No description provided for @agencySuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'This agency is suspended.'**
+  String get agencySuspended;
+
+  /// No description provided for @agencyInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invites you to join'**
+  String agencyInvites(String name);
+
+  /// No description provided for @agencyAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to join {name}'**
+  String agencyAsked(String name);
+
+  /// No description provided for @inviteNeedsHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply as a host first. You can accept when you are approved.'**
+  String get inviteNeedsHost;
+
+  /// No description provided for @paySoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary and bonus so far'**
+  String get paySoFar;
+
+  /// No description provided for @payOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary and bonus of the month'**
+  String get payOfMonth;
+
+  /// No description provided for @dailyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily target'**
+  String get dailyTarget;
+
+  /// No description provided for @weeklyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly target'**
+  String get weeklyTarget;
+
+  /// No description provided for @nextBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Next bonus'**
+  String get nextBonus;
+
+  /// No description provided for @allReached.
+  ///
+  /// In en, this message translates to:
+  /// **'All targets reached. Well done!'**
+  String get allReached;
+
+  /// No description provided for @workNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic time is added when you leave the mic. Salary and bonus are checked after the month ends and then added to your diamonds.'**
+  String get workNote;
+
+  /// No description provided for @monthPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary and bonus'**
+  String get monthPay;
+
+  /// No description provided for @bonusDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Target bonus ({days} days, {weeks} weeks)'**
+  String bonusDays(int days, int weeks);
+
+  /// No description provided for @agencyBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus from the agency'**
+  String get agencyBonus;
+
+  /// No description provided for @myTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'My target'**
+  String get myTarget;
+
+  /// No description provided for @agencyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target of my agency'**
+  String get agencyTarget;
+
+  /// No description provided for @planForHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach it in the month and your agency gives you {n} of its commission on your gifts.'**
+  String planForHost(String n);
+
+  /// No description provided for @planShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosts who reach it get {n} of the commission on their gifts'**
+  String planShare(String n);
+
+  /// No description provided for @planNoShare.
+  ///
+  /// In en, this message translates to:
+  /// **'No extra bonus from the agency.'**
+  String get planNoShare;
+
+  /// No description provided for @salaryLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary levels'**
+  String get salaryLevels;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day by day'**
+  String get everyDay;
+
+  /// No description provided for @myAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'My agency'**
+  String get myAgency;
+
+  /// No description provided for @noAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in an agency. You can work without one.'**
+  String get noAgency;
+
+  /// No description provided for @joinAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinAgency;
+
+  /// No description provided for @leaveAgencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this agency?'**
+  String get leaveAgencyTitle;
+
+  /// No description provided for @leaveAgencyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To return, the agency must accept you again.'**
+  String get leaveAgencyBody;
+
+  /// No description provided for @whatHostsEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'What hosts can earn'**
+  String get whatHostsEarn;
+
+  /// No description provided for @targetHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours on the mic in a month (0 for none)'**
+  String get targetHours;
+
+  /// No description provided for @targetDiamonds.
+  ///
+  /// In en, this message translates to:
+  /// **'Diamonds from gifts in a month (0 for none)'**
+  String get targetDiamonds;
+
+  /// No description provided for @shareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus for the host: {n} of the commission on their gifts'**
+  String shareLabel(String n);
+
+  /// No description provided for @agencyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp number or email'**
+  String get agencyContact;
+
+  /// No description provided for @givenToHosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus to your hosts'**
+  String get givenToHosts;
+
+  /// No description provided for @yourShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share'**
+  String get yourShare;
+
+  /// No description provided for @agencyMonthTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency target of the month'**
+  String get agencyMonthTarget;
+
+  /// No description provided for @targetRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission is paid only in months that reach the target.'**
+  String get targetRequired;
+
+  /// No description provided for @inviteHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a host'**
+  String get inviteHost;
+
+  /// No description provided for @targetForHosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Target for my hosts'**
+  String get targetForHosts;
+
+  /// No description provided for @noPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not set a target for your hosts.'**
+  String get noPlan;
+
+  /// No description provided for @planFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {month}: {plan}'**
+  String planFrom(String month, String plan);
+
+  /// No description provided for @planNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The bonus comes out of your commission, never out of the host\'s diamonds. A change starts next month, so your hosts keep this month\'s terms.'**
+  String get planNote;
+
+  /// No description provided for @planSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It counts from {month}.'**
+  String planSaved(String month);
+
+  /// No description provided for @commissionRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission payments'**
+  String get commissionRecords;
+
+  /// No description provided for @wantsToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to join your agency'**
+  String get wantsToJoin;
+
+  /// No description provided for @notHostYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to join. You can accept when Mehfil Live has approved them as a host.'**
+  String get notHostYet;
+
+  /// No description provided for @hasLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get hasLeft;
+
+  /// No description provided for @setTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set target'**
+  String get setTarget;
+
+  /// No description provided for @targetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {name}'**
+  String targetOf(String name);
+
+  /// No description provided for @targetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The host sees this target and the progress. Salary follows the rules of Mehfil Live.'**
+  String get targetNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

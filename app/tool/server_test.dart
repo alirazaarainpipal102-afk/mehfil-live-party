@@ -16,6 +16,7 @@ import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/live/live_room.dart';
 import 'package:mehfil_live_party/features/membership/membership_api.dart';
 import 'package:mehfil_live_party/features/money/money.dart';
+import 'package:mehfil_live_party/features/partner/partner_api.dart';
 import 'package:mehfil_live_party/features/people/people_api.dart';
 
 import '../test/help_test.dart' show pixel;
@@ -295,6 +296,30 @@ void main() {
     await ps.bond(ali.uid, 'block', on: true);
     await expectLater(pa.say(chat, requestId: newUuid(), body: 'hello?'), refusal('contact_refused'));
     await ps.bond(ali.uid, 'block', on: false);
+
+    // Host and agency work. The administrator's approval is written straight into the test database.
+    final host = ali.box.read(partnerApi), agency = sana.box.read(partnerApi);
+    expect((await host.host('')).data['rules'], hasLength(9));
+    await host.applyHost('Ghazal and poetry', '');
+    await agency.applyAgency('App Stars', '03001234567');
+    expect([(await host.host('')).sub('host').s('status'), (await agency.agency('')).sub('agency').s('status')], ['applied', 'applied']);
+    final sql = await Process.run('psql', ['-v', 'ON_ERROR_STOP=1', '-q', Platform.environment['TEST_DATABASE']!, '-c', '''
+      UPDATE hosts SET status = 'approved', approved_at = now();
+      UPDATE agencies SET status = 'approved', approved_at = now(), code = 'APP1';
+      INSERT INTO agency_terms (agency_id, effective_from, commission_bps) SELECT id, '2026-01-01', 1000 FROM agencies;
+      INSERT INTO agency_members (user_id, agency_id, role) SELECT owner_id, id, 'owner' FROM agencies''']);
+    expect(sql.exitCode, 0, reason: '${sql.stderr}');
+    await host.join('APP1');
+    final asked = docsOf((await agency.agency('')).data['requests']).single;
+    await agency.answerHost(asked.id, accept: true);
+    await agency.targets(ali.uid, minutes: 600, earnings: 5000);
+    expect(await agency.plan(minutes: 600, earnings: 1000, shareBps: 2000), matches(RegExp(r'^20\d\d-\d\d$')));
+    final work = await host.host('');
+    expect([work.sub('agency').s('code'), work.sub('plan').i('shareBps'), work.sub('host').i('targetMinutes'), work.sub('report').sub('stats').i('reward')], ['APP1', 2000, 600, 0]);
+    final panel = (await agency.agency(lastMonth())).sub('report');
+    expect(panel.sub('stats').i('commissionBps'), 1000);
+    await agency.remove(ali.uid);
+    expect((await host.host('')).sub('agency').data, isEmpty);
 
     // Joining again, as after a lost connection, needs no password and keeps the place.
     await sana.box.read(roomsApi).join(id, null);

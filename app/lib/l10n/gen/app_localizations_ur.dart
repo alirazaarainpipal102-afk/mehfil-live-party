@@ -2637,4 +2637,198 @@ class LUr extends L {
 
   @override
   String get receivedHere => 'اس روم میں ملے';
+
+  @override
+  String get rank => 'درجہ';
+
+  @override
+  String get total => 'کل';
+
+  @override
+  String get today => 'آج';
+
+  @override
+  String get thisWeek => 'اس ہفتے';
+
+  @override
+  String get lastMonth => 'پچھلا مہینہ';
+
+  @override
+  String get change => 'بدلیں';
+
+  @override
+  String get stSuspended => 'معطل';
+
+  @override
+  String get stHeld => 'روکی گئی';
+
+  @override
+  String get stPaid => 'ادا ہو گئی';
+
+  @override
+  String get hostSuspended => 'آپ کا میزبان اکاؤنٹ معطل ہے۔';
+
+  @override
+  String get agencySuspended => 'یہ ایجنسی معطل ہے۔';
+
+  @override
+  String agencyInvites(String name) {
+    return '$name نے آپ کو شامل ہونے کی دعوت دی ہے';
+  }
+
+  @override
+  String agencyAsked(String name) {
+    return 'آپ نے $name میں شامل ہونے کی درخواست دی ہے';
+  }
+
+  @override
+  String get inviteNeedsHost => 'پہلے میزبان بننے کی درخواست دیں۔ منظوری کے بعد آپ دعوت قبول کر سکتے ہیں۔';
+
+  @override
+  String get paySoFar => 'اب تک کی تنخواہ اور بونس';
+
+  @override
+  String get payOfMonth => 'اس مہینے کی تنخواہ اور بونس';
+
+  @override
+  String get dailyTarget => 'روزانہ کا ہدف';
+
+  @override
+  String get weeklyTarget => 'ہفتے کا ہدف';
+
+  @override
+  String get nextBonus => 'اگلا بونس';
+
+  @override
+  String get allReached => 'سب اہداف پورے ہو گئے۔ شاباش!';
+
+  @override
+  String get workNote =>
+      'مائیک کا وقت مائیک چھوڑنے پر شامل ہوتا ہے۔ تنخواہ اور بونس مہینہ ختم ہونے پر جانچ کے بعد آپ کے ہیروں میں آتے ہیں۔';
+
+  @override
+  String get monthPay => 'تنخواہ اور بونس';
+
+  @override
+  String bonusDays(int days, int weeks) {
+    return 'اہداف کا بونس ($days دن، $weeks ہفتے)';
+  }
+
+  @override
+  String get agencyBonus => 'ایجنسی کی طرف سے بونس';
+
+  @override
+  String get myTarget => 'میرا ہدف';
+
+  @override
+  String get agencyTarget => 'میری ایجنسی کا ہدف';
+
+  @override
+  String planForHost(String n) {
+    return 'مہینے میں یہ پورا کریں تو ایجنسی آپ کے گفٹس کے کمیشن کا $n آپ کو دیتی ہے۔';
+  }
+
+  @override
+  String planShare(String n) {
+    return 'جو میزبان یہ پورا کرے اسے اپنے گفٹس کے کمیشن کا $n ملتا ہے';
+  }
+
+  @override
+  String get planNoShare => 'ایجنسی کی طرف سے الگ بونس نہیں۔';
+
+  @override
+  String get salaryLevels => 'تنخواہ کے درجے';
+
+  @override
+  String get everyDay => 'روز کا حساب';
+
+  @override
+  String get myAgency => 'میری ایجنسی';
+
+  @override
+  String get noAgency => 'آپ کسی ایجنسی میں نہیں۔ آپ اس کے بغیر بھی کام کر سکتے ہیں۔';
+
+  @override
+  String get joinAgency => 'شامل ہوں';
+
+  @override
+  String get leaveAgencyTitle => 'یہ ایجنسی چھوڑ دیں؟';
+
+  @override
+  String get leaveAgencyBody => 'واپسی کے لیے ایجنسی کی منظوری دوبارہ چاہیے ہوگی۔';
+
+  @override
+  String get whatHostsEarn => 'میزبان کیا کما سکتے ہیں';
+
+  @override
+  String get targetHours => 'مہینے میں مائیک کے گھنٹے (0 = کوئی نہیں)';
+
+  @override
+  String get targetDiamonds => 'مہینے میں گفٹس کے ہیرے (0 = کوئی نہیں)';
+
+  @override
+  String shareLabel(String n) {
+    return 'میزبان کا بونس: اس کے گفٹس کے کمیشن کا $n';
+  }
+
+  @override
+  String get agencyContact => 'واٹس ایپ نمبر یا ای میل';
+
+  @override
+  String get givenToHosts => 'آپ کے میزبانوں کا بونس';
+
+  @override
+  String get yourShare => 'آپ کا حصہ';
+
+  @override
+  String get agencyMonthTarget => 'ایجنسی کا ماہانہ ہدف';
+
+  @override
+  String get targetRequired => 'کمیشن صرف ان مہینوں کا ملتا ہے جن میں ہدف پورا ہو۔';
+
+  @override
+  String get inviteHost => 'میزبان کو بلائیں';
+
+  @override
+  String get targetForHosts => 'میرے میزبانوں کا ہدف';
+
+  @override
+  String get noPlan => 'آپ نے اپنے میزبانوں کا ہدف مقرر نہیں کیا۔';
+
+  @override
+  String planFrom(String month, String plan) {
+    return '$month سے: $plan';
+  }
+
+  @override
+  String get planNote =>
+      'بونس آپ کے کمیشن سے جاتا ہے، میزبان کے ہیروں سے کبھی نہیں۔ تبدیلی اگلے مہینے سے شروع ہوتی ہے، اس مہینے کی شرطیں وہی رہتی ہیں۔';
+
+  @override
+  String planSaved(String month) {
+    return 'محفوظ ہو گیا۔ یہ $month سے لاگو ہے۔';
+  }
+
+  @override
+  String get commissionRecords => 'کمیشن کی ادائیگیاں';
+
+  @override
+  String get wantsToJoin => 'آپ کی ایجنسی میں شامل ہونا چاہتے ہیں';
+
+  @override
+  String get notHostYet => 'شامل ہونا چاہتے ہیں۔ محفل لائیو کی منظوری کے بعد آپ قبول کر سکتے ہیں۔';
+
+  @override
+  String get hasLeft => 'چھوڑ گئے';
+
+  @override
+  String get setTarget => 'ہدف مقرر کریں';
+
+  @override
+  String targetOf(String name) {
+    return 'ہدف: $name';
+  }
+
+  @override
+  String get targetNote => 'میزبان کو یہ ہدف اور اپنی کارکردگی نظر آتی ہے۔ تنخواہ محفل لائیو کے اصولوں سے طے ہوتی ہے۔';
 }

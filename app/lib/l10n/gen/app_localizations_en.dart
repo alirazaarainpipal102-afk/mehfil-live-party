@@ -2639,4 +2639,198 @@ class LEn extends L {
 
   @override
   String get receivedHere => 'Received in this room';
+
+  @override
+  String get rank => 'Rank';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get lastMonth => 'Last month';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get stSuspended => 'Suspended';
+
+  @override
+  String get stHeld => 'On hold';
+
+  @override
+  String get stPaid => 'Paid';
+
+  @override
+  String get hostSuspended => 'Your host account is suspended.';
+
+  @override
+  String get agencySuspended => 'This agency is suspended.';
+
+  @override
+  String agencyInvites(String name) {
+    return '$name invites you to join';
+  }
+
+  @override
+  String agencyAsked(String name) {
+    return 'You asked to join $name';
+  }
+
+  @override
+  String get inviteNeedsHost => 'Apply as a host first. You can accept when you are approved.';
+
+  @override
+  String get paySoFar => 'Salary and bonus so far';
+
+  @override
+  String get payOfMonth => 'Salary and bonus of the month';
+
+  @override
+  String get dailyTarget => 'Daily target';
+
+  @override
+  String get weeklyTarget => 'Weekly target';
+
+  @override
+  String get nextBonus => 'Next bonus';
+
+  @override
+  String get allReached => 'All targets reached. Well done!';
+
+  @override
+  String get workNote =>
+      'Mic time is added when you leave the mic. Salary and bonus are checked after the month ends and then added to your diamonds.';
+
+  @override
+  String get monthPay => 'Salary and bonus';
+
+  @override
+  String bonusDays(int days, int weeks) {
+    return 'Target bonus ($days days, $weeks weeks)';
+  }
+
+  @override
+  String get agencyBonus => 'Bonus from the agency';
+
+  @override
+  String get myTarget => 'My target';
+
+  @override
+  String get agencyTarget => 'Target of my agency';
+
+  @override
+  String planForHost(String n) {
+    return 'Reach it in the month and your agency gives you $n of its commission on your gifts.';
+  }
+
+  @override
+  String planShare(String n) {
+    return 'Hosts who reach it get $n of the commission on their gifts';
+  }
+
+  @override
+  String get planNoShare => 'No extra bonus from the agency.';
+
+  @override
+  String get salaryLevels => 'Salary levels';
+
+  @override
+  String get everyDay => 'Day by day';
+
+  @override
+  String get myAgency => 'My agency';
+
+  @override
+  String get noAgency => 'You are not in an agency. You can work without one.';
+
+  @override
+  String get joinAgency => 'Join';
+
+  @override
+  String get leaveAgencyTitle => 'Leave this agency?';
+
+  @override
+  String get leaveAgencyBody => 'To return, the agency must accept you again.';
+
+  @override
+  String get whatHostsEarn => 'What hosts can earn';
+
+  @override
+  String get targetHours => 'Hours on the mic in a month (0 for none)';
+
+  @override
+  String get targetDiamonds => 'Diamonds from gifts in a month (0 for none)';
+
+  @override
+  String shareLabel(String n) {
+    return 'Bonus for the host: $n of the commission on their gifts';
+  }
+
+  @override
+  String get agencyContact => 'WhatsApp number or email';
+
+  @override
+  String get givenToHosts => 'Bonus to your hosts';
+
+  @override
+  String get yourShare => 'Your share';
+
+  @override
+  String get agencyMonthTarget => 'Agency target of the month';
+
+  @override
+  String get targetRequired => 'Commission is paid only in months that reach the target.';
+
+  @override
+  String get inviteHost => 'Invite a host';
+
+  @override
+  String get targetForHosts => 'Target for my hosts';
+
+  @override
+  String get noPlan => 'You have not set a target for your hosts.';
+
+  @override
+  String planFrom(String month, String plan) {
+    return 'From $month: $plan';
+  }
+
+  @override
+  String get planNote =>
+      'The bonus comes out of your commission, never out of the host\'s diamonds. A change starts next month, so your hosts keep this month\'s terms.';
+
+  @override
+  String planSaved(String month) {
+    return 'Saved. It counts from $month.';
+  }
+
+  @override
+  String get commissionRecords => 'Commission payments';
+
+  @override
+  String get wantsToJoin => 'Wants to join your agency';
+
+  @override
+  String get notHostYet => 'Wants to join. You can accept when Mehfil Live has approved them as a host.';
+
+  @override
+  String get hasLeft => 'Left';
+
+  @override
+  String get setTarget => 'Set target';
+
+  @override
+  String targetOf(String name) {
+    return 'Target: $name';
+  }
+
+  @override
+  String get targetNote => 'The host sees this target and the progress. Salary follows the rules of Mehfil Live.';
 }

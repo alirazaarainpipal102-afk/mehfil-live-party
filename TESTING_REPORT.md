@@ -2,8 +2,8 @@
 ## New server and admin panel (30 December 2026)
 | Check | Result |
 |---|---|
-| Server tests on real PostgreSQL 16 and Redis 7, using the restricted database role | 152 of 152 pass, one file after the other |
-| App tests: 16 older, 81 for the connected app (English and Urdu, 340×640), 5 for the preview on the sample server (29 pages in both languages, the five tabs, photo, cover, emoji) | 102 of 102 pass |
+| Server tests on real PostgreSQL 16 and Redis 7, using the restricted database role | 154 of 154 pass, one file after the other |
+| App tests: 16 older, 89 for the connected app (English and Urdu, 340×640), 5 for the preview on the sample server (31 pages in both languages, the five tabs, photo, cover, emoji) | 110 of 110 pass |
 | Home, Discover, Profile and a voice room of the preview app, looked at in Chromium at 360×720 | Fine |
 | The app's client code against the real server started with `deploy/start.sh`: sign-in with a test number, profile in Urdu, wallet, token renewal, deletion; then two phones' code in one password room: seats, chat, mic request, mute, voice pass, kick, closing; a gift refused without coins, then sent twice, charged once and shown on both phones; an order made twice and stored once, a payment claim that adds no coins, a withdrawal set aside, refused a second time, cancelled and returned; a message and a person reported, a support request with a picture sent twice and stored once; a friend request accepted, a private message sent twice and stored once, read and taken back, a picture; a family joined by request, its chat, its place in the ranking after a real test gift, closing, blocking; the general rankings and the empty list of events; a game table opened, a friend invited, Domino played to the end by both phones over the live connection, its points in the ranking, a cheating report | Pass |
 | Admin panel in Chromium against the production builds: first sign-in, two-step, search, ban, adjustments, approval, reconciliation, rooms and microphones, support ticket, report case, families (search, limits, ranking, edit, suspend, reinstate, new owner, removal), notifications, gift upload and preview, a gift sent and reversed, Golden Glory check, frames, banners, new administrator, log, phone width, sign-out | Pass |
@@ -11,7 +11,7 @@
 | Games in Chromium: settings and a refused one, questions added one by one and many at once, a tournament, a real trivia match of two test users counted, reported, opened with its moves and voided, a waiting table stopped, the blind box filled, opened and drawn once, phone width | Pass |
 | VIP, SVIP and bags in Chromium: a level refused without a price, then opened, bought by a user, seen under Members and in the bag, all records checked | Pass |
 | VIP and SVIP from the app's client code against the real server: empty at first, a repeated request paid once, frame changed | Pass |
-| Hosts and agencies in Chromium: sign in, apply, approval, invitation; a month prepared, partly held and paid; Urdu; phone width. Hours and gifts were placed directly in the test database | Pass |
+| Hosts and agencies in Chromium: sign in, apply, approval, invitation, starting numbers changed, the agency's target for all hosts and for one; a month prepared, partly held and paid; Urdu; phone width. Hours and gifts were placed directly in the test database | Pass |
 | Recharge, withdrawals and coin sellers in Chromium: open the switches, package, order with receipt, approval, report, seller application, stock, sale, both withdrawal channels, settlement, complaint, Urdu, phone width | Pass |
 | Dump and restore | Tried once on a small database |
 

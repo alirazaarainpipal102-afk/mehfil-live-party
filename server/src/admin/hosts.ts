@@ -30,10 +30,19 @@ const createAgency = z.object({ name: agencyName, ownerPublicId: z.number().int(
 const agencyDecision = z.object({ action: z.enum(['approve', 'reject', 'suspend', 'reactivate']), code: agencyCode.optional(), terms: terms.optional(), reason }).strict();
 const agencyEdit = z.object({ name: agencyName.optional(), code: agencyCode.optional(), ownerPublicId: z.number().int().positive().optional(), reason }).strict();
 const termsBody = z.object({ terms, from: monthKey, reason }).strict();
+const LONGEST = { day: 1440, week: 10_080, month: 44_640 };
 const rule = z.object({
+  period: z.enum(['day', 'week', 'month']).default('month'),
   name: z.string().trim().min(2).max(60), description: z.string().trim().max(500).default(''), minMinutes: z.number().int().min(0).max(44_640), minGiftEarnings: money, rewardEarnings: money.min(1),
   from: monthKey, reason,
-}).strict().refine((r) => r.minMinutes > 0 || r.minGiftEarnings > 0, 'a rule needs minutes or gift earnings');
+}).strict().refine((r) => r.minMinutes > 0 || r.minGiftEarnings > 0, 'a rule needs minutes or gift earnings')
+  .refine((r) => r.minMinutes <= LONGEST[r.period], 'more minutes than there are in this time');
+const defaultsBody = z.object({ commissionBps: z.number().int().min(0).max(5000), agencyTarget: money, ...targets, reason }).strict();
+const DEFAULTS = { commissionBps: 'agency_default_commission_bps', agencyTarget: 'agency_default_target', targetMinutes: 'host_default_target_minutes', targetEarnings: 'host_default_target_earnings' } as const;
+const readDefaults = async (sql: Sql, lock = ''): Promise<Record<keyof typeof DEFAULTS, number>> => {
+  const s = Object.fromEntries((await sql.query(`SELECT key, value FROM app_settings WHERE key = ANY($1) ORDER BY key ${lock}`, [Object.values(DEFAULTS)])).map((r) => [r.key, r.value]));
+  return Object.fromEntries(Object.entries(DEFAULTS).map(([k, key]) => [k, s[key]])) as Record<keyof typeof DEFAULTS, number>;
+};
 const endRule = z.object({ until: monthKey, reason }).strict();
 
 type Action = 'approve' | 'reject' | 'suspend' | 'reactivate';
@@ -117,6 +126,11 @@ export class AdminHostsController {
       if (!h) throw notFound('Host');
       const to = step(b.action, h.status);
       await tx.query(`UPDATE hosts SET status = $2, decided_by = $3, decision_reason = $4, approved_at = CASE WHEN $2 = 'approved' THEN coalesce(approved_at, now()) ELSE approved_at END WHERE user_id = $1`, [id, to, a.id, b.reason]);
+      if (b.action === 'approve') {
+        // A new host starts with a target to work towards. It changes no pay.
+        const d = await readDefaults(tx);
+        await tx.query('UPDATE hosts SET target_minutes = $2, target_earnings = $3 WHERE user_id = $1 AND target_minutes = 0 AND target_earnings = 0', [id, d.targetMinutes, d.targetEarnings]);
+      }
       await notify(tx, id, `host_${to}`, `Your host account is ${DONE[b.action]}`, b.action === 'reject' || b.action === 'suspend' ? b.reason : '');
       await audit(tx, a, `host.${b.action}`, { type: 'user', id }, { from: h.status, to }, b.reason);
     });
@@ -168,7 +182,7 @@ export class AdminAgenciesController {
       this.db.query(
         `WITH stats AS (SELECT x.*, CASE WHEN a.status = 'approved' THEN rank() OVER (PARTITION BY a.status = 'approved' ORDER BY x.gift_earnings DESC)::int END AS rank FROM (${AGENCY_MONTH}) x JOIN agencies a ON a.id = x.agency_id)
          SELECT a.id, a.code, a.name, a.status, a.applied_at AS "appliedAt", a.owner_id AS "ownerId", ${PERSON}, (SELECT count(*)::int FROM agency_members m WHERE m.agency_id = a.id AND m.role = 'host') AS hosts,
-           coalesce(x.gift_earnings, 0) AS "giftEarnings", x.commission_bps AS "commissionBps", x.monthly_target AS "monthlyTarget", x.target_required AS "targetRequired", coalesce(x.commission, 0) AS commission, x.rank
+           coalesce(x.gift_earnings, 0) AS "giftEarnings", x.commission_bps AS "commissionBps", x.monthly_target AS "monthlyTarget", x.target_required AS "targetRequired", coalesce(x.commission, 0) AS commission, coalesce(x.host_bonus, 0) AS "hostBonus", x.rank
          ${from} LEFT JOIN stats x ON x.agency_id = a.id WHERE ${where(2)}
          ORDER BY a.status = 'applied' DESC, x.gift_earnings DESC NULLS LAST, a.applied_at DESC, a.id LIMIT $5 OFFSET $6`, [firstDay(month), ...args, s.limit, (s.page - 1) * s.limit]),
       this.db.one(`SELECT count(*)::int AS n ${from} WHERE ${where(1)}`, args),
@@ -184,13 +198,13 @@ export class AdminAgenciesController {
       `SELECT a.id, a.code, a.name, a.status, a.contact, a.decision_reason AS "reason", d.name AS "decidedBy", a.applied_at AS "appliedAt", a.approved_at AS "approvedAt", a.owner_id AS "ownerId", ${PERSON}, ${BLOCKED} AS blocked
        FROM agencies a JOIN users u ON u.id = a.owner_id JOIN profiles p ON p.user_id = u.id LEFT JOIN admin_accounts d ON d.id = a.decided_by WHERE a.id = $1`, [id]);
     if (!a) throw notFound('Agency');
-    const [report, history, withdrawals] = await Promise.all([
+    const [report, history, withdrawals, plan] = await Promise.all([
       a.approvedAt ? this.hosts.agencyReport(id, month) : null,
       this.db.query(`SELECT to_char(t.effective_from, 'YYYY-MM') AS "from", t.commission_bps AS "commissionBps", t.monthly_target AS "monthlyTarget", t.target_required AS "targetRequired", t.set_at AS "setAt", d.name AS "setBy"
         FROM agency_terms t LEFT JOIN admin_accounts d ON d.id = t.set_by WHERE t.agency_id = $1 ORDER BY t.effective_from DESC LIMIT 24`, [id]),
-      me.permissions.includes('withdrawals.read') ? withdrawalsOf(this.db, a.ownerId) : null,
+      me.permissions.includes('withdrawals.read') ? withdrawalsOf(this.db, a.ownerId) : null, this.hosts.plan(id, month),
     ]);
-    return { ...a, report, terms: history, withdrawals };
+    return { ...a, plan, report, terms: history, withdrawals };
   }
 
   private setTerms(tx: Sql, agencyId: string, month: string, t: Terms, by: string) {
@@ -230,23 +244,23 @@ export class AdminAgenciesController {
     }));
   }
 
-  /** Approval needs the commission and target; nothing is assumed. */
+  /** Approval without terms uses the starting commission and target of the settings. */
   @Post(':id/decision') @Perm('hosts.manage', { confirm: true }) @HttpCode(204)
   async decide(@Admin() me: AdminCtx, @Param('id', { schema: uuid }) id: string, @Body({ schema: agencyDecision }) b: z.output<typeof agencyDecision>) {
-    if (b.action === 'approve' && !b.terms) throw bad('terms_required', 'Set the commission and target.');
     await this.clear(() => this.db.tx(async (tx) => {
       const a = await tx.one('SELECT name, owner_id, status, code FROM agencies WHERE id = $1 FOR UPDATE', [id]);
       if (!a) throw notFound('Agency');
       const to = step(b.action, a.status);
-      let code = a.code;
+      let code = a.code, terms = b.terms;
       if (b.action === 'approve') {
         await this.seatOwner(tx, id, a.owner_id);
-        await this.setTerms(tx, id, currentMonth(), b.terms!, me.id);
+        if (!terms) { const d = await readDefaults(tx); terms = { commissionBps: d.commissionBps, monthlyTarget: d.agencyTarget, targetRequired: false }; }
+        await this.setTerms(tx, id, currentMonth(), terms, me.id);
         code = await this.code(tx, b.code ?? a.code ?? undefined);
       } else if (b.action === 'reactivate' && await tx.one(`SELECT 1 FROM users WHERE id = $1 AND status = 'deleted'`, [a.owner_id])) throw conflict('owner_deleted', 'Assign a new owner first.');
       await tx.query(`UPDATE agencies SET status = $2, code = $3, decided_by = $4, decision_reason = $5, approved_at = CASE WHEN $2 = 'approved' THEN coalesce(approved_at, now()) ELSE approved_at END WHERE id = $1`, [id, to, code, me.id, b.reason]);
       await notify(tx, a.owner_id, `agency_${to}`, `${a.name} is ${DONE[b.action]}`, b.action === 'approve' ? `Agency ID: ${code}` : b.action === 'reactivate' ? '' : b.reason);
-      await audit(tx, me, `agency.${b.action}`, { type: 'agency', id }, { from: a.status, to, code, terms: b.terms ?? null }, b.reason);
+      await audit(tx, me, `agency.${b.action}`, { type: 'agency', id }, { from: a.status, to, code, terms: b.action === 'approve' ? terms : null }, b.reason);
     }));
   }
 
@@ -285,24 +299,33 @@ export class AdminAgenciesController {
 export class HostPayRulesController {
   constructor(@Inject(Db) private readonly db: Db, @Inject(Hosts) private readonly hosts: Hosts) {}
 
-  /** A host earns the highest reward whose conditions are both met in a calendar month. */
+  /** A host earns the highest reward whose conditions are both met: one for the calendar month, one for each week and one for each day. */
   @Get() @Perm('hosts.read')
   async list() {
     return {
-      earningsPerUsd: await this.hosts.usdRate(), month: currentMonth(),
+      earningsPerUsd: await this.hosts.usdRate(), month: currentMonth(), defaults: await readDefaults(this.db),
       rules: await this.db.query(
-        `SELECT r.id, r.name, r.description, r.min_minutes AS "minMinutes", r.min_gift_earnings AS "minGiftEarnings", r.reward_earnings AS "rewardEarnings", to_char(r.effective_from, 'YYYY-MM') AS "from", to_char(r.effective_until, 'YYYY-MM') AS "until",
-           d.name AS "createdBy", r.created_at AS "createdAt" FROM compensation_rules r LEFT JOIN admin_accounts d ON d.id = r.created_by ORDER BY r.reward_earnings, r.created_at`),
+        `SELECT r.id, r.name, r.period, r.description, r.min_minutes AS "minMinutes", r.min_gift_earnings AS "minGiftEarnings", r.reward_earnings AS "rewardEarnings", to_char(r.effective_from, 'YYYY-MM') AS "from", to_char(r.effective_until, 'YYYY-MM') AS "until",
+           d.name AS "createdBy", r.created_at AS "createdAt" FROM compensation_rules r LEFT JOIN admin_accounts d ON d.id = r.created_by ORDER BY array_position(ARRAY['day','week','month'], r.period), r.reward_earnings, r.created_at`),
     };
   }
   @Post() @Perm('hosts.manage', { confirm: true })
   create(@Admin() me: AdminCtx, @Body({ schema: rule }) b: z.output<typeof rule>) {
     notPast(b.from);
     return this.db.tx(async (tx) => {
-      const { id } = (await tx.one(`INSERT INTO compensation_rules (name, description, min_minutes, min_gift_earnings, reward_earnings, effective_from, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
-        [b.name, b.description, b.minMinutes, b.minGiftEarnings, b.rewardEarnings, firstDay(b.from), me.id]))!;
+      const { id } = (await tx.one(`INSERT INTO compensation_rules (name, description, min_minutes, min_gift_earnings, reward_earnings, effective_from, created_by, period) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+        [b.name, b.description, b.minMinutes, b.minGiftEarnings, b.rewardEarnings, firstDay(b.from), me.id, b.period]))!;
       await audit(tx, me, 'host_pay_rule.create', { type: 'host_pay_rule', id }, b, b.reason);
       return { id: id as string };
+    });
+  }
+  /** What a newly approved host or agency starts with. Those already approved keep their own numbers. */
+  @Put('defaults') @Perm('hosts.manage', { confirm: true }) @HttpCode(204)
+  async defaults(@Admin() me: AdminCtx, @Body({ schema: defaultsBody }) { reason, ...b }: z.output<typeof defaultsBody>) {
+    await this.db.tx(async (tx) => {
+      const before = await readDefaults(tx, 'FOR UPDATE');
+      for (const k of Object.keys(DEFAULTS) as (keyof typeof DEFAULTS)[]) await tx.query('UPDATE app_settings SET value = $2::jsonb, updated_by = $3, updated_at = now() WHERE key = $1 AND value <> $2::jsonb', [DEFAULTS[k], JSON.stringify(b[k]), me.id]);
+      await audit(tx, me, 'host_pay.defaults', { type: 'setting', id: 'host_pay_defaults' }, { before, after: b }, reason);
     });
   }
   /** `until` is the first month without the rule. To change a rule, end it and create another. */

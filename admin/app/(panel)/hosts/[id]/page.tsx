@@ -51,7 +51,8 @@ export default function HostPage() {
             </dl></div>
             {s && <div className="card"><div className="top"><h2 style={{ margin: 0 }}>{monthName(h.report.month)}</h2><div className="row"><MonthSelect value={month} onChange={setMonth} /></div></div>
               <Progress label="Time on microphone" value={s.minutes} target={h.targetMinutes} show={hours} none="No target set" /><Progress label="Gift earnings" value={s.giftEarnings} target={h.targetEarnings} show={num} none="No target set" />
-              <dl className="gap"><dt>Rank</dt><dd>{s.rank} of {s.of}</dd><dt>Days worked</dt><dd>{s.days}</dd><dt>Gifts received</dt><dd>{num(s.gifts)}</dd><dt>Reward by the rules</dt><dd>{num(s.reward)}{s.ruleName && ` (${s.ruleName})`}</dd></dl></div>}
+              <dl className="gap"><dt>Rank</dt><dd>{s.rank} of {s.of}</dd><dt>Days worked</dt><dd>{s.days}</dd><dt>Gifts received</dt><dd>{num(s.gifts)}</dd><dt>Salary</dt><dd>{num(s.salary)}{s.ruleName && ` (${s.ruleName})`}</dd><dt>Bonus</dt><dd>{num(s.bonus)} ({s.daysMet} days, {s.weeksMet} weeks)</dd><dt>From the agency</dt><dd>{num(s.agencyBonus)}</dd><dt>Together</dt><dd>{num(s.reward)}</dd>
+                <dt>Today</dt><dd>{hours(h.report.now.day.minutes)}, {num(h.report.now.day.giftEarnings)} gift earnings</dd><dt>This week</dt><dd>{hours(h.report.now.week.minutes)}, {num(h.report.now.week.giftEarnings)} gift earnings</dd></dl></div>}
           </div>
           {h.report && <>
             <div className="two gap"><DayChart title="Minutes on microphone per day" rows={h.report.daily.map((d: any) => ({ day: d.day, n: d.minutes }))} value={hours} /><DayChart title="Gift earnings per day" rows={h.report.daily.map((d: any) => ({ day: d.day, n: d.giftEarnings }))} value={num} /></div>

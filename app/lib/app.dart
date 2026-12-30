@@ -23,6 +23,7 @@ import 'features/help/tickets.dart';
 import 'features/home/connected_shell.dart';
 import 'features/home/home.dart';
 import 'features/home/rankings.dart';
+import 'features/partner/host_work.dart';
 import 'features/people/chats.dart';
 import 'features/people/families.dart';
 import 'features/people/people.dart';
@@ -43,7 +44,7 @@ import 'features/wallet/withdraw.dart';
 import 'l10n/gen/app_localizations.dart';
 
 /// Screens that work with server/ today. The others open again as their modules move there.
-const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/rankings', '/events', '/games', '/games/history', '/blind-box'};
+const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/rankings', '/events', '/games', '/games/history', '/blind-box', '/host'};
 const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/', '/event/', '/game/'];
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -91,7 +92,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/families/ranking', builder: (_, _) => const FamilyRankingScreen()),
       GoRoute(path: '/family/:id', builder: (_, s) => ref.read(connectedProvider) ? FamilyPage(id: s.pathParameters['id']!) : FamilyScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/family/:id/chat', builder: (_, s) => FamilyChatScreen(id: s.pathParameters['id']!)),
-      GoRoute(path: '/host', builder: (_, _) => const HostCenter()),
+      GoRoute(path: '/host', builder: (_, s) => ref.read(connectedProvider) ? PartnerScreen(tab: s.uri.queryParameters['tab']) : const HostCenter()),
       GoRoute(path: '/games', builder: (_, s) => ref.read(connectedProvider) ? GamesScreen(roomId: s.uri.queryParameters['room']) : GamesLobby(roomId: s.uri.queryParameters['room'])),
       GoRoute(path: '/games/history', builder: (_, _) => const GameHistoryScreen()),
       GoRoute(path: '/blind-box', builder: (_, _) => const BlindBoxScreen()),

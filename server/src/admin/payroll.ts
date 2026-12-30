@@ -41,7 +41,7 @@ export class PayrollController {
       this.db.one(`SELECT c.prepared_at AS "preparedAt", d.name AS "preparedBy", c.prepared_by AS "preparedById", c.first_paid_at AS "firstPaidAt" FROM payroll_months c JOIN admin_accounts d ON d.id = c.prepared_by WHERE c.month = $1`, [firstDay(month)]),
       this.db.query(
         `SELECT l.id, CASE WHEN l.host_id IS NULL THEN 'agency' ELSE 'host' END AS kind, l.host_id AS "hostId", l.agency_id AS "agencyId", a.name AS "agencyName", u.public_id AS "publicId", p.display_name AS "displayName",
-           l.minutes, l.gift_earnings AS "giftEarnings", r.name AS "ruleName", l.commission_bps AS "commissionBps", l.monthly_target AS "monthlyTarget", l.target_required AS "targetRequired", l.hosts_count AS "hosts",
+           l.minutes, l.gift_earnings AS "giftEarnings", r.name AS "ruleName", l.commission_bps AS "commissionBps", l.monthly_target AS "monthlyTarget", l.target_required AS "targetRequired", l.hosts_count AS "hosts", l.bonus, l.days_met AS "daysMet", l.weeks_met AS "weeksMet", l.agency_bonus AS "agencyBonus",
            l.amount, l.status, l.hold_reason AS "holdReason", l.held_by IS NOT NULL AS "heldByPerson", l.paid_at AS "paidAt", d.name AS "paidBy", l.ledger_transaction_id AS "transactionId"
          FROM ${PAYEE} LEFT JOIN compensation_rules r ON r.id = l.rule_id LEFT JOIN admin_accounts d ON d.id = l.paid_by WHERE l.month = $1 ORDER BY l.amount DESC, l.id`, [firstDay(month)]),
       this.threshold(this.db),
@@ -64,9 +64,9 @@ export class PayrollController {
       await tx.query('INSERT INTO payroll_months (month, prepared_by) VALUES ($1, $2) ON CONFLICT (month) DO UPDATE SET prepared_by = $2, prepared_at = now()', [day, me.id]);
       const held = await tx.query(`SELECT host_id, agency_id, hold_reason, held_by FROM payroll_lines WHERE month = $1 AND held_by IS NOT NULL AND status = 'held'`, [day]);
       await tx.query(`DELETE FROM payroll_lines WHERE month = $1 AND status <> 'paid'`, [day]);
-      await tx.query(`INSERT INTO payroll_lines (month, host_id, minutes, gift_earnings, rule_id, amount) SELECT $1, host_id, minutes, gift_earnings, rule_id, reward FROM (${HOST_MONTH}) x WHERE reward > 0 ON CONFLICT DO NOTHING`, [day]);
-      await tx.query(`INSERT INTO payroll_lines (month, agency_id, gift_earnings, commission_bps, monthly_target, target_required, hosts_count, amount)
-        SELECT $1, agency_id, gift_earnings, commission_bps, monthly_target, target_required, earning_hosts, commission FROM (${AGENCY_MONTH}) x WHERE commission > 0 ON CONFLICT DO NOTHING`, [day]);
+      await tx.query(`INSERT INTO payroll_lines (month, host_id, minutes, gift_earnings, rule_id, bonus, days_met, weeks_met, agency_bonus, amount) SELECT $1, host_id, minutes, gift_earnings, rule_id, bonus, days_met, weeks_met, agency_bonus, reward FROM (${HOST_MONTH}) x WHERE reward > 0 ON CONFLICT DO NOTHING`, [day]);
+      await tx.query(`INSERT INTO payroll_lines (month, agency_id, gift_earnings, commission_bps, monthly_target, target_required, hosts_count, agency_bonus, amount)
+        SELECT $1, agency_id, gift_earnings, commission_bps, monthly_target, target_required, earning_hosts, host_bonus, net FROM (${AGENCY_MONTH}) x WHERE net > 0 ON CONFLICT DO NOTHING`, [day]);
       await tx.query(`UPDATE payroll_lines SET status = 'held', hold_reason = 'The account, host or agency is suspended or blocked.' WHERE id IN (SELECT l.id FROM ${PAYEE} WHERE l.month = $1 AND l.status = 'ready' AND ${STOPPED})`, [day]);
       for (const h of held) await tx.query(`UPDATE payroll_lines SET status = 'held', hold_reason = $4, held_by = $5 WHERE month = $1 AND status <> 'paid' AND host_id IS NOT DISTINCT FROM $2 AND agency_id IS NOT DISTINCT FROM $3`, [day, h.host_id, h.agency_id, h.hold_reason, h.held_by]);
       const t = (await tx.one(`SELECT count(*)::int AS lines, coalesce(sum(amount) FILTER (WHERE status = 'ready'), 0) AS ready FROM payroll_lines WHERE month = $1`, [day]))!;

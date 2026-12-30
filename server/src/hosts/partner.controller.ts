@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Me, UserOnly, type UserCtx } from '../common/access.js';
@@ -6,7 +6,7 @@ import { Db, isDuplicate, type Sql } from '../common/db.js';
 import { conflict, forbidden, notFound } from '../common/errors.js';
 import { Limiter } from '../common/limiter.js';
 import { Hosts, notify, PERSON } from './hosts.js';
-import { monthKey } from './month.js';
+import { currentMonth, firstDay, monthKey, nextMonth } from './month.js';
 
 const uuid = z.uuid();
 const byMonth = z.object({ month: monthKey.optional() });
@@ -15,6 +15,8 @@ const hostApplication = z.object({ about: z.string().trim().min(5).max(500), age
 const agencyApplication = z.object({ name: z.string().trim().min(3).max(40), contact: z.string().trim().min(5).max(100), adult: z.literal(true) }).strict();
 const joinBody = z.object({ agencyCode: code }).strict();
 const answer = z.object({ accept: z.boolean() }).strict();
+const planBody = z.object({ minMinutes: z.number().int().min(0).max(44_640), minGiftEarnings: z.number().int().min(0).max(1e12), /** Of the commission a host's gifts bring; at most 90%. */ shareBps: z.number().int().min(0).max(9000) }).strict();
+const targetsBody = z.object({ targetMinutes: z.number().int().min(0).max(44_640), targetEarnings: z.number().int().min(0).max(1e12) }).strict();
 const invite = z.object({ publicId: z.number().int().positive() }).strict();
 
 @ApiTags('Host dashboard') @ApiBearerAuth()
@@ -28,12 +30,13 @@ export class MyHostController {
     const month = this.hosts.month(q.month);
     const host = await this.db.one(`SELECT status, about, decision_reason AS "reason", applied_at AS "appliedAt", approved_at AS "approvedAt", target_minutes AS "targetMinutes", target_earnings AS "targetEarnings" FROM hosts WHERE user_id = $1`, [me.id]);
     const [agency, requests, rules, earningsPerUsd, report] = await Promise.all([
-      this.db.one(`SELECT a.name, a.code, m.role, m.joined_at AS "joinedAt" FROM agency_members m JOIN agencies a ON a.id = m.agency_id WHERE m.user_id = $1`, [me.id]),
+      this.db.one(`SELECT a.id, a.name, a.code, m.role, m.joined_at AS "joinedAt" FROM agency_members m JOIN agencies a ON a.id = m.agency_id WHERE m.user_id = $1`, [me.id]),
       this.db.query(`SELECT r.id, r.kind, a.name AS "agencyName", a.code AS "agencyCode", r.created_at AS "createdAt" FROM agency_requests r JOIN agencies a ON a.id = r.agency_id WHERE r.user_id = $1 AND r.status = 'pending' ORDER BY r.created_at DESC`, [me.id]),
       this.hosts.rules(month), this.hosts.usdRate(),
       host?.approvedAt ? this.hosts.hostReport(me.id, month) : null,
     ]);
-    return { host: host ?? null, agency: agency ?? null, requests, rules, earningsPerUsd, report };
+    const plan = agency?.role === 'host' ? await this.hosts.plan(agency.id, month) : null;
+    return { host: host ?? null, agency: agency ?? null, plan, requests, rules, earningsPerUsd, report };
   }
 
   @Post('apply') @UserOnly() @HttpCode(204)
@@ -76,7 +79,7 @@ export class MyHostController {
       if (r.kind !== 'invitation') throw forbidden('not_yours', 'The agency must accept this.');
       await this.hosts.join(tx, me.id, r.agency_id, 'host');
       const a = (await tx.one('SELECT owner_id FROM agencies WHERE id = $1', [r.agency_id]))!;
-      await notify(tx, a.owner_id, 'agency_joined', 'A host accepted your invitation');
+      await notify(tx, a.owner_id, 'agency_new_host', 'A host accepted your invitation');
     });
   }
   /** Leaves the agency. Gifts received until now still count for it. */
@@ -104,17 +107,19 @@ export class MyAgencyController {
       `SELECT a.id, a.name, a.code, a.status, a.decision_reason AS "reason", a.contact, a.applied_at AS "appliedAt", a.approved_at AS "approvedAt", a.owner_id = $1 AS owner
        FROM agencies a WHERE a.owner_id = $1 OR a.id = (SELECT agency_id FROM agency_members WHERE user_id = $1 AND role = 'manager')
        ORDER BY a.status = 'rejected', a.applied_at DESC LIMIT 1`, [me.id]);
-    if (!a) return { agency: null, requests: [], report: null, earningsPerUsd: await this.hosts.usdRate() };
-    const [requests, report, earningsPerUsd] = await Promise.all([
+    if (!a) return { agency: null, plan: null, nextPlan: null, requests: [], report: null, earningsPerUsd: await this.hosts.usdRate() };
+    const [requests, report, earningsPerUsd, plan, nextPlan] = await Promise.all([
       this.db.query(`SELECT r.id, r.kind, ${PERSON}, h.status AS "hostStatus", r.created_at AS "createdAt" FROM agency_requests r JOIN users u ON u.id = r.user_id JOIN profiles p ON p.user_id = u.id LEFT JOIN hosts h ON h.user_id = u.id
         WHERE r.agency_id = $1 AND r.status = 'pending' ORDER BY r.created_at DESC LIMIT 200`, [a.id]),
-      a.approvedAt ? this.hosts.agencyReport(a.id, month) : null, this.hosts.usdRate(),
+      a.approvedAt ? this.hosts.agencyReport(a.id, month) : null, this.hosts.usdRate(), this.hosts.plan(a.id, month),
+      this.db.one(`SELECT to_char(effective_from, 'YYYY-MM') AS "from", min_minutes AS "minMinutes", min_gift_earnings AS "minGiftEarnings", share_bps AS "shareBps" FROM agency_host_plans WHERE agency_id = $1 AND effective_from > $2`, [a.id, firstDay(currentMonth())]),
     ]);
     if (report && !a.owner) {
       report.history = [];
-      if (report.stats) report.stats = { ...report.stats, commission: null, commissionBps: null };
+      if (report.stats) report.stats = { ...report.stats, commission: null, commissionBps: null, hostBonus: null, net: null };
+      report.members = report.members.map((m) => ({ ...m, bonus: null }));
     }
-    return { agency: { ...a, contact: a.owner ? a.contact : null }, requests, report, earningsPerUsd };
+    return { agency: { ...a, contact: a.owner ? a.contact : null }, plan, nextPlan: nextPlan ?? null, requests, report, earningsPerUsd };
   }
 
   @Post('apply') @UserOnly() @HttpCode(204)
@@ -138,24 +143,57 @@ export class MyAgencyController {
 
   /** The active agency this person may manage. */
   private async mine(tx: Sql, userId: string) {
-    const a = await tx.one(`SELECT a.id, a.name, a.status FROM agency_members m JOIN agencies a ON a.id = m.agency_id WHERE m.user_id = $1 AND m.role IN ('owner','manager')`, [userId]);
+    const a = await tx.one(`SELECT a.id, a.name, a.status, m.role = 'owner' AS owner FROM agency_members m JOIN agencies a ON a.id = m.agency_id WHERE m.user_id = $1 AND m.role IN ('owner','manager')`, [userId]);
     if (!a) throw forbidden('no_agency', 'You do not manage an agency.');
     if (a.status !== 'approved') throw conflict('agency_not_active', 'This agency is not active.');
     return a;
   }
+  /**
+   * The monthly target for all hosts of the agency, and the part of its commission it gives to those who reach it. The owner decides.
+   * The first one counts from this month; a change counts from the next, so hosts keep the terms they are working under.
+   */
+  @Put('plan') @UserOnly() @HttpCode(200)
+  async plan(@Me() me: UserCtx, @Body({ schema: planBody }) b: z.output<typeof planBody>) {
+    await this.limiter.hit(`partner:plan:${me.id}`, 10, 86400);
+    return this.db.tx(async (tx) => {
+      const a = await this.mine(tx, me.id);
+      if (!a.owner) throw forbidden('owner_only', 'Only the owner of the agency can change this.');
+      await tx.query('SELECT 1 FROM agencies WHERE id = $1 FOR UPDATE', [a.id]);
+      const now = currentMonth(), from = await tx.one('SELECT 1 FROM agency_host_plans WHERE agency_id = $1 AND effective_from <= $2', [a.id, firstDay(now)]) ? nextMonth(now) : now;
+      await tx.query(`INSERT INTO agency_host_plans (agency_id, effective_from, min_minutes, min_gift_earnings, share_bps, set_by) VALUES ($1,$2,$3,$4,$5,$6)
+        ON CONFLICT (agency_id, effective_from) DO UPDATE SET min_minutes = $3, min_gift_earnings = $4, share_bps = $5, set_by = $6, set_at = now()`, [a.id, firstDay(from), b.minMinutes, b.minGiftEarnings, b.shareBps, me.id]);
+      for (const h of await tx.query(`SELECT user_id FROM agency_members WHERE agency_id = $1 AND role = 'host' ORDER BY user_id`, [a.id])) await notify(tx, h.user_id, 'agency_plan', `${a.name} set a new target for its hosts`, from);
+      return { from };
+    });
+  }
+  /** One host's own monthly target. It shows progress and changes no pay. */
+  @Put('hosts/:id/targets') @UserOnly() @HttpCode(204)
+  async targets(@Me() me: UserCtx, @Param('id', { schema: uuid }) id: string, @Body({ schema: targetsBody }) b: z.output<typeof targetsBody>) {
+    await this.limiter.hit(`partner:targets:${me.id}`, 200, 86400);
+    await this.db.tx(async (tx) => {
+      const a = await this.mine(tx, me.id);
+      await this.hosts.lockUser(tx, id);
+      if (!await tx.one(`SELECT 1 FROM agency_members WHERE user_id = $1 AND agency_id = $2 AND role = 'host'`, [id, a.id])) throw notFound('Host');
+      const changed = await tx.one('UPDATE hosts SET target_minutes = $2, target_earnings = $3 WHERE user_id = $1 AND (target_minutes, target_earnings) IS DISTINCT FROM ($2::int, $3::bigint) RETURNING 1', [id, b.targetMinutes, b.targetEarnings]);
+      if (changed) await notify(tx, id, 'host_targets', `${a.name} set your monthly target`);
+    });
+  }
+  /** Invites anybody by their ID number. Someone who is not a host yet applies first and can then accept. */
   @Post('invitations') @UserOnly() @HttpCode(204)
   async invite(@Me() me: UserCtx, @Body({ schema: invite }) b: z.output<typeof invite>) {
     await this.limiter.hit(`partner:invite:${me.id}`, 100, 86400);
     await this.db.tx(async (tx) => {
       const a = await this.mine(tx, me.id), userId = await this.hosts.userByPublicId(tx, b.publicId);
       await this.hosts.lockUser(tx, userId);
-      if (!await tx.one(`SELECT 1 FROM hosts WHERE user_id = $1 AND status = 'approved'`, [userId])) throw conflict('not_a_host', 'This person is not an approved host.');
+      if (userId === me.id) throw conflict('yourself', 'You cannot invite yourself.');
+      const h = await tx.one('SELECT status FROM hosts WHERE user_id = $1', [userId]);
+      if (h?.status === 'suspended') throw conflict('not_a_host', 'This host account is suspended.');
       const open = await tx.one(`SELECT kind FROM agency_requests WHERE agency_id = $1 AND user_id = $2 AND status = 'pending'`, [a.id, userId]);
       if (open?.kind === 'request') return void await this.hosts.join(tx, userId, a.id, 'host'); // They had already asked.
       if (open) throw conflict('already_invited', 'This host is already invited.');
       if (await tx.one('SELECT 1 FROM agency_members WHERE user_id = $1', [userId])) throw conflict('already_in_agency', 'This person is already in an agency.');
       const r = (await tx.one(`INSERT INTO agency_requests (agency_id, user_id, kind, created_by) VALUES ($1, $2, 'invitation', $3) RETURNING id`, [a.id, userId, me.id]))!;
-      await notify(tx, userId, 'agency_invitation', `${a.name} invited you to join`, 'Open your host dashboard to accept or decline.', { requestId: r.id });
+      await notify(tx, userId, 'agency_invitation', `${a.name} invited you to join`, h?.status === 'approved' ? 'Open your host dashboard to accept or decline.' : 'Apply as a host first. You can accept when you are approved.', { requestId: r.id });
     });
   }
   /** Accepts or declines a host's request, or withdraws an invitation (`accept: false`). */
