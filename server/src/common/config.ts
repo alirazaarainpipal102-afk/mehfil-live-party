@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { serviceAccount } from './google.js';
 
 const secret = z.string().min(32, 'must be at least 32 characters');
 const hex32 = z.string().regex(/^[0-9a-f]{32}$/i, 'must be the 32 letters and digits shown in the Agora console');
@@ -31,15 +32,12 @@ const schema = z.object({
     return m;
   }),
   /** The JSON key of a Firebase service account, as is or in base64. Empty: messages appear in the app but are not pushed. */
-  FIREBASE_SERVICE_ACCOUNT: z.string().default('').transform((v, ctx) => {
-    if (!v) return null;
-    try {
-      const a = JSON.parse(v.trim().startsWith('{') ? v : Buffer.from(v, 'base64').toString('utf8'));
-      if (['project_id', 'client_email', 'private_key'].every((k) => typeof a[k] === 'string')) return a as { project_id: string; client_email: string; private_key: string };
-    } catch { /* reported below, without the content */ }
-    ctx.addIssue('must be the JSON key of a Firebase service account');
-    return z.NEVER;
-  }),
+  FIREBASE_SERVICE_ACCOUNT: serviceAccount('Firebase'),
+  /** The JSON key of a service account that Play Console allows to see orders. Empty: coins cannot be bought through Google Play. */
+  GOOGLE_PLAY_SERVICE_ACCOUNT: serviceAccount('Google Play'),
+  GOOGLE_PLAY_PACKAGE: z.string().regex(/^[A-Za-z0-9_.]+$/).default('com.mehfilparty.app'),
+  /** Lets Play Console's licence testers get coins without paying. Only for a test server: coins can end as money. */
+  GOOGLE_PLAY_TEST_PURCHASES: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   /** While no administrator exists, starting the server prints a one-time setup link for this address. */
   BOOTSTRAP_ADMIN_EMAIL: z.union([z.literal(''), z.email()]).default(''),
   /** Voice, from an Agora project with its App Certificate switched on. Empty: rooms work without sound. */

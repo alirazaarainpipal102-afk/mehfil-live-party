@@ -13,16 +13,43 @@ import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/features/help/help_api.dart' show choosePicture;
 import 'package:mehfil_live_party/features/money/money.dart';
 import 'package:mehfil_live_party/features/money/payouts.dart';
+import 'package:mehfil_live_party/features/money/play_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_test.dart' show MemoryStore, error, json, session;
 import 'gifts_test.dart' show GiftServer;
 import 'help_test.dart' show pixel;
 
+/// Google Play as the test wants it.
+class FakePlay implements PlayBilling {
+  final _news = StreamController<List<PlayPurchase>>.broadcast();
+  final unfinished = <PlayPurchase>[], finished = <String>[], bought = <(String, String)>[];
+  @override
+  Stream<List<PlayPurchase>> get purchases => _news.stream;
+  @override
+  Future<Map<String, String>> prices(Set<String> products) async => {for (final p in products) if (p == 'coins_1m') p: 'Rs 300.00'};
+  @override
+  Future<void> buy(String product, String accountId) async => bought.add((product, accountId));
+  @override
+  Future<void> resume() async => unfinished.isEmpty ? null : _news.add([...unfinished]);
+  @override
+  Future<void> finish(PlayPurchase p) async {
+    finished.add(p.token);
+    unfinished.remove(p);
+  }
+
+  void close() => _news.add([]);
+  void paid(String token) {
+    unfinished.add((product: 'coins_1m', token: token, source: null));
+    unawaited(resume());
+  }
+}
+
 class MoneyServer extends GiftServer {
   MoneyServer({super.owner, super.count, super.rule});
   bool on = true;
-  http.Response? buyAnswer, withdrawAnswer;
+  http.Response? buyAnswer, withdrawAnswer, playAnswer;
+  bool play = false;
   String order = 'pending';
   final payouts = <Json>[];
   Json get _order => {
@@ -41,9 +68,10 @@ class MoneyServer extends GiftServer {
     final answer = switch (call) {
       'GET /me/wallet' => json({'purchasedCoins': 1000000, 'eligibleEarnings': 30000001, 'pendingEarnings': 0, 'reservedForWithdrawal': 0}),
       'GET /me/ledger' => json(<Json>[]),
-      'GET /recharge/options' => json({'enabled': on, 'packages': [if (on) {'id': 'p1', 'name': 'Starter', 'coins': 1000000, 'bonusCoins': 50000, 'pricePaisa': 30000}], 'methods': [if (on) ...[{'key': 'easypaisa', 'name': 'Easypaisa', 'instructions': 'Send to 0300-0000000'}, {'key': 'bank_transfer', 'name': 'Bank', 'instructions': 'IBAN PK00TEST'}]]}),
+      'GET /recharge/options' => json({'enabled': on, 'packages': [if (on) {'id': 'p1', 'name': 'Starter', 'coins': 1000000, 'bonusCoins': 50000, 'pricePaisa': 30000, 'playProductId': 'coins_1m'}, if (play) {'id': 'p2', 'name': 'Not at Google', 'coins': 5000000, 'bonusCoins': 0, 'pricePaisa': 150000, 'playProductId': 'coins_5m'}], 'play': play ? {'accountId': 'me-1'} : null, 'methods': [if (on) ...[{'key': 'easypaisa', 'name': 'Easypaisa', 'instructions': 'Send to 0300-0000000'}, {'key': 'bank_transfer', 'name': 'Bank', 'instructions': 'IBAN PK00TEST'}]]}),
       'GET /recharge/orders' => json([if (on) _order]),
       'GET /recharge/orders/o1' => json(_order),
+      'POST /recharge/play' => playAnswer ?? json({'status': 'paid', 'orderId': 'o1'}),
       'POST /recharge/orders' => buyAnswer ?? json(_order, 201),
       'POST /recharge/orders/o1/payment' => () { order = 'under_review'; return json(_order); }(),
       'POST /files/receipt' => json({'id': 'r9'}, 201),
@@ -75,7 +103,7 @@ void main() {
   }
 
   late ProviderContainer box;
-  Future<void> start(WidgetTester t, MoneyServer s, String open, {String lang = 'en'}) async {
+  Future<void> start(WidgetTester t, MoneyServer s, String open, {String lang = 'en', FakePlay? play}) async {
     t.view.physicalSize = const Size(340, 640);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -84,6 +112,7 @@ void main() {
     box = ProviderContainer(retry: (_, _) => null, overrides: [
       prefsProvider.overrideWithValue(prefs), ...apiOverrides(Api('https://x/api', MemoryStore(session('good')), client: MockClient(s.handle)), 'device-1', googleToken: () async => null),
       choosePicture.overrideWithValue(() async => pixel),
+      if (play != null) ...[playBuildProvider.overrideWithValue(true), playBillingProvider.overrideWithValue(play)],
     ]);
     addTearDown(box.dispose);
     await t.pumpWidget(UncontrolledProviderScope(container: box, child: const MehfilApp()));
@@ -149,6 +178,63 @@ void main() {
     expect(s.bodies('POST /recharge/orders/o1/payment').single, {'method': 'easypaisa', 'reference': 'TID123456', 'receiptFileId': 'r9'});
     expect(find.text('Waiting for review'), findsOneWidget);
     expect(find.text('I have paid'), findsNothing);
+    await close(t);
+  });
+
+  testWidgets('the Play Store version sells coins through Google Play only', (t) async {
+    final s = MoneyServer()..play = true, play = FakePlay();
+    await start(t, s, '/recharge', play: play);
+    expect(find.text('PKR 300'), findsNothing, reason: 'the price is the one Google charges');
+    expect(find.text('Not at Google'), findsNothing);
+    for (final other in ['Coin sellers', 'Easypaisa', 'JazzCash', 'Bank transfer']) {
+      expect(find.text(other), findsNothing);
+    }
+    final buy = find.textContaining('Rs 300.00');
+    await tap(t, buy);
+    await tap(t, buy);
+    expect(play.bought, [('coins_1m', 'me-1')], reason: 'one payment page at a time');
+    play.close();
+    await settle(t);
+    await tap(t, buy);
+    s.playAnswer = json({'status': 'pending', 'orderId': null});
+    play.paid('token-1');
+    await settle(t);
+    expect(find.textContaining('still waiting for your payment'), findsOneWidget);
+    s.playAnswer = http.Response('', 502);
+    await play.resume();
+    await quiet(t);
+    expect(play.finished, isEmpty, reason: 'nothing is confirmed before the coins are there');
+    s.playAnswer = null;
+    await play.resume();
+    await settle(t);
+    expect(find.text('The coins are in your wallet.'), findsOneWidget);
+    expect(play.finished, ['token-1']);
+    expect(s.bodies('POST /recharge/play').last, {'productId': 'coins_1m', 'purchaseToken': 'token-1'});
+
+    unawaited(box.read(routerProvider).push('/sellers'));
+    await settle(t);
+    expect(find.text('Karachi Coins'), findsNothing);
+    unawaited(box.read(routerProvider).push('/recharge/o1'));
+    await settle(t);
+    expect(find.textContaining('0300-0000000'), findsNothing, reason: 'an old order shows no other way to pay');
+    unawaited(box.read(routerProvider).push('/withdraw'));
+    await settle(t);
+    expect(find.text('Request withdrawal'), findsOneWidget);
+    expect(find.text('Seller'), findsNothing);
+    await close(t);
+  });
+
+  testWidgets('a purchase that never reached the server is sent when the app opens, in Urdu', (t) async {
+    final s = MoneyServer()..play = true, play = FakePlay()..unfinished.add((product: 'coins_1m', token: 'token-old', source: null));
+    await start(t, s, '/wallet', play: play, lang: 'ur');
+    expect(play.finished, ['token-old']);
+    s.playAnswer = error(409, 'other_account');
+    unawaited(box.read(routerProvider).push('/recharge'));
+    await settle(t);
+    play.paid('token-other');
+    await settle(t);
+    expect(find.textContaining('کسی اور اکاؤنٹ'), findsOneWidget);
+    expect(play.finished, ['token-old']);
     await close(t);
   });
 

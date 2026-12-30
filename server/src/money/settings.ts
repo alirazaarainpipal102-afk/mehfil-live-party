@@ -6,6 +6,7 @@ import { audit } from '../admin/audit.js';
 import { CONFIG, type Config } from '../common/config.js';
 import { Db } from '../common/db.js';
 import { conflict } from '../common/errors.js';
+import { PlayPurchases } from './play.js';
 import { moneySettings, reason } from './shared.js';
 
 const amount = z.number().int().min(1).max(1e12);
@@ -38,11 +39,11 @@ export class MoneySettingsController {
   }
 }
 
-/** Closes orders nobody paid and deletes pictures nobody attached. Safe to run on several servers at once. */
+/** Closes orders nobody paid, follows Google Play and deletes pictures nobody attached. Safe to run on several servers at once. */
 @Injectable()
 export class MoneyJobs implements OnModuleInit, OnModuleDestroy {
   private timer?: NodeJS.Timeout;
-  constructor(@Inject(Db) private readonly db: Db, @Inject(CONFIG) private readonly config: Config) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(CONFIG) private readonly config: Config, @Inject(PlayPurchases) private readonly play: PlayPurchases) {}
   onModuleInit() {
     if (this.config.NODE_ENV === 'test') return;
     this.timer = setInterval(() => void this.run().catch((e: Error) => console.error('money jobs', e.message)), 10 * 60_000);
@@ -53,5 +54,6 @@ export class MoneyJobs implements OnModuleInit, OnModuleDestroy {
     await this.db.query(`UPDATE recharge_orders SET status = 'expired' WHERE status = 'pending' AND expires_at < now()`);
     await this.db.query(`DELETE FROM private_files f WHERE created_at < now() - interval '1 day'
       AND NOT EXISTS (SELECT 1 FROM payments WHERE receipt_file_id = f.id) AND NOT EXISTS (SELECT 1 FROM withdrawals WHERE proof_file_id = f.id)`);
+    await this.play.run();
   }
 }

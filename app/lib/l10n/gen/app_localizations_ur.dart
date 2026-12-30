@@ -2555,4 +2555,22 @@ class LUr extends L {
 
   @override
   String get errorFriendsOnly => 'آپ صرف اپنے دوستوں کو بلا سکتے ہیں۔';
+
+  @override
+  String get playAdded => 'کوائنز آپ کے والٹ میں آ گئے ہیں۔';
+
+  @override
+  String get playPending => 'گوگل پلے ابھی آپ کی ادائیگی کا انتظار کر رہا ہے۔ رقم پہنچتے ہی کوائنز مل جائیں گے۔';
+
+  @override
+  String get playNote => 'ادائیگی گوگل پلے کے ذریعے ہوتی ہے۔ اگر گوگل رقم واپس کرے تو کوائنز بھی واپس لے لیے جاتے ہیں۔';
+
+  @override
+  String get errorPlay => 'گوگل پلے سے رابطہ نہیں ہو سکا۔ آپ کی ادائیگی محفوظ ہے اور خود دوبارہ چیک ہو جائے گی۔';
+
+  @override
+  String get errorPurchase => 'گوگل پلے اس خریداری کی تصدیق نہیں کرتا۔';
+
+  @override
+  String get errorOtherAccount => 'یہ خریداری کسی اور اکاؤنٹ کی ہے۔ کوائنز لینے کے لیے اسی اکاؤنٹ سے سائن اِن کریں۔';
 }

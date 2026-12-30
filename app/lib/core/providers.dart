@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'env.dart';
 import 'models.dart';
 import 'services.dart';
 import 'voice.dart';
@@ -17,6 +18,8 @@ final uploaderProvider = Provider<Uploader>((_) => throw UnimplementedError());
 final voiceProvider = Provider<Voice>((_) => throw UnimplementedError());
 /// True when the app talks to server/. Screens hide what that server does not offer yet.
 final connectedProvider = Provider<bool>((_) => false);
+/// True in the version for Google Play: coins only through Google Play, and no coin sellers.
+final playBuildProvider = Provider<bool>((_) => Env.playStore);
 final prefsProvider = Provider<SharedPreferences>((_) => throw UnimplementedError());
 
 final uidProvider = StreamProvider<String?>((ref) => ref.watch(authProvider).changes());

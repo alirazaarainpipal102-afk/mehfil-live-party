@@ -2557,4 +2557,24 @@ class LEn extends L {
 
   @override
   String get errorFriendsOnly => 'You can invite only your friends.';
+
+  @override
+  String get playAdded => 'The coins are in your wallet.';
+
+  @override
+  String get playPending => 'Google Play is still waiting for your payment. The coins come as soon as it arrives.';
+
+  @override
+  String get playNote => 'You pay through Google Play. If Google returns your money, the coins are taken back.';
+
+  @override
+  String get errorPlay =>
+      'Google Play could not be reached. A payment you made is safe and is checked again by itself.';
+
+  @override
+  String get errorPurchase => 'Google Play does not confirm this purchase.';
+
+  @override
+  String get errorOtherAccount =>
+      'This purchase belongs to another account. Sign in with that account to get the coins.';
 }

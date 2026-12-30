@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api.dart';
 import '../../core/models.dart';
+import '../../core/providers.dart';
 import '../../core/services.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -106,7 +107,7 @@ class _PayoutsScreenState extends ConsumerState<PayoutsScreen> {
               suffixIcon: TextButton(onPressed: () => _change(() => _amount.text = dollars(have ~/ perCent).substring(1)), child: Text(t.all)),
             )),
             Section(t.payThroughSeller),
-            Choices(options: {'official': t.mehfilTeam, if (d.sellers.isNotEmpty) 'seller': t.seller}, value: _channel, onChanged: (v) => _change(() => _channel = v)),
+            Choices(options: {'official': t.mehfilTeam, if (d.sellers.isNotEmpty && !ref.watch(playBuildProvider)) 'seller': t.seller}, value: _channel, onChanged: (v) => _change(() => _channel = v)),
             const SizedBox(height: 6), Text(_channel == 'official' ? t.officialTime(d.rules.i('officialHours')) : t.sellerPayoutNote, style: const TextStyle(fontSize: 12, color: C.muted)),
             if (_channel == 'seller') for (final s in d.sellers) ListTile(
               contentPadding: EdgeInsets.zero, selected: _seller == s.id, leading: Icon(_seller == s.id ? Icons.radio_button_checked : Icons.radio_button_off, color: C.gold),

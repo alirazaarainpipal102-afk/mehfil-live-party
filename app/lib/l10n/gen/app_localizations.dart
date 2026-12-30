@@ -4852,6 +4852,42 @@ abstract class L {
   /// In en, this message translates to:
   /// **'You can invite only your friends.'**
   String get errorFriendsOnly;
+
+  /// No description provided for @playAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'The coins are in your wallet.'**
+  String get playAdded;
+
+  /// No description provided for @playPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play is still waiting for your payment. The coins come as soon as it arrives.'**
+  String get playPending;
+
+  /// No description provided for @playNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay through Google Play. If Google returns your money, the coins are taken back.'**
+  String get playNote;
+
+  /// No description provided for @errorPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play could not be reached. A payment you made is safe and is checked again by itself.'**
+  String get errorPlay;
+
+  /// No description provided for @errorPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play does not confirm this purchase.'**
+  String get errorPurchase;
+
+  /// No description provided for @errorOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase belongs to another account. Sign in with that account to get the coins.'**
+  String get errorOtherAccount;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

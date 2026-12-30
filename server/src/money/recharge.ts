@@ -7,11 +7,12 @@ import { Db, type Sql } from '../common/db.js';
 import { bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { Limiter } from '../common/limiter.js';
 import { once, post } from '../ledger/ledger.js';
+import { PlayPurchases, PlayStore } from './play.js';
 import { EXPORT_LIMIT, explained, exportable, inPeriod, lockUser, moneySettings, notify, officialPaisa, page, paged, paisa, paymentReference, period, reason, requestId, search, uuid } from './shared.js';
 
 const n = (v: number) => v.toLocaleString('en');
 const ON_SALE = `active AND (available_from IS NULL OR available_from <= now()) AND (available_until IS NULL OR available_until > now())`;
-const PACKAGE = `id, name, coins, bonus_coins AS "bonusCoins", price_paisa AS "pricePaisa", active, available_from AS "availableFrom", available_until AS "availableUntil", sort_order AS "sortOrder"`;
+const PACKAGE = `id, name, coins, bonus_coins AS "bonusCoins", price_paisa AS "pricePaisa", play_product_id AS "playProductId", active, available_from AS "availableFrom", available_until AS "availableUntil", sort_order AS "sortOrder"`;
 /** Methods that a person can check by hand. Others need a real integration first. */
 const MANUAL = ['jazzcash', 'easypaisa', 'bank_transfer'];
 
@@ -24,18 +25,19 @@ const MINE = `SELECT o.id, o.coins, o.bonus_coins AS "bonusCoins", o.price_paisa
 @ApiTags('Recharge') @ApiBearerAuth()
 @Controller('v1/recharge')
 export class RechargeController {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(Limiter) private readonly limiter: Limiter) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(Limiter) private readonly limiter: Limiter, @Inject(PlayPurchases) private readonly play: PlayPurchases) {}
 
-  /** Packages on sale and where to send the money. */
+  /** Packages on sale and where to send the money. `play`: for the Play Store version of the app, which must sell coins only through Google Play. */
   @Get('options') @UserOnly()
-  async options() {
+  async options(@Me() me: UserCtx) {
     const { payments_enabled: enabled } = await moneySettings(this.db);
-    if (!enabled) return { enabled, packages: [], methods: [] };
-    const [packages, methods] = await Promise.all([
+    if (!enabled) return { enabled, packages: [], methods: [], play: null };
+    const [packages, methods, play] = await Promise.all([
       this.db.query(`SELECT ${PACKAGE} FROM recharge_packages WHERE ${ON_SALE} ORDER BY sort_order, price_paisa`),
-      this.db.query('SELECT key, name, instructions FROM payment_methods WHERE enabled ORDER BY name'),
+      this.db.query('SELECT key, name, instructions FROM payment_methods WHERE enabled AND key = ANY($1) ORDER BY name', [MANUAL]),
+      this.play.shelf(me.id),
     ]);
-    return { enabled, packages, methods };
+    return { enabled, packages, methods, play };
   }
 
   /** Fixes the price and coins for 72 hours. No coins are added until an administrator has checked the payment. */
@@ -96,6 +98,8 @@ const refundBody = z.object({ reason, refundReference: paymentReference });
 const packageBody = z.object({
   name: z.string().trim().min(1).max(60), coins: z.number().int().min(1).max(1e11), bonusCoins: z.number().int().min(0).max(1e11).default(0), pricePaisa: paisa,
   active: z.boolean().default(true), availableFrom: z.iso.datetime({ offset: true }).nullable().default(null), availableUntil: z.iso.datetime({ offset: true }).nullable().default(null), sortOrder: z.number().int().min(0).max(9999).default(0),
+  /** The one-time product in Play Console with the same price. */
+  playProductId: z.string().trim().regex(/^[a-z0-9][a-z0-9_.]{0,146}$/).nullable().default(null),
 }).refine((p) => !p.availableFrom || !p.availableUntil || new Date(p.availableFrom) < new Date(p.availableUntil), 'the end must be after the start')
   // Catches rupees typed as paisa and extra zeros before anyone buys at that price.
   .refine((p) => p.pricePaisa * 2 >= officialPaisa(p.coins + p.bonusCoins), 'this gives more than twice the coins of the official rate; check the price and coins');
@@ -105,7 +109,7 @@ const methodBody = z.object({ enabled: z.boolean(), instructions: z.string().tri
 @ApiTags('Admin: recharge')
 @Controller('v1/admin/recharge')
 export class AdminRechargeController {
-  constructor(@Inject(Db) private readonly db: Db) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(PlayStore) private readonly store: PlayStore) {}
 
   private find(s: ListQuery, limit: number, offset: number) {
     const like = `%${s.q.replace(/[\\%_]/g, '\\$&')}%`, reference = s.q.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -115,7 +119,7 @@ export class AdminRechargeController {
          p.first_approved_by IS NOT NULL AND p.status = 'pending' AS "needsSecond", a.name AS "reviewedBy", p.reviewed_at AS "reviewedAt", p.review_note AS "reviewNote", count(*) OVER ()::int AS total
        FROM recharge_orders o JOIN users u ON u.id = o.user_id LEFT JOIN recharge_packages k ON k.id = o.package_id
          LEFT JOIN LATERAL (SELECT * FROM payments WHERE order_id = o.id ORDER BY created_at DESC LIMIT 1) p ON true LEFT JOIN admin_accounts a ON a.id = p.reviewed_by
-       WHERE ($1::text IS NULL OR o.status = $1) AND ($2 = '' OR u.public_id::text = $2 OR u.username::text ILIKE $3 OR o.id::text = $2 OR ($4 <> '' AND p.provider_reference = $4)) AND ${inPeriod('o.created_at', '$5', '$6')}
+       WHERE ($1::text IS NULL OR o.status = $1) AND ($2 = '' OR u.public_id::text = $2 OR u.username::text ILIKE $3 OR o.id::text = $2 OR ($4 <> '' AND p.provider_reference IN ($2, $4))) AND ${inPeriod('o.created_at', '$5', '$6')}
        ORDER BY CASE WHEN o.status = 'under_review' THEN p.created_at END ASC NULLS LAST, o.created_at DESC, o.id LIMIT $7 OFFSET $8`,
       [s.status ?? null, s.q, like, reference, s.from ?? null, s.to ?? null, limit, offset]);
   }
@@ -135,7 +139,7 @@ export class AdminRechargeController {
   async detail(@Param('id', { schema: uuid }) id: string) {
     const o = await this.db.one(
       `SELECT o.id, o.user_id AS "userId", u.public_id AS "userPublicId", u.username, u.status AS "userStatus", u.created_at AS "userSince", o.coins, o.bonus_coins AS "bonusCoins", o.price_paisa AS "pricePaisa", o.status,
-         o.created_at AS "createdAt", o.expires_at AS "expiresAt", o.ledger_transaction_id AS "transactionId", o.refund_transaction_id AS "refundTransactionId", o.refund_reference AS "refundReference",
+         o.created_at AS "createdAt", o.expires_at AS "expiresAt", o.ledger_transaction_id AS "transactionId", o.refund_transaction_id AS "refundTransactionId", o.refund_reference AS "refundReference", o.refund_shortfall AS "refundShortfall",
          (SELECT count(*)::int FROM recharge_orders x WHERE x.user_id = o.user_id AND x.status = 'paid') AS "paidBefore", (SELECT count(*)::int FROM recharge_orders x WHERE x.user_id = o.user_id AND x.status = 'rejected') AS "rejectedBefore"
        FROM recharge_orders o JOIN users u ON u.id = o.user_id WHERE o.id = $1`, [id]);
     if (!o) throw notFound('Order');
@@ -210,6 +214,7 @@ export class AdminRechargeController {
       if (!o) throw notFound('Order');
       if (o.status !== 'paid') throw conflict('not_paid', 'Only a paid order can be refunded.');
       const p = (await tx.one(`SELECT * FROM payments WHERE order_id = $1 AND status = 'verified' FOR UPDATE`, [id]))!, total = o.coins + o.bonus_coins;
+      if (p.method === 'google_play') throw conflict('refund_at_google', 'Refund this order in Google Play Console. The coins are then taken back by themselves.');
       if (total >= (await moneySettings(tx)).recharge_dual_approval_coins && p.reviewed_by === a.id) throw forbidden('own_request', 'A different administrator must refund a large recharge.');
       const transactionId = await post(tx, {
         type: 'recharge_refund', reference: `recharge_refund:${id}`, adminId: a.id, reason: b.reason, reverses: o.ledger_transaction_id, detail: { orderId: id, refundReference: b.refundReference },
@@ -227,16 +232,16 @@ export class AdminRechargeController {
   packages() { return this.db.query(`SELECT ${PACKAGE}, (SELECT count(*)::int FROM recharge_orders o WHERE o.package_id = k.id AND o.status = 'paid') AS sold FROM recharge_packages k ORDER BY sort_order, price_paisa`); }
 
   private savePackage(a: AdminCtx, id: string | null, b: PackageBody) {
-    const values = [b.name, b.coins, b.bonusCoins, b.pricePaisa, b.active, b.availableFrom, b.availableUntil, b.sortOrder];
-    return this.db.tx(async (tx) => {
+    const values = [b.name, b.coins, b.bonusCoins, b.pricePaisa, b.active, b.availableFrom, b.availableUntil, b.sortOrder, b.playProductId];
+    return explained(this.db.tx(async (tx) => {
       const before = id && await tx.one(`SELECT ${PACKAGE} FROM recharge_packages WHERE id = $1 FOR UPDATE`, [id]);
       if (id && !before) throw notFound('Package');
       const row = id
-        ? await tx.one(`UPDATE recharge_packages SET name=$1, coins=$2, bonus_coins=$3, price_paisa=$4, active=$5, available_from=$6, available_until=$7, sort_order=$8 WHERE id = $9 RETURNING ${PACKAGE}`, [...values, id])
-        : await tx.one(`INSERT INTO recharge_packages (name, coins, bonus_coins, price_paisa, active, available_from, available_until, sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${PACKAGE}`, values);
+        ? await tx.one(`UPDATE recharge_packages SET name=$1, coins=$2, bonus_coins=$3, price_paisa=$4, active=$5, available_from=$6, available_until=$7, sort_order=$8, play_product_id=$9 WHERE id = $10 RETURNING ${PACKAGE}`, [...values, id])
+        : await tx.one(`INSERT INTO recharge_packages (name, coins, bonus_coins, price_paisa, active, available_from, available_until, sort_order, play_product_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING ${PACKAGE}`, values);
       await audit(tx, a, id ? 'recharge.package_changed' : 'recharge.package_created', { type: 'package', id: row!.id }, { before, after: row });
       return row;
-    });
+    }));
   }
   /** Orders already made keep their old price and coins. */
   @Post('packages') @Perm('recharge.configure', { confirm: true })
@@ -253,13 +258,14 @@ export class AdminRechargeController {
   }
 
   @Get('methods') @Perm('recharge.read')
-  async methods() { return (await this.db.query('SELECT key, name, enabled, instructions FROM payment_methods ORDER BY name')).map((m) => ({ ...m, manual: MANUAL.includes(m.key) })); }
+  async methods() { return (await this.db.query('SELECT key, name, enabled, instructions FROM payment_methods ORDER BY name')).map((m) => ({ ...m, manual: MANUAL.includes(m.key), connected: this.connected(m.key) })); }
 
+  private connected(key: string) { return MANUAL.includes(key) || (key === 'google_play' && this.store.enabled); }
   /** Instructions are shown to customers: the account to pay into, and its title. */
   @Put('methods/:key') @Perm('recharge.configure', { confirm: true }) @HttpCode(204)
   async updateMethod(@Admin() a: AdminCtx, @Param('key') key: string, @Body({ schema: methodBody }) b: z.output<typeof methodBody>) {
-    if (b.enabled && !MANUAL.includes(key)) throw conflict('not_connected', 'This method is not connected yet, so it cannot be turned on.');
-    if (b.enabled && b.instructions.length < 10) throw bad('instructions_required', 'Write where customers must send the money.');
+    if (b.enabled && !this.connected(key)) throw conflict('not_connected', 'This method is not connected yet, so it cannot be turned on.');
+    if (b.enabled && MANUAL.includes(key) && b.instructions.length < 10) throw bad('instructions_required', 'Write where customers must send the money.');
     await this.db.tx(async (tx) => {
       const before = await tx.one('SELECT enabled, instructions FROM payment_methods WHERE key = $1 FOR UPDATE', [key]);
       if (!before) throw notFound('Payment method');

@@ -43,3 +43,15 @@ Free on the Spark plan. In the Firebase project: Project settings → Service ac
 - JazzCash: request sandbox credentials. The server signs hosted-checkout requests and verifies callbacks. This was tested only against our own signatures, never against JazzCash. **The app does not yet open the checkout page.**
 - Easypaisa: the server refuses it until a merchant contract and its official integration guide exist.
 - Withdrawals are records only: an administrator or seller sends the money by hand and enters the reference.
+
+## 4. Google Play coin purchases (new server)
+Built and tested against a stand-in for Google, **never against Google itself**. It stays closed until all of this is done.
+1. Open a [Play Console](https://play.google.com/console) developer account (a one-time $25 fee and an identity check) and a merchant (payments) profile. Google lists Pakistan as [supported for both](https://support.google.com/googleplay/android-developer/answer/9306917).
+2. Create the app with the package name `com.mehfilparty.app` and upload the `.aab` of the Android build to **internal testing**.
+3. Monetise → One-time products: one product for each coin package, such as `coins_1m`, at the same PKR price as in the panel. Leave multi-quantity off.
+4. In Google Cloud, create a project, turn on **Google Play Android Developer API**, and create a service account with a JSON key. In Play Console → Users and permissions, invite its email address with "View financial data" and "Manage orders and subscriptions".
+5. Put the key, in base64 (`base64 -w0 key.json`), in the server's `GOOGLE_PLAY_SERVICE_ACCOUNT` secret and restart. Never commit it or paste it in a chat.
+6. In the panel: Recharge → Packages, give each package its product ID; Money settings → Google Play → on; then open coin purchases.
+7. Try it with a Play Console licence tester. The server refuses test purchases, because coins can end as money; set `GOOGLE_PLAY_TEST_PURCHASES=true` on a separate test server only.
+
+The server asks Google about each purchase, adds the coins once, and confirms it to Google. Every ten minutes it repeats what failed and takes back the coins of purchases that Google refunded. Refund a Play purchase in Play Console, not in the panel.

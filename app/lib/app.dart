@@ -32,6 +32,7 @@ import 'features/live/live_room_screen.dart';
 import 'features/membership/levels.dart';
 import 'features/membership/store.dart';
 import 'features/money/payouts.dart';
+import 'features/money/play_store.dart';
 import 'features/money/recharge.dart';
 import 'features/money/sellers.dart';
 import 'features/room/room_screen.dart';
@@ -57,6 +58,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final open = s.matchedLocation == '/login' || s.matchedLocation == '/splash';
       if (uid.value == null) return s.matchedLocation == '/login' ? null : '/login';
       if (ref.read(connectedProvider) && !_onServer.contains(s.matchedLocation) && !_onServerPrefixes.any(s.matchedLocation.startsWith)) return '/';
+      if (ref.read(playBuildProvider) && const {'/sellers', '/trades'}.contains(s.matchedLocation)) return '/wallet';
       return open ? '/' : null;
     },
     routes: [
@@ -78,7 +80,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/sellers', builder: (_, _) => ref.read(connectedProvider) ? const CoinSellersScreen() : const SellersScreen()),
       GoRoute(path: '/trades', builder: (_, _) => const TradesScreen()),
       GoRoute(path: '/withdraw', builder: (_, _) => ref.read(connectedProvider) ? const PayoutsScreen() : const WithdrawScreen()),
-      GoRoute(path: '/recharge', builder: (_, _) => const RechargeScreen()),
+      GoRoute(path: '/recharge', builder: (_, _) => ref.read(playBuildProvider) ? const PlayRechargeScreen() : const RechargeScreen()),
       GoRoute(path: '/recharge/:id', builder: (_, s) => OrderScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/vip', builder: (_, _) => const LevelsScreen()),
       GoRoute(path: '/store', builder: (_, _) => const StoreScreen()),

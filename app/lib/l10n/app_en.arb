@@ -1058,5 +1058,11 @@
  "errorFewQuestions": "There are not enough questions for this choice yet.",
  "errorNotTableHost": "Only the player who opened the table can start.",
  "errorMove": "That move is not possible now.",
- "errorFriendsOnly": "You can invite only your friends."
+ "errorFriendsOnly": "You can invite only your friends.",
+ "playAdded": "The coins are in your wallet.",
+ "playPending": "Google Play is still waiting for your payment. The coins come as soon as it arrives.",
+ "playNote": "You pay through Google Play. If Google returns your money, the coins are taken back.",
+ "errorPlay": "Google Play could not be reached. A payment you made is safe and is checked again by itself.",
+ "errorPurchase": "Google Play does not confirm this purchase.",
+ "errorOtherAccount": "This purchase belongs to another account. Sign in with that account to get the coins."
 }

@@ -17,10 +17,13 @@ class MoneyApi {
   MoneyApi(this._api);
   final Api _api;
 
-  Future<({bool open, List<Doc> packages, List<Doc> methods})> rechargeOptions() async {
+  Future<({bool open, List<Doc> packages, List<Doc> methods, String? playAccount})> rechargeOptions() async {
     final m = (await _api.call('GET', '/v1/recharge/options'))! as Map;
-    return (open: m['enabled'] == true, packages: _docs(m['packages']), methods: _docs(m['methods'], 'key'));
+    return (open: m['enabled'] == true, packages: _docs(m['packages']), methods: _docs(m['methods'], 'key'), playAccount: (m['play'] as Map?)?['accountId'] as String?);
   }
+
+  /// True: the coins are there. False: Google still waits for the money.
+  Future<bool> claimPlay(String product, String token) async => ((await _api.call('POST', '/v1/recharge/play', {'productId': product, 'purchaseToken': token}))! as Map)['status'] == 'paid';
 
   Future<List<Doc>> orders() async => _docs(await _api.call('GET', '/v1/recharge/orders'));
   Future<Doc> order(String id) async => _doc(await _api.call('GET', '/v1/recharge/orders/$id'));
@@ -62,7 +65,7 @@ String plainDigits(String v) => v.replaceAllMapped(RegExp('[٠-٩۰-۹]'), (m) {
 /// The letters and digits of a payment reference, as the server compares them.
 String bareReference(String v) => plainDigits(v).toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
 
-String methodName(BuildContext c, String key) => switch (key) { 'jazzcash' => 'JazzCash', 'easypaisa' => 'Easypaisa', 'bank_transfer' => c.t.bankTransfer, _ => key };
+String methodName(BuildContext c, String key) => switch (key) { 'jazzcash' => 'JazzCash', 'easypaisa' => 'Easypaisa', 'bank_transfer' => c.t.bankTransfer, 'google_play' => 'Google Play', _ => key };
 
 /// One line of a receipt: a name and its value. [copy] adds a button for values that are typed elsewhere.
 class Line extends StatelessWidget {

@@ -51,6 +51,7 @@ const dialog = page.getByRole('dialog'), nav = (name) => page.getByRole('link', 
 
 // Payment method, then open the switches.
 await nav('Money settings');
+await page.getByText('The server needs a Google Play key first').waitFor();
 const jazz = page.locator('.card', { hasText: 'JazzCash' });
 await click('Edit', jazz);
 await dialog.getByLabel('Instructions for customers').fill('Test account 0300 0000000');
@@ -72,12 +73,14 @@ await click('New package');
 await dialog.getByLabel('Name').fill('Test offer');
 await dialog.getByLabel('Bonus coins').fill('100000');
 await dialog.getByText('10% more').waitFor();
+await dialog.getByLabel('Google Play product ID').fill('test_offer');
 await dialog.getByLabel('Price in PKR').fill('3');
 await click('Save', dialog);
 await dialog.getByText('more than twice').waitFor();
 await dialog.getByLabel('Price in PKR').fill('300');
 await click('Save', dialog);
 await page.getByRole('cell', { name: 'Test offer' }).waitFor();
+await page.getByText('Google Play: test_offer').waitFor();
 await shot('admin-packages');
 
 // The customer orders and pays; the administrator checks it.

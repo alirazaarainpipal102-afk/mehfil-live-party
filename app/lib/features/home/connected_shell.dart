@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/login.dart';
 import '../live/rooms_home.dart';
+import '../money/play_store.dart';
 import '../people/chats.dart';
 import '../people/people_api.dart';
 import '../profile/profile.dart';
@@ -27,6 +28,7 @@ class _ConnectedShellState extends ConsumerState<ConnectedShell> {
     final t = context.t, state = ref.watch(meProvider), u = state.value;
     // Open as long as somebody is signed in, whatever page is on top.
     if (u != null) ref.watch(mailbox);
+    if (u != null && ref.watch(playBuildProvider)) ref.watch(playDesk);
     if (u == null) {
       return MehfilPage(
         body: state.hasError

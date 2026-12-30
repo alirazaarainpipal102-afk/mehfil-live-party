@@ -42,7 +42,7 @@ const approve = (a: A, id: string, reference: string, receivedPaisa: number) => 
 
 test('money features are off until a super admin opens them', async () => {
   const u = await user();
-  assert.deepEqual((await by(u, 'GET', '/recharge/options')).body, { enabled: false, packages: [], methods: [] });
+  assert.deepEqual((await by(u, 'GET', '/recharge/options')).body, { enabled: false, packages: [], methods: [], play: null });
   fails(await by(u, 'POST', '/recharge/orders', { packageId: packs[0].id, requestId: rid() }), 'payments_off');
   fails(await by(u, 'POST', '/withdrawals', { channel: 'official', earnings: 2_000_000, payoutMethod: 'easypaisa', payoutAccount: '03001234567', payoutName: 'Test Name', requestId: rid() }), 'withdrawals_off');
   assert.equal((await as(finance, 'PUT', '/settings/money', { changes: { payments_enabled: true }, reason: 'please open' })).status, 403);

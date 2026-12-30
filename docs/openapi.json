@@ -8266,6 +8266,49 @@
     ]
    }
   },
+  "/v1/recharge/play": {
+   "post": {
+    "operationId": "PlayController_claim",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "productId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.]{0,146}$"
+         },
+         "purchaseToken": {
+          "type": "string",
+          "pattern": "^[\\w.:-]{10,2000}$"
+         }
+        },
+        "required": [
+         "productId",
+         "purchaseToken"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Recharge"
+    ]
+   }
+  },
   "/v1/admin/recharge/orders": {
    "get": {
     "operationId": "AdminRechargeController_list",
@@ -8675,6 +8718,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9999
+         },
+         "playProductId": {
+          "default": null,
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.]{0,146}$"
          }
         },
         "required": [
@@ -8762,6 +8811,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9999
+         },
+         "playProductId": {
+          "default": null,
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.]{0,146}$"
          }
         },
         "required": [

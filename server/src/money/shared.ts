@@ -47,6 +47,7 @@ export const notify = (tx: Sql, userId: string, kind: string, { en, ur }: { en: 
 export const lockUser = (tx: Sql, userId: string) => tx.one('SELECT id, status FROM users WHERE id = $1 FOR NO KEY UPDATE', [userId]);
 
 const ONCE: Record<string, [string, string]> = {
+  recharge_packages_play_product_id_key: ['product_used', 'Another package has this Google Play product.'],
   payments_reference_once: ['reference_used', 'This payment reference already bought coins.'],
   seller_stock_payment_once: ['reference_used', 'This payment reference already bought stock.'],
   withdrawals_reference_once: ['reference_used', 'This payment reference was already used for another withdrawal.'],
