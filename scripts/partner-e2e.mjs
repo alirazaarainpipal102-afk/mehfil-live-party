@@ -45,7 +45,7 @@ await bilal.getByText('The application for Lahore Stars was sent').waitFor();
 
 // The administrator approves both.
 let used = owner.used;
-const code = async () => { while (totpStep() + 1 <= used) await admin.waitForTimeout(1000); used = Math.max(used + 1, totpStep() - 1); return totp(owner.secret, used); };
+const code = async () => { while (totpStep() + 1 <= used) await admin.waitForTimeout(1000); used = Math.max(used + 1, totpStep()); return totp(owner.secret, used); };
 await admin.goto(`${base}/login`);
 await admin.getByLabel('Email').fill('owner@example.com');
 await admin.getByLabel('Password').fill('a long test password');
