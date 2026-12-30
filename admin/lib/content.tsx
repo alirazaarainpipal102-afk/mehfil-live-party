@@ -32,7 +32,7 @@ export function UploadField({ name, label, value, moving, wide }: { name: string
   }
   return (
     <div>
-      <label>{label}<span className="upload"><Art url={url} name="" wide={wide} /><input ref={file} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => void choose(e.target.files?.[0])} /></span></label>
+      <label>{label}<span className="upload"><Art url={url} name="" wide={wide} /><input ref={file} type="file" aria-label={label} accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => void choose(e.target.files?.[0])} /></span></label>
       <input type="hidden" name={name} value={url} />
       <p className="muted" role="status">{state || (moving ? 'Animated WebP, GIF or PNG, up to 8 MB.' : 'PNG, WebP or JPEG, up to 2 MB.')}{url && <> <button type="button" className="link" onClick={() => { setUrl(''); setState(''); file.current!.value = ''; }}>Remove</button></>}</p>
     </div>

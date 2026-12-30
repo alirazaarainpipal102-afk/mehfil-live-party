@@ -5,6 +5,7 @@ import { ClientInfo, Me, Public, UserOnly, type Client, type UserCtx } from '../
 import { Db, isDuplicate } from '../common/db.js';
 import { conflict, notFound } from '../common/errors.js';
 import { Wallets } from '../ledger/wallets.js';
+import { Rooms } from '../rooms/rooms.service.js';
 import { AuthService } from './auth.service.js';
 
 const device = { deviceId: z.string().min(8).max(100), deviceName: z.string().max(100).default('') };
@@ -47,7 +48,7 @@ const uuid = z.uuid();
 @ApiTags('My account') @ApiBearerAuth()
 @Controller('v1/me')
 export class MeController {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(AuthService) private readonly auth: AuthService, @Inject(Wallets) private readonly wallets: Wallets) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(AuthService) private readonly auth: AuthService, @Inject(Wallets) private readonly wallets: Wallets, @Inject(Rooms) private readonly rooms: Rooms) {}
 
   @Get() @UserOnly()
   me(@Me() me: UserCtx) {
@@ -74,7 +75,11 @@ export class MeController {
   }
 
   @Delete() @UserOnly() @HttpCode(204)
-  remove(@Me() me: UserCtx) { return this.auth.deleteAccount(me.id); }
+  async remove(@Me() me: UserCtx) {
+    await this.auth.deleteAccount(me.id);
+    await this.rooms.evict(me.id);
+    await this.rooms.closeOwned(me.id);
+  }
 
   @Get('sessions') @UserOnly()
   sessions(@Me() me: UserCtx) {

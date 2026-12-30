@@ -22,7 +22,7 @@ export default function GoldenGlory() {
         <>
           <div className="tiles"><div className="tile"><span>Complete collections</span><strong>{num(d.holders)}</strong></div><div className="tile"><span>People collecting</span><strong>{num(d.collectors)}</strong></div></div>
           <div className="top"><h2>The ten gifts</h2>{can('content.read') && <span className="muted">Change artwork and animations under <Link href="/gifts">Gifts</Link>; the frame, entrance and badge under <Link href="/decor">Frames and entrances</Link>.</span>}</div>
-          <div className="set">{d.gifts.map((g: any) => <div className="card" key={g.id}><Art url={g.imageUrl} name={g.name} /><strong>{g.goldenGloryPosition}. {g.name}</strong><span className="muted">{num(g.priceCoins)} coins</span><span className="muted">Sent {num(g.sent)}, collected by {num(g.holders)}</span></div>)}</div>
+          <div className="set">{d.gifts.map((g: any) => <div className="card" key={g.id}><Art url={g.imageUrl} name={g.name} /><strong>{g.goldenGloryPosition}. {g.name}</strong><span className="muted">{num(g.priceCoins)} coins</span><span className="muted">Sent: {num(g.sent)}</span><span className="muted">Collectors: {num(g.holders)}</span></div>)}</div>
         </>
       )}</Loaded>
       <div className="top"><h2>Collectors</h2><div className="row"><input type="search" aria-label="Search collectors" placeholder="ID, username or name" value={text} onChange={(e) => setText(e.target.value)} />

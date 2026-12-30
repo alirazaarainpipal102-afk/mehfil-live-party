@@ -24,6 +24,10 @@ import { AdminContentController, AdminGiftsController, AdminGoldenGloryControlle
 import { Gifts, GiftsController, GoldenGlory } from './content/gifts.js';
 import { acceptImages, Media, MediaController } from './content/media.js';
 import { StoreController } from './content/store.js';
+import { AdminRoomsController } from './admin/rooms.js';
+import { Live } from './rooms/live.js';
+import { RoomsController } from './rooms/rooms.controller.js';
+import { Rooms } from './rooms/rooms.service.js';
 
 @Controller('health')
 class HealthController {
@@ -42,11 +46,11 @@ export class AppModule {
   static with(config: Config, o: Overrides = {}): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController,
+      controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController, RoomsController, AdminRoomsController,
         MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Media, Gifts, GoldenGlory,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory,
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
         { provide: APP_GUARD, useClass: AccessGuard },
@@ -68,5 +72,5 @@ export async function createApp(config: Config, o: Overrides = {}) {
 }
 
 export const openApi = (app: NestFastifyApplication) => SwaggerModule.createDocument(app, new DocumentBuilder()
-  .setTitle('Mehfil Live API').setVersion('0.2.0').addBearerAuth()
-  .setDescription('App routes use a bearer access token. Admin routes use the session cookie and, for changes, the header `x-mehfil-admin: 1`. Errors: `{"error": {"code", "message", "requestId"}}`.').build());
+  .setTitle('Mehfil Live API').setVersion('0.3.0').addBearerAuth()
+  .setDescription('Live room updates: WebSocket at /v1/live, first message {"token", "roomId"}. App routes use a bearer access token. Admin routes use the session cookie and, for changes, the header `x-mehfil-admin: 1`. Errors: `{"error": {"code", "message", "requestId"}}`.').build());

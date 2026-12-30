@@ -81,6 +81,78 @@ await page.getByText('Someone else must decide').waitFor();
 await page.getByRole('link', { name: 'Reconciliation' }).click();
 await page.getByText('Every balance matches').waitFor();
 
+// Gifts: upload artwork, create, preview; then a real gift between two users, reversed in the panel.
+const gif = (frames, seed) => Buffer.concat([Buffer.from('GIF89a'), Buffer.from([1, 0, 1, 0, 0x80, 0, 0, 0xf3, 0xc0, 0x4b, seed, 0, 0]), ...Array(frames).fill(Buffer.from([0x21, 0xf9, 4, 0, 10, 0, 0, 0, 0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0])), Buffer.from([0x3b])]);
+const picked = (name, frames, seed) => ({ name, mimeType: 'image/gif', buffer: gif(frames, seed) });
+await page.getByRole('link', { name: 'Gifts', exact: true }).click();
+await page.getByText('The receiver earns 50% of the price.').waitFor();
+await click('New gift');
+await dialog.getByLabel('Name', { exact: true }).fill('Attar');
+await dialog.getByLabel('Price in coins').fill('30000');
+await dialog.getByLabel('Animation', { exact: true }).setInputFiles(picked('still.gif', 1, 1));
+await dialog.getByText('This file does not move').waitFor();
+await dialog.getByLabel('Animation', { exact: true }).setInputFiles(picked('moving.gif', 2, 1));
+await dialog.getByLabel('Picture').setInputFiles(picked('still.gif', 1, 1));
+await dialog.getByText(/Uploaded, 1 KB/).nth(1).waitFor();
+await click('Save gift', dialog);
+await page.getByText('Saved: Attar.').waitFor();
+const picture = page.getByRole('img', { name: 'Attar' });
+await picture.scrollIntoViewIfNeeded();
+await page.waitForFunction((i) => i.complete && i.naturalWidth === 1, await picture.elementHandle());
+await click('Preview');
+await page.getByAltText('Animation of Attar').waitFor();
+await page.getByText('Finished after 2 seconds').waitFor();
+await click('Close');
+await page.getByRole('button', { name: 'Edit Golden Rose' }).click();
+await dialog.getByText('are fixed').waitFor();
+assert.equal(await dialog.getByLabel('Price in coins').count(), 0);
+await click('Cancel', dialog);
+await shot('admin-gifts');
+
+const phoneApi = async (method, path, token, data) => {
+  const r = await fetch(`http://127.0.0.1:4100/v1${path}`, { method, headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: data && JSON.stringify(data) });
+  assert.ok(r.ok, `${path}: ${r.status}`);
+  return r.json();
+};
+const signIn = async (phone) => { await phoneApi('POST', '/auth/otp/request', '', { phone }); return phoneApi('POST', '/auth/otp/verify', '', { phone, code: '731902', deviceId: `e2e-${phone}` }); };
+const sana = await signIn('+923001112233'), friend = await signIn('+923001112244');
+const attar = (await phoneApi('GET', '/gifts', sana.accessToken)).gifts.find((g) => g.name === 'Attar');
+await phoneApi('POST', '/gifts/send', sana.accessToken, { giftId: attar.id, priceCoins: 30000, receiverId: friend.userId, quantity: 2, requestId: crypto.randomUUID() });
+await page.getByRole('link', { name: 'Gift transactions' }).click();
+await page.getByRole('cell', { name: 'Attar × 2' }).waitFor();
+await click('Reverse');
+await dialog.getByText('60,000 coins go back to @test_sana, and 30,000 earnings').waitFor();
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Reverse gift', dialog);
+await page.getByText('The gift was reversed.').waitFor();
+assert.equal((await phoneApi('GET', '/me/wallet', sana.accessToken)).purchasedCoins, 1_000_000);
+
+await page.getByRole('link', { name: 'Golden Glory', exact: true }).click();
+await page.getByText('10. Golden Throne').waitFor();
+await click('Check all records');
+await page.getByText('Every collection, completion and reward matches').waitFor();
+await shot('admin-golden-glory');
+await page.getByRole('link', { name: 'Frames and entrances' }).first().click();
+await page.getByText('Golden Glory reward').waitFor();
+await click('New frame');
+await dialog.getByLabel('Name').fill('Moon Frame');
+await dialog.getByLabel('Who can have it').selectOption('vip');
+await dialog.getByLabel('Lowest VIP level').fill('3');
+await dialog.getByLabel('Price in coins').fill('100000');
+await click('Save', dialog);
+await page.getByText('VIP 3 and above').waitFor();
+await click('Entrance effects');
+await page.getByText('Golden Glory Entrance').waitFor();
+await page.getByRole('link', { name: 'Banners' }).click();
+await click('New banner');
+await dialog.getByLabel('Title').fill('Eid Mubarak');
+await dialog.getByLabel('Picture').setInputFiles(picked('banner.gif', 1, 2));
+await dialog.getByText(/Uploaded/).waitFor();
+await dialog.getByLabel('Starts').fill('2099-01-01T09:30');
+await click('Save banner', dialog);
+await page.getByText('1 Jan 2099, 09:30').waitFor();
+await page.getByText('scheduled', { exact: true }).waitFor();
+
 // A second administrator with a smaller role, after the first confirmation has expired.
 await page.getByRole('link', { name: 'Administrators' }).click();
 await page.getByText('What each role can do').waitFor();
@@ -99,7 +171,7 @@ await page.getByText('signed in').first().waitFor();
 
 // Phone width: nothing may be wider than the screen.
 await page.setViewportSize({ width: 390, height: 844 });
-for (const path of ['/', '/users', '/admins', '/audit']) {
+for (const path of ['/', '/users', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/banners', '/gift-transactions', '/approvals']) {
   await page.goto(base + path);
   await page.locator('h1').waitFor();
   await page.waitForTimeout(400);

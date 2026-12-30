@@ -7,13 +7,13 @@ Last updated: 30 December 2026 · version 0.2.0 in progress. **Not a finished pr
 | 1 Architecture, design system, authentication | Built and tested. The Android app signs in to the new server; not yet tried on a phone |
 | 2 Home, profiles, navigation | Profile, edit, settings and account deletion connected. Home waits for rooms; photo upload needs file storage |
 | 3 Voice rooms and microphones | Tables only. Old backend has rooms; never tried with real voice |
-| 4 Gifts and animations | Tables and starter gifts only |
+| 4 Gifts and animations | Server and admin pages built and tested: gift list, sending, room event, analytics, reversal, uploads. No artwork yet; app screens not connected |
 | 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. No purchases |
 | 6 Withdrawals and sellers | Tables only |
 | 7 Hosts and agencies | Tables only |
-| 8 VIP, SVIP, frames, Golden Glory | Tables; Golden Glory rules enforced by the database. No screens, no artwork |
+| 8 VIP, SVIP, frames, Golden Glory | Golden Glory, frames, entrances, badges, bag and banners: server and admin pages built and tested. VIP and SVIP: tables only. No artwork; app screens not connected |
 | 9 Games, family, social | Tables only |
-| 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
+| 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, administrators and roles, activity log, gifts, gift transactions, Golden Glory, frames and entrances, banners. The other modules of section 2 are not built |
 | 11 Security, reconciliation, QA | Continuous |
 | 12 Deployment and release | Not started |
 
@@ -26,7 +26,8 @@ Phase 3: rooms over WebSocket in `server/`, then open the room screens in the co
 1. A Google Cloud OAuth client (free) for Google sign-in; an SMS provider for phone codes.
 2. A host for the server (DEPLOYMENT_GUIDE.md, "Try it online"), then the GitHub variable `API_URL`.
 3. LiveKit or Agora account for voice (Phase 3).
-4. VIP and SVIP prices and benefits.
+4. VIP and SVIP prices and benefits, and the receiver's share of a gift: 50% is only a starting value (admin panel, Gifts, Change).
+   Artwork for the gifts, the Golden Glory frame, entrance and badge, and banners (upload in the admin panel).
 5. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
 
 ---

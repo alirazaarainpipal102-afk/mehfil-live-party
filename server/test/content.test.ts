@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { randomUUID } from 'node:crypto';
+import { Limiter } from '../src/common/limiter.js';
 import { sniff } from '../src/content/media.js';
 import { http, newAdmin, newUser, setup, type T } from './helpers.js';
 
@@ -69,7 +70,16 @@ test('gifts that must not go through', async () => {
   await t.db.query('INSERT INTO room_visits (room_id, user_id) VALUES ($1, $2)', [room, a.userId]);
   assert.equal((await send(a, b, rose, { roomId: room })).body.error.code, 'not_in_room');
   await t.db.query('INSERT INTO room_visits (room_id, user_id) VALUES ($1, $2)', [room, b.userId]);
-  assert.equal((await send(a, b, rose, { roomId: room })).status, 200);
+  const heard: any[] = [], sub = t.app.get(Limiter).redis.duplicate();
+  await sub.subscribe('mehfil:live');
+  sub.on('message', (_, m) => heard.push(...JSON.parse(m)));
+  const requestId = rid();
+  for (let i = 0; i < 2; i++) assert.equal((await send(a, b, rose, { roomId: room, quantity: 3, requestId })).status, 200);
+  assert.equal((await send(a, b, rose, { roomId: room, quantity: 9999 })).body.error.code, 'insufficient_balance');
+  await new Promise((r) => setTimeout(r, 200));
+  sub.disconnect();
+  assert.equal(heard.length, 1, 'one event for the room, none for a repeat or a failure');
+  assert.deepEqual([heard[0].roomId, heard[0].event.type, heard[0].event.gift.code, heard[0].event.quantity, heard[0].event.sender.id, heard[0].event.receiver.id], [room, 'gift', 'rose', 3, a.userId, b.userId]);
   await t.db.query(`UPDATE users SET status = 'banned' WHERE id = $1`, [b.userId]);
   assert.equal((await send(a, b, rose)).status, 404);
 });

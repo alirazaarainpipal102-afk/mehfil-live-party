@@ -5,6 +5,8 @@ import { BLOCKED, Me, UserOnly, type AdminCtx, type UserCtx } from '../common/ac
 import { Db, type Sql } from '../common/db.js';
 import { bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { audit } from '../admin/audit.js';
+import { Live, type Outgoing } from '../rooms/live.js';
+import { PERSON } from '../rooms/snapshot.js';
 import { once, post, type Entry } from '../ledger/ledger.js';
 
 export const requestId = z.string().regex(/^[A-Za-z0-9-]{8,64}$/);
@@ -70,7 +72,7 @@ export class GoldenGlory {
 
 @Injectable()
 export class Gifts {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(GoldenGlory) private readonly glory: GoldenGlory) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(GoldenGlory) private readonly glory: GoldenGlory, @Inject(Live) private readonly live: Live) {}
 
   async settings(db: Sql = this.db) {
     const r = (await db.one(
@@ -87,9 +89,11 @@ export class Gifts {
     return { sendingEnabled: s.sendingEnabled, categories, gifts };
   }
 
-  send(senderId: string, b: Send) {
+  /** Everyone in the room gets one `gift` event, with what the phone needs to play the animation. */
+  async send(senderId: string, b: Send) {
     if (senderId === b.receiverId) throw bad('own_gift', 'You cannot send a gift to yourself.');
-    return this.db.tx((tx) => once(tx, `user:${senderId}`, b.requestId, 'gift', async () => {
+    let events: Outgoing[] = [];
+    const result = await this.db.tx((tx) => { events = []; return once(tx, `user:${senderId}`, b.requestId, 'gift', async () => {
       const s = await this.settings(tx);
       if (!s.sendingEnabled) throw forbidden('gifts_closed', 'Gifts are closed at the moment.');
       const gift = await tx.one(`SELECT g.id, g.name, g.price_coins, g.golden_glory_position FROM gifts g WHERE g.id = $1 AND ${AVAILABLE}`, [b.giftId]);
@@ -112,8 +116,16 @@ export class Gifts {
         [gift.id, senderId, b.receiverId, b.roomId ?? null, b.quantity, gift.price_coins, total, earnings, ledgerId]))!.id as string;
       const goldenGlory = gift.golden_glory_position ? await this.glory.received(tx, b.receiverId, gift.id, id) : null;
       const coins = (await tx.one(`SELECT balance FROM accounts WHERE user_id = $1 AND kind = 'purchased_coins'`, [senderId]))!.balance as number;
+      if (b.roomId) {
+        const shown = (await tx.one(
+          `SELECT (SELECT to_jsonb(x) FROM (SELECT ${GIFT} FROM gifts g WHERE g.id = $1) x) AS gift, (SELECT ${PERSON} FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = $2) AS sender,
+             (SELECT ${PERSON} FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = $3) AS receiver`, [gift.id, senderId, b.receiverId]))!;
+        events = [{ roomId: b.roomId, event: { type: 'gift', id, quantity: b.quantity, ...shown, goldenGloryCompleted: !!goldenGlory?.completed } }];
+      }
       return { id, totalCoins: total, purchasedCoins: coins, goldenGlory };
-    }));
+    }); });
+    await this.live.publish(events);
+    return result;
   }
 
   history(userId: string, q: z.output<typeof historyQuery>) {

@@ -21,7 +21,8 @@ The product moves from Firebase to this stack as the master specification requir
 | Google sign-in | user sign-in | `GOOGLE_CLIENT_IDS` (public ids) | Built; needs the owner's Google project |
 | SMS provider | phone codes | not chosen | Interface built; only a development logger exists |
 | LiveKit or Agora | voice | — | Phase 3 |
-| Firebase Cloud Messaging, object storage | push, uploads | — | Later phases |
+| Firebase Cloud Messaging | push | — | Later phase |
+| Object storage | pictures and animations | — | Not chosen. Uploads work now and are kept in PostgreSQL; only `server/src/content/media.ts` would change |
 
 Libraries: server — NestJS, Fastify, pg, ioredis, jose, zod. Panel — Next.js, React, qrcode.
 

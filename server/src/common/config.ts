@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 const secret = z.string().min(32, 'must be at least 32 characters');
+const hex32 = z.string().regex(/^[0-9a-f]{32}$/i, 'must be the 32 letters and digits shown in the Agora console');
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().default(4000),
@@ -31,6 +32,9 @@ const schema = z.object({
   }),
   /** While no administrator exists, starting the server prints a one-time setup link for this address. */
   BOOTSTRAP_ADMIN_EMAIL: z.union([z.literal(''), z.email()]).default(''),
+  /** Voice, from an Agora project with its App Certificate switched on. Empty: rooms work without sound. */
+  AGORA_APP_ID: z.union([z.literal(''), hex32]).default(''),
+  AGORA_APP_CERTIFICATE: z.union([z.literal(''), hex32]).default(''),
   ADMIN_PANEL_URL: z.url().default('http://localhost:3000'),
   /** See .env.example: a wrong value lets clients fake their IP address. */
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),

@@ -13,8 +13,8 @@ const derive = (password: string, salt: Buffer, o: ScryptOptions) => new Promise
   scrypt(password.normalize('NFKC'), salt, 32, { ...o, maxmem: 256 * 1024 * 1024 }, (e, k) => (e ? no(e) : ok(k))));
 
 // OWASP minimum for scrypt: N=2^17, r=8, p=1.
-export async function hashPassword(password: string) {
-  const salt = randomBytes(16), o = { N: 2 ** 17, r: 8, p: 1 };
+export async function hashPassword(password: string, N = 2 ** 17) {
+  const salt = randomBytes(16), o = { N, r: 8, p: 1 };
   return `scrypt$${o.N}$${o.r}$${o.p}$${salt.toString('base64')}$${(await derive(password, salt, o)).toString('base64')}`;
 }
 const DUMMY = `scrypt$${2 ** 17}$8$1$${Buffer.alloc(16).toString('base64')}$${Buffer.alloc(32).toString('base64')}`;
