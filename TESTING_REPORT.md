@@ -10,6 +10,14 @@
 
 Covered: twenty gifts racing for the same coins, gifts crossing in both directions, repeated requests, unbalanced postings, direct balance edits, stolen refresh tokens, guessed codes, forged Google tokens, each admin route without a session, role limits, dual approval.
 
+## Hosts and agencies (30 December 2026)
+| Check | Result |
+|---|---|
+| Server: applications, age limit, invitations, two agencies accepting one host at once, roles, month boundaries in Pakistan time, reversed gifts, a host changing agency mid-month, held and repeated payment, two administrators for large months, account deletion | 11 of 11 pass |
+| Browser: host and agency sign in, apply, are approved, invited; a month is prepared, partly held and paid; Urdu; phone width | Pass |
+
+Hours and gifts in the browser test were placed directly in the test database, not made by real calls.
+
 **Not tested:** the app on a real phone, real SMS, a real Google account, any deployment (`render.yaml` was never run on Render), load.
 
 To run: `cd server && npm ci && npm test` (`TEST_DATABASE_URL`, default `postgres://postgres:postgres@127.0.0.1:5432/postgres`; Redis on 6379), then build both parts and run `scripts/e2e.sh`.

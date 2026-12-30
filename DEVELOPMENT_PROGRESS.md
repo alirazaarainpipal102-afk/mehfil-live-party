@@ -10,7 +10,7 @@ Last updated: 30 December 2026 · version 0.2.0 in progress. **Not a finished pr
 | 4 Gifts and animations | Tables and starter gifts only |
 | 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. No purchases |
 | 6 Withdrawals and sellers | Tables only |
-| 7 Hosts and agencies | Tables only |
+| 7 Hosts and agencies | Built and tested on the server, in the panel (Hosts, Agencies, Host pay) and as web dashboards at `/partner` (English and Urdu). No pay rule, target or commission is set: the owner decides them. Not yet shown inside the Android app |
 | 8 VIP, SVIP, frames, Golden Glory | Tables; Golden Glory rules enforced by the database. No screens, no artwork |
 | 9 Games, family, social | Tables only |
 | 10 Super Admin Panel | Built: dashboard, users, moderation, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
@@ -26,7 +26,7 @@ Phase 3: rooms over WebSocket in `server/`, then open the room screens in the co
 1. A Google Cloud OAuth client (free) for Google sign-in; an SMS provider for phone codes.
 2. A host for the server (DEPLOYMENT_GUIDE.md, "Try it online"), then the GitHub variable `API_URL`.
 3. LiveKit or Agora account for voice (Phase 3).
-4. VIP and SVIP prices and benefits.
+4. VIP and SVIP prices and benefits. Host pay rules, host targets and agency commission (panel: Host pay, Hosts, Agencies).
 5. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
 
 ---

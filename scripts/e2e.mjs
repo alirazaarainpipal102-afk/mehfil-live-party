@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { totp, totpStep } from '../server/dist/src/common/crypto.js';
 
@@ -40,7 +41,7 @@ await click('I have saved them');
 
 await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
 await page.getByText('Registered users').waitFor();
-assert.equal(await page.locator('.tile', { hasText: 'Registered users' }).locator('strong').innerText(), '1');
+assert.equal(await page.locator('.tile', { hasText: 'Registered users' }).locator('strong').innerText(), '2');
 await click('Last 30 days');
 await page.locator('.plot').first().hover();
 await page.locator('.tip').first().waitFor();
@@ -113,6 +114,8 @@ await click('Sign out');
 await page.getByLabel('Password').waitFor();
 await page.goto(`${base}/users`);
 await page.waitForURL('**/login');
+// The partner test signs in as this administrator again.
+await writeFile(process.env.OWNER_FILE, JSON.stringify({ secret, used }), { mode: 0o600 });
 assert.deepEqual(problems, []);
 await browser.close();
 console.log('panel test passed');

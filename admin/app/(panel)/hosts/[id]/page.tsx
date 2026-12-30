@@ -49,7 +49,7 @@ export default function HostPage() {
               <dt>Agency</dt><dd>{h.agencyId ? <><Link href={`/agencies/${h.agencyId}`}>{h.agencyName}</Link> ({h.agencyRole})</> : 'None'}</dd>
               <dt>Age</dt><dd>{h.ageKnown ? '18 or older by the profile' : 'Not in the profile; stated as 18 or older when applying'}</dd>{h.about && <><dt>About</dt><dd>{h.about}</dd></>}
             </dl></div>
-            {s && <div className="card"><div className="top"><h2 style={{ margin: 0 }}>{monthName(h.report.month)}</h2><MonthSelect value={month} onChange={setMonth} /></div>
+            {s && <div className="card"><div className="top"><h2 style={{ margin: 0 }}>{monthName(h.report.month)}</h2><div className="row"><MonthSelect value={month} onChange={setMonth} /></div></div>
               <Progress label="Time on microphone" value={s.minutes} target={h.targetMinutes} show={hours} none="No target set" /><Progress label="Gift earnings" value={s.giftEarnings} target={h.targetEarnings} show={num} none="No target set" />
               <dl className="gap"><dt>Rank</dt><dd>{s.rank} of {s.of}</dd><dt>Days worked</dt><dd>{s.days}</dd><dt>Gifts received</dt><dd>{num(s.gifts)}</dd><dt>Reward by the rules</dt><dd>{num(s.reward)}{s.ruleName && ` (${s.ruleName})`}</dd></dl></div>}
           </div>

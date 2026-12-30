@@ -17,7 +17,7 @@ export function MonthSelect({ value, onChange, label = 'Month', count = 12, loca
 export function Progress({ label, value, target, show = compact, none }: { label: string; value: number; target: number; show?: (n: number) => string; none: string }) {
   const part = target ? Math.min(100, Math.floor((value / target) * 100)) : 0;
   return (
-    <div><div className="top" style={{ marginBottom: 0 }}><span className="muted">{label}</span><span>{show(value)}{target ? ` / ${show(target)}` : ''}</span></div>
+    <div><div className="top" style={{ marginBottom: 0 }}><span className="muted">{label}</span><bdi dir="ltr">{show(value)}{target ? ` / ${show(target)}` : ''}</bdi></div>
       {target ? <div className="bar-track" role="progressbar" aria-label={label} aria-valuenow={part} aria-valuemin={0} aria-valuemax={100}><div style={{ width: `${part}%` }} /></div> : <span className="muted">{none}</span>}</div>
   );
 }

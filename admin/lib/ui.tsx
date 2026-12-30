@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, confirmation } from './api';
 
 export interface Admin { id: string; email: string; name: string; roles: string[]; permissions: string[] }
@@ -75,8 +75,14 @@ export function ConfirmHost() {
 
 const good = ['active', 'approved', 'posted', 'paid', 'signed_in'], bad = ['banned', 'suspended', 'rejected', 'held', 'locked', 'wrong_password', 'wrong_code', 'unknown_email'];
 export const Status = ({ value }: { value: string }) => <span className={`status ${good.includes(value) ? 'ok' : bad.includes(value) ? 'no' : ''}`}>{value.replace(/_/g, ' ')}</span>;
+/** A heading takes the side of its column: right for number cells (class "n"). */
+type Cell = { className?: string; children?: ReactNode };
+const numeric = (rows: ReactNode[], i: number) => {
+  const cell = isValidElement<Cell>(rows[0]) ? Children.toArray(rows[0].props.children)[i] : null;
+  return isValidElement<Cell>(cell) && cell.props.className === 'n';
+};
 export const Table = ({ head, children, empty }: { head: string[]; children: ReactNode[]; empty: string }) => (
-  <div className="scroll"><table><thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{children.length ? children : <tr><td colSpan={head.length} className="muted">{empty}</td></tr>}</tbody></table></div>
+  <div className="scroll"><table><thead><tr>{head.map((h, i) => <th key={h} className={numeric(children, i) ? 'n' : undefined}>{h}</th>)}</tr></thead><tbody>{children.length ? children : <tr><td colSpan={head.length} className="muted">{empty}</td></tr>}</tbody></table></div>
 );
 
 /** Shows a one-time link. It is never stored in the panel. */

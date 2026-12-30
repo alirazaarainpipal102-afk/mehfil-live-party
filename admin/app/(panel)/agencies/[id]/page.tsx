@@ -31,7 +31,7 @@ export default function AgencyPage() {
               <dt>Status</dt><dd><Status value={a.status} />{a.blocked && <> <span className="muted">the owner’s user account is blocked</span></>}</dd>
               {a.reason && <><dt>Last decision</dt><dd>{a.reason}{a.decidedBy && <><br /><span className="muted">{a.decidedBy}</span></>}</dd></>}
               <dt>Applied</dt><dd>{when(a.appliedAt)}</dd><dt>Approved</dt><dd>{when(a.approvedAt)}</dd><dt>Contact</dt><dd>{a.contact || '—'}</dd></dl></div>
-            {s && <div className="card"><div className="top"><h2 style={{ margin: 0 }}>{monthName(a.report.month)}</h2><MonthSelect value={month} onChange={setMonth} /></div>
+            {s && <div className="card"><div className="top"><h2 style={{ margin: 0 }}>{monthName(a.report.month)}</h2><div className="row"><MonthSelect value={month} onChange={setMonth} /></div></div>
               <Progress label="Gift earnings of its hosts" value={s.giftEarnings} target={s.monthlyTarget} show={num} none="No target set" />
               <dl className="gap"><dt>Rank</dt><dd>{s.rank} of {s.of}</dd><dt>Commission</dt><dd>{percent(s.commissionBps)}{s.targetRequired && ', only if the target is met'}</dd><dt>Commission so far</dt><dd>{num(s.commission)}</dd></dl></div>}
           </div>

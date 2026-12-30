@@ -8,14 +8,21 @@ NAME=mehfil_e2e_$$
 psql -q "$OWNER_URL/postgres" -c "CREATE DATABASE $NAME"
 export NODE_ENV=production PORT=4100 HOST=127.0.0.1 REDIS_URL=${REDIS_URL:-redis://127.0.0.1:6379/8} DATABASE_URL="$OWNER_URL/$NAME" ADMIN_PANEL_URL=http://localhost:3100 TRUST_PROXY_HOPS=1
 JWT_SECRET=$(openssl rand -hex 32) OTP_SECRET=$(openssl rand -hex 32) MFA_ENCRYPTION_KEY=$(openssl rand -base64 32)
+# New numbers each run: one number gets one code a minute, also across runs.
+SANA=300$((RANDOM % 9000 + 1000))111 BILAL=301$((RANDOM % 9000 + 1000))222
+export SANA BILAL TEST_PHONES=+92$SANA=593817,+92$BILAL=593817
 export JWT_SECRET OTP_SECRET MFA_ENCRYPTION_KEY
 PIDS=()
-cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; wait 2>/dev/null || true; psql -q "$OWNER_URL/postgres" -c "DROP DATABASE IF EXISTS $NAME WITH (FORCE)"; }
+OWNER_FILE=$(mktemp)
+export OWNER_FILE
+cleanup() { rm -f "$OWNER_FILE"; for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; wait 2>/dev/null || true; psql -q "$OWNER_URL/postgres" -c "DROP DATABASE IF EXISTS $NAME WITH (FORCE)"; }
 trap cleanup EXIT
 (cd server && node dist/src/cli/migrate.js)
 LINK=$(cd server && node dist/src/cli/create-admin.js owner@example.com "Test Owner" | grep http)
-psql -q "$DATABASE_URL" -c "WITH u AS (INSERT INTO users (username, phone) VALUES ('test_sana', '+923001112233') RETURNING id) INSERT INTO profiles (user_id, display_name) SELECT id, 'Test Sana' FROM u"
+psql -q "$DATABASE_URL" -c "WITH u AS (INSERT INTO users (username, phone) VALUES ('test_sana', '+92$SANA') RETURNING id) INSERT INTO profiles (user_id, display_name) SELECT id, 'Test Sana' FROM u"
+psql -q "$DATABASE_URL" -c "WITH u AS (INSERT INTO users (username, phone) VALUES ('test_bilal', '+92$BILAL') RETURNING id) INSERT INTO profiles (user_id, display_name) SELECT id, 'Test Bilal' FROM u"
 node server/dist/src/main.js & PIDS+=($!)
 (cd admin && API_URL=http://127.0.0.1:4100 exec node node_modules/next/dist/bin/next start -p 3100) & PIDS+=($!)
 for _ in $(seq 60); do curl -sf http://127.0.0.1:4100/health >/dev/null && curl -sf http://localhost:3100/login >/dev/null && break; sleep 0.5; done
 LINK="$LINK" node scripts/e2e.mjs
+node scripts/partner-e2e.mjs

@@ -2958,6 +2958,1456 @@
      "Admin: rooms"
     ]
    }
+  },
+  "/v1/admin/hosts": {
+   "get": {
+    "operationId": "AdminHostsController_list",
+    "parameters": [
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "",
+       "type": "string",
+       "maxLength": 60
+      }
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "applied",
+        "approved",
+        "rejected",
+        "suspended"
+       ]
+      }
+     },
+     {
+      "name": "agencyId",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "month",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: hosts"
+    ]
+   },
+   "post": {
+    "operationId": "AdminHostsController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "publicId": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "targetMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 44640
+         },
+         "targetEarnings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "publicId",
+         "targetMinutes",
+         "targetEarnings",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: hosts"
+    ]
+   }
+  },
+  "/v1/admin/hosts/{id}": {
+   "get": {
+    "operationId": "AdminHostsController_detail",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "month",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: hosts"
+    ]
+   }
+  },
+  "/v1/admin/hosts/{id}/decision": {
+   "post": {
+    "operationId": "AdminHostsController_decide",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "approve",
+           "reject",
+           "suspend",
+           "reactivate"
+          ]
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "action",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: hosts"
+    ]
+   }
+  },
+  "/v1/admin/hosts/{id}/targets": {
+   "put": {
+    "operationId": "AdminHostsController_targets",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "targetMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 44640
+         },
+         "targetEarnings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "targetMinutes",
+         "targetEarnings",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: hosts"
+    ]
+   }
+  },
+  "/v1/admin/hosts/{id}/agency": {
+   "put": {
+    "operationId": "AdminHostsController_agency",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "agencyId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "role": {
+          "default": "host",
+          "type": "string",
+          "enum": [
+           "host",
+           "manager"
+          ]
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "agencyId",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: hosts"
+    ]
+   }
+  },
+  "/v1/admin/agencies": {
+   "get": {
+    "operationId": "AdminAgenciesController_list",
+    "parameters": [
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "",
+       "type": "string",
+       "maxLength": 60
+      }
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "applied",
+        "approved",
+        "rejected",
+        "suspended"
+       ]
+      }
+     },
+     {
+      "name": "month",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+      }
+     },
+     {
+      "name": "page",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 25,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: agencies"
+    ]
+   },
+   "post": {
+    "operationId": "AdminAgenciesController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+         },
+         "ownerPublicId": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "contact": {
+          "default": "",
+          "type": "string",
+          "maxLength": 100
+         },
+         "code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{3,12}$"
+         },
+         "terms": {
+          "type": "object",
+          "properties": {
+           "commissionBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+           },
+           "monthlyTarget": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+           },
+           "targetRequired": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "commissionBps",
+           "monthlyTarget",
+           "targetRequired"
+          ],
+          "additionalProperties": false
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "name",
+         "ownerPublicId",
+         "terms",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: agencies"
+    ]
+   }
+  },
+  "/v1/admin/agencies/{id}": {
+   "get": {
+    "operationId": "AdminAgenciesController_detail",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "month",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: agencies"
+    ]
+   },
+   "put": {
+    "operationId": "AdminAgenciesController_edit",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+         },
+         "code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{3,12}$"
+         },
+         "ownerPublicId": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: agencies"
+    ]
+   }
+  },
+  "/v1/admin/agencies/{id}/decision": {
+   "post": {
+    "operationId": "AdminAgenciesController_decide",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "approve",
+           "reject",
+           "suspend",
+           "reactivate"
+          ]
+         },
+         "code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{3,12}$"
+         },
+         "terms": {
+          "type": "object",
+          "properties": {
+           "commissionBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+           },
+           "monthlyTarget": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+           },
+           "targetRequired": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "commissionBps",
+           "monthlyTarget",
+           "targetRequired"
+          ],
+          "additionalProperties": false
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "action",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: agencies"
+    ]
+   }
+  },
+  "/v1/admin/agencies/{id}/terms": {
+   "put": {
+    "operationId": "AdminAgenciesController_terms",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "terms": {
+          "type": "object",
+          "properties": {
+           "commissionBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+           },
+           "monthlyTarget": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+           },
+           "targetRequired": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "commissionBps",
+           "monthlyTarget",
+           "targetRequired"
+          ],
+          "additionalProperties": false
+         },
+         "from": {
+          "type": "string",
+          "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "terms",
+         "from",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: agencies"
+    ]
+   }
+  },
+  "/v1/admin/host-pay-rules": {
+   "get": {
+    "operationId": "HostPayRulesController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: host pay rules"
+    ]
+   },
+   "post": {
+    "operationId": "HostPayRulesController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+         },
+         "description": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+         },
+         "minMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 44640
+         },
+         "minGiftEarnings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+         },
+         "rewardEarnings": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+         },
+         "from": {
+          "type": "string",
+          "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "name",
+         "minMinutes",
+         "minGiftEarnings",
+         "rewardEarnings",
+         "from",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: host pay rules"
+    ]
+   }
+  },
+  "/v1/admin/host-pay-rules/{id}/end": {
+   "post": {
+    "operationId": "HostPayRulesController_end",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "until": {
+          "type": "string",
+          "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "until",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: host pay rules"
+    ]
+   }
+  },
+  "/v1/admin/payroll": {
+   "get": {
+    "operationId": "PayrollController_months",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: host and agency payments"
+    ]
+   }
+  },
+  "/v1/admin/payroll/{month}": {
+   "get": {
+    "operationId": "PayrollController_month",
+    "parameters": [
+     {
+      "name": "month",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: host and agency payments"
+    ]
+   }
+  },
+  "/v1/admin/payroll/{month}/prepare": {
+   "post": {
+    "operationId": "PayrollController_prepare",
+    "parameters": [
+     {
+      "name": "month",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: host and agency payments"
+    ]
+   }
+  },
+  "/v1/admin/payroll/lines/{id}/hold": {
+   "post": {
+    "operationId": "PayrollController_hold",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hold": {
+          "type": "boolean"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "hold",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: host and agency payments"
+    ]
+   }
+  },
+  "/v1/admin/payroll/{month}/pay": {
+   "post": {
+    "operationId": "PayrollController_pay",
+    "parameters": [
+     {
+      "name": "month",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "expectedTotal": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "expectedTotal",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: host and agency payments"
+    ]
+   }
+  },
+  "/v1/me/host": {
+   "get": {
+    "operationId": "MyHostController_get",
+    "parameters": [
+     {
+      "name": "month",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Host dashboard"
+    ]
+   }
+  },
+  "/v1/me/host/apply": {
+   "post": {
+    "operationId": "MyHostController_apply",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "about": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         },
+         "agencyCode": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{3,12}$"
+         },
+         "adult": {
+          "type": "boolean",
+          "enum": [
+           true
+          ]
+         }
+        },
+        "required": [
+         "about",
+         "adult"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Host dashboard"
+    ]
+   }
+  },
+  "/v1/me/host/join": {
+   "post": {
+    "operationId": "MyHostController_join",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "agencyCode": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{3,12}$"
+         }
+        },
+        "required": [
+         "agencyCode"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Host dashboard"
+    ]
+   }
+  },
+  "/v1/me/host/requests/{id}": {
+   "post": {
+    "operationId": "MyHostController_decide",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "accept": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "accept"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Host dashboard"
+    ]
+   }
+  },
+  "/v1/me/host/agency": {
+   "delete": {
+    "operationId": "MyHostController_leave",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Host dashboard"
+    ]
+   }
+  },
+  "/v1/me/agency": {
+   "get": {
+    "operationId": "MyAgencyController_get",
+    "parameters": [
+     {
+      "name": "month",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Agency dashboard"
+    ]
+   }
+  },
+  "/v1/me/agency/apply": {
+   "post": {
+    "operationId": "MyAgencyController_apply",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+         },
+         "contact": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 100
+         },
+         "adult": {
+          "type": "boolean",
+          "enum": [
+           true
+          ]
+         }
+        },
+        "required": [
+         "name",
+         "contact",
+         "adult"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Agency dashboard"
+    ]
+   }
+  },
+  "/v1/me/agency/invitations": {
+   "post": {
+    "operationId": "MyAgencyController_invite",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "publicId": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         }
+        },
+        "required": [
+         "publicId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Agency dashboard"
+    ]
+   }
+  },
+  "/v1/me/agency/requests/{id}": {
+   "post": {
+    "operationId": "MyAgencyController_decide",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "accept": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "accept"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Agency dashboard"
+    ]
+   }
+  },
+  "/v1/me/agency/hosts/{id}": {
+   "delete": {
+    "operationId": "MyAgencyController_remove",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Agency dashboard"
+    ]
+   }
   }
  },
  "info": {
