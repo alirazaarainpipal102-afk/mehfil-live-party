@@ -12,6 +12,9 @@ The product moves from Firebase to this stack as the master specification requir
 - **Administrators are not app users.** Separate table, cookie sessions, password plus authenticator code, 11 roles. Permissions are read from the database on every request, so a change applies at once.
 - **Sensitive actions** need a code entered in the last five minutes. Adjustments that reach the limit (default 10 million in 24 hours per administrator) wait for a second administrator.
 - **Access is refused by default**: a route without a declared rule cannot be called.
+- **Notifications are inbox first.** Every message is a row the app can always read; push is an extra. A worker inside the server sends campaigns in batches and pushes, and several servers can run it together. Use `notify()` for messages to one person.
+- **Reports copy their evidence** at the moment of reporting, and case history is in the unchangeable `moderation_actions` table.
+- **Support screenshots are in PostgreSQL**, at most 3 MB each, because they are private and few. Public media will need object storage.
 - **SQL is written by hand**, without an ORM, so locks and constraints are visible.
 
 ### Third-party services and credentials
@@ -21,7 +24,8 @@ The product moves from Firebase to this stack as the master specification requir
 | Google sign-in | user sign-in | `GOOGLE_CLIENT_IDS` (public ids) | Built; needs the owner's Google project |
 | SMS provider | phone codes | not chosen | Interface built; only a development logger exists |
 | Agora | voice | `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE` | Server side built; no real audio tried. Chosen over LiveKit because the app already contains Agora's library |
-| Firebase Cloud Messaging, object storage | push, uploads | — | Later phases |
+| Firebase Cloud Messaging | push to phones | `FIREBASE_SERVICE_ACCOUNT` | Built (HTTP v1); needs the owner's Firebase project; never sent to a real phone |
+| Object storage | pictures and animations | — | Not chosen. Uploads work now and are kept in PostgreSQL; for artwork only `server/src/content/media.ts` would change |
 
 Libraries: server — NestJS, Fastify, pg, ioredis, jose, zod, ws, agora-token. Panel — Next.js, React, qrcode.
 

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Db, type Sql } from '../common/db.js';
 import { bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { currentMonth, dayInMonth, firstDay, inMonth, ruleInMonth } from './month.js';
+import { notify as send } from '../notifications/notify.js';
 
 /** One host's month. $1 is the first day of the month. Used for screens and for payment, so they cannot differ. */
 export const HOST_MONTH = `
@@ -29,8 +30,16 @@ export const RULE = `r.id, r.name, r.description, r.min_minutes AS "minMinutes",
   to_char(r.effective_from, 'YYYY-MM') AS "from", to_char(r.effective_until, 'YYYY-MM') AS "until"`;
 export const PERSON = `u.public_id AS "publicId", u.username, p.display_name AS "displayName", p.photo_url AS "photoUrl"`;
 
-export const notify = (tx: Sql, userId: string, code: string, title: string, body = '', data: object = {}) =>
-  tx.query(`INSERT INTO notifications (user_id, kind, title, body, data) VALUES ($1, 'partner', $2, $3, $4)`, [userId, title, body, { code, ...data }]);
+/** Urdu titles, and bodies where the English one is a fixed sentence. Other bodies are reasons, numbers and names, and stay as they are. */
+const URDU: Record<string, [title: string, body?: string]> = {
+  agency_request: ['ایک ہوسٹ آپ کی ایجنسی میں شامل ہونا چاہتا ہے'], agency_joined: ['ایجنسی کی رکنیت شروع ہو گئی'], agency_left: ['ایک ہوسٹ نے آپ کی ایجنسی چھوڑ دی'],
+  agency_invitation: ['ایک ایجنسی نے آپ کو بلایا ہے', 'قبول یا رد کرنے کے لیے اپنا ہوسٹ ڈیش بورڈ کھولیں۔'], agency_declined: ['ایجنسی نے آپ کی درخواست قبول نہیں کی'], agency_accepted: ['آپ ایجنسی میں شامل ہو گئے'],
+  agency_removed: ['آپ اب ایجنسی میں نہیں ہیں'], agency_approved: ['آپ کی ایجنسی منظور ہو گئی'], agency_rejected: ['آپ کی ایجنسی منظور نہیں ہوئی'], agency_suspended: ['آپ کی ایجنسی معطل ہے'],
+  agency_owner: ['آپ اب ایک ایجنسی کے مالک ہیں'], agency_terms: ['آپ کی ایجنسی کا نیا کمیشن اور ہدف'], agency_paid: ['ایجنسی کا کمیشن ادا ہو گیا'],
+  host_approved: ['آپ اب محفل لائیو کے ہوسٹ ہیں'], host_rejected: ['آپ کی ہوسٹ درخواست منظور نہیں ہوئی'], host_suspended: ['آپ کا ہوسٹ اکاؤنٹ معطل ہے'], host_paid: ['آپ کا ہوسٹ انعام ادا ہو گیا'],
+};
+export const notify = (tx: Sql, userId: string, code: string, title: string, body = '', data: Record<string, string | number> = {}) =>
+  send(tx, userId, 'partner', { en: { title, body }, ur: { title: URDU[code]?.[0] ?? title, body: URDU[code]?.[1] ?? body } }, { code, ...Object.fromEntries(Object.entries(data).map(([k, v]) => [k, `${v}`])) });
 
 @Injectable()
 export class Hosts {

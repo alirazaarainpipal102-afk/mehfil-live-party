@@ -10,6 +10,7 @@ import { AccessGuard, Public } from './common/access.js';
 import { CONFIG, type Config } from './common/config.js';
 import { Db } from './common/db.js';
 import { ErrorFilter } from './common/errors.js';
+import { acceptImages } from './common/images.js';
 import { Limiter } from './common/limiter.js';
 import { AuthController, MeController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
@@ -22,7 +23,7 @@ import { DashboardController } from './admin/dashboard.js';
 import { FinanceController } from './admin/finance.js';
 import { AdminContentController, AdminGiftsController, AdminGoldenGloryController } from './admin/content.js';
 import { Gifts, GiftsController, GoldenGlory } from './content/gifts.js';
-import { acceptImages, Media, MediaController } from './content/media.js';
+import { Media, MediaController } from './content/media.js';
 import { StoreController } from './content/store.js';
 import { AdminAgenciesController, AdminHostsController, HostPayRulesController } from './admin/hosts.js';
 import { PayrollController } from './admin/payroll.js';
@@ -32,6 +33,15 @@ import { AdminRoomsController } from './admin/rooms.js';
 import { Live } from './rooms/live.js';
 import { RoomsController } from './rooms/rooms.controller.js';
 import { Rooms } from './rooms/rooms.service.js';
+import { CampaignsController } from './notifications/campaigns.js';
+import { InboxController } from './notifications/inbox.js';
+import { FcmSender, PushSender } from './notifications/push.js';
+import { NotificationWorker } from './notifications/worker.js';
+import { AdminReportsController } from './reports/admin-reports.js';
+import { ReportsController } from './reports/reports.js';
+import { AdminSupportController } from './support/admin-support.js';
+import { AdminAttachmentsController, AttachmentsController } from './support/attachments.js';
+import { SupportController } from './support/support.js';
 
 @Controller('health')
 class HealthController {
@@ -43,7 +53,7 @@ class HealthController {
   }
 }
 
-export interface Overrides { sms?: SmsSender; google?: GoogleVerifier }
+export interface Overrides { sms?: SmsSender; google?: GoogleVerifier; push?: PushSender }
 
 @Module({})
 export class AppModule {
@@ -52,10 +62,12 @@ export class AppModule {
       module: AppModule,
       controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController, RoomsController, AdminRoomsController,
         MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController,
-        AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController],
+        AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController,
+        InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, SupportController, AdminSupportController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker,
+        o.push ? { provide: PushSender, useValue: o.push } : { provide: PushSender, useClass: FcmSender },
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
         { provide: APP_GUARD, useClass: AccessGuard },

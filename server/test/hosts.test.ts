@@ -162,7 +162,11 @@ test('a month is prepared and paid once, with the numbers in force at that time'
   await gift(bronze, 70_000, `${THIS}-01T00:00:00+05:00`);
   await gift(bronze, 80_000, new Date(Date.parse(`${LAST}-01T00:00:00+05:00`) - 1000).toISOString());
   const reversed = await gift(bronze, 60_000, mid);
-  await t.owner.query(`UPDATE gift_transactions SET status = 'reversed' WHERE id = $1`, [reversed]);
+  await t.db.tx(async (tx) => {
+    const g = (await tx.one('SELECT ledger_transaction_id AS l FROM gift_transactions WHERE id = $1', [reversed]))!;
+    await post(tx, { type: 'reversal', reference: `test-reversal:${reversed}`, reverses: g.l, reason, entries: [{ user: bronze.userId, account: 'eligible_earnings', amount: -60_000 }, { account: 'sys_earnings_issued', amount: 60_000 }] });
+    await tx.query(`UPDATE gift_transactions SET status = 'reversed' WHERE id = $1`, [reversed]);
+  });
   // Moved from A to B in the middle of the month: each agency earns from its own part.
   await t.owner.query('UPDATE agency_membership_history SET left_at = $2 WHERE user_id = $1', [mover.userId, mid]);
   await t.owner.query('UPDATE agency_members SET agency_id = $2 WHERE user_id = $1', [mover.userId, b.id]);

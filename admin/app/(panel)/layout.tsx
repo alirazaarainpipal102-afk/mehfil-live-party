@@ -6,8 +6,10 @@ import { api } from '../../lib/api';
 import { words } from '../../lib/format';
 import { AdminContext, ConfirmHost, type Admin } from '../../lib/ui';
 
+/** Address, label, and the permission it needs (a|b: either one). */
 const NAV: [string, string, string][] = [
   ['/', 'Dashboard', 'dashboard.read'], ['/users', 'Users', 'users.read'], ['/rooms', 'Rooms', 'rooms.read'],
+  ['/reports', 'Reports', 'reports.review'], ['/support', 'Support', 'support.manage|support.escalated'], ['/notifications', 'Notifications', 'notifications.send'],
   ['/gifts', 'Gifts', 'content.read'], ['/golden-glory', 'Golden Glory', 'golden_glory.read'], ['/decor', 'Frames and entrances', 'content.read'], ['/banners', 'Banners', 'content.read'],
   ['/hosts', 'Hosts', 'hosts.read'], ['/agencies', 'Agencies', 'hosts.read'], ['/host-pay', 'Host pay', 'hosts.read'],
   ['/gift-transactions', 'Gift transactions', 'wallets.read'], ['/approvals', 'Approvals', 'wallets.read'],
@@ -21,7 +23,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
   }, []);
   if (error) return <main><p className="notice bad" role="alert">{error} <button className="link" onClick={() => location.reload()}>Try again</button></p></main>;
   if (!admin) return <main><p className="muted" role="status">Loading…</p></main>;
-  const items = NAV.filter(([, , p]) => admin.permissions.includes(p)), here = NAV.find(([href]) => (href === '/' ? path === '/' : path.startsWith(href)));
+  const may = (need: string) => need.split('|').some((p) => admin.permissions.includes(p)), items = NAV.filter(([, , p]) => may(p)), here = NAV.find(([href]) => (href === '/' ? path === '/' : path.startsWith(href)));
   return (
     <AdminContext.Provider value={admin}>
       <div className="shell">
@@ -31,7 +33,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
           <div className="who"><div>{admin.name}<br /><span className="muted">{admin.roles.map(words).join(', ')}</span></div>
             <button onClick={async () => { await api('POST', '/auth/logout', {}).catch(() => {}); location.assign('/login'); }}>Sign out</button></div>
         </nav>
-        <main>{here && !admin.permissions.includes(here[2]) ? <p className="notice">Your role does not include this page.</p> : children}</main>
+        <main>{here && !may(here[2]) ? <p className="notice">Your role does not include this page.</p> : children}</main>
       </div>
       <ConfirmHost />
     </AdminContext.Provider>

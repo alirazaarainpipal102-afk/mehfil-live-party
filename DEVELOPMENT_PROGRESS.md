@@ -27,7 +27,8 @@ App screens for the modules built in other pull requests: notifications, reports
 2. A host for the server (DEPLOYMENT_GUIDE.md, "Try it online"), then the GitHub variable `API_URL`.
 3. An Agora account for voice (API_SETUP.md, section 2).
 4. VIP and SVIP prices and benefits.
-5. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
+5. A Firebase project's service account key for push messages (API_SETUP.md). Until then messages appear inside the app only.
+6. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
 
 ---
 

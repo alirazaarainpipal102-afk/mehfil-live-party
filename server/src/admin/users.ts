@@ -3,10 +3,10 @@ import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Admin, BLOCKED, Perm, type AdminCtx } from '../common/access.js';
 import { Db } from '../common/db.js';
-import { bad, conflict, forbidden, notFound } from '../common/errors.js';
+import { notFound } from '../common/errors.js';
 import { Wallets } from '../ledger/wallets.js';
 import { Rooms } from '../rooms/rooms.service.js';
-import { audit } from './audit.js';
+import { LEAVES_ROOM, moderate, moderation } from './moderate.js';
 
 const uuid = z.uuid();
 const search = z.object({
@@ -14,12 +14,6 @@ const search = z.object({
   page: z.coerce.number().int().min(1).max(1000).default(1), limit: z.coerce.number().int().min(1).max(100).default(25),
 });
 const ledgerQuery = z.object({ before: z.coerce.number().int().positive().optional(), limit: z.coerce.number().int().min(1).max(100).default(30), unit: z.enum(['coin', 'earning']).optional() });
-const moderation = z.object({
-  action: z.enum(['warning', 'restrict_messaging', 'restrict_rooms', 'suspend', 'ban', 'lift', 'verify', 'unverify']),
-  reason: z.string().trim().min(5).max(500),
-  /** Leave out for a permanent ban or an open-ended suspension. Required for restrictions. */
-  until: z.iso.datetime({ offset: true }).optional(),
-});
 const mask = (p: string | null) => p && `${p.slice(0, 4)}•••••${p.slice(-2)}`;
 
 @ApiTags('Admin: users')
@@ -75,35 +69,7 @@ export class AdminUsersController {
 
   @Post(':id/moderation') @Perm('users.read', { confirm: true }) @HttpCode(204)
   async moderate(@Admin() a: AdminCtx, @Param('id', { schema: uuid }) id: string, @Body({ schema: moderation }) b: z.output<typeof moderation>) {
-    const need = b.action === 'verify' || b.action === 'unverify' ? 'users.verify' : 'users.moderate';
-    if (!a.permissions.includes(need)) throw forbidden('forbidden', 'Your role does not allow this.');
-    const restriction = b.action === 'restrict_messaging' || b.action === 'restrict_rooms';
-    if (restriction && !b.until) throw bad('until_required', 'Choose when the restriction ends.');
-    if (b.until && !(restriction || b.action === 'ban' || b.action === 'suspend')) throw bad('until_not_allowed', 'This action has no end time.');
-    if (b.until && new Date(b.until) <= new Date()) throw bad('until_past', 'The end time must be in the future.');
-    await this.db.tx(async (tx) => {
-      const u = await tx.one('SELECT status, status_until, messaging_blocked_until, rooms_blocked_until, verified_at FROM users WHERE id = $1 FOR UPDATE', [id]);
-      if (!u) throw notFound('User');
-      if (u.status === 'deleted') throw conflict('deleted', 'This account was deleted.');
-      const until = b.until ?? null;
-      switch (b.action) {
-        case 'suspend': case 'ban':
-          await tx.query('UPDATE users SET status = $2, status_until = $3, status_reason = $4 WHERE id = $1', [id, b.action === 'ban' ? 'banned' : 'suspended', until, b.reason]);
-          await tx.query(`UPDATE sessions SET revoked_at = now(), revoked_reason = 'blocked by administrator' WHERE user_id = $1 AND revoked_at IS NULL`, [id]);
-          break;
-        case 'lift':
-          await tx.query(`UPDATE users SET status = 'active', status_until = NULL, status_reason = NULL, messaging_blocked_until = NULL, rooms_blocked_until = NULL WHERE id = $1`, [id]);
-          break;
-        case 'restrict_messaging': await tx.query('UPDATE users SET messaging_blocked_until = $2 WHERE id = $1', [id, until]); break;
-        case 'restrict_rooms': await tx.query('UPDATE users SET rooms_blocked_until = $2 WHERE id = $1', [id, until]); break;
-        case 'verify': await tx.query('UPDATE users SET verified_at = coalesce(verified_at, now()) WHERE id = $1', [id]); break;
-        case 'unverify': await tx.query('UPDATE users SET verified_at = NULL WHERE id = $1', [id]); break;
-        case 'warning':
-          await tx.query(`INSERT INTO notifications (user_id, kind, title, body) VALUES ($1, 'warning', 'Warning from Mehfil Live', $2)`, [id, b.reason]);
-      }
-      await tx.query('INSERT INTO moderation_actions (user_id, admin_id, action, reason, until) VALUES ($1,$2,$3,$4,$5)', [id, a.id, b.action, b.reason, until]);
-      await audit(tx, a, `user.${b.action}`, { type: 'user', id }, { before: u, until }, b.reason);
-    });
-    if (['suspend', 'ban', 'restrict_rooms'].includes(b.action)) await this.rooms.evict(id);
+    await this.db.tx((tx) => moderate(tx, a, id, b));
+    if (LEAVES_ROOM.includes(b.action)) await this.rooms.evict(id);
   }
 }

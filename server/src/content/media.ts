@@ -1,16 +1,15 @@
 import { Body, Controller, Get, HttpCode, Inject, Injectable, Param, Post, Res } from '@nestjs/common';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
-import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { FastifyReply } from 'fastify';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { Admin, Perm, Public, type AdminCtx } from '../common/access.js';
 import { Db, type Sql } from '../common/db.js';
 import { bad, notFound } from '../common/errors.js';
+import { IMAGE_TYPES } from '../common/images.js';
 import { audit } from '../admin/audit.js';
 
-export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-const MB = 1024 * 1024, MAX_STILL = 2 * MB, MAX_ANIMATED = 8 * MB;
+const MAX_STILL = 2 * 1024 * 1024;
 const PATH = '/v1/media/';
 /** What an item stores: empty, or the path of an uploaded file. Outside addresses are never accepted. */
 export const mediaPath = z.string().regex(/^(\/v1\/media\/[0-9a-f-]{36})?$/, 'must be an uploaded file');
@@ -31,17 +30,6 @@ export function sniff(b: Buffer): { type: string; animated: boolean } | null {
     return { type: 'image/webp', animated: b.toString('latin1', 12, 16) === 'VP8X' && (b[20] & 2) !== 0 };
   }
   return null;
-}
-
-/** Image bodies are read only for the upload route, and only when a session cookie came with them. */
-export function acceptImages(app: NestFastifyApplication) {
-  app.getHttpAdapter().getInstance().addHook('onRequest', async (req, reply) => {
-    if (!String(req.headers['content-type'] ?? '').startsWith('image/')) return;
-    if (req.url !== '/v1/admin/media' || !/mehfil_admin=/.test(req.headers.cookie ?? '')) {
-      return reply.status(401).send({ error: { code: 'unauthenticated', message: 'Please sign in.', requestId: req.id } });
-    }
-  });
-  app.useBodyParser(IMAGE_TYPES, { bodyLimit: MAX_ANIMATED }, (_req, body, done) => done(null, body));
 }
 
 @Injectable()

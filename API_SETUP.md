@@ -30,6 +30,9 @@ Sources: [Firebase pricing](https://firebase.google.com/pricing), [Agora voice p
 
 `FIREBASE_PROJECT_ID` is the switch: without it the build is the preview app.
 
+### Push messages from the new server
+Free on the Spark plan. In the Firebase project: Project settings → Service accounts → Generate new private key. Put the file, in base64 (`base64 -w0 key.json`), in the server's `FIREBASE_SERVICE_ACCOUNT` secret. Never commit it or paste it in a chat. The app then registers each phone with `PUT /v1/me/push-device`.
+
 ## 2. Agora
 1. Create a project at https://console.agora.io in secure mode (App ID + certificate), and turn on co-host authentication in it.
    **New server:** put both values in the server's settings as `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` (on Render: the service's Environment page), then restart. The steps below are for the old Firebase backend.

@@ -5,6 +5,7 @@ import { BLOCKED, Me, UserOnly, type AdminCtx, type UserCtx } from '../common/ac
 import { Db, type Sql } from '../common/db.js';
 import { bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { audit } from '../admin/audit.js';
+import { notify } from '../notifications/notify.js';
 import { Live, type Outgoing } from '../rooms/live.js';
 import { PERSON } from '../rooms/snapshot.js';
 import { once, post, type Entry } from '../ledger/ledger.js';
@@ -41,7 +42,10 @@ export class GoldenGlory {
          SELECT $1, i.frame, i.entrance, i.badge, 'golden_glory', $2
          FROM golden_glory_rewards r, LATERAL (VALUES (r.frame_id, NULL::uuid, NULL::uuid), (NULL, r.entrance_effect_id, NULL), (NULL, NULL, r.badge_id)) AS i(frame, entrance, badge)`,
         [userId, `gift:${giftTransactionId}`]);
-      await tx.query(`INSERT INTO notifications (user_id, kind, title, body) VALUES ($1, 'golden_glory', 'Golden Glory complete', 'You received all ten gifts. Your frame, entrance and badge are in your bag.')`, [userId]);
+      await notify(tx, userId, 'golden_glory', {
+        en: { title: 'Golden Glory complete', body: 'You received all ten gifts. Your frame, entrance and badge are in your bag.' },
+        ur: { title: 'گولڈن گلوری مکمل', body: 'آپ کو دسوں تحفے مل گئے۔ آپ کا فریم، انٹری اور بیج آپ کے بیگ میں ہیں۔' },
+      });
     }
     return { isNew, collected, completed };
   }

@@ -5,6 +5,7 @@ import { hashPassword, verifyPassword } from '../common/crypto.js';
 import { Db, isDuplicate, type Row, type Sql } from '../common/db.js';
 import { AppError, bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { Limiter } from '../common/limiter.js';
+import { notify } from '../notifications/notify.js';
 import { Live, type Outgoing } from './live.js';
 import { MESSAGE, PERSON, ROOM, ROOM_FROM, roomState } from './snapshot.js';
 
@@ -434,7 +435,10 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
       if (await tx.one('SELECT 1 FROM room_members WHERE room_id = $1 AND user_id = $2 AND banned_until > now()', [roomId, u.id])) throw conflict('banned_here', 'This person is banned from the room.');
       const isNew = await tx.one(
         `INSERT INTO room_members AS m (room_id, user_id, invited) VALUES ($1, $2, true) ON CONFLICT (room_id, user_id) DO UPDATE SET invited = true WHERE NOT m.invited RETURNING 1`, [roomId, u.id]);
-      if (isNew) await tx.query(`INSERT INTO notifications (user_id, kind, title, data) VALUES ($1, 'room_invite', $2, $3)`, [u.id, room.title, { roomId, by: userId }]);
+      if (isNew) {
+        const by = (await tx.one('SELECT display_name AS name FROM profiles WHERE user_id = $1', [userId]))!.name as string;
+        await notify(tx, u.id, 'room_invite', { en: { title: room.title, body: `${by} invited you to this room.` }, ur: { title: room.title, body: `${by} نے آپ کو اس کمرے میں بلایا ہے۔` } }, { roomId, by: userId });
+      }
       return u.person;
     });
   }

@@ -4,11 +4,8 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '../../../../lib/api';
 import { num, when, words } from '../../../../lib/format';
+import { ModerationModal, MODERATION, type Moderation } from '../../../../lib/moderation';
 import { ActionForm, Loaded, Modal, Status, Table, useCan, useLoad } from '../../../../lib/ui';
-
-type Action = 'warning' | 'restrict_messaging' | 'restrict_rooms' | 'suspend' | 'ban' | 'lift' | 'verify' | 'unverify';
-const LABEL: Record<Action, string> = { warning: 'Send warning', restrict_messaging: 'Restrict messaging', restrict_rooms: 'Restrict rooms', suspend: 'Suspend', ban: 'Ban', lift: 'Lift all blocks', verify: 'Verify account', unverify: 'Remove verification' };
-const LENGTHS: [string, number][] = [['1 day', 1], ['3 days', 3], ['7 days', 7], ['30 days', 30], ['90 days', 90]];
 
 function Ledger({ id }: { id: string }) {
   const [unit, setUnit] = useState<'coin' | 'earning'>('coin'), [before, setBefore] = useState<number[]>([]);
@@ -51,20 +48,20 @@ function Adjust({ id, name, onClose, onDone }: { id: string; name: string; onClo
 
 export default function UserPage() {
   const { id } = useParams<{ id: string }>(), can = useCan(), state = useLoad(`/users/${id}`);
-  const [action, setAction] = useState<Action | null>(null), [adjusting, setAdjusting] = useState(false), [done, setDone] = useState(''), [version, setVersion] = useState(0);
+  const [action, setAction] = useState<Moderation | null>(null), [adjusting, setAdjusting] = useState(false), [done, setDone] = useState(''), [version, setVersion] = useState(0);
   const finish = (m: string) => { setAction(null); setAdjusting(false); setDone(m); setVersion((v) => v + 1); void state.reload(); };
   return (
     <Loaded state={state}>{(u) => {
       const now = Date.now(), restricted = [u.messagingBlockedUntil, u.roomsBlockedUntil].some((x) => x && Date.parse(x) > now);
-      const actions: Action[] = u.status === 'deleted' ? [] : [
-        ...(can('users.verify') ? [u.verifiedAt ? 'unverify' : 'verify'] as Action[] : []),
-        ...(can('users.moderate') ? ['warning', 'restrict_messaging', 'restrict_rooms', 'suspend', 'ban', ...(u.blocked || restricted ? ['lift'] : [])] as Action[] : []),
+      const actions: Moderation[] = u.status === 'deleted' ? [] : [
+        ...(can('users.verify') ? [u.verifiedAt ? 'unverify' : 'verify'] as Moderation[] : []),
+        ...(can('users.moderate') ? ['warning', 'restrict_messaging', 'restrict_rooms', 'suspend', 'ban', ...(u.blocked || restricted ? ['lift'] : [])] as Moderation[] : []),
       ];
       return (
         <>
           <p><Link href="/users">← Users</Link></p>
           <div className="top"><div><h1>{u.displayName}{u.verifiedAt && ' ✓'}</h1><span className="muted">@{u.username} · ID {u.publicId}</span></div>
-            <div className="row">{actions.map((a) => <button key={a} className={a === 'ban' ? 'danger' : undefined} onClick={() => { setDone(''); setAction(a); }}>{LABEL[a]}</button>)}
+            <div className="row">{actions.map((a) => <button key={a} className={a === 'ban' ? 'danger' : undefined} onClick={() => { setDone(''); setAction(a); }}>{MODERATION[a]}</button>)}
               {can('wallets.adjust') && u.status !== 'deleted' && <button onClick={() => { setDone(''); setAdjusting(true); }}>Adjust balance</button>}</div></div>
           {done && <p className="notice good" role="status">{done}</p>}
           <div className="two gap">
@@ -86,16 +83,7 @@ export default function UserPage() {
           <Table head={['When', 'Action', 'Reason', 'Until', 'By']} empty="No actions so far.">{u.moderation.map((m: any) => <tr key={m.id}><td>{when(m.at)}</td><td>{words(m.action)}</td><td>{m.reason}</td><td>{when(m.until)}</td><td>{m.adminName}</td></tr>)}</Table>
           {u.wallet && <Ledger key={version} id={id} />}
           {adjusting && <Adjust id={id} name={u.displayName} onClose={() => setAdjusting(false)} onDone={finish} />}
-          {action && <Modal title={`${LABEL[action]}: ${u.displayName}`} onClose={() => setAction(null)}>
-            <ActionForm submit={LABEL[action]} danger={action === 'ban' || action === 'suspend'} onCancel={() => setAction(null)} onSubmit={async (f) => {
-              const days = Number(f.get('days') ?? 0);
-              await api('POST', `/users/${id}/moderation`, { action, reason: f.get('reason') as string, ...(days && { until: new Date(Date.now() + days * 864e5).toISOString() }) });
-              finish(`Done: ${LABEL[action].toLowerCase()}.`);
-            }}>
-              {['suspend', 'ban', 'restrict_messaging', 'restrict_rooms'].includes(action) && <label>How long<select name="days" defaultValue="7">{LENGTHS.map(([l, d]) => <option key={d} value={d}>{l}</option>)}{(action === 'ban' || action === 'suspend') && <option value="0">{action === 'ban' ? 'Permanent' : 'Until lifted'}</option>}</select></label>}
-              <label>{action === 'warning' ? 'Message to the user' : 'Reason'}<textarea name="reason" required minLength={5} maxLength={500} rows={3} /></label>
-            </ActionForm>
-          </Modal>}
+          {action && <ModerationModal action={action} name={u.displayName} path={`/users/${id}/moderation`} onClose={() => setAction(null)} onDone={finish} />}
         </>
       );
     }}</Loaded>

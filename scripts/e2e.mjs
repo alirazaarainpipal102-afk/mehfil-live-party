@@ -190,6 +190,82 @@ await dialog.getByLabel('Starts').fill('2099-01-01T09:30');
 await click('Save banner', dialog);
 await page.getByText('1 Jan 2099, 09:30').waitFor();
 await page.getByText('scheduled', { exact: true }).waitFor();
+// Support: note, reply, escalation, and the user's picture.
+await page.getByRole('link', { name: 'Support' }).click();
+await page.getByRole('link', { name: '#1001 Coins missing' }).click();
+await page.getByRole('button', { name: 'Open image 1' }).click();
+await dialog.getByRole('img').waitFor();
+assert.ok(await dialog.getByRole('img').evaluate((i) => i.complete && i.naturalWidth === 1), 'the picture loads');
+await click('Close', dialog);
+await click('Internal note');
+await page.getByLabel('Note, seen by staff only').fill('Checking with finance');
+await click('Save note');
+await page.getByText('internal note', { exact: false }).first().waitFor();
+await click('Reply to the user');
+await page.getByLabel('Reply', { exact: true }).fill('We are checking your payment.');
+await click('Send reply');
+await page.locator('.talk .staff').waitFor();
+assert.equal(await page.getByLabel('Ticket status').inputValue(), 'waiting_for_user');
+await click('Escalate to finance');
+await dialog.getByLabel('Reason').fill('Payment not credited');
+await click('Escalate', dialog);
+await page.getByText('the finance team can see').waitFor();
+await shot('admin-ticket');
+await page.getByLabel('Ticket status').selectOption('resolved');
+await page.getByRole('cell', { name: 'Waiting for user to resolved' }).waitFor();
+
+// Reports: warn the person inside the case, then close it.
+await page.getByRole('link', { name: 'Reports', exact: true }).click();
+await page.getByRole('link', { name: '#1001 Harassment' }).click();
+await page.getByText('An unkind message').waitFor();
+await click('Take it');
+await page.getByRole('cell', { name: 'Assigned to Test Owner' }).waitFor();
+await click('Send warning');
+await dialog.getByLabel('Message to the user').fill('Please be polite in rooms.');
+await click('Send warning', dialog);
+await page.getByText('Done: send warning.').waitFor();
+await shot('admin-report');
+await click('Close case');
+await dialog.getByLabel('Reason, seen by staff only').fill('Warned the person');
+await click('Close case', dialog);
+await page.getByText('Case closed.').waitFor();
+await page.getByRole('button', { name: 'Reopen' }).waitFor();
+
+// Notifications: send to one person now, schedule one for everybody and cancel it.
+await page.getByRole('link', { name: 'Notifications' }).click();
+await page.getByText('Phone push is not set up yet').waitFor();
+await click('New notification');
+await dialog.getByLabel('Type').selectOption('individual');
+await dialog.getByLabel('Title', { exact: true }).fill('Welcome');
+await dialog.getByLabel('Message', { exact: true }).fill('Good to have you here.');
+await dialog.getByLabel('User IDs').fill('10000001, 99');
+await click('Continue', dialog);
+await dialog.getByText('No user has this ID: 99').waitFor();
+await dialog.getByLabel('User IDs').fill('10000001');
+await click('Continue', dialog);
+await click('Send now', dialog);
+await page.getByText('Sending has started.').waitFor();
+await click('New notification');
+await dialog.getByLabel('Type').selectOption('event');
+await dialog.getByLabel('Title', { exact: true }).fill('Music night');
+await dialog.getByLabel('Message', { exact: true }).fill('Join us on Friday.');
+await dialog.getByLabel('Title in Urdu').fill('موسیقی کی رات');
+await dialog.getByLabel('Message in Urdu').fill('جمعہ کو شامل ہوں۔');
+await dialog.getByLabel('Send later').check();
+await dialog.getByLabel('Date and time').fill('2099-01-01T20:00');
+await click('Continue', dialog);
+await dialog.getByText('1 Jan 2099, 20:00 (Pakistan time)').waitFor();
+await shot('admin-notification-check');
+await click('Schedule', dialog);
+await page.getByText('Scheduled for').waitFor();
+await click('Cancel', page.getByRole('row', { name: /Music night/ }));
+await dialog.getByLabel('Reason').fill('Only a test');
+await click('Cancel notification', dialog);
+await page.getByText('Cancelled.').waitFor();
+await page.waitForTimeout(5500); // the server sends every 5 seconds
+await click('Refresh');
+await page.getByRole('row', { name: /Welcome/ }).getByText('sent', { exact: true }).waitFor();
+await shot('admin-notifications');
 
 // A second administrator with a smaller role, after the first confirmation has expired.
 await page.getByRole('link', { name: 'Administrators' }).click();
@@ -209,7 +285,7 @@ await page.getByText('signed in').first().waitFor();
 
 // Phone width: nothing may be wider than the screen.
 await page.setViewportSize({ width: 390, height: 844 });
-for (const path of ['/', '/users', '/rooms', roomPage, '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/banners', '/gift-transactions', '/approvals']) {
+for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/banners', '/gift-transactions', '/approvals']) {
   await page.goto(base + path);
   await page.locator('h1').waitFor();
   await page.waitForTimeout(400);
