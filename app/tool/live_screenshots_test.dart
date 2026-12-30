@@ -15,6 +15,7 @@ import 'package:mehfil_live_party/features/people/people_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/api_test.dart' show MemoryStore, session;
+import '../test/events_test.dart' show EventServer;
 import '../test/gifts_test.dart' show gift;
 import '../test/money_test.dart' show MoneyServer;
 import '../test/people_test.dart' show PeopleServer;
@@ -86,6 +87,42 @@ void main() {
       await shot('settings');
       for (final (page, name) in [('/notifications', 'inbox'), ('/support/t1', 'support'), ('/support/new', 'ask'), ('/wallet', 'wallet'), ('/recharge', 'recharge'), ('/recharge/o1', 'order'), ('/withdraw', 'withdraw'), ('/sellers', 'sellers')]) {
         box.read(routerProvider).go('/');
+        await settle();
+        unawaited(box.read(routerProvider).push(page));
+        await settle();
+        await shot(name);
+      }
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('$lang events', (t) async {
+      Future<void> settle() async {
+        for (var i = 0; i < 8; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+          await t.pump(const Duration(milliseconds: 200));
+        }
+      }
+
+      Future<void> shot(String n) => expectLater(find.byType(MehfilApp), matchesGoldenFile('../../docs/screenshots/live-$lang-$n.png'));
+      t.view.physicalSize = const Size(780, 1688);
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      // ignore: invalid_use_of_visible_for_testing_member
+      SharedPreferences.setMockInitialValues({'lang': lang});
+      final prefs = await SharedPreferences.getInstance(), api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(EventServer().handle));
+      final box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: FakeVoice()), mailOpenProvider.overrideWithValue((_) async => FakeLink())]);
+      addTearDown(box.dispose);
+      await t.pumpWidget(UncontrolledProviderScope(container: box, child: const MehfilApp()));
+      await settle();
+      unawaited(box.read(routerProvider).push('/rankings'));
+      await settle();
+      await shot('rankings');
+      DefaultTabController.of(t.element(find.byType(TabBarView))).animateTo(5);
+      await settle();
+      await shot('agency-ranking');
+      for (final (page, name) in [('/events', 'events'), ('/event/e1', 'event')]) {
+        box.read(routerProvider).pop();
         await settle();
         unawaited(box.read(routerProvider).push(page));
         await settle();

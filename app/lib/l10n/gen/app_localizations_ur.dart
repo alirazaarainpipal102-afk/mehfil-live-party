@@ -1978,4 +1978,163 @@ class LUr extends L {
 
   @override
   String get noRankYet => 'اس ہفتے ابھی رینکنگ میں نہیں';
+
+  @override
+  String get topReceivers => 'زیادہ تحفے پانے والے';
+
+  @override
+  String get agencies => 'ایجنسیاں';
+
+  @override
+  String get noteGivers =>
+      'تحفوں پر خرچ کیے گئے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteReceivers =>
+      'ملنے والے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteRooms =>
+      'روم میں بھیجے گئے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteHosts =>
+      'میزبانوں کو ملنے والے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteFamilies =>
+      'فیملی میں رہتے ہوئے ممبرز کے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteAgencies =>
+      'ایجنسی میں رہتے ہوئے میزبانوں کو ملنے والے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String placeMe(int n) {
+    return 'آپ نمبر $n پر ہیں';
+  }
+
+  @override
+  String placeRoom(int n) {
+    return 'آپ کا روم نمبر $n پر ہے';
+  }
+
+  @override
+  String placeAgency(int n) {
+    return 'آپ کی ایجنسی نمبر $n پر ہے';
+  }
+
+  @override
+  String get placeNone => 'ابھی کوئی نمبر نہیں';
+
+  @override
+  String get noEventsNow => 'اس وقت کوئی ایونٹ نہیں۔';
+
+  @override
+  String get eventsNow => 'ابھی جاری';
+
+  @override
+  String get eventsSoon => 'جلد آ رہے ہیں';
+
+  @override
+  String get eventsPast => 'ختم ہو چکے';
+
+  @override
+  String get eventOne => 'ایونٹ';
+
+  @override
+  String eventStarts(String time) {
+    return 'آغاز $time';
+  }
+
+  @override
+  String eventEnds(String time) {
+    return 'اختتام $time';
+  }
+
+  @override
+  String eventEnded(String time) {
+    return 'ختم ہوا $time';
+  }
+
+  @override
+  String get eventCounting => 'ختم ہو گیا۔ نتائج گنے جا رہے ہیں۔';
+
+  @override
+  String get eventRules => 'اصول';
+
+  @override
+  String get eventRewards => 'انعامات';
+
+  @override
+  String get eventPlaces => 'اس وقت کی پوزیشنیں';
+
+  @override
+  String get eventResults => 'نتائج';
+
+  @override
+  String get ruleGivers => 'تحفے بھیجیں۔ ان پر خرچ ہونے والا ہر کوائن گنا جاتا ہے۔';
+
+  @override
+  String get ruleReceivers => 'تحفے وصول کریں۔ ان کے کوائنز آپ کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String get ruleRooms => 'روم کے اندر بھیجے گئے تحفے اسی روم کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String get ruleHosts => 'منظور شدہ میزبانوں کے لیے۔ ملنے والے تحفوں کے کوائنز گنے جاتے ہیں۔';
+
+  @override
+  String get ruleFamilies => 'ممبرز کے بھیجے ہوئے تحفے ان کی فیملی کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String get ruleAgencies => 'ایجنسی کے میزبانوں کو ملنے والے تحفے ایجنسی کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String eventGifts(String names) {
+    return 'صرف یہ تحفے گنے جاتے ہیں: $names';
+  }
+
+  @override
+  String eventAccountAge(int n) {
+    return 'آغاز پر اکاؤنٹ کم از کم $n دن پرانا ہونا چاہیے۔';
+  }
+
+  @override
+  String eventLeast(String coins) {
+    return 'انعام کے لیے کم از کم $coins کوائنز کے تحفے ضروری ہیں۔';
+  }
+
+  @override
+  String get eventTie => 'کوائنز برابر ہوں تو جو پہلے پہنچا وہ آگے ہے۔';
+
+  @override
+  String get eventOwner => 'انعام مالک کو ملتا ہے۔';
+
+  @override
+  String eventPlace(int n) {
+    return 'نمبر $n';
+  }
+
+  @override
+  String eventPlaceRange(int from, int to) {
+    return 'نمبر $from سے $to';
+  }
+
+  @override
+  String get itemFrame => 'فریم';
+
+  @override
+  String get itemEntrance => 'انٹری';
+
+  @override
+  String get itemBadge => 'بیج';
+
+  @override
+  String get itemForever => 'ہمیشہ کے لیے';
+
+  @override
+  String itemDays(int n) {
+    return '$n دن';
+  }
 }

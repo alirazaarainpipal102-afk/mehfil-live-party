@@ -8,6 +8,7 @@ import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/login.dart';
+import '../events/events.dart' show HomeDoors;
 import '../help/help_api.dart' show unreadProvider;
 import '../help/inbox.dart';
 import '../home/home.dart' show RoomCard, categoryIcons, categoryNames, openRoom;
@@ -66,6 +67,7 @@ class _RoomsHomeState extends ConsumerState<RoomsHome> {
             ]),
           ),
         ),
+        const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: HomeDoors())),
         if (mine.isNotEmpty) SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverList.list(children: [Section(t.myRooms), for (final r in mine) RoomRow(r)]),

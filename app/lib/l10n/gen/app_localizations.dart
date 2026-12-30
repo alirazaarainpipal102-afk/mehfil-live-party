@@ -1820,7 +1820,7 @@ abstract class L {
   /// No description provided for @hostCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} hosts'**
+  /// **'{n,plural, =1{1 host} other{{n} hosts}}'**
   String hostCount(int n);
 
   /// No description provided for @commission.
@@ -3850,6 +3850,264 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Not ranked this week yet'**
   String get noRankYet;
+
+  /// No description provided for @topReceivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Top receivers'**
+  String get topReceivers;
+
+  /// No description provided for @agencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Agencies'**
+  String get agencies;
+
+  /// No description provided for @noteGivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins spent on gifts. A new week starts on Monday, Pakistan time.'**
+  String get noteGivers;
+
+  /// No description provided for @noteReceivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins of the gifts received. A new week starts on Monday, Pakistan time.'**
+  String get noteReceivers;
+
+  /// No description provided for @noteRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins of the gifts sent in the room. A new week starts on Monday, Pakistan time.'**
+  String get noteRooms;
+
+  /// No description provided for @noteHosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins of the gifts hosts received. A new week starts on Monday, Pakistan time.'**
+  String get noteHosts;
+
+  /// No description provided for @noteFamilies.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins members spent on gifts while in the family. A new week starts on Monday, Pakistan time.'**
+  String get noteFamilies;
+
+  /// No description provided for @noteAgencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins of the gifts hosts received while in the agency. A new week starts on Monday, Pakistan time.'**
+  String get noteAgencies;
+
+  /// No description provided for @placeMe.
+  ///
+  /// In en, this message translates to:
+  /// **'You are number {n}'**
+  String placeMe(int n);
+
+  /// No description provided for @placeRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your room is number {n}'**
+  String placeRoom(int n);
+
+  /// No description provided for @placeAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agency is number {n}'**
+  String placeAgency(int n);
+
+  /// No description provided for @placeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No place yet'**
+  String get placeNone;
+
+  /// No description provided for @noEventsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'No events at the moment.'**
+  String get noEventsNow;
+
+  /// No description provided for @eventsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get eventsNow;
+
+  /// No description provided for @eventsSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get eventsSoon;
+
+  /// No description provided for @eventsPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get eventsPast;
+
+  /// No description provided for @eventOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get eventOne;
+
+  /// No description provided for @eventStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String eventStarts(String time);
+
+  /// No description provided for @eventEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {time}'**
+  String eventEnds(String time);
+
+  /// No description provided for @eventEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {time}'**
+  String eventEnded(String time);
+
+  /// No description provided for @eventCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended. The results are being counted.'**
+  String get eventCounting;
+
+  /// No description provided for @eventRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get eventRules;
+
+  /// No description provided for @eventRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get eventRewards;
+
+  /// No description provided for @eventPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Places now'**
+  String get eventPlaces;
+
+  /// No description provided for @eventResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get eventResults;
+
+  /// No description provided for @ruleGivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Send gifts. Every coin you spend on them counts.'**
+  String get ruleGivers;
+
+  /// No description provided for @ruleReceivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive gifts. Their coins count for you.'**
+  String get ruleReceivers;
+
+  /// No description provided for @ruleRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts sent inside a room count for that room.'**
+  String get ruleRooms;
+
+  /// No description provided for @ruleHosts.
+  ///
+  /// In en, this message translates to:
+  /// **'For approved hosts. The coins of the gifts they receive count.'**
+  String get ruleHosts;
+
+  /// No description provided for @ruleFamilies.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts sent by members count for their family.'**
+  String get ruleFamilies;
+
+  /// No description provided for @ruleAgencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts received by an agency\'s hosts count for the agency.'**
+  String get ruleAgencies;
+
+  /// No description provided for @eventGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these gifts count: {names}'**
+  String eventGifts(String names);
+
+  /// No description provided for @eventAccountAge.
+  ///
+  /// In en, this message translates to:
+  /// **'{n,plural, =1{The account must be at least 1 day old at the start.} other{The account must be at least {n} days old at the start.}}'**
+  String eventAccountAge(int n);
+
+  /// No description provided for @eventLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'A reward needs at least {coins} coins of gifts.'**
+  String eventLeast(String coins);
+
+  /// No description provided for @eventTie.
+  ///
+  /// In en, this message translates to:
+  /// **'With equal coins, whoever got there first is ahead.'**
+  String get eventTie;
+
+  /// No description provided for @eventOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner receives the reward.'**
+  String get eventOwner;
+
+  /// No description provided for @eventPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place {n}'**
+  String eventPlace(int n);
+
+  /// No description provided for @eventPlaceRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Places {from} to {to}'**
+  String eventPlaceRange(int from, int to);
+
+  /// No description provided for @itemFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame'**
+  String get itemFrame;
+
+  /// No description provided for @itemEntrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance'**
+  String get itemEntrance;
+
+  /// No description provided for @itemBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Badge'**
+  String get itemBadge;
+
+  /// No description provided for @itemForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent'**
+  String get itemForever;
+
+  /// No description provided for @itemDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n,plural, =1{1 day} other{{n} days}}'**
+  String itemDays(int n);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

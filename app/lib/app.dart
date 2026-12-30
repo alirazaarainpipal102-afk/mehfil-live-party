@@ -8,6 +8,8 @@ import 'core/theme.dart';
 import 'core/widgets.dart';
 import 'features/admin/admin.dart';
 import 'features/auth/login.dart';
+import 'features/events/events.dart';
+import 'features/events/standings.dart';
 import 'features/family/family.dart';
 import 'features/family/host_center.dart';
 import 'features/games/games.dart';
@@ -36,8 +38,8 @@ import 'features/wallet/withdraw.dart';
 import 'l10n/gen/app_localizations.dart';
 
 /// Screens that work with server/ today. The others open again as their modules move there.
-const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/friends', '/families', '/families/ranking'};
-const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/'];
+const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/friends', '/families', '/families/ranking', '/rankings', '/events'};
+const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/', '/event/'];
 
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
@@ -73,7 +75,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/withdraw', builder: (_, _) => ref.read(connectedProvider) ? const PayoutsScreen() : const WithdrawScreen()),
       GoRoute(path: '/recharge', builder: (_, _) => const RechargeScreen()),
       GoRoute(path: '/recharge/:id', builder: (_, s) => OrderScreen(id: s.pathParameters['id']!)),
-      GoRoute(path: '/rankings', builder: (_, _) => const RankingsScreen()),
+      GoRoute(path: '/rankings', builder: (_, _) => ref.read(connectedProvider) ? const StandingsScreen() : const RankingsScreen()),
+      GoRoute(path: '/events', builder: (_, _) => const EventsScreen()),
+      GoRoute(path: '/event/:id', builder: (_, s) => EventScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
       GoRoute(path: '/families', builder: (_, _) => ref.read(connectedProvider) ? const FamilyListScreen() : const FamiliesScreen()),
       GoRoute(path: '/families/ranking', builder: (_, _) => const FamilyRankingScreen()),

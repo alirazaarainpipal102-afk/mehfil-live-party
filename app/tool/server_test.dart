@@ -7,6 +7,7 @@ import 'package:mehfil_live_party/core/api.dart';
 import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/core/services.dart';
+import 'package:mehfil_live_party/features/events/events_api.dart';
 import 'package:mehfil_live_party/features/help/help_api.dart';
 import 'package:mehfil_live_party/features/help/reports.dart';
 import 'package:mehfil_live_party/features/live/gifts.dart';
@@ -216,6 +217,13 @@ void main() {
     await give(newRequestId());
     final board = await ps.ranking('week'), mine = board.m('mine');
     expect((mine['familyId'], mine['rank'], mine['coins']), (home, 1, 2 * gift.i('priceCoins')));
+    // The same gifts on the general boards, and an empty list of events.
+    final events = sana.box.read(eventsApi), givers = await events.ranking('givers', 'week'), families = await events.ranking('families', 'week');
+    expect((givers.mine?.id, givers.mine?.i('place'), givers.items.first.id), (sana.uid, 1, sana.uid));
+    expect((families.mine?.id, families.mine?.i('score')), (home, mine['coins']));
+    expect((await events.ranking('agencies', 'month')).mine, isNull);
+    expect((await events.list()).running, isEmpty);
+    await expectLater(events.event(newUuid()), refusal('not-found'));
     await ali.box.read(helpApi).report(reportBody(ReportedMessage(int.parse(hello.id)), 'spam', '', []));
     await expectLater(ps.close(home), refusal('family_owner_only'));
     await expectLater(pa.leave(home), refusal('owner_must_hand_over'));

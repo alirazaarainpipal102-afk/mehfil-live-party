@@ -52,6 +52,8 @@ import { AdminFamiliesController } from './admin/families.js';
 import { Chats, ChatsController } from './social/chats.js';
 import { Families, FamiliesController } from './social/families.js';
 import { People, PeopleController } from './social/people.js';
+import { AdminEventsController, AdminRankingsController } from './admin/events.js';
+import { Events, EventsController, RankingsController } from './events/events.js';
 
 @Controller('health')
 class HealthController {
@@ -75,10 +77,11 @@ export class AppModule {
         AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController,
         InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, SupportController, AdminSupportController,
         FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController,
-        PeopleController, ChatsController, FamiliesController, AdminFamiliesController],
+        PeopleController, ChatsController, FamiliesController, AdminFamiliesController,
+        RankingsController, EventsController, AdminRankingsController, AdminEventsController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, MoneyJobs, People, Chats, Families,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, MoneyJobs, People, Chats, Families, Events,
         o.push ? { provide: PushSender, useValue: o.push } : { provide: PushSender, useClass: FcmSender },
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
