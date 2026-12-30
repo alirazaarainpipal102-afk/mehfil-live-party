@@ -174,7 +174,7 @@ void main() {
         box.read(routerProvider).pop();
         await settle(t);
       }
-      box.read(routerProvider).push('/games');
+      box.read(routerProvider).push('/rewards');
       await settle(t);
       expect(find.byType(ConnectedShell), findsOneWidget, reason: 'screens without a server lead home');
     });

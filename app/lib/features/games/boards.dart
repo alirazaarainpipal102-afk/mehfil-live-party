@@ -1,10 +1,8 @@
 import 'dart:math';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models.dart';
-import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import 'prompts.dart';
@@ -173,15 +171,17 @@ class _Tile extends CustomPainter {
 
 List<int> _pair(String s) => s.split('-').map(int.parse).toList();
 
-class DominoTable extends ConsumerWidget {
-  const DominoTable(this.st, {super.key, required this.gameId, required this.myTurn, required this.move});
+class DominoTable extends StatelessWidget {
+  const DominoTable(this.st, {super.key, required this.hand, required this.myTurn, required this.move});
   final Doc st;
-  final String gameId;
+
+  /// My own tiles.
+  final List<String> hand;
   final bool myTurn;
   final Move move;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t, hand = ref.watch(docProvider('games/$gameId/hands/${ref.watch(myUid)}')).value?.l('items') ?? const [], line = st.l('line');
+  Widget build(BuildContext context) {
+    final t = context.t, line = st.l('line');
     final ends = line.isEmpty ? null : (_pair(line.first)[0], _pair(line.last)[1]);
     bool l(String x) => ends == null || _pair(x).contains(ends.$1);
     bool r(String x) => ends != null && _pair(x).contains(ends.$2);
@@ -236,15 +236,17 @@ class RangCard extends StatelessWidget {
   }
 }
 
-class CardsTable extends ConsumerWidget {
-  const CardsTable(this.st, {super.key, required this.gameId, required this.myTurn, required this.move});
+class CardsTable extends StatelessWidget {
+  const CardsTable(this.st, {super.key, required this.hand, required this.myTurn, required this.move});
   final Doc st;
-  final String gameId;
+
+  /// My own cards.
+  final List<String> hand;
   final bool myTurn;
   final Move move;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t, hand = ref.watch(docProvider('games/$gameId/hands/${ref.watch(myUid)}')).value?.l('items') ?? const [], top = st.s('top'), color = st.s('color');
+  Widget build(BuildContext context) {
+    final t = context.t, top = st.s('top'), color = st.s('color');
     if (top.length < 2) return const SizedBox.shrink();
     bool ok(String c) => c[0] == 'w' || c[0] == color || c[1] == top[1];
     return Column(children: [

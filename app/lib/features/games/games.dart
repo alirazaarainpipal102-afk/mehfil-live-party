@@ -68,6 +68,7 @@ class GameScreen extends ConsumerWidget {
     String name(String u) => names.sub(u).s('name');
     Future<void> act(String op, [Json? move]) => run(context, () => ref.read(backendProvider).call('gameAction', {'gameId': id, 'op': op, 'move': ?move}));
     final turnUid = status == 'playing' && st.l('players').isNotEmpty ? st.l('players')[st.i('turn')] : '', myTurn = turnUid == uid;
+    List<String> hand() => ref.watch(docProvider('games/$id/hands/$uid')).value?.l('items') ?? const [];
     Future<void> leave() async {
       if (status == 'playing' && uids.contains(uid) && !await confirm(context, t.leaveGameTitle)) return;
       if (status != 'finished' && uids.contains(uid) && context.mounted) await act('leave');
@@ -98,8 +99,8 @@ class GameScreen extends ConsumerWidget {
               Text(st.s('winner').isEmpty ? t.gameDraw : t.winner(name(st.s('winner'))), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)), const SizedBox(height: 16), FilledButton(onPressed: () => context.pop(), child: Text(t.back)),
             ])),
             _ => switch (g.s('kind')) {
-              'ludo' => LudoTable(st, myTurn: myTurn, me: uid, move: (m) => act('move', m)), 'domino' => DominoTable(st, gameId: id, myTurn: myTurn, move: (m) => act('move', m)),
-              'cards' => CardsTable(st, gameId: id, myTurn: myTurn, move: (m) => act('move', m)), _ => TruthTable(st, myTurn: myTurn, name: name(turnUid), move: (m) => act('move', m)),
+              'ludo' => LudoTable(st, myTurn: myTurn, me: uid, move: (m) => act('move', m)), 'domino' => DominoTable(st, hand: hand(), myTurn: myTurn, move: (m) => act('move', m)),
+              'cards' => CardsTable(st, hand: hand(), myTurn: myTurn, move: (m) => act('move', m)), _ => TruthTable(st, myTurn: myTurn, name: name(turnUid), move: (m) => act('move', m)),
             },
           }),
           if (status == 'playing') _TurnBar(text: myTurn ? t.yourTurn : t.turnOf(name(turnUid)), deadline: g.t('deadline'), canSkip: uids.contains(uid) && !myTurn, onSkip: () => act('timeout')),

@@ -5,19 +5,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../games/games_api.dart' show gameName;
 import '../help/help_widgets.dart';
 import 'events_api.dart';
 import 'standings.dart';
 
-/// Rankings and events, on the home page.
+/// Rankings, events and games, on the home page.
 class HomeDoors extends StatelessWidget {
   const HomeDoors({super.key});
   @override
   Widget build(BuildContext context) => Row(children: [
-    for (final (icon, name, page) in [(Icons.emoji_events, context.t.rankings, '/rankings'), (Icons.auto_awesome, context.t.events, '/events')]) ...[
-      if (page == '/events') const SizedBox(width: 10),
-      Expanded(child: Panel(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12), gradient: C.royal, onTap: () => context.push(page), child: Row(children: [
-        Icon(icon, color: C.gold), const SizedBox(width: 8), Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
+    for (final (icon, name, page) in [(Icons.emoji_events, context.t.rankings, '/rankings'), (Icons.auto_awesome, context.t.events, '/events'), (Icons.casino, context.t.games, '/games')]) ...[
+      if (page != '/rankings') const SizedBox(width: 8),
+      Expanded(child: Panel(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10), gradient: C.royal, onTap: () => context.push(page), child: Column(children: [
+        Icon(icon, color: C.gold), const SizedBox(height: 4), Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
       ]))),
     ],
   ]);
@@ -92,7 +93,8 @@ class EventScreen extends ConsumerWidget {
             for (final line in [
               _rule(context, s.board),
               if (e.categories.isNotEmpty) t.eventGifts(e.categories.map((c) => context.urdu && c.s('nameUr').isNotEmpty ? c.s('nameUr') : c.s('name')).join(context.urdu ? '، ' : ', ')),
-              if (days > 0) t.eventAccountAge(days), if (e.rewards.isNotEmpty && least > 0) t.eventLeast(compact(least)), t.eventTie,
+              if (s.board == 'players' && e.rules.l('games').isNotEmpty) t.eventGames(e.rules.l('games').map((g) => gameName(context, g)).join(context.urdu ? '، ' : ', ')),
+              if (days > 0) t.eventAccountAge(days), if (e.rewards.isNotEmpty && least > 0) s.board == 'players' ? t.eventLeastPoints(compact(least)) : t.eventLeast(compact(least)), s.board == 'players' ? t.eventTiePoints : t.eventTie,
               if (e.rewards.isNotEmpty && const {'rooms', 'families', 'agencies'}.contains(s.board)) t.eventOwner,
             ]) Padding(padding: const EdgeInsets.only(bottom: 6), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.check_circle, size: 15, color: C.gold)), const SizedBox(width: 8), Expanded(child: Text(line, style: const TextStyle(fontSize: 13)))])),
             if (e.rewards.isNotEmpty) ...[Section(t.eventRewards), for (final r in e.rewards) _Reward(r.i('from'), r.i('to'), r.s('kind'), r.s('name'), r.i('days'), ref.watch(eventsApi).picture(r.s('assetUrl')))],
@@ -105,7 +107,7 @@ class EventScreen extends ConsumerWidget {
   }
 
   static String _rule(BuildContext c, String board) => switch (board) {
-    'givers' => c.t.ruleGivers, 'receivers' => c.t.ruleReceivers, 'rooms' => c.t.ruleRooms, 'hosts' => c.t.ruleHosts, 'families' => c.t.ruleFamilies, _ => c.t.ruleAgencies,
+    'givers' => c.t.ruleGivers, 'receivers' => c.t.ruleReceivers, 'rooms' => c.t.ruleRooms, 'hosts' => c.t.ruleHosts, 'families' => c.t.ruleFamilies, 'players' => c.t.rulePlayers, _ => c.t.ruleAgencies,
   };
 }
 

@@ -2284,4 +2284,275 @@ class LUr extends L {
   String itemDays(int n) {
     return '$n دن';
   }
+
+  @override
+  String get trivia => 'معلوماتی سوال';
+
+  @override
+  String get wordGame => 'لفظوں کا کھیل';
+
+  @override
+  String get miniGames => 'چھوٹی گیمز';
+
+  @override
+  String get modeClassic => 'مکمل';
+
+  @override
+  String get modeQuick => 'تیز';
+
+  @override
+  String get modeMixed => 'ملے جلے';
+
+  @override
+  String get modeEasy => 'آسان';
+
+  @override
+  String get modeHard => 'مشکل';
+
+  @override
+  String get howLudo =>
+      'اپنی گوٹیاں سب سے پہلے گھر پہنچائیں۔ چھ آنے پر گوٹی نکلتی ہے، اور کسی کی اکیلی گوٹی پر پہنچیں تو وہ واپس چلی جاتی ہے۔';
+
+  @override
+  String get howLudoClassic => 'ہر کھلاڑی کی چار گوٹیاں۔';
+
+  @override
+  String get howLudoQuick => 'ہر کھلاڑی کی دو گوٹیاں، ایک پہلے سے راستے میں۔';
+
+  @override
+  String get howTrivia => 'صحیح جواب چنیں۔ جو جلدی جواب دے اسے زیادہ ملتا ہے۔';
+
+  @override
+  String get howWord => 'حروف کو ترتیب سے لگائیں۔ اشارہ بتاتا ہے کہ لفظ کا مطلب کیا ہے۔';
+
+  @override
+  String get howCards => 'اسی رنگ یا نشان کا پتا رکھیں۔ جس کے پتے پہلے ختم ہوں وہ جیتتا ہے۔';
+
+  @override
+  String get howDomino => 'ایسی ٹائل رکھیں جو کسی ایک سرے سے ملے۔ جس کی ٹائلیں پہلے ختم ہوں وہ جیتتا ہے۔';
+
+  @override
+  String get howTruth => 'سوال کا جواب دیں یا چھوٹا سا کام کریں۔ کوئی ہار جیت نہیں، صرف ہنسی مذاق۔';
+
+  @override
+  String get gamesFree => 'تمام گیمز مفت ہیں۔ جیتنے پر رینکنگ کے پوائنٹس ملتے ہیں، کوائنز نہیں۔';
+
+  @override
+  String get gamesClosed => 'گیمز ابھی بند ہیں۔';
+
+  @override
+  String playersRange(int min, int max) {
+    return '$min سے $max کھلاڑی';
+  }
+
+  @override
+  String backToTable(String game) {
+    return 'اپنی میز پر واپس: $game';
+  }
+
+  @override
+  String get playNow => 'ابھی کھیلیں';
+
+  @override
+  String get playNowHint => 'دوسرے کھلاڑی خود ڈھونڈ کر گیم شروع ہو جاتی ہے۔';
+
+  @override
+  String get openTable => 'میز بنائیں';
+
+  @override
+  String pointsFor(String first, String second) {
+    return 'پہلے نمبر پر $first پوائنٹس، دوسرے پر $second۔';
+  }
+
+  @override
+  String get playerRanking => 'کھلاڑیوں کی رینکنگ';
+
+  @override
+  String get myGames => 'میری گیمز';
+
+  @override
+  String get noGamesYet => 'آپ نے ابھی کوئی گیم نہیں کھیلی۔';
+
+  @override
+  String scoreIs(int n) {
+    return 'اسکور: $n';
+  }
+
+  @override
+  String get voided => 'منسوخ شدہ';
+
+  @override
+  String get voidedNote => 'ہماری ٹیم نے یہ نتیجہ منسوخ کر دیا ہے۔ یہ گنا نہیں جاتا۔';
+
+  @override
+  String get leaveTableTitle => 'گیم چھوڑنی ہے؟';
+
+  @override
+  String get leaveTableBody => 'باقی لوگ کھیلتے رہیں گے۔ آپ کو اس گیم کے پوائنٹس نہیں ملیں گے۔';
+
+  @override
+  String get openProfile => 'پروفائل کھولیں';
+
+  @override
+  String get tableClosed => 'یہ میز بند ہو گئی۔';
+
+  @override
+  String get notPlaying => 'آپ اب اس گیم میں نہیں ہیں۔';
+
+  @override
+  String secondsShort(int n) {
+    return '$n';
+  }
+
+  @override
+  String get startsSoon => 'گیم تھوڑی دیر میں خود شروع ہو جائے گی۔';
+
+  @override
+  String get hostStarts => 'گیم وہ کھلاڑی شروع کرے گا جس نے میز بنائی ہے۔';
+
+  @override
+  String get searching => 'دوسرا کھلاڑی ڈھونڈا جا رہا ہے…';
+
+  @override
+  String get practice => 'اکیلے کھیلنا صرف مشق ہے، پوائنٹس نہیں ملتے۔';
+
+  @override
+  String get inviteFriends => 'دوستوں کو بلائیں';
+
+  @override
+  String get inviteOne => 'بلائیں';
+
+  @override
+  String get gameTie => 'مقابلہ برابر رہا';
+
+  @override
+  String get youWin => 'آپ جیت گئے!';
+
+  @override
+  String get leftGame => 'گیم چھوڑ دی';
+
+  @override
+  String get pointsNote => 'پوائنٹس کھلاڑیوں کی رینکنگ میں گنے جاتے ہیں۔ یہ کوائنز نہیں ہیں۔';
+
+  @override
+  String get playAgain => 'دوبارہ کھیلیں';
+
+  @override
+  String questionOf(int n, int total) {
+    return 'سوال $n، کل $total';
+  }
+
+  @override
+  String answerRight(int n) {
+    return 'صحیح! ⁦+$n⁩';
+  }
+
+  @override
+  String get answerWrong => 'اس بار نہیں';
+
+  @override
+  String get noAnswerGiven => 'وقت ختم ہو گیا';
+
+  @override
+  String get waitOthers => 'باقی لوگوں کا انتظار ہے…';
+
+  @override
+  String get takeBackLetter => 'آخری حرف واپس لیں';
+
+  @override
+  String get wordHint => 'حروف کو ترتیب سے دبائیں۔ حرف واپس لینے کے لیے لفظ پر دبائیں۔';
+
+  @override
+  String wordWrong(int n) {
+    return 'یہ لفظ نہیں ہے۔ باقی کوششیں: $n';
+  }
+
+  @override
+  String gameOpened(String name, String game) {
+    return '$name نے میز بنائی: $game';
+  }
+
+  @override
+  String get blindBox => 'لکی بلائنڈ باکس';
+
+  @override
+  String get boxDaily => 'ہر روز ایک مفت باکس۔';
+
+  @override
+  String get boxOpen => 'باکس کھولیں';
+
+  @override
+  String get boxToday => 'آج آپ کو ملا';
+
+  @override
+  String get boxAlready => 'یہ چیز آپ کے پاس پہلے سے ہے، اس لیے کچھ نہیں بڑھا۔';
+
+  @override
+  String get boxBag => 'میرا بیگ دیکھیں';
+
+  @override
+  String boxNext(String time) {
+    return 'اگلا باکس: $time';
+  }
+
+  @override
+  String get boxChances => 'اندر کیا ہو سکتا ہے اور کتنا امکان ہے';
+
+  @override
+  String get boxFair => 'باکس مفت ہے اور خریدا نہیں جا سکتا۔ سرور بالکل انہی امکانات کے مطابق نتیجہ نکالتا ہے۔';
+
+  @override
+  String get boxClosed => 'لکی بلائنڈ باکس ابھی بند ہے۔';
+
+  @override
+  String get topPlayers => 'گیم کے کھلاڑی';
+
+  @override
+  String get notePlayers => 'گیمز کے پوائنٹس کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get rulePlayers => 'دوسروں کے ساتھ گیمز کھیلیں۔ آپ کے نمبر کے پوائنٹس گنے جاتے ہیں۔';
+
+  @override
+  String eventGames(String names) {
+    return 'صرف یہ گیمز گنی جاتی ہیں: $names';
+  }
+
+  @override
+  String eventLeastPoints(String points) {
+    return 'انعام کے لیے کم از کم $points پوائنٹس ضروری ہیں۔';
+  }
+
+  @override
+  String get eventTiePoints => 'پوائنٹس برابر ہوں تو جو پہلے پہنچا وہ آگے ہے۔';
+
+  @override
+  String get repCheating => 'دھوکا دہی';
+
+  @override
+  String get errorGameClosed => 'یہ گیم ابھی بند ہے۔';
+
+  @override
+  String get errorAtTable => 'آپ پہلے سے ایک میز پر ہیں۔ پہلے اسے چھوڑیں۔';
+
+  @override
+  String get errorGameStarted => 'یہ گیم شروع ہو چکی ہے۔';
+
+  @override
+  String get errorTableFull => 'یہ میز بھر چکی ہے۔';
+
+  @override
+  String get errorFewPlayers => 'ایک اور کھلاڑی چاہیے۔';
+
+  @override
+  String get errorFewQuestions => 'اس انتخاب کے لیے ابھی کافی سوال نہیں ہیں۔';
+
+  @override
+  String get errorNotTableHost => 'گیم صرف میز بنانے والا کھلاڑی شروع کر سکتا ہے۔';
+
+  @override
+  String get errorMove => 'یہ چال ابھی ممکن نہیں۔';
+
+  @override
+  String get errorFriendsOnly => 'آپ صرف اپنے دوستوں کو بلا سکتے ہیں۔';
 }

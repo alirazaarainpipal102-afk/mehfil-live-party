@@ -13,9 +13,9 @@ import '../live/live_api.dart';
 import '../people/chats.dart' show Crest;
 import 'events_api.dart';
 
-Map<String, String> boardNames(BuildContext c) => {'givers': c.t.topGifters, 'receivers': c.t.topReceivers, 'rooms': c.t.topRooms, 'hosts': c.t.topHosts, 'families': c.t.families, 'agencies': c.t.agencies};
+Map<String, String> boardNames(BuildContext c) => {'givers': c.t.topGifters, 'receivers': c.t.topReceivers, 'rooms': c.t.topRooms, 'hosts': c.t.topHosts, 'families': c.t.families, 'agencies': c.t.agencies, 'players': c.t.topPlayers};
 String _note(BuildContext c, String board) => switch (board) {
-  'givers' => c.t.noteGivers, 'receivers' => c.t.noteReceivers, 'rooms' => c.t.noteRooms, 'hosts' => c.t.noteHosts, 'families' => c.t.noteFamilies, _ => c.t.noteAgencies,
+  'givers' => c.t.noteGivers, 'receivers' => c.t.noteReceivers, 'rooms' => c.t.noteRooms, 'hosts' => c.t.noteHosts, 'families' => c.t.noteFamilies, 'players' => c.t.notePlayers, _ => c.t.noteAgencies,
 };
 
 /// Gold, silver and bronze for the first three.
@@ -24,7 +24,10 @@ LinearGradient? metal(int place) => place < 1 || place > 3 ? null : LinearGradie
 
 /// Weekly and monthly rankings of everybody.
 class StandingsScreen extends StatefulWidget {
-  const StandingsScreen({super.key});
+  const StandingsScreen({super.key, this.board});
+
+  /// The board to begin with.
+  final String? board;
   @override
   State<StandingsScreen> createState() => _StandingsState();
 }
@@ -34,7 +37,7 @@ class _StandingsState extends State<StandingsScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.t, boards = boardNames(context);
-    return DefaultTabController(length: boards.length, child: MehfilPage(
+    return DefaultTabController(length: boards.length, initialIndex: boards.keys.toList().indexOf(widget.board ?? '').clamp(0, boards.length - 1), child: MehfilPage(
       title: t.rankings,
       bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [for (final b in boards.values) Tab(text: b)]),
       body: Column(children: [
@@ -73,7 +76,7 @@ List<Widget> places(Standing s) {
 
 /// Opens the page of whoever is listed. Agencies have none in the app.
 VoidCallback? _open(BuildContext context, WidgetRef ref, String board, Doc x) => switch (board) {
-  'givers' || 'receivers' || 'hosts' => () => unawaited(context.push('/user/${x.id}')),
+  'givers' || 'receivers' || 'hosts' || 'players' => () => unawaited(context.push('/user/${x.id}')),
   'families' => () => unawaited(context.push('/family/${x.id}')),
   // The list of open rooms knows whether a password is needed.
   'rooms' => () => unawaited(run(context, () async {
@@ -104,6 +107,18 @@ class _Face extends ConsumerWidget {
   }
 }
 
+/// Coins of gifts, or points on the board of game players.
+class Score extends StatelessWidget {
+  const Score(this.board, this.value, {super.key, this.size = 14});
+  final String board;
+  final int value;
+  final double size;
+  @override
+  Widget build(BuildContext context) => board != 'players' ? Amount(value, size: size) : FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+    Icon(Icons.stars_rounded, size: size + 4, color: C.gold), const SizedBox(width: 4), Text(compact(value), style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, color: C.cream)),
+  ]));
+}
+
 class Podium extends ConsumerWidget {
   const Podium(this.board, this.three, {super.key, this.mine});
   final String board;
@@ -132,7 +147,7 @@ class Podium extends ConsumerWidget {
             child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
               Flexible(child: FittedBox(child: Text('${i + 1}', style: TextStyle(fontSize: i == 0 ? 30 : 22, height: 1.1, fontWeight: FontWeight.w700, color: _metals[i][1])))),
               Text(three[i].s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: three[i].id == mine ? C.gold : Colors.white)),
-              Amount(three[i].i('score'), size: 12.5),
+              Score(board, three[i].i('score'), size: 12.5),
             ]),
           ),
         ),
@@ -159,7 +174,7 @@ class PlaceRow extends ConsumerWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(x.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)), Text(sized, maxLines: 1, style: const TextStyle(fontSize: 12, color: C.muted)),
           ])),
-          const SizedBox(width: 6), Amount(x.i('score')),
+          const SizedBox(width: 6), Score(board, x.i('score')),
         ])),
       )),
     );
@@ -178,7 +193,7 @@ class MyPlace extends StatelessWidget {
       width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), decoration: const BoxDecoration(gradient: C.royal),
       child: Row(children: [
         Expanded(child: Text(n == 0 ? t.placeNone : switch (board) { 'rooms' => t.placeRoom(n), 'families' => t.myFamilyRank(n), 'agencies' => t.placeAgency(n), _ => t.placeMe(n) }, style: const TextStyle(fontWeight: FontWeight.w600))),
-        if (n > 0) Amount(mine.i('score')),
+        if (n > 0) Score(board, mine.i('score')),
       ]),
     );
   }

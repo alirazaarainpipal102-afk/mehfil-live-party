@@ -18,6 +18,12 @@ class ReportedPerson extends Reported {
   final String? roomId;
 }
 
+/// Somebody at the same table, for cheating or anything else.
+class ReportedPlayer extends Reported {
+  const ReportedPlayer(this.id, {required this.gameId});
+  final String id, gameId;
+}
+
 class ReportedRoom extends Reported {
   const ReportedRoom(this.id);
   final String id;
@@ -38,13 +44,15 @@ Json reportBody(Reported what, String reason, String details, List<String> pictu
   'kind': switch (what) {
     ReportedRoom() => 'room',
     ReportedFamily() => 'family',
+    ReportedPlayer() when reason == 'cheating' => 'cheating',
     _ when reason == 'abuse' => 'harassment',
     _ when reason == 'fraud' => 'fraud',
-    ReportedPerson() => 'user',
+    ReportedPerson() || ReportedPlayer() => 'user',
     ReportedMessage() => 'chat',
   },
   ...switch (what) {
     ReportedPerson(:final id, :final roomId) => {'userId': id, 'roomId': ?roomId},
+    ReportedPlayer(:final id, :final gameId) => {'userId': id, 'gameId': gameId},
     ReportedRoom(:final id) => {'roomId': id},
     ReportedFamily(:final id) => {'familyId': id},
     ReportedMessage(:final id) => {'messageId': id},
@@ -87,7 +95,7 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Section(t.reportWhy),
-        Choices(options: {'spam': t.repSpam, 'abuse': t.repAbuse, 'sexual': t.repSexual, 'fraud': t.repFraud, 'minor': t.repMinor, 'other': t.repOther}, value: _reason, onChanged: (v) => setState(() => _reason = v)),
+        Choices(options: {if (widget.what is ReportedPlayer) 'cheating': t.repCheating, 'spam': t.repSpam, 'abuse': t.repAbuse, 'sexual': t.repSexual, 'fraud': t.repFraud, 'minor': t.repMinor, 'other': t.repOther}, value: _reason, onChanged: (v) => setState(() => _reason = v)),
         const SizedBox(height: 14),
         TextField(controller: _details, maxLength: 1500, minLines: 2, maxLines: 5, decoration: InputDecoration(labelText: t.reportDetails)),
         const SizedBox(height: 4), Pictures(onChanged: (v) => _pictures = v),
@@ -111,7 +119,7 @@ class ReportsScreen extends ConsumerWidget {
           for (final r in list)
             ListTile(
               leading: const CircleAvatar(backgroundColor: C.card, child: Icon(Icons.flag_outlined, color: C.violet)),
-              title: Text('${switch (r.s('kind')) { 'room' => t.kindRoom, 'chat' => t.kindMessage, 'payment' => t.kindPayment, 'family' => t.kindFamily, 'harassment' => t.repAbuse, 'fraud' => t.repFraud, _ => t.kindPerson }} · #${r.i('number')}'),
+              title: Text('${switch (r.s('kind')) { 'room' => t.kindRoom, 'chat' => t.kindMessage, 'payment' => t.kindPayment, 'family' => t.kindFamily, 'harassment' => t.repAbuse, 'fraud' => t.repFraud, 'cheating' => t.repCheating, _ => t.kindPerson }} · #${r.i('number')}'),
               subtitle: Text(when(time(r, 'createdAt'))),
               trailing: Pill(switch (r.s('status')) { 'open' => t.stReceived, 'investigating' => t.stReview, _ => t.stReviewed }, gold: r.s('status') == 'closed'),
             ),

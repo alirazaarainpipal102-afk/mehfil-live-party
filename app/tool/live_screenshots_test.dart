@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/api_test.dart' show MemoryStore, session;
 import '../test/events_test.dart' show EventServer;
+import '../test/games_test.dart' show GameServer;
 import '../test/gifts_test.dart' show gift;
 import '../test/membership_test.dart' show MemberServer, item, level, owned;
 import '../test/people_test.dart' show PeopleServer;
@@ -150,6 +151,60 @@ void main() {
         await settle();
         await shot(name);
       }
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('$lang games', (t) async {
+      Future<void> settle() async {
+        for (var i = 0; i < 8; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+          await t.pump(const Duration(milliseconds: 200));
+        }
+      }
+
+      Future<void> shot(String n) => expectLater(find.byType(MehfilApp), matchesGoldenFile('../../docs/screenshots/live-$lang-$n.png'));
+      t.view.physicalSize = const Size(780, 1688);
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      // ignore: invalid_use_of_visible_for_testing_member
+      SharedPreferences.setMockInitialValues({'lang': lang});
+      final prefs = await SharedPreferences.getInstance(), s = GameServer()..language = lang, mail = FakeLink(), api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(s.handle));
+      final box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: FakeVoice()), mailOpenProvider.overrideWithValue((_) async => mail)]);
+      addTearDown(box.dispose);
+      await t.pumpWidget(UncontrolledProviderScope(container: box, child: const MehfilApp()));
+      await settle();
+      unawaited(box.read(routerProvider).push('/games'));
+      await settle();
+      await shot('games');
+      await t.tap(find.text(lang == 'en' ? 'Trivia' : 'معلوماتی سوال').first);
+      await settle();
+      await shot('game-choose');
+      box.read(routerProvider).go('/');
+      await settle();
+      unawaited(box.read(routerProvider).push('/blind-box'));
+      await settle();
+      await shot('blind-box');
+      box.read(routerProvider).pop();
+      s.people = [sana, ali, zara];
+      unawaited(box.read(routerProvider).push('/game/g1'));
+      await settle();
+      await shot('game-waiting');
+      final urdu = lang == 'ur', question = {...GameServer.trivia(answered: ['u2']), 'scores': [290, 310, 145], 'index': 3, if (urdu) ...{'question': 'پاکستان کا سب سے لمبا دریا کون سا ہے؟', 'choices': ['سندھ', 'جہلم', 'چناب', 'راوی']}};
+      for (final (name, g, m, st, hand) in [
+        ('game-trivia', 'trivia', 'mixed', question, null), ('game-word', 'word', 'easy', {...GameServer.word(urdu: urdu), 'scores': [290, 310, 145]}, null),
+        ('game-ludo', 'ludo', 'classic', {...GameServer.ludo, 'players': ['u1', 'u2', 'u3'], 'colors': [0, 1, 2], 'tokens': {'0': [0, 12, -1, 56], '1': [-1, 30, 52, 5], '2': [-1, -1, 20, 41]}, 'dice': 6}, null),
+        ('game-cards', 'mini', 'cards', GameServer.cards, ['b3', 'r2', 'wW', 'g7', 'yS']), ('game-domino', 'mini', 'domino', GameServer.domino, ['5-4', '2-1', '6-0', '3-3', '1-1']),
+      ]) {
+        s.set(g, m, st, cards: hand);
+        mail.push({'type': 'game', 'table': s.table});
+        await settle();
+        await shot(name);
+      }
+      s..set('trivia', 'mixed', question)..tableStatus = 'finished'..results = const [(1, 30, 1240), (2, 15, 980), (3, 8, 610)];
+      mail.push({'type': 'game', 'table': s.table});
+      await settle();
+      await shot('game-result');
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 1));
     });
