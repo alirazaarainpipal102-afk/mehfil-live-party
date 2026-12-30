@@ -2,8 +2,13 @@
 Read DEVELOPMENT_PROGRESS.md first: it holds the exact stopping point and the next task. Update it and TESTING_REPORT.md with every milestone.
 
 ## Rules that must not be broken
-- Only `functions/src/ledger.ts` changes balances. Clients never write wallets, gifts, payments, withdrawals, seats or roles.
-- Every callable uses `call()` from `core.ts`; money operations also use `once()` with a client `requestId`.
+- `server/` (PostgreSQL) replaces `functions/` (Firebase). Build new features only in `server/`; `functions/` stays until the app has moved.
+- Only `post()` in `server/src/ledger/ledger.ts` moves money; the database refuses anything else. (`functions/src/ledger.ts` in the old backend.)
+- Purchased Coins and Eligible Earnings are never combined or exchanged.
+- Every route in `server/` declares its access (`@Public`, `@UserOnly`, `@Perm(...)`); undeclared routes are refused. Admin changes write `audit()` in the same transaction.
+- Never edit an applied file in `server/migrations`; add a new one.
+- Clients never write wallets, gifts, payments, withdrawals, seats or roles.
+- In the old backend, every callable uses `call()` from `core.ts`; money operations also use `once()` with a client `requestId`.
 - No secret in `app/`, in the repository or in `.env.example`. Agora certificate and payment salts are Firebase secrets.
 - Payments, trading and withdrawals stay off by default. Never call them working without a real sandbox/live test.
 - Do not mark anything complete that was not run. Ask the owner before enabling a paid service.
@@ -12,11 +17,19 @@ Read DEVELOPMENT_PROGRESS.md first: it holds the exact stopping point and the ne
 
 ## Map
 - `app/lib/core` services, models, theme, voice; `app/lib/features/*` screens; `app/lib/preview` in-memory sample backend.
-- `functions/src`: core, settings, ledger, users, rooms, gifts, payments, withdrawals, groups, admin, games.
+- `server/src`: `common` (config, db, access, limits), `auth`, `ledger`, `rooms` (`Rooms.change()` for every change to a room, `Live.publish()` for events), `content` (gifts, Golden Glory, store, artwork), `hosts`, `money` (recharge, withdrawals, coin sellers, switches), `notifications` (use `notify()` to message a person), `reports`, `support`, `admin` (`moderate()` is the only way to act against an account), `cli`. A route that takes pictures is listed in `common/images.ts`. `server/migrations`: the schema. `admin/`: Next.js panel. `docs/openapi.json`: generated API documentation.
+- Hosts and agencies: `server/src/hosts`, `server/src/admin/hosts.ts` and `payroll.ts`; web pages for app users in `admin/app/partner` (sign-in shell `admin/lib/partner.tsx`, allowed API paths in `admin/proxy.ts`). `HOST_MONTH` and `AGENCY_MONTH` in `hosts.ts` are the only place pay is worked out.
+- App modes (`core/env.dart`): `API_URL` = connected to `server/` (`core/api.dart`; only routes in `_onServer` in `app.dart` and `features/live` rooms open), `FIREBASE_*` = old backend, neither = preview.
+- `render.yaml` and `deploy/start.sh`: one-service hosting.
+- `functions/src` (old): core, settings, ledger, users, rooms, gifts, payments, withdrawals, groups, admin, games.
 - Flutter 3.50 ships Material separately: import `package:material_ui/material_ui.dart`.
 
 ## Checks before a commit
 ```bash
+cd server && npm test && npm run openapi      # needs PostgreSQL and Redis, see TESTING_REPORT.md
+cd admin && npm run build && npm run check
+scripts/e2e.sh                                # drives the admin panel in a browser
+scripts/app-e2e.sh                            # app client code against the real server
 cd app && flutter analyze && flutter test
 cd functions && npm run build && npm run test:unit
 firebase emulators:exec --only firestore --project demo-mehfil "npm --prefix functions run test:emulator"
@@ -24,4 +37,4 @@ firebase emulators:exec --only firestore,storage --project demo-mehfil "npm --pr
 firebase emulators:exec --only auth,functions,firestore,storage --project demo-mehfil "node functions/test/smoke.mjs"
 ```
 The emulators need Java 25, plus two git-ignored files with dummy values; `.github/workflows/ci.yml` shows how to create them.
-Screenshots: `cd app && flutter test tool/screenshots_test.dart --update-goldens` writes `docs/screenshots`.
+Screenshots: `cd app && flutter test tool/screenshots_test.dart --update-goldens` writes `docs/screenshots`; the same with `tool/live_screenshots_test.dart` for the connected app.

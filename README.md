@@ -2,7 +2,7 @@
 
 Android voice-party app in English and Urdu: live audio rooms, gifts, families, karaoke and small games.
 
-**Status: development version 0.1.0. Not live.** It has never been connected to a real Firebase or Agora project, and no real payment has been made. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) for what works, what is untested and what is blocked.
+**Status: in development, not live.** The backend is moving from Firebase (`functions/`) to NestJS and PostgreSQL (`server/`), with a web admin panel (`admin/`). The Android app connects to the new server for sign-in, profile, wallet and live rooms; other screens still belong to the old one. It has never been connected to a real Firebase or Agora project, and no real payment has been made. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) for what works, what is untested and what is blocked.
 
 | | |
 |---|---|

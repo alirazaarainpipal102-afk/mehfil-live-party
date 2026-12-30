@@ -15,6 +15,8 @@ final backendProvider = Provider<Backend>((_) => throw UnimplementedError());
 final authProvider = Provider<AuthService>((_) => throw UnimplementedError());
 final uploaderProvider = Provider<Uploader>((_) => throw UnimplementedError());
 final voiceProvider = Provider<Voice>((_) => throw UnimplementedError());
+/// True when the app talks to server/. Screens hide what that server does not offer yet.
+final connectedProvider = Provider<bool>((_) => false);
 final prefsProvider = Provider<SharedPreferences>((_) => throw UnimplementedError());
 
 final uidProvider = StreamProvider<String?>((ref) => ref.watch(authProvider).changes());

@@ -1255,4 +1255,192 @@ class LEn extends L {
   @override
   String get economyNote =>
       '2,000,000 coins = 1 USD = 280 PKR is a proposal, not a promise. Host share, agency commission, payment fees and exchange rate changes all come out of the same dollar.';
+
+  @override
+  String get errorOffline => 'Could not reach the server. Check your internet connection.';
+
+  @override
+  String get errorCode => 'The code is wrong or has expired.';
+
+  @override
+  String get errorUsername => 'That username is taken.';
+
+  @override
+  String get errorWithdrawalOpen => 'Finish or cancel your withdrawal first.';
+
+  @override
+  String get connecting => 'Connecting to the server. The first time can take a minute.';
+
+  @override
+  String get noSignIn => 'Sign-in is not set up on this server yet.';
+
+  @override
+  String get purchasedCoins => 'Purchased Coins';
+
+  @override
+  String get eligibleEarnings => 'Eligible Earnings';
+
+  @override
+  String get pendingEarnings => 'Pending Earnings';
+
+  @override
+  String get reservedWithdrawal => 'Reserved for withdrawal';
+
+  @override
+  String get coinsNote => 'For gifts and purchases in the app. They cannot be withdrawn.';
+
+  @override
+  String get earningsNote => 'Earned from approved activity. Kept apart from coins.';
+
+  @override
+  String get loadMore => 'Show more';
+
+  @override
+  String welcomeName(String value) {
+    return 'Salam, $value';
+  }
+
+  @override
+  String get txRefund => 'Refund';
+
+  @override
+  String get txRelease => 'Earnings released';
+
+  @override
+  String get txHostReward => 'Host reward';
+
+  @override
+  String get txSellerStock => 'Seller stock';
+
+  @override
+  String get txMembership => 'VIP membership';
+
+  @override
+  String get txItem => 'Item purchase';
+
+  @override
+  String get txGame => 'Game reward';
+
+  @override
+  String get txEvent => 'Event reward';
+
+  @override
+  String get txPromo => 'Promotion';
+
+  @override
+  String get myRooms => 'My rooms';
+
+  @override
+  String get roomIdle => 'Closed now';
+
+  @override
+  String get micPermission => 'Who may take the mic';
+
+  @override
+  String get micOpen => 'Anyone';
+
+  @override
+  String get micByRequest => 'Ask first';
+
+  @override
+  String get micByInvite => 'Moderators choose';
+
+  @override
+  String get askMic => 'Ask for the mic';
+
+  @override
+  String get cancelMicRequest => 'Cancel my mic request';
+
+  @override
+  String get micAsked => 'Request sent. A moderator will answer.';
+
+  @override
+  String get micChosen => 'In this room moderators choose who speaks.';
+
+  @override
+  String get micRequests => 'Mic requests';
+
+  @override
+  String get moderator => 'Moderator';
+
+  @override
+  String get makeModerator => 'Make moderator';
+
+  @override
+  String get removeModerator => 'Remove as moderator';
+
+  @override
+  String get stopChat => 'Stop messages';
+
+  @override
+  String get allowChat => 'Allow messages';
+
+  @override
+  String get invitePerson => 'Invite by user ID';
+
+  @override
+  String get keptOut => 'Removed people';
+
+  @override
+  String get liveReconnecting => 'Connection lost. Reconnecting…';
+
+  @override
+  String get voiceOff => 'Voice is not set up on this server yet. Chat and mic seats work.';
+
+  @override
+  String get voiceNoMic => 'Allow the microphone in your phone settings to speak.';
+
+  @override
+  String get leftKicked => 'A moderator removed you from this room.';
+
+  @override
+  String get leftClosed => 'The owner closed this room.';
+
+  @override
+  String get leftLocked => 'Mehfil Live locked this room.';
+
+  @override
+  String get leftElsewhere => 'You entered another room on another phone.';
+
+  @override
+  String get leftBlocked => 'Your account may not use rooms right now.';
+
+  @override
+  String get errorRoomPassword => 'Wrong room password.';
+
+  @override
+  String get errorRoomInvite => 'This room is only for invited people.';
+
+  @override
+  String get errorRoomNotOpen => 'The owner has not opened this room yet.';
+
+  @override
+  String get errorRoomFull => 'This room is full.';
+
+  @override
+  String get errorRoomExists => 'You already have a room.';
+
+  @override
+  String get errorSeatTaken => 'Somebody is already using this mic.';
+
+  @override
+  String get errorNoSeat => 'All mics are in use.';
+
+  @override
+  String get errorSeatLocked => 'This mic is locked.';
+
+  @override
+  String get errorSeatReserved => 'This mic is for the room owner.';
+
+  @override
+  String get errorSeatsBusy => 'Clear the last mics first.';
+
+  @override
+  String get errorMutedByModerator => 'A moderator muted your mic.';
+
+  @override
+  String get errorChatMuted => 'A moderator stopped your messages in this room.';
+
+  @override
+  String get errorWords => 'Please choose different words.';
 }

@@ -1,5 +1,40 @@
 # Development progress
-Last updated: 23 December 2026 · version 0.1.0
+Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished product and not live.**
+
+## Master plan (12 phases of the specification)
+| Phase | State |
+|---|---|
+| 1 Architecture, design system, authentication | Built and tested. The Android app signs in to the new server; not yet tried on a phone |
+| 2 Home, profiles, navigation | Profile, edit, settings and account deletion connected. Home shows rooms; photo upload needs file storage |
+| 3 Voice rooms and microphones | Built and tested: rooms, 8/12/16/32 microphones, requests and invitations, moderation, live chat, room screens in the app, rooms in the admin panel. **Never tried with real sound or on a phone.** Shared music and karaoke, reporting from inside a room: no app buttons yet |
+| 4 Gifts and animations | Server and admin pages built and tested: gift list, sending, room event, analytics, reversal, uploads. No artwork yet; app screens not connected |
+| 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. Recharge packages, orders, receipts, manual payment review and refunds built and tested on the server and in the panel; closed by default. No app screens, no payment company connected |
+| 6 Withdrawals and sellers | Built and tested on the server and in the panel, both channels; seller dashboard on the web at `/partner/seller`. Closed by default. No app screens |
+| 7 Hosts and agencies | Built and tested on the server, in the panel (Hosts, Agencies, Host pay) and as web dashboards at `/partner` (English and Urdu). No pay rule, target or commission is set: the owner decides them. Not yet shown inside the Android app |
+| 8 VIP, SVIP, frames, Golden Glory | Golden Glory, frames, entrances, badges, bag and banners: server and admin pages built and tested. VIP and SVIP: tables only. No artwork; app screens not connected |
+| 9 Games, family, social | Tables only |
+| 10 Super Admin Panel | Built: dashboard, users, moderation, rooms and microphones, reports, support, notifications, gifts, gift transactions, Golden Glory, frames and entrances, banners, hosts, agencies, host pay, recharge, withdrawals, coin sellers, money settings, balance adjustments, dual approval, reconciliation, administrators and roles, activity log. The other modules of section 2 are not built |
+| 11 Security, reconciliation, QA | Continuous |
+| 12 Deployment and release | Not started |
+
+"Tables only" means the database is ready and nothing uses it.
+
+## Next task
+App screens for modules that so far exist only on the server and in the panel: notifications, reports and support, gifts, recharge, withdrawals and coin sellers. Room screens are in `app/lib/features/live`.
+
+## Needs the owner
+1. A Google Cloud OAuth client (free) for Google sign-in; an SMS provider for phone codes.
+2. A host for the server (DEPLOYMENT_GUIDE.md, "Try it online"), then the GitHub variable `API_URL`.
+3. An Agora account for voice (API_SETUP.md, section 2).
+4. VIP and SVIP prices and benefits. Host pay rules, host targets and agency commission (panel: Host pay, Hosts, Agencies). The receiver's share of a gift: 50% is only a starting value (panel: Gifts, Change).
+5. Artwork for the gifts, the Golden Glory frame, entrance and badge, and banners (upload in the panel).
+6. A Firebase project's service account key for push messages (API_SETUP.md). Until then messages appear inside the app only.
+7. How many PKR to pay per withdrawn US dollar. The server records the PKR really sent and sets no rate.
+8. Google Play billing or distribution outside Play, merchant accounts, and legal advice before real money (DEPLOYMENT_GUIDE.md, section 6).
+
+---
+
+# State of the app and the old Firebase backend (23 December 2026)
 
 Meaning of the labels: **Tested** = automated tests ran and passed on emulators or in the widget test runner. It does **not** mean tried on a phone or on live services.
 
@@ -37,5 +72,3 @@ Meaning of the labels: **Tested** = automated tests ran and passed on emulators 
 1. Firebase project on the paid Blaze plan, and an Agora project (API_SETUP.md).
 2. Merchant contracts, legal advice and the Google Play billing decision (DEPLOYMENT_GUIDE.md, section 6).
 
-## Next task
-Open the preview APK on a phone (TESTING_REPORT.md, "First test on a phone") and fix what appears. Then connect Firebase and Agora test projects and try a two-phone voice call before adding features.
