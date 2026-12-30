@@ -47,6 +47,11 @@ String friendly(BuildContext c, Object e) {
     'words_not_allowed' => c.t.errorWords,
     'insufficient_balance' => c.t.errorCoins,
     'price_changed' => c.t.errorPrice,
+    'not_eligible' => c.t.levelLocked,
+    'already_owned' => c.t.errorOwned,
+    'lower_level' => c.t.levelLower,
+    'not_renewable' => c.t.levelOwned,
+    'item_expired' => c.t.errorItemExpired,
     'payments_off' => c.t.rechargeClosed,
     'withdrawals_off' => c.t.payoutsClosed,
     'trading_off' => c.t.tradingClosed,
@@ -256,13 +261,40 @@ class Pill extends StatelessWidget {
 }
 
 class LevelBadges extends StatelessWidget {
-  const LevelBadges({super.key, required this.level, this.vip = 0});
-  final int level, vip;
+  const LevelBadges({super.key, required this.level, this.vip = 0, this.svip = 0});
+  final int level, vip, svip;
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
     Pill('Lv.$level', icon: Icons.star_rounded),
-    if (vip > 0) ...[const SizedBox(width: 4), Pill('VIP $vip', gold: true, icon: Icons.workspace_premium)],
+    if (vip > 0) ...[const SizedBox(width: 4), _MemberTag('vip', vip)],
+    if (svip > 0) ...[const SizedBox(width: 4), _MemberTag('svip', svip)],
   ]);
+}
+
+/// The emblem of a VIP or SVIP level. [track] is vip or svip.
+class LevelEmblem extends StatelessWidget {
+  const LevelEmblem(this.track, this.level, {super.key, this.size = 96});
+  final String track;
+  final int level;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Image.asset('assets/levels/${track}_${level.clamp(1, 10)}.webp', width: size, height: size, filterQuality: FilterQuality.medium, excludeFromSemantics: true);
+}
+
+/// The sign beside a member's name: the emblem on a dark plate with a gold edge.
+class _MemberTag extends StatelessWidget {
+  const _MemberTag(this.track, this.level);
+  final String track;
+  final int level;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsetsDirectional.only(start: 1, end: 7),
+    decoration: BoxDecoration(gradient: track == 'svip' ? C.svip : C.vip, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.gold, width: .8)),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      LevelEmblem(track, level, size: 19), const SizedBox(width: 2),
+      Text('${track.toUpperCase()} $level', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: C.cream)),
+    ]),
+  );
 }
 
 class CoinIcon extends StatelessWidget {

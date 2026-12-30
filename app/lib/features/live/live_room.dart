@@ -62,7 +62,7 @@ class LiveRoom extends Notifier<LiveState> {
   LiveLink? _link;
   final _gifts = StreamController<Doc>.broadcast();
 
-  /// Gifts to animate, as they arrive.
+  /// Gifts and entrances to animate, as they arrive.
   Stream<Doc> get gifts => _gifts.stream;
   Completer<void>? _wait;
   Timer? _timer;
@@ -140,7 +140,11 @@ class LiveRoom extends Notifier<LiveState> {
       case 'message_deleted':
         state = state.copy(lines: [for (final l in state.lines) if (l.id != e['id']) l]);
       case 'joined':
-        _add(ChatLine(--_joinLine, Person.of(e['person']), '', joined: true));
+        final person = Person.of(e['person']), entrance = e['entrance'] is Map ? Doc('', Map<String, dynamic>.from(e['entrance'] as Map)) : null;
+        if (entrance != null && entrance.s('assetUrl').isNotEmpty) {
+          _gifts.add(Doc('entrance$_joinLine', {'entrance': true, 'name': person.name, 'url': '${ref.read(apiProvider).base}${entrance.s('assetUrl')}', 'ms': entrance.i('animationMs'), 'effect': 'fullscreen'}));
+        }
+        _add(ChatLine(--_joinLine, person, '', joined: true));
       case 'gift':
         final show = giftShow(e, ref.read(apiProvider).base);
         _gifts.add(show);

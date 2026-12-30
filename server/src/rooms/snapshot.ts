@@ -1,7 +1,9 @@
 import type { Sql } from '../common/db.js';
+import { FRAME, HAS, LEVEL } from '../membership/levels.js';
 
 /** SQL: what everyone may see about a person. Needs users u and profiles p. */
-export const PERSON = `json_build_object('id', u.id, 'publicId', u.public_id, 'name', p.display_name, 'photoUrl', p.photo_url, 'level', p.level)`;
+export const PERSON = `json_build_object('id', u.id, 'publicId', u.public_id, 'name', p.display_name, 'photoUrl', p.photo_url, 'level', p.level,
+  'vip', ${LEVEL('vip', 'u.id')}, 'svip', ${LEVEL('svip', 'u.id')}, 'goldName', ${HAS('u.id', 'goldName')}, 'frameUrl', ${FRAME('u.id')})`;
 /** SQL: people in the room now. Needs rooms r. */
 export const ONLINE = `(SELECT count(*)::int FROM room_visits v WHERE v.room_id = r.id AND v.left_at IS NULL)`;
 /** SQL columns of a room for lists. Needs rooms r, and the owner as u and p. */

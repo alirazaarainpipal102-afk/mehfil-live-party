@@ -11,6 +11,7 @@ const NAV: [string, string, string][] = [
   ['/', 'Dashboard', 'dashboard.read'], ['/users', 'Users', 'users.read'], ['/rooms', 'Rooms', 'rooms.read'],
   ['/reports', 'Reports', 'reports.review'], ['/support', 'Support', 'support.manage|support.escalated'], ['/notifications', 'Notifications', 'notifications.send'],
   ['/gifts', 'Gifts', 'content.read'], ['/golden-glory', 'Golden Glory', 'golden_glory.read'], ['/decor', 'Frames and entrances', 'content.read'], ['/banners', 'Banners', 'content.read'],
+  ['/memberships', 'VIP and SVIP', 'membership.manage'], ['/bags', 'Bags', 'inventory.read'],
   ['/hosts', 'Hosts', 'hosts.read'], ['/agencies', 'Agencies', 'hosts.read'], ['/host-pay', 'Host pay', 'hosts.read'],
   ['/recharge', 'Recharge', 'recharge.read'], ['/withdrawals', 'Withdrawals', 'withdrawals.read'], ['/sellers', 'Coin sellers', 'sellers.read'],
   ['/gift-transactions', 'Gift transactions', 'wallets.read'], ['/approvals', 'Approvals', 'wallets.read'], ['/reconciliation', 'Reconciliation', 'dashboard.finance'],

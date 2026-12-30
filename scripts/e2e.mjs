@@ -178,9 +178,45 @@ await dialog.getByLabel('Who can have it').selectOption('vip');
 await dialog.getByLabel('Lowest VIP level').fill('3');
 await dialog.getByLabel('Price in coins').fill('100000');
 await click('Save', dialog);
-await page.getByText('VIP 3 and above').waitFor();
+await page.getByRole('row', { name: 'Moon Frame' }).getByText('VIP 3 and above').waitFor();
 await click('Entrance effects');
 await page.getByText('Golden Glory Entrance').waitFor();
+// VIP and SVIP: nothing on sale at first; one level opened here, bought by a user, and seen in the lists.
+const loaded = async (img) => page.waitForFunction((i) => i.complete && i.naturalWidth > 100, await img.elementHandle());
+await page.getByText('SVIP 10 Entrance').waitFor();
+await click('Frames');
+await page.getByRole('img', { name: 'SVIP 10 Frame' }).scrollIntoViewIfNeeded();
+await loaded(page.getByRole('img', { name: 'SVIP 10 Frame' }));
+await page.getByRole('link', { name: 'VIP and SVIP' }).click();
+await page.getByText('No VIP level is on sale.', { exact: false }).waitFor();
+await click('Set up VIP 1');
+await dialog.getByLabel('On sale in the app').check();
+await dialog.getByLabel('Gold name in rooms').check();
+await dialog.getByLabel('Extra moderators in their own room').fill('2');
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Save level', dialog);
+await dialog.getByRole('alert').waitFor(); // no price yet
+await dialog.getByLabel('Price in coins').fill('250000');
+await click('Save level', dialog);
+await page.getByText('Saved: VIP 1.').waitFor();
+await page.getByText('VIP 1 Frame, VIP 1 Badge, gold name, 2 more moderators').waitFor();
+await shot('admin-memberships');
+await click('SVIP levels');
+await page.getByText('No SVIP level is on sale.', { exact: false }).waitFor();
+await phoneApi('POST', '/memberships/vip/1/buy', sana.accessToken, { priceCoins: 250000, requestId: crypto.randomUUID() });
+assert.equal((await phoneApi('GET', '/me/wallet', sana.accessToken)).purchasedCoins, 750_000);
+await click('Members');
+await page.getByRole('cell', { name: '250,000' }).waitFor();
+await page.getByRole('link', { name: 'Test Sana' }).click();
+await page.getByRole('heading', { name: 'Bag of Test Sana' }).waitFor();
+await loaded(page.getByRole('img', { name: 'VIP 1 Frame' }).first());
+await shot('admin-bag');
+await page.getByRole('link', { name: 'Bags', exact: true }).click();
+await page.getByText('VIP 1 Badge').waitFor();
+await click('Check all records');
+await page.getByText('Every item and membership matches its payment or record.').waitFor();
+await page.getByRole('link', { name: 'Reconciliation' }).click();
+await page.getByText('Every balance matches').waitFor();
 await page.getByRole('link', { name: 'Banners' }).click();
 await click('New banner');
 await dialog.getByLabel('Title').fill('Eid Mubarak');
@@ -285,7 +321,7 @@ await page.getByText('signed in').first().waitFor();
 
 // Phone width: nothing may be wider than the screen.
 await page.setViewportSize({ width: 390, height: 844 });
-for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/banners', '/gift-transactions', '/approvals']) {
+for (const path of ['/', '/users', '/rooms', roomPage, '/reports', '/support', '/notifications', '/admins', '/audit', '/gifts', '/golden-glory', `/golden-glory/${friend.userId}`, '/decor', '/memberships', '/bags', `/bags/${sana.userId}`, '/banners', '/gift-transactions', '/approvals']) {
   await page.goto(base + path);
   await page.locator('h1').waitFor();
   await page.waitForTimeout(400);

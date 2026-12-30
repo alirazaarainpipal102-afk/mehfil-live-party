@@ -21,6 +21,8 @@ import 'features/home/rankings.dart';
 import 'features/profile/profile.dart';
 import 'features/profile/settings.dart';
 import 'features/live/live_room_screen.dart';
+import 'features/membership/levels.dart';
+import 'features/membership/store.dart';
 import 'features/money/payouts.dart';
 import 'features/money/recharge.dart';
 import 'features/money/sellers.dart';
@@ -33,7 +35,7 @@ import 'features/wallet/withdraw.dart';
 import 'l10n/gen/app_localizations.dart';
 
 /// Screens that work with server/ today. The others open again as their modules move there.
-const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers'};
+const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag'};
 const _onServerPrefixes = ['/room/', '/support/', '/recharge/'];
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -70,6 +72,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/withdraw', builder: (_, _) => ref.read(connectedProvider) ? const PayoutsScreen() : const WithdrawScreen()),
       GoRoute(path: '/recharge', builder: (_, _) => const RechargeScreen()),
       GoRoute(path: '/recharge/:id', builder: (_, s) => OrderScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/vip', builder: (_, _) => const LevelsScreen()),
+      GoRoute(path: '/store', builder: (_, _) => const StoreScreen()),
+      GoRoute(path: '/bag', builder: (_, _) => const BagScreen()),
       GoRoute(path: '/rankings', builder: (_, _) => const RankingsScreen()),
       GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
       GoRoute(path: '/families', builder: (_, _) => const FamiliesScreen()),

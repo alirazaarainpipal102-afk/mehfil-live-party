@@ -14,6 +14,8 @@ PostgreSQL. The exact definition is `server/migrations/*.sql`; apply with `npm r
 | 020 recharge, withdrawals, sellers | private_files (receipts and payout proofs), seller_settlements, seller_complaints, and new columns on recharge_orders, payments, sellers, seller_transactions, withdrawals |
 | 030 hosts and agencies | agency_terms, agency_membership_history, agency_requests, payroll_months, payroll_lines; views host_days (from mic_sessions) and host_gifts. Replaces host_earnings and host_activity |
 | 040 notifications, reports, support | attachments (private screenshots), plus delivery, case and ticket columns on the 006 tables |
+| 050 memberships | rules and renewal on vip_levels and svip_levels, reminder columns on memberships (a paid period cannot be changed); view active_memberships, function coins_spent; checks on inventory |
+| 051 membership artwork | builtin_artwork: which pictures of `server/artwork` were loaded. `migrate` adds each once, with its frame, badge or entrance |
 
 Rules the database itself enforces: a finished withdrawal cannot change, a settlement cannot be edited, and one payment reference buys coins or seller stock once; a paid host or agency line is final; Golden Glory prices are fixed at 5 to 50 million, completion needs ten recorded gifts, its rewards need a completion, and a gift record changes only through a ledger reversal; one open withdrawal per person; a payment reference credits once; an order is "paid" only with a ledger transaction; an approver is never the requester. VIP and SVIP levels are disabled until the owner sets prices.
 

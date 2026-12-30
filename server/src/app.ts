@@ -29,6 +29,8 @@ import { AdminAgenciesController, AdminHostsController, HostPayRulesController }
 import { PayrollController } from './admin/payroll.js';
 import { Hosts } from './hosts/hosts.js';
 import { MyAgencyController, MyHostController } from './hosts/partner.controller.js';
+import { AdminBagsController, AdminMembershipsController } from './admin/memberships.js';
+import { MembershipJobs, Memberships, MembershipsController } from './membership/memberships.js';
 import { AdminRoomsController } from './admin/rooms.js';
 import { Live } from './rooms/live.js';
 import { RoomsController } from './rooms/rooms.controller.js';
@@ -69,11 +71,12 @@ export class AppModule {
       controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController, RoomsController, AdminRoomsController,
         MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController,
         AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController,
+        MembershipsController, AdminMembershipsController, AdminBagsController,
         InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, SupportController, AdminSupportController,
         FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, MoneyJobs,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, MoneyJobs, Memberships, MembershipJobs,
         o.push ? { provide: PushSender, useValue: o.push } : { provide: PushSender, useClass: FcmSender },
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },

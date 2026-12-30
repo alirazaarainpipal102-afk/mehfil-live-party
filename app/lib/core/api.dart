@@ -153,7 +153,7 @@ class Api {
         'account_blocked' || 'wrong_code' || 'username_taken' || 'withdrawal_open' || 'insufficient_balance' ||
         'wrong_room_password' || 'invite_only' || 'room_not_open' || 'room_full' || 'room_exists' || 'room_banned' || 'room_locked' || 'rooms_restricted' ||
         'seat_taken' || 'no_free_seat' || 'seat_locked' || 'seat_reserved' || 'seats_busy' || 'mic_by_request' || 'mic_by_invite' || 'muted_by_moderator' || 'chat_muted' || 'words_not_allowed' ||
-        'payments_off' || 'withdrawals_off' || 'trading_off' || 'reference_used' || 'too_many_orders' || 'expired' || 'file_used' || 'complaint_open' || 'too_late' || 'price_changed' || 'gifts_closed' || 'not_in_room' || 'already_reported' || 'own_account' || 'too_many_tickets' || 'ticket_closed' || 'not_an_image' || 'attachment_missing' => code,
+        'payments_off' || 'withdrawals_off' || 'trading_off' || 'reference_used' || 'too_many_orders' || 'expired' || 'file_used' || 'complaint_open' || 'too_late' || 'price_changed' || 'not_eligible' || 'already_owned' || 'lower_level' || 'not_renewable' || 'item_expired' || 'gifts_closed' || 'not_in_room' || 'already_reported' || 'own_account' || 'too_many_tickets' || 'ticket_closed' || 'not_an_image' || 'attachment_missing' => code,
         'too_large' => 'picture_too_large',
         'not_configured' => 'unavailable',
         _ => switch (r.statusCode) { 400 => 'invalid-argument', 401 => 'unauthenticated', 403 => 'permission-denied', 404 => 'not-found', 409 => 'failed-precondition', 429 => 'resource-exhausted', _ => 'unavailable' },

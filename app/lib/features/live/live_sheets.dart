@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../help/reports.dart';
+import '../membership/look.dart';
 import 'gifts.dart';
 import 'live_api.dart';
 import 'live_room.dart';
@@ -38,11 +39,12 @@ class LivePersonSheet extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Avatar(person.photo, name: person.name, size: 84, ring: C.gold), const SizedBox(height: 10),
+        FramedAvatar(person.photo, frame: person.frame, name: person.name, size: 84, ring: C.gold), const SizedBox(height: 10),
         Text(person.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
         Text('ID ${person.publicId}', style: const TextStyle(color: C.muted, fontSize: 12)),
         if (id == r.hostId || moderator) Padding(padding: const EdgeInsets.only(top: 6), child: Pill(id == r.hostId ? t.host : t.moderator, gold: true)),
-        GloryRow(id), const SizedBox(height: 16),
+        if (person.vip > 0 || person.svip > 0) Padding(padding: const EdgeInsets.only(top: 6), child: LevelBadges(level: person.level, vip: person.vip, svip: person.svip)),
+        BadgeRow(id), GloryRow(id), const SizedBox(height: 16),
         if (id != my) Padding(padding: const EdgeInsets.only(bottom: 10), child: FilledButton.icon(
           onPressed: () { final nav = Navigator.of(context); nav.pop(); unawaited(sheet<void>(nav.context, LiveGifts(roomId: r.id, people: {id: person}, to: id))); },
           icon: const Icon(Icons.card_giftcard, size: 18), label: Text(t.sendGift),
@@ -103,7 +105,7 @@ class PeopleSheet extends ConsumerWidget {
     item: (c, m, _) {
       final p = Person.of(m['person']), role = m['role'];
       return ListTile(
-        leading: Avatar(p.photo, name: p.name), title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Align(alignment: AlignmentDirectional.centerStart, child: LevelBadges(level: p.level)),
+        leading: FramedAvatar(p.photo, frame: p.frame, name: p.name), title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: p.goldName ? const TextStyle(color: C.gold) : null), subtitle: Align(alignment: AlignmentDirectional.centerStart, child: LevelBadges(level: p.level, vip: p.vip, svip: p.svip)),
         trailing: role == 'member' ? null : Pill(role == 'owner' ? c.t.host : c.t.moderator, gold: true), onTap: () => onTap(p),
       );
     },

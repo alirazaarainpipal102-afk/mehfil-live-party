@@ -107,7 +107,7 @@ class _GiftPanelState extends ConsumerState<GiftPanel> {
   }
 }
 
-/// Plays gift messages one at a time above the room.
+/// Plays gifts and entrances one at a time above the room.
 class GiftOverlay extends StatefulWidget {
   const GiftOverlay({super.key, required this.events});
   final Stream<Doc> events;
@@ -179,7 +179,7 @@ class _GiftOverlayState extends State<GiftOverlay> with SingleTickerProviderStat
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                       decoration: BoxDecoration(gradient: C.royal, borderRadius: BorderRadius.circular(30), border: Border.all(color: C.gold)),
                       child: Text(
-                        context.t.giftSent(g.s('name'), context.urdu ? g.s('giftNameUr') : g.s('giftName'), g.i('count'), g.l('toNames').join('، ')),
+                        g.b('entrance') ? context.t.joined(g.s('name')) : context.t.giftSent(g.s('name'), context.urdu ? g.s('giftNameUr') : g.s('giftName'), g.i('count'), g.l('toNames').join('، ')),
                         maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ),

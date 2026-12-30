@@ -1317,7 +1317,7 @@ class LUr extends L {
   String get txSellerStock => 'سیلر اسٹاک';
 
   @override
-  String get txMembership => 'وی آئی پی ممبرشپ';
+  String get txMembership => 'وی آئی پی یا ایس وی آئی پی ممبرشپ';
 
   @override
   String get txItem => 'آئٹم کی خریداری';
@@ -1596,7 +1596,154 @@ class LUr extends L {
   String get errorCoins => 'بیلنس کافی نہیں ہے۔';
 
   @override
-  String get errorPrice => 'اس تحفے کی قیمت بدل گئی ہے۔ دوبارہ دیکھ لیں۔';
+  String get errorPrice => 'قیمت بدل گئی ہے۔ دوبارہ دیکھ لیں۔';
+
+  @override
+  String get vipTitle => 'وی آئی پی اور ایس وی آئی پی';
+
+  @override
+  String get store => 'اسٹور';
+
+  @override
+  String get bag => 'میرا بیگ';
+
+  @override
+  String levelsClosed(String track) {
+    return 'ابھی کوئی $track لیول فروخت کے لیے نہیں ہے۔';
+  }
+
+  @override
+  String levelNone(String track) {
+    return 'آپ کے پاس $track لیول نہیں ہے';
+  }
+
+  @override
+  String levelUntil(String date) {
+    return '$date تک';
+  }
+
+  @override
+  String forDays(int n) {
+    return '$n دن';
+  }
+
+  @override
+  String get forever => 'ہمیشہ کے لیے';
+
+  @override
+  String get join => 'شامل ہوں';
+
+  @override
+  String get renew => 'تجدید کریں';
+
+  @override
+  String levelCost(String coins, int n) {
+    return '$n دن کے لیے آپ کے خریدے گئے کوائنز سے $coins کوائنز کٹیں گے۔';
+  }
+
+  @override
+  String itemCostForever(String coins) {
+    return 'آپ کے خریدے گئے کوائنز سے $coins کوائنز کٹیں گے۔ یہ چیز ہمیشہ آپ کی رہے گی۔';
+  }
+
+  @override
+  String get levelHigher =>
+      'نیا لیول پوری قیمت پر ابھی شروع ہو گا۔ آپ کے موجودہ لیول کا باقی وقت ساتھ ساتھ چلتا رہے گا۔';
+
+  @override
+  String get levelDone => 'آپ کی ممبرشپ چالو ہے۔ اس کی چیزیں آپ کے بیگ میں ہیں۔';
+
+  @override
+  String get levelOwned => 'یہ لیول ختم ہونے کے بعد دوبارہ لیا جا سکتا ہے۔';
+
+  @override
+  String get levelLower => 'آپ کے پاس اس سے اونچا لیول ہے۔';
+
+  @override
+  String get levelLocked => 'ابھی آپ شرائط پوری نہیں کرتے۔';
+
+  @override
+  String needCoins(String coins, String spent) {
+    return 'ایپ میں $coins کوائنز خرچ کریں۔ آپ نے $spent خرچ کیے ہیں۔';
+  }
+
+  @override
+  String needLevel(String level) {
+    return '$level ضروری ہے';
+  }
+
+  @override
+  String get needGlory => 'مکمل گولڈن گلوری کلیکشن ضروری ہے';
+
+  @override
+  String get givesGoldName => 'رومز میں سنہرا نام';
+
+  @override
+  String get givesFirst => 'روم کی فہرست میں مہمانوں میں سب سے پہلے';
+
+  @override
+  String get givesFullRooms => 'بھرے ہوئے رومز میں بھی داخلہ';
+
+  @override
+  String givesModerators(int n) {
+    return 'اپنے روم میں $n مزید ماڈریٹر';
+  }
+
+  @override
+  String get frame => 'فریم';
+
+  @override
+  String get badge => 'بیج';
+
+  @override
+  String get entrance => 'انٹری';
+
+  @override
+  String get frames => 'فریمز';
+
+  @override
+  String get badges => 'بیجز';
+
+  @override
+  String get entrances => 'انٹریز';
+
+  @override
+  String get storeEmpty => 'ابھی یہاں کچھ فروخت کے لیے نہیں ہے۔';
+
+  @override
+  String get itemDone => 'یہ آپ کے بیگ میں ہے۔';
+
+  @override
+  String get inBag => 'بیگ میں ہے';
+
+  @override
+  String get bagEmpty => 'آپ کا بیگ خالی ہے۔';
+
+  @override
+  String get wear => 'لگائیں';
+
+  @override
+  String get takeOff => 'اتاریں';
+
+  @override
+  String get expiredItems => 'ختم ہو چکی چیزیں';
+
+  @override
+  String itemEnded(String date) {
+    return '$date کو ختم ہوا';
+  }
+
+  @override
+  String get itemBought => 'خریدا ہوا';
+
+  @override
+  String get itemPrize => 'انعام';
+
+  @override
+  String get errorOwned => 'یہ پہلے سے آپ کے پاس ہے۔';
+
+  @override
+  String get errorItemExpired => 'یہ چیز ختم ہو چکی ہے۔';
 
   @override
   String get errorNotInRoom => 'دونوں کا کمرے میں ہونا ضروری ہے۔';

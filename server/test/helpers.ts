@@ -55,7 +55,7 @@ export async function setup(google?: (c: Config) => GoogleVerifier) {
   await app.get(Limiter).redis.flushdb();
   const db = app.get(Db);
   return {
-    app, db, sms, push, owner: o,
+    app, db, sms, push, owner: o, ownerUrl: owner.href,
     async close() { await app.close(); await o.end(); await root.query(`DROP DATABASE ${name} WITH (FORCE)`); await root.end(); },
   };
 }
