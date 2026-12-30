@@ -11,10 +11,11 @@ PostgreSQL. The exact definition is `server/migrations/*.sql`; apply with `npm r
 | 006 games and operations | games, game_questions, game_sessions, game_players, blind_box_rewards, game_rewards, rankings, events, event_scores, notification_campaigns, notifications, reports, moderation_actions, support_tickets, support_messages |
 | 007 reference data | roles, permissions, packages (PKR 300 = 1,000,000), seat layouts 8/12/16/32, gift categories, starter gifts, the ten Golden Glory gifts, VIP and SVIP levels |
 | 010 content | media_assets (uploaded pictures, kept in the database until object storage exists), golden_glory_rewards, guards on gift and Golden Glory records |
+| 020 recharge, withdrawals, sellers | private_files (receipts and payout proofs), seller_settlements, seller_complaints, and new columns on recharge_orders, payments, sellers, seller_transactions, withdrawals |
 | 030 hosts and agencies | agency_terms, agency_membership_history, agency_requests, payroll_months, payroll_lines; views host_days (from mic_sessions) and host_gifts. Replaces host_earnings and host_activity |
 | 040 notifications, reports, support | attachments (private screenshots), plus delivery, case and ticket columns on the 006 tables |
 
-Rules the database itself enforces: a paid host or agency line is final; Golden Glory prices are fixed at 5 to 50 million, completion needs ten recorded gifts, its rewards need a completion, and a gift record changes only through a ledger reversal; one open withdrawal per person; a payment reference credits once; an order is "paid" only with a ledger transaction; an approver is never the requester. VIP and SVIP levels are disabled until the owner sets prices.
+Rules the database itself enforces: a finished withdrawal cannot change, a settlement cannot be edited, and one payment reference buys coins or seller stock once; a paid host or agency line is final; Golden Glory prices are fixed at 5 to 50 million, completion needs ten recorded gifts, its rewards need a completion, and a gift record changes only through a ledger reversal; one open withdrawal per person; a payment reference credits once; an order is "paid" only with a ledger transaction; an approver is never the requester. VIP and SVIP levels are disabled until the owner sets prices.
 
 ---
 

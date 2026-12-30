@@ -42,6 +42,12 @@ import { ReportsController } from './reports/reports.js';
 import { AdminSupportController } from './support/admin-support.js';
 import { AdminAttachmentsController, AttachmentsController } from './support/attachments.js';
 import { SupportController } from './support/support.js';
+import { AdminFilesController, FilesController } from './money/files.js';
+import { MoneyJobs, MoneySettingsController } from './money/settings.js';
+import { AdminRechargeController, RechargeController } from './money/recharge.js';
+import { AdminWithdrawalsController, Withdrawals, WithdrawalsController } from './money/withdrawals.js';
+import { CoinSellersController, SellerController } from './money/sellers.js';
+import { AdminSellersController } from './money/admin-sellers.js';
 
 @Controller('health')
 class HealthController {
@@ -63,10 +69,11 @@ export class AppModule {
       controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController, RoomsController, AdminRoomsController,
         MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController,
         AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController,
-        InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, SupportController, AdminSupportController],
+        InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, SupportController, AdminSupportController,
+        FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, MoneyJobs,
         o.push ? { provide: PushSender, useValue: o.push } : { provide: PushSender, useClass: FcmSender },
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },

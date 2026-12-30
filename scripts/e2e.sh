@@ -7,11 +7,11 @@ OWNER_URL=${OWNER_URL:-postgres://postgres:postgres@127.0.0.1:5432}
 NAME=mehfil_e2e_$$
 # New numbers each run: codes are limited to one a minute.
 number() { echo "$1$(shuf -i 1000000-9999999 -n 1)"; }
-SANA=$(number 300) BILAL=$(number 301) SANA_PHONE=+92$(number 302) FRIEND_PHONE=+92$(number 303)
-export SANA BILAL SANA_PHONE FRIEND_PHONE
+SANA=$(number 300) BILAL=$(number 301) SANA_PHONE=+92$(number 302) FRIEND_PHONE=+92$(number 303) CUSTOMER=+92$(number 304) SELLER=+92$(number 305)
+export SANA BILAL SANA_PHONE FRIEND_PHONE CUSTOMER SELLER
 psql -q "$OWNER_URL/postgres" -c "CREATE DATABASE $NAME"
 export NODE_ENV=production PORT=4100 HOST=127.0.0.1 REDIS_URL=${REDIS_URL:-redis://127.0.0.1:6379/8} DATABASE_URL="$OWNER_URL/$NAME" ADMIN_PANEL_URL=http://localhost:3100 TRUST_PROXY_HOPS=1
-export TEST_PHONES="$SANA_PHONE=731902,$FRIEND_PHONE=731902,+92$SANA=731902,+92$BILAL=731902"
+export TEST_PHONES="$SANA_PHONE=731902,$FRIEND_PHONE=731902,+92$SANA=731902,+92$BILAL=731902,$CUSTOMER=731902,$SELLER=731902"
 JWT_SECRET=$(openssl rand -hex 32) OTP_SECRET=$(openssl rand -hex 32) MFA_ENCRYPTION_KEY=$(openssl rand -base64 32)
 export JWT_SECRET OTP_SECRET MFA_ENCRYPTION_KEY
 PIDS=()
@@ -44,3 +44,4 @@ user() { psql -q "$DATABASE_URL" -c "WITH u AS (INSERT INTO users (username, pho
 user host_sana "+92$SANA" 'Host Sana'
 user agent_bilal "+92$BILAL" 'Agent Bilal'
 node scripts/partner-e2e.mjs
+LINK=$(cd server && node dist/src/cli/create-admin.js money@example.com "Test Money" | grep http) node scripts/e2e-money.mjs

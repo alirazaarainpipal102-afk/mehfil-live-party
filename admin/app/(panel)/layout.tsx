@@ -12,8 +12,9 @@ const NAV: [string, string, string][] = [
   ['/reports', 'Reports', 'reports.review'], ['/support', 'Support', 'support.manage|support.escalated'], ['/notifications', 'Notifications', 'notifications.send'],
   ['/gifts', 'Gifts', 'content.read'], ['/golden-glory', 'Golden Glory', 'golden_glory.read'], ['/decor', 'Frames and entrances', 'content.read'], ['/banners', 'Banners', 'content.read'],
   ['/hosts', 'Hosts', 'hosts.read'], ['/agencies', 'Agencies', 'hosts.read'], ['/host-pay', 'Host pay', 'hosts.read'],
-  ['/gift-transactions', 'Gift transactions', 'wallets.read'], ['/approvals', 'Approvals', 'wallets.read'],
-  ['/reconciliation', 'Reconciliation', 'dashboard.finance'], ['/admins', 'Administrators', 'admins.manage'], ['/audit', 'Activity log', 'audit.read'],
+  ['/recharge', 'Recharge', 'recharge.read'], ['/withdrawals', 'Withdrawals', 'withdrawals.read'], ['/sellers', 'Coin sellers', 'sellers.read'],
+  ['/gift-transactions', 'Gift transactions', 'wallets.read'], ['/approvals', 'Approvals', 'wallets.read'], ['/reconciliation', 'Reconciliation', 'dashboard.finance'],
+  ['/money-settings', 'Money settings', 'dashboard.finance'], ['/admins', 'Administrators', 'admins.manage'], ['/audit', 'Activity log', 'audit.read'],
 ];
 
 export default function PanelLayout({ children }: { children: ReactNode }) {

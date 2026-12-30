@@ -7,6 +7,8 @@ import { conflict, forbidden, notFound } from '../common/errors.js';
 import { once, post } from '../ledger/ledger.js';
 import { Wallets } from '../ledger/wallets.js';
 import { Gifts } from '../content/gifts.js';
+import { addStock, stockPayload } from '../money/stock.js';
+import { explained } from '../money/shared.js';
 import { audit } from './audit.js';
 
 const uuid = z.uuid();
@@ -76,7 +78,7 @@ export class FinanceController {
 
   @Post('approvals/:id') @Perm('wallets.approve', { confirm: true }) @HttpCode(200)
   decide(@Admin() a: AdminCtx, @Param('id', { schema: uuid }) id: string, @Body({ schema: decision }) b: z.output<typeof decision>) {
-    return this.db.tx(async (tx) => {
+    return explained(this.db.tx(async (tx) => {
       const r = await tx.one('SELECT * FROM approval_requests WHERE id = $1 FOR UPDATE', [id]);
       if (!r) throw notFound('Request');
       if (r.status !== 'pending') throw conflict('already_decided', 'This request was already decided.');
@@ -87,12 +89,12 @@ export class FinanceController {
         await audit(tx, a, b.approve ? 'gift.reversal_approved' : 'gift.reversal_rejected', { type: 'user', id: r.payload.userId }, { approvalId: id, giftTransactionId: r.payload.giftTransactionId }, b.note);
         return { status: b.approve ? 'approved' : 'rejected', transactionId: done?.transactionId ?? null };
       }
-      const p = adjustment.parse(r.payload);
-      const transactionId = b.approve ? await this.post(tx, p, `approval:${id}`, r.requested_by, id) : null;
+      const stock = r.action === 'seller_stock' ? stockPayload.parse(r.payload) : null, p = stock ?? adjustment.parse(r.payload);
+      const transactionId = !b.approve ? null : stock ? await addStock(tx, stock, `approval:${id}`, r.requested_by, id) : await this.post(tx, p as Adjustment, `approval:${id}`, r.requested_by, id);
       await tx.query('UPDATE approval_requests SET status = $2, decided_by = $3, decided_at = now(), decision_note = $4 WHERE id = $1', [id, b.approve ? 'approved' : 'rejected', a.id, b.note]);
-      await audit(tx, a, b.approve ? 'wallet.adjust_approved' : 'wallet.adjust_rejected', { type: 'user', id: p.userId }, { approvalId: id, transactionId, amount: p.amount, account: p.account }, b.note);
+      await audit(tx, a, `${stock ? 'seller.stock' : 'wallet.adjust'}_${b.approve ? 'approved' : 'rejected'}`, { type: stock ? 'seller' : 'user', id: p.userId }, { approvalId: id, transactionId, amount: p.amount, account: p.account }, b.note);
       return { status: b.approve ? 'approved' : 'rejected', transactionId };
-    });
+    }));
   }
 
   @Get('reconciliation') @Perm('dashboard.finance')

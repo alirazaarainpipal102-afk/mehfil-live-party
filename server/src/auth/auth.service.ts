@@ -113,6 +113,9 @@ export class AuthService {
       await tx.query('SELECT 1 FROM users WHERE id = $1 FOR UPDATE', [userId]);
       const open = await tx.one(`SELECT 1 FROM accounts WHERE user_id = $1 AND kind = 'reserved_withdrawal' AND balance > 0`, [userId]);
       if (open) throw conflict('withdrawal_open', 'Finish or cancel your withdrawal first.');
+      if (await tx.one(`SELECT 1 FROM recharge_orders WHERE user_id = $1 AND status = 'under_review'`, [userId])) throw conflict('recharge_open', 'Your payment is still being checked. Please wait for the result first.');
+      if (await tx.one(`SELECT 1 FROM withdrawals WHERE seller_id = $1 AND (status IN ('pending','under_review','approved','processing') OR (status = 'completed' AND settlement_id IS NULL))`, [userId])) throw conflict('seller_open', 'Finish your seller payouts and settlements first.');
+      await tx.query(`UPDATE sellers SET status = 'suspended', decision_reason = 'Account deleted', contact = '' WHERE user_id = $1`, [userId]);
       await tx.query(`UPDATE users SET status = 'deleted', status_until = NULL, username = 'deleted_' || public_id, phone = NULL, email = NULL WHERE id = $1`, [userId]);
       await tx.query(`UPDATE profiles SET display_name = 'Deleted user', bio = '', photo_url = '', country = NULL, gender = NULL, birth_date = NULL WHERE user_id = $1`, [userId]);
       await tx.query('DELETE FROM user_identities WHERE user_id = $1', [userId]);

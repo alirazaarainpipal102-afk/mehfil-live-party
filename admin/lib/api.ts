@@ -5,10 +5,11 @@ export class ApiError extends Error {
 /** Set by the confirmation dialog: asks for a code and resolves true once the server accepted it. */
 export const confirmation: { ask: () => Promise<boolean> } = { ask: async () => false };
 
-export async function api<T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object | File): Promise<T> {
+export async function api<T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object): Promise<T> {
+  const file = body instanceof Blob; // a picture is sent as it is
   const r = await fetch(`/api/v1/admin${path}`, {
     method, cache: 'no-store',
-    headers: { 'x-mehfil-admin': '1', ...(body && { 'content-type': body instanceof File ? body.type : 'application/json' }) }, body: body instanceof File ? body : body && JSON.stringify(body),
+    headers: { 'x-mehfil-admin': '1', ...(body && { 'content-type': file ? body.type : 'application/json' }) }, body: file ? body : body && JSON.stringify(body),
   }).catch(() => { throw new ApiError(0, 'network', 'Could not reach the server. Check your connection.'); });
   const data = r.status === 204 ? null : await r.json().catch(() => null);
   if (r.ok) return data as T;

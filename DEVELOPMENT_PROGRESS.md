@@ -8,8 +8,8 @@ Last updated: 30 December 2026 · version 0.3.0 in progress. **Not a finished pr
 | 2 Home, profiles, navigation | Profile, edit, settings and account deletion connected. Home shows rooms; photo upload needs file storage |
 | 3 Voice rooms and microphones | Built and tested: rooms, 8/12/16/32 microphones, requests and invitations, moderation, live chat, room screens in the app, rooms in the admin panel. **Never tried with real sound or on a phone.** Shared music and karaoke, reporting a room from the app: not on the new server yet |
 | 4 Gifts and animations | Tables and starter gifts only |
-| 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. No purchases |
-| 6 Withdrawals and sellers | Tables only |
+| 5 Wallet and coin purchase | Ledger, wallet and history built, tested and shown in the app. Recharge packages, orders, receipts, manual payment review and refunds built and tested on the server and in the panel; closed by default. No app screens, no payment company connected |
+| 6 Withdrawals and sellers | Built and tested on the server and in the panel, both channels; seller dashboard on the web at `/partner/seller`. Closed by default. No app screens |
 | 7 Hosts and agencies | Tables only |
 | 8 VIP, SVIP, frames, Golden Glory | Golden Glory, frames, entrances, badges, bag and banners: server and admin pages built and tested. VIP and SVIP: tables only. No artwork; app screens not connected |
 | 9 Games, family, social | Tables only |
