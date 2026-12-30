@@ -53,8 +53,15 @@ jobs:
           for f in build/app/outputs/flutter-apk/app-*-release.apk; do "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$f" | head -1; done
           unzip -tq build/app/outputs/bundle/release/app-release.aab
           (cd build/app/outputs && sha256sum flutter-apk/app-*-release.apk bundle/release/app-release.aab)
-      # Nearly every phone uses this one. A single file, so a phone can open it without unpacking.
-      - run: cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "$RUNNER_TEMP/mehfil-live-$GITHUB_RUN_NUMBER.apk"
+      # The file people install by hand: one APK for 32-bit (many cheap phones) and 64-bit phones.
+      - name: Test app for any phone
+        env: { ORG_GRADLE_PROJECT_testBuild: '${{ github.run_number }}' }
+        run: |
+          flutter build apk --release --target-platform android-arm,android-arm64 --build-number "$GITHUB_RUN_NUMBER" --dart-define-from-file "$RUNNER_TEMP/defines.json"
+          f="$RUNNER_TEMP/mehfil-live-$GITHUB_RUN_NUMBER.apk"; cp build/app/outputs/flutter-apk/app-release.apk "$f"
+          t=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$t/apksigner" verify "$f"; "$t/aapt2" dump badging "$f" | grep -E "^package|dkVersion|^application-label:|native-code"
+          for abi in armeabi-v7a arm64-v8a; do for lib in libapp libflutter libagora-rtc-sdk; do unzip -l "$f" "lib/$abi/$lib.so" >/dev/null || { echo "::error::$abi/$lib.so is missing"; exit 1; }; done; done
       - uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -70,10 +77,24 @@ jobs:
       - if: always()
         run: rm -f android/key.properties "$RUNNER_TEMP/release.jks"
 
+  # Installs and opens the test app on virtual phones, as 32-bit and as 64-bit.
+  install:
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: 'mehfil-live-${{ github.run_number }}.apk', path: apk }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: scripts/install-test.sh "apk/mehfil-live-$GITHUB_RUN_NUMBER.apk" "com.mehfilparty.app.test$GITHUB_RUN_NUMBER"
+
   # Runs only when asked for by hand. The build itself never gets permission to write.
   publish:
     if: inputs.publish
-    needs: android
+    needs: [android, install]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: { contents: write }
