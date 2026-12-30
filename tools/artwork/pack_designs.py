@@ -86,7 +86,7 @@ def write(name, frames, ms, quality=74, loop=0):
         name = f'own_{name}'  # the first set, frame_vip_1 and so on, keeps its names
     path = f'{SERVER}/{name}.webp'
     if rest:
-        first.save(path, save_all=True, append_images=rest, duration=ms, loop=loop, quality=quality, alpha_quality=90, method=4)
+        first.save(path, save_all=True, append_images=rest, duration=ms, loop=loop, quality=quality, alpha_quality=80, method=4, minimize_size=False, kmax=30, allow_mixed=False)
     else:
         first.save(path, quality=quality, method=6)
     return path
@@ -219,7 +219,7 @@ def frame(src, name):
         if isinstance(extra, float) and extra > 0:
             lit = behind(lit, blur(np.repeat(solid, 3, -1), 7) * color * extra)
         out.append(shine(lit, spots, i, F))
-    write(f'frame_{name}', out, 95 if how not in ('fire', 'beat', 'neon') else 75, 60)
+    write(f'frame_{name}', out, 95 if how not in ('fire', 'beat', 'neon') else 75, 44)
 
 
 def entrance(src, name):
@@ -248,7 +248,7 @@ def entrance(src, name):
             late = [(x, y, rnd.randrange(F), .10) for x, y, _, _ in twinkles(im, 9 if rich else 5, rnd, F)]
         im = shine(im, late, i, F)
         out.append(im * (min(1, t / .06) * min(1, (1 - t) / .09)))
-    write(f'entrance_{name}', out, 78, 58)
+    write(f'entrance_{name}', out, 78, 46)
 
 
 # ------------------------------------------------------------------------------------------------ plates: bubbles and name tags
@@ -403,7 +403,7 @@ def animate(file, base, mask, inner, name, w, h, F=16, ms=110):
                 light = light + star(q, x, y, r * (1.1 - d * .2), 1 - d / 3)
         im = add(im, np.clip(light[:h, :w] * free[..., None], 0, 1))
         out.append(im)
-    write(file, out, ms, 80)
+    write(file, out, ms, 62)
 
 
 def name_tag(src, name):

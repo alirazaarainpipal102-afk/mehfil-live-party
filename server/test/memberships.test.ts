@@ -231,7 +231,7 @@ test('SVIP in rooms: entry banner in every room, coming in unannounced, and prot
   const bubble = await decor('bubbles', 'Royal bubble');
   ok(await level('svip', 8, { bubbleId: bubble, privileges: { invisibleEntry: true, kickProtection: true, globalEntryBanner: true } }));
   const [owner, mod, guest, star] = [await person(), await person(), await person(), await person(200_000)];
-  const open = async (o: U, visibility = 'public') => ok(await by(o, 'POST', '/rooms', { title: 'Royal', category: 'music', visibility, seatCount: 8, seatPermission: 'open' })).id as string;
+  const open = async (o: U, visibility = 'public') => ok(await by(o, 'POST', '/rooms', { title: 'Royal', category: 'music', visibility, seatCount: 9, seatPermission: 'open' })).id as string;
   const room = await open(owner), join = (u: U) => by(u, 'POST', `/rooms/${room}/join`, {}), act = (u: U, on: U, action: string) => by(u, 'POST', `/rooms/${room}/people/${on.userId}`, { action });
   for (const u of [owner, mod, guest]) ok(await join(u));
   ok(await act(owner, mod, 'make_moderator'));

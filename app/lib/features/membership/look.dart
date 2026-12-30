@@ -154,7 +154,7 @@ class WornBubble extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => url.isEmpty ? plain ?? child : Container(
     constraints: BoxConstraints(minWidth: 124 * 2 / scale, minHeight: 100 * 2 / scale),
-    padding: EdgeInsets.symmetric(horizontal: 80 / scale, vertical: 46 / scale),
+    padding: EdgeInsets.symmetric(horizontal: 92 / scale, vertical: 50 / scale),
     decoration: BoxDecoration(image: DecorationImage(image: ref.watch(artImage)(url, scale), centerSlice: Rect.fromLTRB(120 / scale, 96 / scale, 180 / scale, 120 / scale), onError: (_, _) {})),
     child: child,
   );

@@ -174,7 +174,8 @@ class _GiftOverlayState extends State<GiftOverlay> with SingleTickerProviderStat
               if (entrance.isNotEmpty)
                 Positioned(left: pos.dx, top: pos.dy, width: size, height: size, child: Consumer(builder: (_, ref, _) => ref.watch(artLoader)(entrance, const SizedBox.shrink())))
               else Positioned(left: pos.dx, top: pos.dy, child: Opacity(opacity: effect == 'drive' ? 1 : fade, child: Transform.scale(scale: effect == 'drive' ? 1 : .4 + .6 * pop, child: GiftArt(g.s('giftId'), url: g.s('url'), size: size)))),
-              Positioned(
+              // Who came in is said by the entry banner.
+              if (!g.b('entrance')) Positioned(
                 left: 24, right: 24, top: big ? pos.dy + size + 14 : h * .2,
                 child: Opacity(
                   opacity: fade,
@@ -183,7 +184,7 @@ class _GiftOverlayState extends State<GiftOverlay> with SingleTickerProviderStat
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                       decoration: BoxDecoration(gradient: C.royal, borderRadius: BorderRadius.circular(30), border: Border.all(color: C.gold)),
                       child: Text(
-                        g.b('entrance') ? context.t.joined(g.s('name')) : context.t.giftSent(g.s('name'), context.urdu ? g.s('giftNameUr') : g.s('giftName'), g.i('count'), g.l('toNames').join('، ')),
+                        context.t.giftSent(g.s('name'), context.urdu ? g.s('giftNameUr') : g.s('giftName'), g.i('count'), g.l('toNames').join('، ')),
                         maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ),

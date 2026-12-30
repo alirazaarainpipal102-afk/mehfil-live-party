@@ -272,12 +272,12 @@ void main() {
     link.push({'type': 'joined', 'person': star, 'entrance': {...item('e', 'Royal doors', url: '/v1/media/e'), 'animationMs': 1000}});
     await t.pump(const Duration(milliseconds: 100));
     await t.pump(const Duration(milliseconds: 300));
-    expect(find.text('Hina joined'), findsNWidgets(2), reason: 'in the chat and over the room');
+    expect(find.text('Hina joined'), findsOneWidget, reason: 'in the chat; over the room the entry banner says it');
     await t.pump(const Duration(seconds: 1));
     await settle(t);
     link.push({'type': 'joined', 'person': star, 'entrance': item('e', 'No picture yet')});
     await settle(t);
-    expect(find.text('Hina joined'), findsNWidgets(2), reason: 'two lines in the chat, nothing over the room');
+    expect(find.text('Hina joined'), findsNWidgets(2), reason: 'two lines in the chat');
     await close(t);
   });
 

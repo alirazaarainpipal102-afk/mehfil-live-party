@@ -1,6 +1,6 @@
 """The entrances of designs.py: each one is a model of its own with a movement of its own.
 
-Every function builds its model and returns move(t, root), t from 0 to 1. The picture fades in and out in pack2.py.
+Every function builds its model and returns move(t, root), t from 0 to 1. The picture fades in and out in pack_designs.py.
 """
 import bpy
 
