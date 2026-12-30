@@ -26,7 +26,7 @@ export class NotificationWorker implements OnModuleDestroy {
   async tick() {
     while (!this.stopped && await this.campaignBatch());
     while (!this.stopped && this.push.enabled && await this.pushBatch());
-    await this.db.query(`DELETE FROM attachments WHERE support_message_id IS NULL AND report_id IS NULL AND created_at < now() - interval '1 day'`);
+    await this.db.query(`DELETE FROM attachments WHERE support_message_id IS NULL AND report_id IS NULL AND message_id IS NULL AND created_at < now() - interval '1 day'`);
     await this.db.query(`UPDATE support_tickets SET status = 'closed' WHERE status = 'resolved' AND resolved_at < now() - interval '7 days'`);
   }
 

@@ -29,6 +29,8 @@ import { AdminAgenciesController, AdminHostsController, HostPayRulesController }
 import { PayrollController } from './admin/payroll.js';
 import { Hosts } from './hosts/hosts.js';
 import { MyAgencyController, MyHostController } from './hosts/partner.controller.js';
+import { AdminBagsController, AdminMembershipsController } from './admin/memberships.js';
+import { MembershipJobs, Memberships, MembershipsController } from './membership/memberships.js';
 import { AdminRoomsController } from './admin/rooms.js';
 import { Live } from './rooms/live.js';
 import { RoomsController } from './rooms/rooms.controller.js';
@@ -48,6 +50,12 @@ import { AdminRechargeController, RechargeController } from './money/recharge.js
 import { AdminWithdrawalsController, Withdrawals, WithdrawalsController } from './money/withdrawals.js';
 import { CoinSellersController, SellerController } from './money/sellers.js';
 import { AdminSellersController } from './money/admin-sellers.js';
+import { AdminFamiliesController } from './admin/families.js';
+import { Chats, ChatsController } from './social/chats.js';
+import { Families, FamiliesController } from './social/families.js';
+import { People, PeopleController } from './social/people.js';
+import { AdminEventsController, AdminRankingsController } from './admin/events.js';
+import { Events, EventsController, RankingsController } from './events/events.js';
 
 @Controller('health')
 class HealthController {
@@ -69,11 +77,14 @@ export class AppModule {
       controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController, RoomsController, AdminRoomsController,
         MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController,
         AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController,
+        MembershipsController, AdminMembershipsController, AdminBagsController,
         InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, SupportController, AdminSupportController,
-        FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController],
+        FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController,
+        PeopleController, ChatsController, FamiliesController, AdminFamiliesController,
+        RankingsController, EventsController, AdminRankingsController, AdminEventsController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, MoneyJobs,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, MoneyJobs, Memberships, MembershipJobs, People, Chats, Families, Events,
         o.push ? { provide: PushSender, useValue: o.push } : { provide: PushSender, useClass: FcmSender },
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
@@ -97,4 +108,4 @@ export async function createApp(config: Config, o: Overrides = {}) {
 
 export const openApi = (app: NestFastifyApplication) => SwaggerModule.createDocument(app, new DocumentBuilder()
   .setTitle('Mehfil Live API').setVersion('0.3.0').addBearerAuth()
-  .setDescription('Live room updates: WebSocket at /v1/live, first message {"token", "roomId"}. App routes use a bearer access token. Admin routes use the session cookie and, for changes, the header `x-mehfil-admin: 1`. Errors: `{"error": {"code", "message", "requestId"}}`.').build());
+  .setDescription('Live room updates: WebSocket at /v1/live, first message {"token", "roomId"}. Without a roomId the connection carries your own events: private chat, family chat, friends. App routes use a bearer access token. Admin routes use the session cookie and, for changes, the header `x-mehfil-admin: 1`. Errors: `{"error": {"code", "message", "requestId"}}`.').build());

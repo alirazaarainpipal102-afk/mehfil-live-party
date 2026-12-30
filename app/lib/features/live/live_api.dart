@@ -47,6 +47,10 @@ extension type Person(Doc d) {
   String get photo => d.s('photoUrl');
   int get level => d.i('level') < 1 ? 1 : d.i('level');
   int get publicId => d.i('publicId');
+  int get vip => d.i('vip');
+  int get svip => d.i('svip');
+  bool get goldName => d.b('goldName');
+  String get frame => d.s('frameUrl');
 }
 
 /// The server's room in the shape the shared widgets know.
@@ -62,7 +66,7 @@ List<Seat> seatsFrom(Object? v) => [
   for (final s in (v as List? ?? const []).map(_map))
     Seat(Doc('${(s['position'] as int) - 1}', {
       'locked': s['locked'], 'muted': s['muted'], 'hostMuted': s['mutedByModerator'],
-      if (s['user'] != null) ...{'uid': Person.of(s['user']).id, 'name': Person.of(s['user']).name, 'photo': Person.of(s['user']).photo, 'publicId': Person.of(s['user']).publicId},
+      if (s['user'] != null) ...{'uid': Person.of(s['user']).id, 'name': Person.of(s['user']).name, 'photo': Person.of(s['user']).photo, 'publicId': Person.of(s['user']).publicId, 'frameUrl': Person.of(s['user']).frame, 'person': s['user']},
     })),
 ];
 

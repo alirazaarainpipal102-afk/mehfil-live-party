@@ -30,6 +30,8 @@ extension type User(Doc d) {
   int get level => d.i('level') < 1 ? 1 : d.i('level');
   int get exp => d.i('exp');
   int get vip => d.i('vipLevel');
+  int get svip => d.i('svipLevel');
+  String get frame => d.s('frameUrl');
   bool get isHost => d.b('isHost');
   bool get isSeller => d.b('isSeller');
   bool get isAdmin => d.s('role') == 'admin';
@@ -71,6 +73,7 @@ extension type Seat(Doc d) {
   bool get empty => uid.isEmpty;
   String get name => d.s('name');
   String get photo => d.s('photo');
+  String get frame => d.s('frameUrl');
   int get agoraUid => d.i('publicId');
   bool get muted => d.b('muted') || d.b('hostMuted');
   bool get hostMuted => d.b('hostMuted');

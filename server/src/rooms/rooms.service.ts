@@ -5,6 +5,8 @@ import { hashPassword, verifyPassword } from '../common/crypto.js';
 import { Db, isDuplicate, type Row, type Sql } from '../common/db.js';
 import { AppError, bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { Limiter } from '../common/limiter.js';
+import { EXTRA_MODERATORS, FULL_ROOM_EXTRA, HAS, ITEM } from '../membership/levels.js';
+import { refuseWords } from '../common/text.js';
 import { notify } from '../notifications/notify.js';
 import { Live, type Outgoing } from './live.js';
 import { MESSAGE, PERSON, ROOM, ROOM_FROM, roomState } from './snapshot.js';
@@ -51,10 +53,6 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
       publicRooms: s.public_rooms_enabled as boolean, privateRooms: s.private_rooms_enabled as boolean, maxPeople: s.room_max_people as number,
       maxModerators: s.room_max_moderators as number, micMinLevel: s.mic_min_level as number, blockedWords: s.blocked_words as string[],
     };
-  }
-  private static checkWords(words: string[], ...texts: (string | undefined)[]) {
-    const all = texts.join('\n').normalize('NFKC').toLowerCase();
-    if (words.some((w) => w && all.includes(w.normalize('NFKC').toLowerCase()))) throw bad('words_not_allowed', 'Please choose different words.');
   }
 
   /** Every change to a room goes through here: one at a time per room, then the phones are told. */
@@ -115,7 +113,7 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
         if (await tx.one(`SELECT 1 FROM rooms WHERE owner_id = $1 AND status <> 'closed'`, [ownerId])) throw conflict('room_exists', 'You already have a room.');
         const s = await this.settings(tx);
         this.checkVisibility(s, p.visibility);
-        Rooms.checkWords(s.blockedWords, p.title, p.announcement);
+        refuseWords(s.blockedWords, p.title, p.announcement);
       }
       await this.checkLayout(tx, p.seatCount);
       const r = (await tx.one(
@@ -149,7 +147,7 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
         if (rank < MODERATOR || (rank < OWNER && Object.keys(p).some((k) => k !== 'announcement'))) throw forbidden('owner_only', 'Only the room owner can do this.');
         const s = await this.settings(tx);
         if (p.visibility && p.visibility !== room.visibility) this.checkVisibility(s, p.visibility);
-        Rooms.checkWords(s.blockedWords, p.title, p.announcement);
+        refuseWords(s.blockedWords, p.title, p.announcement);
       }
       const visibility = p.visibility ?? room.visibility;
       if (visibility === 'password' && !hash && !room.password_hash) throw bad('password_required', 'Set a room password.');
@@ -199,7 +197,9 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
       await this.db.tx(async (tx) => {
         out = [];
         const u = (await tx.one(
-          `SELECT u.rooms_blocked_until > now() AS blocked, ${PERSON} AS person FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = $1 FOR NO KEY UPDATE OF u`, [userId]))!;
+          `SELECT u.rooms_blocked_until > now() AS blocked, ${PERSON} AS person,
+             (SELECT ${ITEM('entrance_effects', 'i.entrance_effect_id')} FROM inventory i WHERE i.user_id = u.id AND i.equipped AND i.entrance_effect_id IS NOT NULL AND i.revoked_at IS NULL AND (i.expires_at IS NULL OR i.expires_at > now())) AS entrance
+           FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = $1 FOR NO KEY UPDATE OF u`, [userId]))!;
         if (u.blocked) throw forbidden('rooms_restricted', 'Your account may not use rooms right now.');
         const old = (await tx.one('SELECT room_id FROM room_visits WHERE user_id = $1 AND left_at IS NULL', [userId]))?.room_id as string | undefined;
         // Both rooms are locked in a fixed order, so two people swapping rooms cannot block each other.
@@ -211,7 +211,7 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
         if (old) { await this.exit({ tx, room: rows.find((r) => r.id === old)!, out }, userId, 'elsewhere'); out.push({ roomId: old, refresh: true }); }
         await tx.query('INSERT INTO room_visits (room_id, user_id) VALUES ($1, $2)', [roomId, userId]);
         if (room.status === 'idle') await tx.query(`UPDATE rooms SET status = 'live', live_since = now() WHERE id = $1`, [roomId]);
-        out.push({ roomId, event: { type: 'joined', person: u.person } }, { roomId, refresh: true });
+        out.push({ roomId, event: { type: 'joined', person: u.person, entrance: u.entrance } }, { roomId, refresh: true });
       });
     } catch (e) {
       if (isDuplicate(e, 'room_visits_one_open')) throw conflict('try_again', 'Please try again.');
@@ -231,7 +231,8 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
     }
     if (room.status === 'idle') throw conflict('room_not_open', 'The owner has not opened this room yet.');
     const n = (await tx.one('SELECT count(*)::int AS n FROM room_visits WHERE room_id = $1 AND left_at IS NULL', [room.id]))!.n;
-    if (n >= (await this.settings(tx)).maxPeople) throw conflict('room_full', 'This room is full.');
+    const { maxPeople } = await this.settings(tx);
+    if (n >= maxPeople && !(n < maxPeople + FULL_ROOM_EXTRA && (await tx.one(`SELECT ${HAS('$1', 'enterFullRooms')} AS yes`, [userId]))!.yes)) throw conflict('room_full', 'This room is full.');
   }
 
   /** Full state for somebody in the room. */
@@ -244,7 +245,7 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
     return this.db.query(
       `SELECT ${PERSON} AS person, coalesce(m.role, 'member') AS role, coalesce(m.chat_muted_until > now(), false) AS "chatMuted" FROM room_visits v JOIN users u ON u.id = v.user_id JOIN profiles p ON p.user_id = u.id
        LEFT JOIN room_members m ON m.room_id = v.room_id AND m.user_id = v.user_id
-       WHERE v.room_id = $1 AND v.left_at IS NULL ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, v.joined_at LIMIT 200`, [roomId]);
+       WHERE v.room_id = $1 AND v.left_at IS NULL ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, ${HAS('u.id', 'listFirst')} DESC, v.joined_at LIMIT 200`, [roomId]);
   }
   async banned(roomId: string, userId: string) {
     const room = await this.db.one(`SELECT id, owner_id FROM rooms WHERE id = $1 AND status <> 'closed'`, [roomId]);
@@ -415,7 +416,7 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
         case 'mute_chat': await member(`chat_muted_until = now() + interval '100 years'`); break;
         case 'unmute_chat': await member('chat_muted_until = NULL'); break;
         case 'make_moderator': {
-          const n = (await tx.one(`SELECT count(*)::int AS n FROM room_members WHERE room_id = $1 AND role = 'moderator' AND user_id <> $2`, [roomId, target]))!.n, max = (await this.settings(tx)).maxModerators;
+          const n = (await tx.one(`SELECT count(*)::int AS n FROM room_members WHERE room_id = $1 AND role = 'moderator' AND user_id <> $2`, [roomId, target]))!.n, max = (await this.settings(tx)).maxModerators + (await tx.one(`SELECT ${EXTRA_MODERATORS('$1')} AS n`, [room.owner_id]))!.n;
           if (n >= max) throw conflict('too_many_moderators', `A room can have ${max} moderators.`);
           await member(`role = 'moderator', banned_until = NULL, chat_muted_until = NULL`); break;
         }
@@ -448,7 +449,7 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
   async say(roomId: string, userId: string, body: string) {
     await this.limiter.hit(`roomchat:${userId}`, 15, 20);
     const s = await this.settings(this.db);
-    Rooms.checkWords(s.blockedWords, body);
+    refuseWords(s.blockedWords, body);
     const p = await this.db.one(
       `SELECT u.messaging_blocked_until > now() AS restricted, m.chat_muted_until > now() AS muted FROM room_visits v JOIN users u ON u.id = v.user_id
        LEFT JOIN room_members m ON m.room_id = v.room_id AND m.user_id = v.user_id WHERE v.room_id = $1 AND v.user_id = $2 AND v.left_at IS NULL`, [roomId, userId]);

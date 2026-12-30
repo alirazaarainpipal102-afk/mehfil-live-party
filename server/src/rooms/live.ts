@@ -13,18 +13,22 @@ import { recentMessages, roomState } from './snapshot.js';
 
 /**
  * `refresh` sends the room's current state to everyone in it. `event` goes to the whole room, or only to one person in it.
- * An event of type `left` also ends the connection.
+ * An event of type `left` also ends the connection. With `users` it goes to those people wherever they are in the app.
  */
-export type Outgoing = { roomId: string; refresh: true } | { roomId: string; userId?: string; event: { type: string; [k: string]: unknown } };
+export type Outgoing = { roomId: string; refresh: true } | { roomId: string; userId?: string; event: Event } | { users: string[]; event: Event };
+interface Event { type: string; [k: string]: unknown }
+/** roomId: a room, or `me:` and the person's id for a personal connection. */
 interface Client { ws: WebSocket; userId: string; sessionId: string; roomId: string; alive: boolean }
 
 const CHANNEL = 'mehfil:live';
 export const BEAT_MS = 20_000;
-const hello = z.object({ token: z.string().max(2000), roomId: z.uuid() });
+const hello = z.object({ token: z.string().max(2000), roomId: z.uuid().optional() });
+const personal = (userId: string) => `me:${userId}`, isRoom = (key: string) => !key.startsWith('me:');
 
 /**
  * Live connection of phones to their room, at /v1/live. The first message is {"token", "roomId"}; after that only the server
  * speaks: `room` (full state), `messages`, `message`, `message_deleted`, `gift`, `joined`, `left`. Actions go through the HTTP API.
+ * Without a roomId it is the person's own connection, for private and family chat: `ready`, `chat`, `chat_deleted`, `chat_read`, `people`, `family`.
  * Close codes: 4401 sign in again, 4403 join the room first, 4400 bad first message.
  * Events travel through Redis, so several copies of the server can run side by side.
  */
@@ -49,7 +53,7 @@ export class Live implements OnApplicationBootstrap, OnApplicationShutdown {
     this.sub.on('error', (e: Error) => this.log.error(`redis: ${e.message}`));
     this.sub.on('message', (_: string, raw: string) => { for (const o of JSON.parse(raw) as Outgoing[]) this.deliver(o); });
     // After a lost Redis connection updates may have been missed, so every room is sent again.
-    this.sub.on('ready', () => { for (const id of this.rooms.keys()) this.refresh(id); });
+    this.sub.on('ready', () => { for (const id of this.rooms.keys()) { if (isRoom(id)) this.refresh(id); else this.deliver({ users: [id.slice(3)], event: { type: 'ready' } }); } });
     await this.sub.subscribe(CHANNEL);
     this.server = this.host.httpAdapter.getHttpServer() as Server;
     this.server.on('upgrade', this.upgrade);
@@ -94,16 +98,18 @@ export class Live implements OnApplicationBootstrap, OnApplicationShutdown {
     const claims = await this.tokens.verify(first.token).catch(() => null);
     if (!claims || !(await this.validSessions([claims.sessionId])).has(claims.sessionId)) return ws.close(4401, 'sign in again');
     try { await this.limiter.hit(`live:${claims.userId}`, 60, 60); } catch { return ws.close(1013, 'too many connections'); }
-    const visit = () => this.db.one('UPDATE room_visits SET seen_at = now() WHERE user_id = $1 AND room_id = $2 AND left_at IS NULL RETURNING id', [claims.userId, first.roomId]);
+    const { roomId } = first;
+    const visit = async () => !roomId || !!(await this.db.one('UPDATE room_visits SET seen_at = now() WHERE user_id = $1 AND room_id = $2 AND left_at IS NULL RETURNING id', [claims.userId, roomId]));
     if (!(await visit())) return ws.close(4403, 'join the room first');
     if (ws.readyState !== WebSocket.OPEN) return;
 
-    const c: Client = { ws, ...claims, roomId: first.roomId, alive: true };
+    const c: Client = { ws, ...claims, roomId: roomId ?? personal(claims.userId), alive: true };
     // Listed before reading the state, so nothing that happens in between is missed.
     const set = this.rooms.get(c.roomId) ?? new Set();
     this.rooms.set(c.roomId, set.add(c));
     ws.on('pong', () => { c.alive = true; });
     ws.on('close', () => { set.delete(c); if (!set.size && this.rooms.get(c.roomId) === set) this.rooms.delete(c.roomId); });
+    if (!roomId) return this.send(c, JSON.stringify({ type: 'ready' }));
     // Removed from the room while the connection was being set up.
     if (!(await visit())) return ws.close(4403, 'join the room first');
     const [room, messages] = await Promise.all([roomState(this.db, c.roomId), recentMessages(this.db, c.roomId)]);
@@ -119,6 +125,11 @@ export class Live implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 
   private deliver(o: Outgoing) {
+    if ('users' in o) {
+      const text = JSON.stringify(o.event);
+      for (const id of o.users) for (const c of this.rooms.get(personal(id)) ?? []) this.send(c, text);
+      return;
+    }
     const set = this.rooms.get(o.roomId);
     if (!set) return;
     if ('refresh' in o) return this.refresh(o.roomId);
@@ -165,9 +176,9 @@ export class Live implements OnApplicationBootstrap, OnApplicationShutdown {
       c.ws.ping();
       here.push(c);
     }
-    const users = here.map((c) => c.userId);
+    const users = here.map((c) => c.userId), inRoom = here.filter((c) => isRoom(c.roomId));
     await this.db.query(
-      `UPDATE room_visits v SET seen_at = now() FROM unnest($1::uuid[], $2::uuid[]) AS x(user_id, room_id) WHERE v.user_id = x.user_id AND v.room_id = x.room_id AND v.left_at IS NULL`, [users, here.map((c) => c.roomId)]);
+      `UPDATE room_visits v SET seen_at = now() FROM unnest($1::uuid[], $2::uuid[]) AS x(user_id, room_id) WHERE v.user_id = x.user_id AND v.room_id = x.room_id AND v.left_at IS NULL`, [inRoom.map((c) => c.userId), inRoom.map((c) => c.roomId)]);
     await this.db.query(`UPDATE users SET last_seen_at = now() WHERE id = ANY($1::uuid[]) AND last_seen_at < now() - interval '1 minute'`, [users]);
   }
 }

@@ -1317,7 +1317,7 @@ class LUr extends L {
   String get txSellerStock => 'سیلر اسٹاک';
 
   @override
-  String get txMembership => 'وی آئی پی ممبرشپ';
+  String get txMembership => 'وی آئی پی یا ایس وی آئی پی ممبرشپ';
 
   @override
   String get txItem => 'آئٹم کی خریداری';
@@ -1447,4 +1447,841 @@ class LUr extends L {
 
   @override
   String get errorWords => 'براہ کرم دوسرے الفاظ لکھیں۔';
+
+  @override
+  String get support => 'مدد اور سپورٹ';
+
+  @override
+  String get askHelp => 'مدد مانگیں';
+
+  @override
+  String get noTickets => 'آپ نے ابھی تک مدد نہیں مانگی۔';
+
+  @override
+  String get ticketSubject => 'موضوع';
+
+  @override
+  String get ticketAbout => 'مسئلہ کس بارے میں ہے؟';
+
+  @override
+  String get ticketMessage => 'مسئلہ بیان کریں';
+
+  @override
+  String get ticketReference => 'ادائیگی کا حوالہ (اختیاری)';
+
+  @override
+  String get ticketWarning => 'پاس ورڈ یا سائن اِن کوڈ کبھی نہ بھیجیں۔ ہماری ٹیم یہ نہیں مانگتی۔';
+
+  @override
+  String get catGeneral => 'عام';
+
+  @override
+  String get catAccount => 'اکاؤنٹ';
+
+  @override
+  String get catRecharge => 'کوائنز کی خریداری';
+
+  @override
+  String get catWithdrawal => 'رقم نکالنا';
+
+  @override
+  String get catGifts => 'تحفے';
+
+  @override
+  String get catRooms => 'کمرے';
+
+  @override
+  String get catSeller => 'کوائن سیلر';
+
+  @override
+  String get catHostAgency => 'ہوسٹ یا ایجنسی';
+
+  @override
+  String get catTechnical => 'ایپ کا مسئلہ';
+
+  @override
+  String get addPicture => 'تصویر لگائیں';
+
+  @override
+  String get removePicture => 'تصویر ہٹائیں';
+
+  @override
+  String get picture => 'تصویر';
+
+  @override
+  String get ticketSent => 'بھیج دیا گیا۔ جواب یہیں ملے گا۔';
+
+  @override
+  String get stOpen => 'بھیجا گیا';
+
+  @override
+  String get stWorking => 'کام جاری ہے';
+
+  @override
+  String get stWaiting => 'آپ کے جواب کا انتظار';
+
+  @override
+  String get stResolved => 'حل ہو گیا';
+
+  @override
+  String get stClosed => 'بند';
+
+  @override
+  String get stReceived => 'موصول';
+
+  @override
+  String get stReview => 'جائزہ جاری ہے';
+
+  @override
+  String get stReviewed => 'جائزہ مکمل';
+
+  @override
+  String get supportTeam => 'محفل لائیو سپورٹ';
+
+  @override
+  String get problemSolved => 'میرا مسئلہ حل ہو گیا';
+
+  @override
+  String get ticketReopens => 'یہاں لکھنے سے درخواست دوبارہ کھل جائے گی۔';
+
+  @override
+  String get writeAnswer => 'پیغام لکھیں';
+
+  @override
+  String get myReports => 'میری رپورٹس';
+
+  @override
+  String get noReportsYet => 'آپ نے کوئی رپورٹ نہیں کی۔';
+
+  @override
+  String get reportDetails => 'مزید بتائیں (اختیاری)';
+
+  @override
+  String get reportPrivate => 'اس شخص کو نہیں بتایا جائے گا کہ رپورٹ کس نے کی۔';
+
+  @override
+  String get kindPerson => 'ایک شخص';
+
+  @override
+  String get kindRoom => 'ایک کمرہ';
+
+  @override
+  String get kindMessage => 'ایک پیغام';
+
+  @override
+  String get kindPayment => 'ادائیگی';
+
+  @override
+  String get kindFamily => 'ایک فیملی';
+
+  @override
+  String get errorReported => 'آپ پہلے ہی یہ رپورٹ کر چکے ہیں۔ ہم جائزہ لے رہے ہیں۔';
+
+  @override
+  String get errorReportSelf => 'آپ اپنی رپورٹ نہیں کر سکتے۔';
+
+  @override
+  String get errorManyTickets => 'آپ کی 5 درخواستیں کھلی ہیں۔ براہ کرم انہی میں سے کسی میں لکھیں۔';
+
+  @override
+  String get errorTicketClosed => 'یہ درخواست بند ہے۔ براہ کرم نئی درخواست بھیجیں۔';
+
+  @override
+  String get errorPicture => 'یہ تصویر استعمال نہیں ہو سکی۔ دوسری چنیں۔';
+
+  @override
+  String get errorPictureLarge => 'یہ تصویر بہت بڑی ہے۔';
+
+  @override
+  String get errorCoins => 'بیلنس کافی نہیں ہے۔';
+
+  @override
+  String get errorPrice => 'قیمت بدل گئی ہے۔ دوبارہ دیکھ لیں۔';
+
+  @override
+  String get vipTitle => 'وی آئی پی اور ایس وی آئی پی';
+
+  @override
+  String get store => 'اسٹور';
+
+  @override
+  String get bag => 'میرا بیگ';
+
+  @override
+  String levelsClosed(String track) {
+    return 'ابھی کوئی $track لیول فروخت کے لیے نہیں ہے۔';
+  }
+
+  @override
+  String levelNone(String track) {
+    return 'آپ کے پاس $track لیول نہیں ہے';
+  }
+
+  @override
+  String levelUntil(String date) {
+    return '$date تک';
+  }
+
+  @override
+  String forDays(int n) {
+    return '$n دن';
+  }
+
+  @override
+  String get forever => 'ہمیشہ کے لیے';
+
+  @override
+  String get join => 'شامل ہوں';
+
+  @override
+  String get renew => 'تجدید کریں';
+
+  @override
+  String levelCost(String coins, int n) {
+    return '$n دن کے لیے آپ کے خریدے گئے کوائنز سے $coins کوائنز کٹیں گے۔';
+  }
+
+  @override
+  String itemCostForever(String coins) {
+    return 'آپ کے خریدے گئے کوائنز سے $coins کوائنز کٹیں گے۔ یہ چیز ہمیشہ آپ کی رہے گی۔';
+  }
+
+  @override
+  String get levelHigher =>
+      'نیا لیول پوری قیمت پر ابھی شروع ہو گا۔ آپ کے موجودہ لیول کا باقی وقت ساتھ ساتھ چلتا رہے گا۔';
+
+  @override
+  String get levelDone => 'آپ کی ممبرشپ چالو ہے۔ اس کی چیزیں آپ کے بیگ میں ہیں۔';
+
+  @override
+  String get levelOwned => 'یہ لیول ختم ہونے کے بعد دوبارہ لیا جا سکتا ہے۔';
+
+  @override
+  String get levelLower => 'آپ کے پاس اس سے اونچا لیول ہے۔';
+
+  @override
+  String get levelLocked => 'ابھی آپ شرائط پوری نہیں کرتے۔';
+
+  @override
+  String needCoins(String coins, String spent) {
+    return 'ایپ میں $coins کوائنز خرچ کریں۔ آپ نے $spent خرچ کیے ہیں۔';
+  }
+
+  @override
+  String needLevel(String level) {
+    return '$level ضروری ہے';
+  }
+
+  @override
+  String get needGlory => 'مکمل گولڈن گلوری کلیکشن ضروری ہے';
+
+  @override
+  String get givesGoldName => 'رومز میں سنہرا نام';
+
+  @override
+  String get givesFirst => 'روم کی فہرست میں مہمانوں میں سب سے پہلے';
+
+  @override
+  String get givesFullRooms => 'بھرے ہوئے رومز میں بھی داخلہ';
+
+  @override
+  String givesModerators(int n) {
+    return 'اپنے روم میں $n مزید ماڈریٹر';
+  }
+
+  @override
+  String get frame => 'فریم';
+
+  @override
+  String get badge => 'بیج';
+
+  @override
+  String get entrance => 'انٹری';
+
+  @override
+  String get frames => 'فریمز';
+
+  @override
+  String get badges => 'بیجز';
+
+  @override
+  String get entrances => 'انٹریز';
+
+  @override
+  String get storeEmpty => 'ابھی یہاں کچھ فروخت کے لیے نہیں ہے۔';
+
+  @override
+  String get itemDone => 'یہ آپ کے بیگ میں ہے۔';
+
+  @override
+  String get inBag => 'بیگ میں ہے';
+
+  @override
+  String get bagEmpty => 'آپ کا بیگ خالی ہے۔';
+
+  @override
+  String get wear => 'لگائیں';
+
+  @override
+  String get takeOff => 'اتاریں';
+
+  @override
+  String get expiredItems => 'ختم ہو چکی چیزیں';
+
+  @override
+  String itemEnded(String date) {
+    return '$date کو ختم ہوا';
+  }
+
+  @override
+  String get itemBought => 'خریدا ہوا';
+
+  @override
+  String get itemPrize => 'انعام';
+
+  @override
+  String get errorOwned => 'یہ پہلے سے آپ کے پاس ہے۔';
+
+  @override
+  String get errorItemExpired => 'یہ چیز ختم ہو چکی ہے۔';
+
+  @override
+  String get errorNotInRoom => 'دونوں کا کمرے میں ہونا ضروری ہے۔';
+
+  @override
+  String get giftsClosed => 'تحفے فی الحال بند ہیں۔';
+
+  @override
+  String get giftDone => 'تحفہ بھیج دیا گیا';
+
+  @override
+  String get giftNobody => 'مائیک پر کوئی اور نہیں۔ تحفہ بھیجنے کے لیے لوگوں کی فہرست میں کسی کو دبائیں۔';
+
+  @override
+  String get sendGift => 'تحفہ بھیجیں';
+
+  @override
+  String get goldenGlory => 'گولڈن گلوری';
+
+  @override
+  String get gloryComplete => 'گولڈن گلوری مکمل';
+
+  @override
+  String get bankTransfer => 'بینک ٹرانسفر';
+
+  @override
+  String get copy => 'کاپی کریں';
+
+  @override
+  String get copiedText => 'کاپی ہو گیا';
+
+  @override
+  String get bonus => 'بونس';
+
+  @override
+  String get order => 'آرڈر';
+
+  @override
+  String get myOrders => 'میرے آرڈر';
+
+  @override
+  String get makeOrder => 'آرڈر بنائیں';
+
+  @override
+  String get orderHow =>
+      'قیمت 72 گھنٹے کے لیے طے رہے گی۔ رقم بھیج کر اس کا ٹرانزیکشن نمبر یہاں لکھیں۔ ہماری ٹیم کی جانچ کے بعد کوائنز آپ کو ملیں گے۔';
+
+  @override
+  String get rechargeClosed => 'کوائنز کی خریداری ابھی شروع نہیں ہوئی۔';
+
+  @override
+  String get stToPay => 'آپ کی ادائیگی کا انتظار';
+
+  @override
+  String get stCoinsAdded => 'کوائنز مل گئے';
+
+  @override
+  String get stRefunded => 'واپس کر دیا گیا';
+
+  @override
+  String get stExpired => 'وقت ختم';
+
+  @override
+  String get stSending => 'رقم بھیجی جا رہی ہے';
+
+  @override
+  String get payBefore => 'ادائیگی کی آخری تاریخ';
+
+  @override
+  String get payWith => 'ادائیگی کا طریقہ';
+
+  @override
+  String get payStep => '1۔ رقم بھیجیں';
+
+  @override
+  String get paidStep => '2۔ ہمیں بتائیں';
+
+  @override
+  String get payAsk => 'ادائیگی کی تفصیل موجود نہیں۔ رقم بھیجنے سے پہلے سپورٹ سے پوچھیں۔';
+
+  @override
+  String get transactionNumber => 'ٹرانزیکشن نمبر';
+
+  @override
+  String get addReceipt => 'رسید کی تصویر لگائیں';
+
+  @override
+  String get paySafety => 'پوری رقم بھیجیں۔ اپنا پن یا کوڈ کسی کو نہ بتائیں۔';
+
+  @override
+  String get iHavePaid => 'میں نے ادائیگی کر دی';
+
+  @override
+  String get paymentSent => 'بھیج دیا گیا۔ ہم آپ کی ادائیگی کی جانچ کریں گے۔';
+
+  @override
+  String get referenceShort => 'رسید سے ٹرانزیکشن نمبر لکھیں۔';
+
+  @override
+  String get reviewNote => 'ہماری ٹیم ادائیگی کی جانچ کر رہی ہے۔ کوائنز آنے پر آپ کو بتا دیا جائے گا۔';
+
+  @override
+  String get orderExpired => 'اس آرڈر کا وقت ختم ہو گیا۔ نیا آرڈر بنائیں۔ اگر رقم بھیج چکے ہیں تو سپورٹ سے رابطہ کریں۔';
+
+  @override
+  String get payoutsClosed => 'رقم نکالنا ابھی شروع نہیں ہوا۔ آپ کی کمائی والٹ میں محفوظ ہے۔';
+
+  @override
+  String get amountUsd => 'رقم امریکی ڈالر میں';
+
+  @override
+  String get amountWrong => 'رقم لکھیں، جیسے 10 یا 12.50';
+
+  @override
+  String get mobileWrong => 'اکاؤنٹ نمبر اس طرح لکھیں: 03001234567';
+
+  @override
+  String get ibanWrong => 'پورا IBAN لکھیں۔ یہ PK سے شروع ہوتا ہے اور اس میں 24 حروف ہوتے ہیں۔';
+
+  @override
+  String get nameWrong => 'اکاؤنٹ پر لکھا نام لکھیں۔';
+
+  @override
+  String get chooseSeller => 'سیلر چنیں۔';
+
+  @override
+  String get sellerPayoutNote => 'سیلر آپ کو رقم بھیجے گا۔ پھر آپ یہاں تصدیق کریں گے کہ رقم مل گئی۔';
+
+  @override
+  String get contact => 'رابطہ';
+
+  @override
+  String get sentAmount => 'بھیجی گئی رقم';
+
+  @override
+  String get confirmReceiptNote => 'تصدیق صرف تب کریں جب رقم آپ کے اکاؤنٹ میں نظر آئے۔ یہ واپس نہیں ہو سکتی۔';
+
+  @override
+  String get moneyArrived => 'مجھے رقم مل گئی';
+
+  @override
+  String get cancelPayout => 'درخواست منسوخ کریں';
+
+  @override
+  String get complain => 'شکایت کریں';
+
+  @override
+  String get sellerSafety =>
+      'سیلر سے رابطہ کریں اور اپنی آئی ڈی دیں۔ صرف اس فہرست کے سیلرز کو رقم دیں، اور اپنا پن یا کوڈ کسی کو نہ بتائیں۔';
+
+  @override
+  String get sellerPurchases => 'سیلرز سے خریدے گئے';
+
+  @override
+  String get myComplaints => 'میری شکایتیں';
+
+  @override
+  String get errorReferenceUsed => 'یہ ٹرانزیکشن نمبر پہلے استعمال ہو چکا ہے۔';
+
+  @override
+  String get errorManyOrders => 'آپ کے پانچ آرڈر کھلے ہیں۔ پہلے انہیں مکمل کریں۔';
+
+  @override
+  String get errorPictureUsed => 'یہ تصویر پہلے ہی کسی اور ادائیگی کے ساتھ لگی ہے۔';
+
+  @override
+  String get errorComplaintOpen => 'اس بارے میں شکایت پہلے سے کھلی ہے۔';
+
+  @override
+  String get errorTooLate => 'اب یہ تبدیل نہیں ہو سکتا۔';
+
+  @override
+  String officialTime(int n) {
+    return 'عام طور پر $n گھنٹوں میں';
+  }
+
+  @override
+  String get errorYourself => 'آپ یہ اپنے ہی اکاؤنٹ کے ساتھ نہیں کر سکتے۔';
+
+  @override
+  String get errorContact => 'آپ اس شخص سے رابطہ نہیں کر سکتے۔';
+
+  @override
+  String get chatWait => 'ان کے جواب کا انتظار کریں۔';
+
+  @override
+  String get errorPicturesLater => 'تصویریں تب بھیج سکیں گے جب یہ جواب دیں یا آپ کے دوست بن جائیں۔';
+
+  @override
+  String get errorMessaging => 'آپ کا اکاؤنٹ ابھی پیغام نہیں بھیج سکتا۔';
+
+  @override
+  String get errorFamilyName => 'اس نام کی فیملی پہلے سے موجود ہے۔';
+
+  @override
+  String get errorInFamily => 'آپ پہلے سے ایک فیملی میں ہیں۔';
+
+  @override
+  String get errorFamilyFull => 'اس فیملی میں جگہ نہیں ہے۔';
+
+  @override
+  String get errorFamilyInvite => 'اس فیملی میں صرف دعوت پر شامل ہو سکتے ہیں۔';
+
+  @override
+  String get errorFamilyRefused => 'آپ اس فیملی میں شامل نہیں ہو سکتے۔';
+
+  @override
+  String get familySuspended => 'محفل لائیو نے یہ فیملی معطل کی ہے۔ گپ شپ اور تبدیلیاں بند ہیں۔';
+
+  @override
+  String get errorRequestGone => 'یہ درخواست اب موجود نہیں۔';
+
+  @override
+  String get errorHandOver => 'پہلے کسی اور کو سربراہ بنائیں، یا فیملی ختم کریں۔';
+
+  @override
+  String get errorNotInFamily => 'آپ اس فیملی میں نہیں ہیں۔';
+
+  @override
+  String get errorEldersOnly => 'یہ صرف سربراہ اور بزرگ کر سکتے ہیں۔';
+
+  @override
+  String get errorOwnerOnly => 'یہ صرف فیملی کا سربراہ کر سکتا ہے۔';
+
+  @override
+  String get errorNotOnPerson => 'آپ اس شخص کے ساتھ یہ نہیں کر سکتے۔';
+
+  @override
+  String get seen => 'پڑھ لیا گیا';
+
+  @override
+  String chatLeft(int n) {
+    return 'ان کے جواب تک آپ مزید $n پیغام بھیج سکتے ہیں، تصویر کے بغیر۔';
+  }
+
+  @override
+  String get chatGone => 'یہ اکاؤنٹ حذف ہو چکا ہے۔';
+
+  @override
+  String get sendPicture => 'تصویر بھیجیں';
+
+  @override
+  String get deleteForAll => 'سب کے لیے حذف کریں';
+
+  @override
+  String get noPerson => 'اس آئی ڈی یا یوزر نیم کا کوئی صارف نہیں۔';
+
+  @override
+  String get unfriend => 'دوستی ختم کریں';
+
+  @override
+  String unfriendTitle(String name) {
+    return '$name سے دوستی ختم کریں؟';
+  }
+
+  @override
+  String get friendsNow => 'آپ دوست ہیں';
+
+  @override
+  String wantsFriend(String name) {
+    return '$name آپ سے دوستی کرنا چاہتے ہیں';
+  }
+
+  @override
+  String get cancelRequest => 'درخواست واپس لیں';
+
+  @override
+  String get sentRequests => 'میری بھیجی ہوئی درخواستیں';
+
+  @override
+  String get noFollowers => 'ابھی کوئی آپ کو فالو نہیں کرتا۔';
+
+  @override
+  String get familyChat => 'فیملی کی گپ شپ';
+
+  @override
+  String get searchFamilies => 'فیملی کا نام، ٹیگ یا آئی ڈی';
+
+  @override
+  String get familyTagHint => 'ٹیگ، 2 سے 5 انگریزی حروف یا ہندسے';
+
+  @override
+  String get familyNameShort => 'کم از کم 3 حروف لکھیں۔';
+
+  @override
+  String get familyNotice => 'فیملی کے لیے اعلان';
+
+  @override
+  String get joinOpen => 'کوئی بھی شامل ہو سکتا ہے';
+
+  @override
+  String get joinRequest => 'منظوری کے بعد';
+
+  @override
+  String get joinNow => 'فیملی میں شامل ہوں';
+
+  @override
+  String familyInvited(String name) {
+    return '$name نے آپ کو بلایا ہے';
+  }
+
+  @override
+  String get familyAsked => 'آپ نے شامل ہونے کی درخواست دی ہے۔ جواب کا انتظار ہے۔';
+
+  @override
+  String get invitedWaiting => 'دعوت دی گئی، ابھی جواب نہیں آیا';
+
+  @override
+  String get member => 'رکن';
+
+  @override
+  String membersOf(int n, int max) {
+    return '$max میں سے $n ارکان';
+  }
+
+  @override
+  String get editFamily => 'فیملی میں تبدیلی کریں';
+
+  @override
+  String get leaveFamily => 'فیملی چھوڑیں';
+
+  @override
+  String get closeFamily => 'فیملی ختم کریں';
+
+  @override
+  String get closeFamilyTitle => 'فیملی ہمیشہ کے لیے ختم کریں؟';
+
+  @override
+  String get closeFamilyBody => 'تمام ارکان نکل جائیں گے اور فیملی کی گپ شپ ختم ہو جائے گی۔ یہ واپس نہیں ہو سکتا۔';
+
+  @override
+  String get makeOwner => 'سربراہ بنائیں';
+
+  @override
+  String makeOwnerTitle(String name) {
+    return '$name کو سربراہ بنائیں؟';
+  }
+
+  @override
+  String get makeOwnerBody => 'آپ بزرگ بن جائیں گے۔ صرف نیا سربراہ یہ آپ کو واپس دے سکتا ہے۔';
+
+  @override
+  String get elderCan =>
+      'بزرگ لوگوں کو قبول اور مدعو کر سکتے ہیں، ارکان کو ہٹا سکتے ہیں، پیغام حذف کر سکتے ہیں اور اعلان لکھ سکتے ہیں۔';
+
+  @override
+  String removeMemberTitle(String name) {
+    return '$name کو فیملی سے نکالیں؟';
+  }
+
+  @override
+  String get familyRanking => 'فیملی رینکنگ';
+
+  @override
+  String get lastWeek => 'پچھلے ہفتے';
+
+  @override
+  String get thisMonth => 'اس مہینے';
+
+  @override
+  String get noFamilyRanked => 'اس عرصے میں ابھی کوئی فیملی رینکنگ میں نہیں۔';
+
+  @override
+  String get rankNote =>
+      'رینکنگ ان کوائنز سے بنتی ہے جو ارکان نے فیملی میں رہتے ہوئے تحفوں پر خرچ کیے۔ نیا ہفتہ پاکستانی وقت کے مطابق پیر سے شروع ہوتا ہے۔';
+
+  @override
+  String myFamilyRank(int n) {
+    return 'آپ کی فیملی کا نمبر $n ہے';
+  }
+
+  @override
+  String get myFamilyNoRank => 'اس عرصے میں آپ کی فیملی ابھی رینکنگ میں نہیں۔';
+
+  @override
+  String rankThisWeek(int n) {
+    return 'اس ہفتے نمبر $n';
+  }
+
+  @override
+  String get noRankYet => 'اس ہفتے ابھی رینکنگ میں نہیں';
+
+  @override
+  String get topReceivers => 'زیادہ تحفے پانے والے';
+
+  @override
+  String get agencies => 'ایجنسیاں';
+
+  @override
+  String get noteGivers =>
+      'تحفوں پر خرچ کیے گئے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteReceivers =>
+      'ملنے والے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteRooms =>
+      'روم میں بھیجے گئے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteHosts =>
+      'میزبانوں کو ملنے والے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteFamilies =>
+      'فیملی میں رہتے ہوئے ممبرز کے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String get noteAgencies =>
+      'ایجنسی میں رہتے ہوئے میزبانوں کو ملنے والے تحفوں کے کوائنز کے حساب سے۔ نیا ہفتہ پیر سے شروع ہوتا ہے، پاکستان کے وقت کے مطابق۔';
+
+  @override
+  String placeMe(int n) {
+    return 'آپ نمبر $n پر ہیں';
+  }
+
+  @override
+  String placeRoom(int n) {
+    return 'آپ کا روم نمبر $n پر ہے';
+  }
+
+  @override
+  String placeAgency(int n) {
+    return 'آپ کی ایجنسی نمبر $n پر ہے';
+  }
+
+  @override
+  String get placeNone => 'ابھی کوئی نمبر نہیں';
+
+  @override
+  String get noEventsNow => 'اس وقت کوئی ایونٹ نہیں۔';
+
+  @override
+  String get eventsNow => 'ابھی جاری';
+
+  @override
+  String get eventsSoon => 'جلد آ رہے ہیں';
+
+  @override
+  String get eventsPast => 'ختم ہو چکے';
+
+  @override
+  String get eventOne => 'ایونٹ';
+
+  @override
+  String eventStarts(String time) {
+    return 'آغاز $time';
+  }
+
+  @override
+  String eventEnds(String time) {
+    return 'اختتام $time';
+  }
+
+  @override
+  String eventEnded(String time) {
+    return 'ختم ہوا $time';
+  }
+
+  @override
+  String get eventCounting => 'ختم ہو گیا۔ نتائج گنے جا رہے ہیں۔';
+
+  @override
+  String get eventRules => 'اصول';
+
+  @override
+  String get eventRewards => 'انعامات';
+
+  @override
+  String get eventPlaces => 'اس وقت کی پوزیشنیں';
+
+  @override
+  String get eventResults => 'نتائج';
+
+  @override
+  String get ruleGivers => 'تحفے بھیجیں۔ ان پر خرچ ہونے والا ہر کوائن گنا جاتا ہے۔';
+
+  @override
+  String get ruleReceivers => 'تحفے وصول کریں۔ ان کے کوائنز آپ کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String get ruleRooms => 'روم کے اندر بھیجے گئے تحفے اسی روم کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String get ruleHosts => 'منظور شدہ میزبانوں کے لیے۔ ملنے والے تحفوں کے کوائنز گنے جاتے ہیں۔';
+
+  @override
+  String get ruleFamilies => 'ممبرز کے بھیجے ہوئے تحفے ان کی فیملی کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String get ruleAgencies => 'ایجنسی کے میزبانوں کو ملنے والے تحفے ایجنسی کے لیے گنے جاتے ہیں۔';
+
+  @override
+  String eventGifts(String names) {
+    return 'صرف یہ تحفے گنے جاتے ہیں: $names';
+  }
+
+  @override
+  String eventAccountAge(int n) {
+    return 'آغاز پر اکاؤنٹ کم از کم $n دن پرانا ہونا چاہیے۔';
+  }
+
+  @override
+  String eventLeast(String coins) {
+    return 'انعام کے لیے کم از کم $coins کوائنز کے تحفے ضروری ہیں۔';
+  }
+
+  @override
+  String get eventTie => 'کوائنز برابر ہوں تو جو پہلے پہنچا وہ آگے ہے۔';
+
+  @override
+  String get eventOwner => 'انعام مالک کو ملتا ہے۔';
+
+  @override
+  String eventPlace(int n) {
+    return 'نمبر $n';
+  }
+
+  @override
+  String eventPlaceRange(int from, int to) {
+    return 'نمبر $from سے $to';
+  }
+
+  @override
+  String get itemFrame => 'فریم';
+
+  @override
+  String get itemEntrance => 'انٹری';
+
+  @override
+  String get itemBadge => 'بیج';
+
+  @override
+  String get itemForever => 'ہمیشہ کے لیے';
+
+  @override
+  String itemDays(int n) {
+    return '$n دن';
+  }
 }

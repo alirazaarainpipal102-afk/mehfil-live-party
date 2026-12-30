@@ -15,6 +15,8 @@ abstract final class C {
 
   static const goldGradient = LinearGradient(colors: [Color(0xFFFFE9B0), Color(0xFFF3C04B), Color(0xFFC98A1B)]);
   static const royal = LinearGradient(colors: [Color(0xFF4A1D9E), Color(0xFF7B3FF2)], begin: Alignment.topLeft, end: Alignment.bottomRight);
+  static const vip = LinearGradient(colors: [Color(0xFF3A2708), Color(0xFF120A05)], begin: Alignment.topLeft, end: Alignment.bottomRight);
+  static const svip = LinearGradient(colors: [Color(0xFF4B0F2E), Color(0xFF14061F)], begin: Alignment.topLeft, end: Alignment.bottomRight);
   static const page = LinearGradient(colors: [Color(0xFF24104A), Color(0xFF120921), ink], stops: [0, .35, 1], begin: Alignment.topCenter, end: Alignment.bottomCenter);
 }
 

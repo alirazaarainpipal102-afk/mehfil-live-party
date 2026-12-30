@@ -11,6 +11,7 @@ import '../../core/voice.dart';
 import '../../core/widgets.dart';
 import '../home/home.dart' show frameColor;
 import '../social/report.dart';
+import '../membership/look.dart';
 import 'gifts.dart';
 import 'room_controller.dart';
 import 'room_sheets.dart';
@@ -220,7 +221,7 @@ class SeatTile extends StatelessWidget {
             if (seat.empty)
               Container(width: 54, height: 54, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .07), border: Border.all(color: Colors.white24)), child: Icon(seat.locked ? Icons.lock : seat.index == 0 ? Icons.star_outline : Icons.mic_none, color: seat.index == 0 ? C.gold : Colors.white54, size: 22))
             else
-              Avatar(seat.photo, name: seat.name, size: 54, ring: seat.index == 0 ? C.gold : null),
+              FramedAvatar(seat.photo, frame: seat.frame, name: seat.name, size: 54, ring: seat.index == 0 ? C.gold : null),
             if (!seat.empty && seat.muted) const PositionedDirectional(bottom: 2, end: 2, child: CircleAvatar(radius: 10, backgroundColor: C.danger, child: Icon(Icons.mic_off, size: 12, color: Colors.white))),
           ]),
         ),

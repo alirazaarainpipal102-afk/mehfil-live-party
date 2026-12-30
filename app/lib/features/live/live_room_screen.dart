@@ -10,7 +10,10 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/voice.dart';
 import '../../core/widgets.dart';
+import '../room/gifts.dart' show GiftOverlay;
 import '../room/room_screen.dart' show SeatGrid;
+import '../help/reports.dart';
+import 'gifts.dart';
 import 'live_api.dart';
 import 'live_room.dart';
 import 'live_sheets.dart';
@@ -45,7 +48,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
 
   Future<void> _seatTap(Seat s, LiveState st, bool manager) async {
     final t = context.t, position = s.index + 1;
-    if (!s.empty) return _person(Person(Doc(s.uid, {'name': s.name, 'photoUrl': s.photo, 'publicId': s.agoraUid})));
+    if (!s.empty) return _person(Person.of(s.d.data['person']));
     if (manager) {
       final op = await showModalBottomSheet<String>(context: context, builder: (c) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (!s.locked) ListTile(leading: const Icon(Icons.mic), title: Text(t.takeSeat), onTap: () => Navigator.pop(c, 'take')),
@@ -92,7 +95,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
         ),
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          body: SafeArea(child: Column(children: [
+          body: SafeArea(child: Stack(children: [Column(children: [
             _header(room, st, manager),
             if (!st.online) _Notice(t.liveReconnecting, icon: Icons.wifi_off) else if (st.voiceOff) _Notice(t.voiceOff, icon: Icons.volume_off, onTap: _ctl.retryVoice) else _VoiceNotice(onRetry: _ctl.retryVoice),
             if (room.announcement.isNotEmpty)
@@ -101,17 +104,30 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
                 Expanded(child: UserText(room.announcement, maxLines: 2, style: const TextStyle(fontSize: 12.5, color: C.cream))),
               ])),
             Flexible(flex: 6, child: SeatGrid(seats: st.seats, onTap: (s) => _seatTap(s, st, manager))),
-            Expanded(flex: 5, child: _Chat(lines: st.lines, onPerson: _person, onHold: (l) => _deleteLine(l, manager))),
+            Expanded(flex: 5, child: _Chat(lines: st.lines, onPerson: _person, onHold: (l) => _lineMenu(l, manager))),
             _bar(room, st, mine, manager),
-          ])),
+          ]), Positioned.fill(child: GiftOverlay(events: _ctl.gifts))])),
         ),
       ),
     );
   }
 
-  Future<void> _deleteLine(ChatLine l, bool manager) async {
-    if (l.from.id != ref.read(myUid) && !manager) return;
-    if (await confirm(context, l.body.length > 80 ? '${l.body.substring(0, 80)}…' : l.body, yes: context.t.delete) && mounted) await run(context, () => ref.read(roomsApi).unsay(widget.id, l.id));
+  Future<void> _lineMenu(ChatLine l, bool manager) async {
+    final t = context.t, mine = l.from.id == ref.read(myUid);
+    final op = await showModalBottomSheet<String>(context: context, builder: (c) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 8), child: UserText(l.body, maxLines: 2, style: const TextStyle(color: C.muted))),
+      if (mine || manager) ListTile(leading: const Icon(Icons.delete_outline, color: C.danger), title: Text(t.delete), onTap: () => Navigator.pop(c, 'delete')),
+      if (!mine) ListTile(leading: const Icon(Icons.flag_outlined), title: Text(t.report), onTap: () => Navigator.pop(c, 'report')),
+    ])));
+    if (!mounted) return;
+    if (op == 'delete') await run(context, () => ref.read(roomsApi).unsay(widget.id, l.id));
+    if (op == 'report' && mounted) await openReport(context, ReportedMessage(l.id));
+  }
+
+  void _gift(LiveState st) {
+    final my = ref.read(myUid), people = {for (final s in st.seats) if (!s.empty && s.uid != my) s.uid: Person(Doc(s.uid, {'name': s.name, 'photoUrl': s.photo}))};
+    if (people.isEmpty) return toast(context, context.t.giftNobody);
+    unawaited(sheet<void>(context, LiveGifts(roomId: widget.id, people: people)));
   }
 
   Widget _header(Room room, LiveState st, bool manager) => Padding(
@@ -124,6 +140,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
       ])),
       if (manager && st.requests.isNotEmpty) Badge.count(count: st.requests.length, child: IconButton(tooltip: context.t.micRequests, onPressed: () => sheet<void>(context, MicRequestsSheet(room: _room), tall: true), icon: const Icon(Icons.pan_tool_outlined, color: C.gold))),
       ActionChip(avatar: const Icon(Icons.groups, size: 17, color: C.violet), label: Text(compact(room.online)), onPressed: () => sheet<void>(context, PeopleSheet(id: widget.id, onTap: (p) { Navigator.pop(context); _person(p); }), tall: true)),
+      if (room.hostId != ref.read(myUid)) IconButton(tooltip: context.t.reportRoom, onPressed: () => openReport(context, ReportedRoom(widget.id)), icon: const Icon(Icons.flag_outlined)),
       IconButton(tooltip: context.t.leave, onPressed: _exit, icon: const Icon(Icons.power_settings_new)),
     ]),
   );
@@ -149,6 +166,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
           round(Icons.arrow_downward, t.leaveSeat, () => _act({'action': 'leave'})),
         ] else if (!manager && room.d.s('seatPermission') == 'request')
           round(Icons.pan_tool_outlined, st.asked ? t.cancelMicRequest : t.askMic, () => _act({'action': st.asked ? 'cancel_request' : 'request'}, done: st.asked ? null : t.micAsked), bg: st.asked ? C.gold : null, color: st.asked ? C.ink : Colors.white),
+        round(Icons.card_giftcard, t.gift, () => _gift(st), bg: C.gold, color: C.ink),
         if (manager) round(Icons.tune, t.roomSettings, () => unawaited(sheet<void>(context, LiveSettings(room: _room)))),
       ]),
     );
@@ -197,6 +215,9 @@ class _Chat extends StatelessWidget {
     itemBuilder: (c, i) {
       final l = lines[lines.length - 1 - i];
       if (l.joined) return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text(c.t.joined(l.from.name), style: const TextStyle(fontSize: 12, color: C.muted)));
+      if (l.gift case final g?) {
+        return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text(c.t.giftSent(l.from.name, g.s(c.urdu ? 'giftNameUr' : 'giftName'), g.i('count'), g.l('toNames').join('، ')), style: const TextStyle(fontSize: 12.5, color: C.gold)));
+      }
       return Align(
         key: ValueKey(l.id), alignment: AlignmentDirectional.centerStart,
         child: GestureDetector(
@@ -206,8 +227,8 @@ class _Chat extends StatelessWidget {
             decoration: BoxDecoration(color: Colors.black.withValues(alpha: .32), borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(mainAxisSize: MainAxisSize.min, children: [
-                LevelBadges(level: l.from.level), const SizedBox(width: 6),
-                Flexible(child: Text(l.from.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.violet, fontWeight: FontWeight.w600))),
+                LevelBadges(level: l.from.level, vip: l.from.vip, svip: l.from.svip), const SizedBox(width: 6),
+                Flexible(child: Text(l.from.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: l.from.goldName ? C.gold : C.violet, fontWeight: FontWeight.w600))),
               ]),
               const SizedBox(height: 2),
               UserText(l.body, style: const TextStyle(fontSize: 13.5)),

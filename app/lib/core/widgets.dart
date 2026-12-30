@@ -19,7 +19,8 @@ extension Ctx on BuildContext {
 String compact(num n) => NumberFormat.compact(locale: 'en').format(n);
 String full(num n) => NumberFormat.decimalPattern('en').format(n);
 String pkr(int paisa) => 'PKR ${NumberFormat('#,##0.##', 'en').format(paisa / 100)}';
-String when(DateTime? d) => d == null ? '' : DateFormat(DateUtils.isSameDay(d, DateTime.now()) ? 'h:mm a' : 'd MMM, h:mm a', 'en').format(d);
+/// Kept left to right inside Urdu text, where "29 Dec, 5:00 AM" would otherwise be shuffled.
+String when(DateTime? d) => d == null ? '' : '\u2066${DateFormat(DateUtils.isSameDay(d, DateTime.now()) ? 'h:mm a' : 'd MMM, h:mm a', 'en').format(d)}\u2069';
 
 String friendly(BuildContext c, Object e) {
   if (e is! AppError) return c.t.errorGeneric;
@@ -44,6 +45,48 @@ String friendly(BuildContext c, Object e) {
     'muted_by_moderator' => c.t.errorMutedByModerator,
     'chat_muted' => c.t.errorChatMuted,
     'words_not_allowed' => c.t.errorWords,
+    'insufficient_balance' => c.t.errorCoins,
+    'price_changed' => c.t.errorPrice,
+    'not_eligible' => c.t.levelLocked,
+    'already_owned' => c.t.errorOwned,
+    'lower_level' => c.t.levelLower,
+    'not_renewable' => c.t.levelOwned,
+    'item_expired' => c.t.errorItemExpired,
+    'payments_off' => c.t.rechargeClosed,
+    'withdrawals_off' => c.t.payoutsClosed,
+    'trading_off' => c.t.tradingClosed,
+    'reference_used' => c.t.errorReferenceUsed,
+    'too_many_orders' => c.t.errorManyOrders,
+    'expired' => c.t.orderExpired,
+    'file_used' => c.t.errorPictureUsed,
+    'complaint_open' => c.t.errorComplaintOpen,
+    'too_late' => c.t.errorTooLate,
+    'gifts_closed' => c.t.giftsClosed,
+    'not_in_room' => c.t.errorNotInRoom,
+    'already_reported' => c.t.errorReported,
+    'own_account' => c.t.errorReportSelf,
+    'too_many_tickets' => c.t.errorManyTickets,
+    'ticket_closed' => c.t.errorTicketClosed,
+    'not_an_image' || 'attachment_missing' => c.t.errorPicture,
+    'picture_too_large' => c.t.errorPictureLarge,
+    'yourself' => c.t.errorYourself,
+    'you_blocked' => c.t.youBlocked,
+    'contact_refused' => c.t.errorContact,
+    'wait_for_reply' => c.t.chatWait,
+    'pictures_later' => c.t.errorPicturesLater,
+    'messaging_restricted' => c.t.errorMessaging,
+    'family_name_taken' => c.t.errorFamilyName,
+    'in_family' => c.t.errorInFamily,
+    'family_full' => c.t.errorFamilyFull,
+    'family_invite_only' => c.t.errorFamilyInvite,
+    'family_refused' => c.t.errorFamilyRefused,
+    'family_suspended' => c.t.familySuspended,
+    'family_request_gone' => c.t.errorRequestGone,
+    'owner_must_hand_over' => c.t.errorHandOver,
+    'not_in_family' => c.t.errorNotInFamily,
+    'family_elders_only' => c.t.errorEldersOnly,
+    'family_owner_only' => c.t.errorOwnerOnly,
+    'not_allowed_on_person' => c.t.errorNotOnPerson,
     'microphone' => c.t.voiceNoMic,
     'wrong_code' => c.t.errorCode,
     'username_taken' => c.t.errorUsername,
@@ -60,18 +103,63 @@ String friendly(BuildContext c, Object e) {
   };
 }
 
-void toast(BuildContext c, String text) => ScaffoldMessenger.of(c)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(text)));
+/// [top]: above the page, where it does not cover a writing line at the bottom.
+void toast(BuildContext c, String text, {bool top = false}) {
+  if (!top && ModalRoute.of(c) is! PopupRoute) {
+    ScaffoldMessenger.of(c)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+    return;
+  }
+  // A sheet or dialog covers the bottom of the page, where the usual message appears.
+  late final OverlayEntry entry;
+  entry = OverlayEntry(builder: (_) => _TopMessage(text, onDone: () => entry.remove()));
+  Navigator.of(c, rootNavigator: true).overlay!.insert(entry);
+}
+
+class _TopMessage extends StatefulWidget {
+  const _TopMessage(this.text, {required this.onDone});
+  final String text;
+  final VoidCallback onDone;
+  @override
+  State<_TopMessage> createState() => _TopMessageState();
+}
+
+class _TopMessageState extends State<_TopMessage> {
+  late final _timer = Timer(const Duration(seconds: 4), widget.onDone);
+  @override
+  void initState() {
+    super.initState();
+    _timer;
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    top: 0, left: 12, right: 12,
+    child: IgnorePointer(child: SafeArea(child: Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Material(
+        color: Theme.of(context).colorScheme.inverseSurface, borderRadius: BorderRadius.circular(12), elevation: 6,
+        child: Padding(padding: const EdgeInsets.all(14), child: Semantics(liveRegion: true, child: Text(widget.text, style: TextStyle(color: Theme.of(context).colorScheme.onInverseSurface)))),
+      ),
+    ))),
+  );
+}
 
 /// Runs an operation, shows its error, and reports whether it worked.
-Future<bool> run(BuildContext c, Future<void> Function() f, {String? done}) async {
+Future<bool> run(BuildContext c, Future<void> Function() f, {String? done, bool top = false}) async {
   try {
     await f();
-    if (c.mounted && done != null) toast(c, done);
+    if (c.mounted && done != null) toast(c, done, top: top);
     return true;
   } catch (e) {
-    if (c.mounted) toast(c, friendly(c, e));
+    if (c.mounted) toast(c, friendly(c, e), top: top);
     return false;
   }
 }
@@ -192,13 +280,40 @@ class Pill extends StatelessWidget {
 }
 
 class LevelBadges extends StatelessWidget {
-  const LevelBadges({super.key, required this.level, this.vip = 0});
-  final int level, vip;
+  const LevelBadges({super.key, required this.level, this.vip = 0, this.svip = 0});
+  final int level, vip, svip;
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
     Pill('Lv.$level', icon: Icons.star_rounded),
-    if (vip > 0) ...[const SizedBox(width: 4), Pill('VIP $vip', gold: true, icon: Icons.workspace_premium)],
+    if (vip > 0) ...[const SizedBox(width: 4), _MemberTag('vip', vip)],
+    if (svip > 0) ...[const SizedBox(width: 4), _MemberTag('svip', svip)],
   ]);
+}
+
+/// The emblem of a VIP or SVIP level. [track] is vip or svip.
+class LevelEmblem extends StatelessWidget {
+  const LevelEmblem(this.track, this.level, {super.key, this.size = 96});
+  final String track;
+  final int level;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Image.asset('assets/levels/${track}_${level.clamp(1, 10)}.webp', width: size, height: size, filterQuality: FilterQuality.medium, excludeFromSemantics: true);
+}
+
+/// The sign beside a member's name: the emblem on a dark plate with a gold edge.
+class _MemberTag extends StatelessWidget {
+  const _MemberTag(this.track, this.level);
+  final String track;
+  final int level;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsetsDirectional.only(start: 1, end: 7),
+    decoration: BoxDecoration(gradient: track == 'svip' ? C.svip : C.vip, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.gold, width: .8)),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      LevelEmblem(track, level, size: 19), const SizedBox(width: 2),
+      Text('${track.toUpperCase()} $level', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: C.cream)),
+    ]),
+  );
 }
 
 class CoinIcon extends StatelessWidget {
@@ -215,11 +330,11 @@ class Amount extends StatelessWidget {
   final bool diamond, exact;
   final double size;
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Row(mainAxisSize: MainAxisSize.min, children: [
     CoinIcon(size: size + 4, diamond: diamond),
     const SizedBox(width: 5),
     Text(exact ? full(value) : compact(value), style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, color: diamond ? const Color(0xFF9BE7FF) : C.cream)),
-  ]);
+  ]));
 }
 
 class GiftArt extends StatelessWidget {
@@ -229,7 +344,7 @@ class GiftArt extends StatelessWidget {
   static const builtIn = {'rose', 'chai', 'heart', 'lantern', 'crown', 'car', 'lion', 'palace'};
   @override
   Widget build(BuildContext context) => url.isNotEmpty
-      ? CachedNetworkImage(imageUrl: url, width: size, height: size)
+      ? CachedNetworkImage(imageUrl: url, width: size, height: size, errorWidget: (_, _, _) => Icon(Icons.card_giftcard, size: size * .8, color: C.gold))
       : SvgPicture.asset('assets/gifts/${builtIn.contains(id) ? id : 'heart'}.svg', width: size, height: size);
 }
 

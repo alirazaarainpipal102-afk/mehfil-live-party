@@ -8,6 +8,9 @@ import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../auth/login.dart';
+import '../events/events.dart' show HomeDoors;
+import '../help/help_api.dart' show unreadProvider;
+import '../help/inbox.dart';
 import '../home/home.dart' show RoomCard, categoryIcons, categoryNames, openRoom;
 import 'live_api.dart';
 
@@ -39,6 +42,7 @@ class _RoomsHomeState extends ConsumerState<RoomsHome> {
 
   Future<void> _reload() async {
     final key = liveRoomsProvider((category: _category, q: ''));
+    ref.invalidate(unreadProvider);
     ref.invalidate(myRoomsProvider);
     ref.invalidate(key);
     try {
@@ -59,9 +63,11 @@ class _RoomsHomeState extends ConsumerState<RoomsHome> {
               const Logo(size: 38, words: false), const SizedBox(width: 10),
               Expanded(child: Text(t.appName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
               IconButton(tooltip: t.search, onPressed: () => showSearch<void>(context: context, delegate: _Search(ref, t.searchRooms)), icon: const Icon(Icons.search)),
+              const InboxButton(),
             ]),
           ),
         ),
+        const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: HomeDoors())),
         if (mine.isNotEmpty) SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverList.list(children: [Section(t.myRooms), for (final r in mine) RoomRow(r)]),

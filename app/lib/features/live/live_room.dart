@@ -8,16 +8,20 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/services.dart';
 import '../../core/voice.dart';
+import 'gifts.dart' show giftShow;
 import 'live_api.dart';
 
-/// One line in the room chat. [joined] lines are not messages.
+/// One line in the room chat. [joined] and [gift] lines are not messages.
 class ChatLine {
-  const ChatLine(this.id, this.from, this.body, {this.joined = false});
+  const ChatLine(this.id, this.from, this.body, {this.joined = false, this.gift});
   ChatLine.of(Json m) : this(m['id'] as int, Person.of(m['sender']), '${m['body']}');
   final int id;
   final Person from;
   final String body;
   final bool joined;
+
+  /// Set when the line tells about a gift.
+  final Doc? gift;
 }
 
 class LiveState {
@@ -56,6 +60,10 @@ class LiveRoom extends Notifier<LiveState> {
   bool _closed = false, _hostSeatTried = false;
   int _joinLine = 0;
   LiveLink? _link;
+  final _gifts = StreamController<Doc>.broadcast();
+
+  /// Gifts and entrances to animate, as they arrive.
+  Stream<Doc> get gifts => _gifts.stream;
   Completer<void>? _wait;
   Timer? _timer;
 
@@ -68,6 +76,7 @@ class LiveRoom extends Notifier<LiveState> {
     final voice = ref.read(voiceProvider), api = ref.read(roomsApi);
     ref.onDispose(() {
       final inside = !_closed;
+      unawaited(_gifts.close());
       _stop();
       unawaited(voice.leave().catchError((_) {}));
       if (inside) unawaited(api.leave(arg.id).catchError((_) {}));
@@ -131,7 +140,15 @@ class LiveRoom extends Notifier<LiveState> {
       case 'message_deleted':
         state = state.copy(lines: [for (final l in state.lines) if (l.id != e['id']) l]);
       case 'joined':
-        _add(ChatLine(--_joinLine, Person.of(e['person']), '', joined: true));
+        final person = Person.of(e['person']), entrance = e['entrance'] is Map ? Doc('', Map<String, dynamic>.from(e['entrance'] as Map)) : null;
+        if (entrance != null && entrance.s('assetUrl').isNotEmpty) {
+          _gifts.add(Doc('entrance$_joinLine', {'entrance': true, 'name': person.name, 'url': '${ref.read(apiProvider).base}${entrance.s('assetUrl')}', 'ms': entrance.i('animationMs'), 'effect': 'fullscreen'}));
+        }
+        _add(ChatLine(--_joinLine, person, '', joined: true));
+      case 'gift':
+        final show = giftShow(e, ref.read(apiProvider).base);
+        _gifts.add(show);
+        _add(ChatLine(--_joinLine, Person.of(e['sender']), '', gift: show));
       case 'left':
         _exit('${e['reason']}');
     }

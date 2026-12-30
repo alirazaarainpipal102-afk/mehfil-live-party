@@ -7,9 +7,17 @@ import 'package:mehfil_live_party/core/api.dart';
 import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/core/services.dart';
+import 'package:mehfil_live_party/features/events/events_api.dart';
+import 'package:mehfil_live_party/features/help/help_api.dart';
+import 'package:mehfil_live_party/features/help/reports.dart';
+import 'package:mehfil_live_party/features/live/gifts.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/live/live_room.dart';
+import 'package:mehfil_live_party/features/membership/membership_api.dart';
+import 'package:mehfil_live_party/features/money/money.dart';
+import 'package:mehfil_live_party/features/people/people_api.dart';
 
+import '../test/help_test.dart' show pixel;
 import '../test/live_room_test.dart' show FakeVoice;
 
 class _Store implements SessionStore {
@@ -78,6 +86,11 @@ void main() {
       fail('never happened: $what');
     }
 
+    Future<void> money(List<String> what) async {
+      final r = await Process.run('node', ['../scripts/test-money.mjs', ...what]);
+      expect(r.exitCode, 0, reason: '${r.stderr}');
+    }
+
     final numbers = Platform.environment['TEST_PHONES']!.split(' ');
     final ali = await phone(numbers[0], 'Ali'), sana = await phone(numbers[1], 'Sana');
     final id = await ali.box.read(roomsApi).create({'title': 'شام کی محفل', 'category': 'poetry', 'visibility': 'password', 'password': 'chai1234', 'seatCount': 32, 'seatPermission': 'request'});
@@ -101,6 +114,146 @@ void main() {
     await until('Sana speaks', () => sv().seatOf(sana.uid) != null && sana.voice.speaker == true && sana.voice.muted == false);
     await ali.box.read(a.notifier).seat({'action': 'mute_user', 'userId': sana.uid});
     await until('Sana is muted', () => sana.voice.muted == true && sv().seatOf(sana.uid)!.hostMuted);
+
+    // Gifts: refused without coins, then charged once although it is sent twice, and shown on both phones.
+    final shelf = await sana.box.read(giftShelfProvider.future), gift = shelf.gifts.firstWhere((g) => g.i('goldenGloryPosition') == 1), wallet = sana.box.read(apiProvider);
+    expect(shelf.open, true);
+    Future<Object?> give(String request) => wallet.call('POST', '/v1/gifts/send', {'giftId': gift.id, 'receiverId': ali.uid, 'roomId': id, 'quantity': 2, 'priceCoins': gift.i('priceCoins'), 'requestId': request});
+    await expectLater(give(newRequestId()), throwsA(isA<AppError>().having((e) => e.code, 'code', 'insufficient_balance')));
+    await money(['coins', sana.uid, '15000000']);
+    final shown = <Doc>[], request = newRequestId();
+    ali.box.read(a.notifier).gifts.listen(shown.add);
+    expect(await give(request), await give(request));
+    await until('the gift shows', () => shown.isNotEmpty && sv().lines.any((l) => l.gift != null));
+    expect((shown.single.s('name'), shown.single.i('count'), shown.single.s('effect')), ('Sana', 2, 'fullscreen'));
+    expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, containsPair('purchasedCoins', 5000000));
+    expect((await sana.box.read(gloryProvider(ali.uid).future)).collected, 1);
+
+    // Money is closed until the owner opens it.
+    final till = sana.box.read(moneyApi);
+    Matcher refusal(String code) => throwsA(isA<AppError>().having((e) => e.code, 'code', code));
+    expect((await till.rechargeOptions()).open, false);
+    expect((await till.payoutOptions()).rules.b('enabled'), false);
+    await money(['open']);
+    // An order made twice is one order, and saying "I have paid" adds no coins.
+    final offer = await till.rechargeOptions(), pack = offer.packages.singleWhere((p) => p.s('name') == 'Test').id, buy = newRequestId(), order = await till.buy(pack, buy);
+    expect((await till.buy(pack, buy)).id, order.id);
+    await till.paid(order.id, {'method': offer.methods.single.id, 'reference': bareReference('tid ۱۲۳-456'), 'receiptFileId': await till.receipt(pixel)});
+    expect(((await till.order(order.id)).s('status'), (await till.order(order.id)).s('reference')), ('under_review', 'TID123456'));
+    expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, containsPair('purchasedCoins', 5000000));
+    // Withdrawal: earnings only, set aside at once and returned on cancel. Purchased Coins cannot leave.
+    final rules = (await till.payoutOptions()).rules, least = rules.i('minimumEarnings');
+    Json out() => {'channel': 'official', 'earnings': least, 'payoutMethod': 'jazzcash', 'payoutAccount': '03001234567', 'payoutName': 'Sana Test', 'requestId': newRequestId()};
+    await expectLater(till.withdraw(out()), refusal('insufficient_balance'));
+    await money(['earnings', sana.uid, '$least']);
+    await till.withdraw(out());
+    await expectLater(till.withdraw(out()), refusal('withdrawal_open'));
+    expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, allOf(containsPair('eligibleEarnings', 0), containsPair('reservedForWithdrawal', least)));
+    await till.cancelPayout((await till.payouts()).single.id);
+    expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, allOf(containsPair('eligibleEarnings', least), containsPair('reservedForWithdrawal', 0)));
+    expect((await till.payouts()).single.s('status'), 'cancelled');
+    expect([await till.sellers(), await till.purchases(), await till.complaints()], everyElement(isEmpty));
+
+    // VIP: nothing for sale until the owner opens a level; then it is paid once, its items are worn, and the room shows them.
+    final club = sana.box.read(membershipApi);
+    var ladders = (await club.levels()).ladders;
+    expect([for (final l in ladders.values) (l.mine, l.levels.length)], [(null, 0), (null, 0)]);
+    expect([for (final kind in ['frames', 'entrances', 'badges']) ...await club.store(kind), ...await club.bag()], isEmpty);
+    await money(['level', 'vip', '1000000']);
+    await money(['level', 'svip', '2000000']);
+    ladders = (await club.levels()).ladders;
+    final joinId = newRequestId();
+    await club.join('vip', ladders['vip']!.levels.single, joinId);
+    await club.join('vip', ladders['vip']!.levels.single, joinId);
+    await club.join('svip', ladders['svip']!.levels.single, newRequestId());
+    expect((await wallet.call('GET', '/v1/me/wallet'))! as Map, containsPair('purchasedCoins', 2000000));
+    ladders = (await club.levels()).ladders;
+    expect([for (final l in ladders.values) (l.mine!.i('level'), l.levels.single.s('state'))], [(1, 'renew'), (1, 'renew')]);
+    final bag = await club.bag(), frames = [for (final i in bag) if (i.s('kind') == 'frames') i];
+    expect((bag.length, frames.length), (5, 2), reason: 'a frame and a badge of each, and the SVIP entrance');
+    final look = frames.firstWhere((f) => f.s('name') == 'VIP 1 Frame');
+    await club.wear(look.id, true);
+    expect([for (final i in await club.bag()) if (i.s('kind') == 'frames' && i.b('equipped')) i.s('name')], ['VIP 1 Frame']);
+
+    // Reports: a message and a person, each only once.
+    final help = sana.box.read(helpApi), line = sv().lines.firstWhere((l) => l.body == 'السلام علیکم');
+    await ali.box.read(helpApi).report(reportBody(ReportedMessage(line.id), 'spam', '', []));
+    final proof = await help.upload(pixel);
+    final person = reportBody(ReportedPerson(ali.uid, roomId: id), 'abuse', 'آزمائش', [proof]);
+    await help.report(person);
+    await expectLater(help.report({...person}..remove('attachmentIds')), throwsA(isA<AppError>().having((e) => e.code, 'code', 'already_reported')));
+    expect((await sana.box.read(reportsProvider.future)).single.s('status'), 'open');
+
+    // Support: a request with a picture, sent twice by a bad connection, stays one request.
+    final ask = {'subject': 'کوائنز نہیں آئے', 'category': 'recharge', 'message': 'رسید ساتھ ہے', 'transactionReference': 'E2E-1', 'attachmentIds': [await help.upload(pixel)], 'requestId': newRequestId()};
+    final ticket = await help.ask(ask);
+    expect(await help.ask(ask), ticket);
+    await help.write(ticket, {'message': 'کوئی جواب؟', 'requestId': newRequestId()});
+    final talk = await sana.box.read(ticketProvider(ticket).future), messages = (talk.data['messages'] as List).cast<Map<dynamic, dynamic>>();
+    expect(messages.map((m) => m['from']), ['me', 'me']);
+    expect(await sana.box.read(attachmentProvider((messages.first['attachmentIds'] as List).single as String).future), pixel);
+    await help.resolve(ticket);
+    expect((await sana.box.read(ticketsProvider.future)).single.s('status'), 'resolved');
+    expect((await help.inbox()).items, isEmpty);
+
+    // People: found by ID, friends on both sides, and a private chat that arrives live.
+    final sanaMail = <Json>[], aliMail = <Json>[], pa = ali.box.read(peopleApi), ps = sana.box.read(peopleApi);
+    for (final (p, mail) in [(ali, aliMail), (sana, sanaMail)]) {
+      p.box.listen(mailbox, (_, _) {});
+      p.box.read(mailbox.notifier).events.listen(mail.add);
+    }
+    await until('both phones have their own connection', () => aliMail.any((e) => e['type'] == 'ready') && sanaMail.any((e) => e['type'] == 'ready'));
+    final sanaId = Person.of((await ps.person(sana.uid)).data['person']).publicId;
+    expect((await pa.find('$sanaId'))?.id, sana.uid);
+    final chat = Talk.person(sana.uid), back = Talk.person(ali.uid);
+    expect((await pa.open(chat)).about.data['messagesLeft'], 3);
+    await pa.bond(sana.uid, 'friend', on: true);
+    await until('the friend request shows', () => sanaMail.any((e) => e['type'] == 'people'));
+    await ps.bond(ali.uid, 'friend', on: true);
+    expect((await pa.person(sana.uid)).s('friendship'), 'friends');
+    final once = newUuid(), said = await pa.say(chat, requestId: once, body: 'کیسی ہیں آپ؟');
+    expect((await pa.say(chat, requestId: once, body: 'کیسی ہیں آپ؟')).id, said.id, reason: 'sent twice, stored once');
+    await until('the private message arrives', () => sanaMail.any((e) => e['type'] == 'chat' && e['userId'] == ali.uid && (e['message'] as Map)['body'] == 'کیسی ہیں آپ؟'));
+    expect(await ps.unread(), (private: 1, family: 0));
+    await ps.read(back, int.parse(said.id));
+    await until('it was read', () => aliMail.any((e) => e['type'] == 'chat_read' && e['upTo'] == int.parse(said.id)));
+    final photo = await pa.say(chat, requestId: newUuid(), picture: await ali.box.read(helpApi).upload(pixel));
+    expect(await sana.box.read(attachmentProvider(photo.s('pictureId')).future), pixel);
+    await pa.unsay(chat, photo.id);
+    expect((await ps.open(back)).messages.map((m) => m.id), [said.id]);
+
+    // A family: made, asked, accepted, chatted in, ranked by a real gift, and closed.
+    final home = await pa.create({'name': 'Lahore ${ali.uid.substring(0, 6)}', 'tag': 'LHR', 'notice': '', 'joinMode': 'request'});
+    expect(await ps.join(home), false);
+    expect((await pa.requests(home)).single['kind'], 'request');
+    await pa.answer(home, sana.uid, accept: true);
+    await until('Sana hears that she is in', () => sanaMail.any((e) => e['type'] == 'family' && e['familyId'] == home));
+    expect((await ps.mine()).family?.s('myRole'), 'member');
+    final hello = await ps.say(Talk.family(home), requestId: newUuid(), body: 'سب کو سلام');
+    await until('the family message arrives', () => aliMail.any((e) => e['type'] == 'chat' && e['familyId'] == home));
+    expect((await pa.unread()).family, 1);
+    await pa.read(Talk.family(home), int.parse(hello.id));
+    expect((await pa.unread()).family, 0);
+    expect((await pa.family(home)).data['week'], isNull);
+    await money(['coins', sana.uid, '8000000']);
+    await give(newRequestId());
+    final board = await ps.ranking('week'), mine = board.m('mine');
+    expect((mine['familyId'], mine['rank'], mine['coins']), (home, 1, 2 * gift.i('priceCoins')));
+    // The same gifts on the general boards, and an empty list of events.
+    final events = sana.box.read(eventsApi), givers = await events.ranking('givers', 'week'), families = await events.ranking('families', 'week');
+    expect((givers.mine?.id, givers.mine?.i('place'), givers.items.first.id), (sana.uid, 1, sana.uid));
+    expect((families.mine?.id, families.mine?.i('score')), (home, mine['coins']));
+    expect((await events.ranking('agencies', 'month')).mine, isNull);
+    expect((await events.list()).running, isEmpty);
+    await expectLater(events.event(newUuid()), refusal('not-found'));
+    await ali.box.read(helpApi).report(reportBody(ReportedMessage(int.parse(hello.id)), 'spam', '', []));
+    await expectLater(ps.close(home), refusal('family_owner_only'));
+    await expectLater(pa.leave(home), refusal('owner_must_hand_over'));
+    await pa.close(home);
+    expect((await ps.mine()).family, isNull);
+    await ps.bond(ali.uid, 'block', on: true);
+    await expectLater(pa.say(chat, requestId: newUuid(), body: 'hello?'), refusal('contact_refused'));
+    await ps.bond(ali.uid, 'block', on: false);
 
     // Joining again, as after a lost connection, needs no password and keeps the place.
     await sana.box.read(roomsApi).join(id, null);

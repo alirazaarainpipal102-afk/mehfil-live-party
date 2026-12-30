@@ -40,11 +40,11 @@ export default function Report() {
               {open && !can('users.moderate') && <p className="muted">Your role can review this case but not restrict people.</p>}</div>}
             <Transaction value={r.transaction} />
             {r.evidence.room && <Snapshot title="Room" value={r.evidence.room} />}
-            {r.evidence.family && <Snapshot title="Family" value={r.evidence.family} />}
+            {r.evidence.family && <Snapshot title="Family" value={r.evidence.family} />}{r.familyId && can('families.manage') && <p><Link href={`/families/${r.familyId}`}>Open the family</Link></p>}
             {r.evidence.user && <Snapshot title="Profile" value={r.evidence.user} />}
           </div>
           {r.evidence.messages && <><h2>Messages, as they were when reported</h2><div className="talk">{r.evidence.messages.map((m: any) => (
-            <article key={m.id} className={m.reported ? 'reported' : undefined}><header>{m.senderName} (ID {m.senderPublicId}){m.reported && ' · reported message'}<span className="muted"> · {when(m.createdAt)}</span></header><p dir="auto">{m.body || <span className="muted">{words(m.kind)}</span>}</p>{m.mediaUrl && <code>{m.mediaUrl}</code>}</article>))}</div></>}
+            <article key={m.id} className={m.reported ? 'reported' : undefined}><header>{m.senderName} (ID {m.senderPublicId}){m.reported && ' · reported message'}<span className="muted"> · {when(m.createdAt)}</span></header><p dir="auto">{m.body || <span className="muted">{words(m.kind)}</span>}</p>{m.mediaUrl && <code>{m.mediaUrl}</code>}{m.pictureId && <Images ids={[m.pictureId]} />}</article>))}</div></>}
           <h2>Case history</h2>
           <Table head={['When', 'Action', 'Details', 'Until', 'By']} empty="Nobody has worked on this case yet.">{r.history.map((m: any) => <tr key={m.id}><td>{when(m.at)}</td><td>{words(m.action)}</td><td dir="auto">{m.reason}</td><td>{when(m.until)}</td><td>{m.adminName}</td></tr>)}</Table>
           {t && <><h2>Earlier actions against this person</h2>

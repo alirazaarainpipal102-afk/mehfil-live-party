@@ -907,7 +907,8 @@ class LEn extends L {
 
   @override
   String hostCount(int n) {
-    return '$n hosts';
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n hosts', one: '1 host');
+    return '$_temp0';
   }
 
   @override
@@ -1313,7 +1314,7 @@ class LEn extends L {
   String get txSellerStock => 'Seller stock';
 
   @override
-  String get txMembership => 'VIP membership';
+  String get txMembership => 'VIP or SVIP membership';
 
   @override
   String get txItem => 'Item purchase';
@@ -1443,4 +1444,846 @@ class LEn extends L {
 
   @override
   String get errorWords => 'Please choose different words.';
+
+  @override
+  String get support => 'Help and support';
+
+  @override
+  String get askHelp => 'Ask for help';
+
+  @override
+  String get noTickets => 'You have not asked for help yet.';
+
+  @override
+  String get ticketSubject => 'Subject';
+
+  @override
+  String get ticketAbout => 'What is it about?';
+
+  @override
+  String get ticketMessage => 'Describe the problem';
+
+  @override
+  String get ticketReference => 'Payment reference (optional)';
+
+  @override
+  String get ticketWarning => 'Never send a password or sign-in code. Our team will not ask for them.';
+
+  @override
+  String get catGeneral => 'General';
+
+  @override
+  String get catAccount => 'Account';
+
+  @override
+  String get catRecharge => 'Buying coins';
+
+  @override
+  String get catWithdrawal => 'Withdrawal';
+
+  @override
+  String get catGifts => 'Gifts';
+
+  @override
+  String get catRooms => 'Rooms';
+
+  @override
+  String get catSeller => 'Coin seller';
+
+  @override
+  String get catHostAgency => 'Host or agency';
+
+  @override
+  String get catTechnical => 'App problem';
+
+  @override
+  String get addPicture => 'Add picture';
+
+  @override
+  String get removePicture => 'Remove picture';
+
+  @override
+  String get picture => 'Picture';
+
+  @override
+  String get ticketSent => 'Sent. We will answer here.';
+
+  @override
+  String get stOpen => 'Sent';
+
+  @override
+  String get stWorking => 'In progress';
+
+  @override
+  String get stWaiting => 'Your answer is needed';
+
+  @override
+  String get stResolved => 'Solved';
+
+  @override
+  String get stClosed => 'Closed';
+
+  @override
+  String get stReceived => 'Received';
+
+  @override
+  String get stReview => 'Being reviewed';
+
+  @override
+  String get stReviewed => 'Reviewed';
+
+  @override
+  String get supportTeam => 'Mehfil Live support';
+
+  @override
+  String get problemSolved => 'My problem is solved';
+
+  @override
+  String get ticketReopens => 'Writing here opens the request again.';
+
+  @override
+  String get writeAnswer => 'Write a message';
+
+  @override
+  String get myReports => 'My reports';
+
+  @override
+  String get noReportsYet => 'You have not reported anything.';
+
+  @override
+  String get reportDetails => 'Tell us more (optional)';
+
+  @override
+  String get reportPrivate => 'The person will not be told who reported them.';
+
+  @override
+  String get kindPerson => 'A person';
+
+  @override
+  String get kindRoom => 'A room';
+
+  @override
+  String get kindMessage => 'A message';
+
+  @override
+  String get kindPayment => 'A payment';
+
+  @override
+  String get kindFamily => 'A family';
+
+  @override
+  String get errorReported => 'You already reported this. We are looking into it.';
+
+  @override
+  String get errorReportSelf => 'You cannot report yourself.';
+
+  @override
+  String get errorManyTickets => 'You have 5 open requests. Please write in one of them.';
+
+  @override
+  String get errorTicketClosed => 'This request is closed. Please open a new one.';
+
+  @override
+  String get errorPicture => 'This picture could not be used. Please choose another.';
+
+  @override
+  String get errorPictureLarge => 'This picture is too large.';
+
+  @override
+  String get errorCoins => 'Not enough balance.';
+
+  @override
+  String get errorPrice => 'The price has changed. Please check it again.';
+
+  @override
+  String get vipTitle => 'VIP and SVIP';
+
+  @override
+  String get store => 'Store';
+
+  @override
+  String get bag => 'My bag';
+
+  @override
+  String levelsClosed(String track) {
+    return 'No $track level is on sale yet.';
+  }
+
+  @override
+  String levelNone(String track) {
+    return 'You have no $track level';
+  }
+
+  @override
+  String levelUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String forDays(int n) {
+    return '$n days';
+  }
+
+  @override
+  String get forever => 'Permanent';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get renew => 'Renew';
+
+  @override
+  String levelCost(String coins, int n) {
+    return '$coins coins are taken from your Purchased Coins for $n days.';
+  }
+
+  @override
+  String itemCostForever(String coins) {
+    return '$coins coins are taken from your Purchased Coins. The item is yours for good.';
+  }
+
+  @override
+  String get levelHigher =>
+      'The new level starts now at its full price. Time left on your present level keeps running beside it.';
+
+  @override
+  String get levelDone => 'Your membership is active. Its items are in your bag.';
+
+  @override
+  String get levelOwned => 'This level can be bought again after it ends.';
+
+  @override
+  String get levelLower => 'You already have a higher level.';
+
+  @override
+  String get levelLocked => 'You do not meet the conditions yet.';
+
+  @override
+  String needCoins(String coins, String spent) {
+    return 'Spend $coins coins in the app. You have spent $spent.';
+  }
+
+  @override
+  String needLevel(String level) {
+    return 'Needs $level';
+  }
+
+  @override
+  String get needGlory => 'Needs a complete Golden Glory collection';
+
+  @override
+  String get givesGoldName => 'Gold name in rooms';
+
+  @override
+  String get givesFirst => 'First among the guests in the room list';
+
+  @override
+  String get givesFullRooms => 'Enter rooms that are full';
+
+  @override
+  String givesModerators(int n) {
+    return '$n more moderators in your own room';
+  }
+
+  @override
+  String get frame => 'Frame';
+
+  @override
+  String get badge => 'Badge';
+
+  @override
+  String get entrance => 'Entrance';
+
+  @override
+  String get frames => 'Frames';
+
+  @override
+  String get badges => 'Badges';
+
+  @override
+  String get entrances => 'Entrances';
+
+  @override
+  String get storeEmpty => 'Nothing is for sale here yet.';
+
+  @override
+  String get itemDone => 'It is in your bag.';
+
+  @override
+  String get inBag => 'In your bag';
+
+  @override
+  String get bagEmpty => 'Your bag is empty.';
+
+  @override
+  String get wear => 'Wear';
+
+  @override
+  String get takeOff => 'Take off';
+
+  @override
+  String get expiredItems => 'Ended';
+
+  @override
+  String itemEnded(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String get itemBought => 'Bought';
+
+  @override
+  String get itemPrize => 'Prize';
+
+  @override
+  String get errorOwned => 'You already own this.';
+
+  @override
+  String get errorItemExpired => 'This item has ended.';
+
+  @override
+  String get errorNotInRoom => 'Both people must be in the room.';
+
+  @override
+  String get giftsClosed => 'Gifts are closed at the moment.';
+
+  @override
+  String get giftDone => 'Gift sent';
+
+  @override
+  String get giftNobody => 'Nobody else is on a microphone. Tap a person in the people list to send a gift.';
+
+  @override
+  String get sendGift => 'Send a gift';
+
+  @override
+  String get goldenGlory => 'Golden Glory';
+
+  @override
+  String get gloryComplete => 'Golden Glory complete';
+
+  @override
+  String get bankTransfer => 'Bank transfer';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copiedText => 'Copied';
+
+  @override
+  String get bonus => 'bonus';
+
+  @override
+  String get order => 'Order';
+
+  @override
+  String get myOrders => 'My orders';
+
+  @override
+  String get makeOrder => 'Make order';
+
+  @override
+  String get orderHow =>
+      'The price is held for 72 hours. You send the money, then type its transaction number here. Coins are added after our team has checked the payment.';
+
+  @override
+  String get rechargeClosed => 'Buying coins is not open yet.';
+
+  @override
+  String get stToPay => 'Waiting for your payment';
+
+  @override
+  String get stCoinsAdded => 'Coins added';
+
+  @override
+  String get stRefunded => 'Refunded';
+
+  @override
+  String get stExpired => 'Expired';
+
+  @override
+  String get stSending => 'Being sent';
+
+  @override
+  String get payBefore => 'Pay before';
+
+  @override
+  String get payWith => 'Paid with';
+
+  @override
+  String get payStep => '1. Send the money';
+
+  @override
+  String get paidStep => '2. Tell us about it';
+
+  @override
+  String get payAsk => 'Payment details are missing. Please ask support before you send money.';
+
+  @override
+  String get transactionNumber => 'Transaction number';
+
+  @override
+  String get addReceipt => 'Add receipt picture';
+
+  @override
+  String get paySafety => 'Send the exact amount. Never share a PIN or sign-in code with anyone.';
+
+  @override
+  String get iHavePaid => 'I have paid';
+
+  @override
+  String get paymentSent => 'Sent. We will check your payment.';
+
+  @override
+  String get referenceShort => 'Type the transaction number from your receipt.';
+
+  @override
+  String get reviewNote => 'Our team is checking your payment. We will tell you when the coins arrive.';
+
+  @override
+  String get orderExpired =>
+      'This order has expired. Please make a new one. If you already paid, ask support for help.';
+
+  @override
+  String get payoutsClosed => 'Withdrawals are not open yet. Your earnings stay safe in your wallet.';
+
+  @override
+  String get amountUsd => 'Amount in US dollars';
+
+  @override
+  String get amountWrong => 'Type an amount such as 10 or 12.50.';
+
+  @override
+  String get mobileWrong => 'Type the account number like 03001234567.';
+
+  @override
+  String get ibanWrong => 'Type the full IBAN. It starts with PK and has 24 characters.';
+
+  @override
+  String get nameWrong => 'Type the name on the account.';
+
+  @override
+  String get chooseSeller => 'Choose a seller.';
+
+  @override
+  String get sellerPayoutNote => 'The seller sends you the money. Then you confirm here that it arrived.';
+
+  @override
+  String get contact => 'Contact';
+
+  @override
+  String get sentAmount => 'Amount sent';
+
+  @override
+  String get confirmReceiptNote => 'Confirm only after you see the money in your account. This cannot be undone.';
+
+  @override
+  String get moneyArrived => 'I received the money';
+
+  @override
+  String get cancelPayout => 'Cancel withdrawal';
+
+  @override
+  String get complain => 'Complain';
+
+  @override
+  String get sellerSafety =>
+      'Contact a seller and give them your ID. Pay only sellers on this list, and never share a PIN or sign-in code.';
+
+  @override
+  String get sellerPurchases => 'Bought from sellers';
+
+  @override
+  String get myComplaints => 'My complaints';
+
+  @override
+  String get errorReferenceUsed => 'This transaction number was already used.';
+
+  @override
+  String get errorManyOrders => 'You have five open orders. Finish those first.';
+
+  @override
+  String get errorPictureUsed => 'This picture is already attached to another payment.';
+
+  @override
+  String get errorComplaintOpen => 'A complaint about this is already open.';
+
+  @override
+  String get errorTooLate => 'This can no longer be changed.';
+
+  @override
+  String officialTime(int n) {
+    return 'Usually within $n hours';
+  }
+
+  @override
+  String get errorYourself => 'You cannot do this with your own account.';
+
+  @override
+  String get errorContact => 'You cannot contact this person.';
+
+  @override
+  String get chatWait => 'Please wait until this person answers.';
+
+  @override
+  String get errorPicturesLater => 'You can send pictures after this person answers or becomes your friend.';
+
+  @override
+  String get errorMessaging => 'Your account may not send messages right now.';
+
+  @override
+  String get errorFamilyName => 'Another family already has this name.';
+
+  @override
+  String get errorInFamily => 'You are already in a family.';
+
+  @override
+  String get errorFamilyFull => 'This family is full.';
+
+  @override
+  String get errorFamilyInvite => 'Only invited people can join this family.';
+
+  @override
+  String get errorFamilyRefused => 'You cannot join this family.';
+
+  @override
+  String get familySuspended => 'Mehfil Live has suspended this family. Chat and changes are closed.';
+
+  @override
+  String get errorRequestGone => 'This request is no longer open.';
+
+  @override
+  String get errorHandOver => 'Make somebody else the owner first, or close the family.';
+
+  @override
+  String get errorNotInFamily => 'You are not in this family.';
+
+  @override
+  String get errorEldersOnly => 'Only the owner and elders can do this.';
+
+  @override
+  String get errorOwnerOnly => 'Only the family owner can do this.';
+
+  @override
+  String get errorNotOnPerson => 'You cannot do this to this person.';
+
+  @override
+  String get seen => 'Read';
+
+  @override
+  String chatLeft(int n) {
+    return 'Until this person answers you can send $n more messages, without pictures.';
+  }
+
+  @override
+  String get chatGone => 'This account was deleted.';
+
+  @override
+  String get sendPicture => 'Send a picture';
+
+  @override
+  String get deleteForAll => 'Delete for everyone';
+
+  @override
+  String get noPerson => 'Nobody has this ID or username.';
+
+  @override
+  String get unfriend => 'Remove friend';
+
+  @override
+  String unfriendTitle(String name) {
+    return 'Remove $name from your friends?';
+  }
+
+  @override
+  String get friendsNow => 'You are friends';
+
+  @override
+  String wantsFriend(String name) {
+    return '$name wants to be your friend';
+  }
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
+  String get sentRequests => 'Requests I sent';
+
+  @override
+  String get noFollowers => 'Nobody follows you yet.';
+
+  @override
+  String get familyChat => 'Family chat';
+
+  @override
+  String get searchFamilies => 'Family name, tag or ID';
+
+  @override
+  String get familyTagHint => 'Tag, 2 to 5 English letters or digits';
+
+  @override
+  String get familyNameShort => 'Use at least 3 letters.';
+
+  @override
+  String get familyNotice => 'Notice for the family';
+
+  @override
+  String get joinOpen => 'Anyone may join';
+
+  @override
+  String get joinRequest => 'After approval';
+
+  @override
+  String get joinNow => 'Join this family';
+
+  @override
+  String familyInvited(String name) {
+    return '$name invited you';
+  }
+
+  @override
+  String get familyAsked => 'You asked to join. Waiting for an answer.';
+
+  @override
+  String get invitedWaiting => 'Invited, no answer yet';
+
+  @override
+  String get member => 'Member';
+
+  @override
+  String membersOf(int n, int max) {
+    return '$n of $max members';
+  }
+
+  @override
+  String get editFamily => 'Edit family';
+
+  @override
+  String get leaveFamily => 'Leave family';
+
+  @override
+  String get closeFamily => 'Close family';
+
+  @override
+  String get closeFamilyTitle => 'Close this family for good?';
+
+  @override
+  String get closeFamilyBody => 'Every member leaves and the family chat ends. This cannot be undone.';
+
+  @override
+  String get makeOwner => 'Make owner';
+
+  @override
+  String makeOwnerTitle(String name) {
+    return 'Make $name the owner?';
+  }
+
+  @override
+  String get makeOwnerBody => 'You become an elder. Only the new owner can give it back.';
+
+  @override
+  String get elderCan => 'Elders accept and invite people, remove members, delete messages and write the notice.';
+
+  @override
+  String removeMemberTitle(String name) {
+    return 'Remove $name from the family?';
+  }
+
+  @override
+  String get familyRanking => 'Family ranking';
+
+  @override
+  String get lastWeek => 'Last week';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
+  String get noFamilyRanked => 'No family is ranked for this time yet.';
+
+  @override
+  String get rankNote =>
+      'Ranked by the coins members spent on gifts while in the family. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String myFamilyRank(int n) {
+    return 'Your family is number $n';
+  }
+
+  @override
+  String get myFamilyNoRank => 'Your family is not ranked for this time yet.';
+
+  @override
+  String rankThisWeek(int n) {
+    return 'Number $n this week';
+  }
+
+  @override
+  String get noRankYet => 'Not ranked this week yet';
+
+  @override
+  String get topReceivers => 'Top receivers';
+
+  @override
+  String get agencies => 'Agencies';
+
+  @override
+  String get noteGivers => 'Ranked by the coins spent on gifts. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteReceivers => 'Ranked by the coins of the gifts received. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteRooms =>
+      'Ranked by the coins of the gifts sent in the room. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteHosts =>
+      'Ranked by the coins of the gifts hosts received. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteFamilies =>
+      'Ranked by the coins members spent on gifts while in the family. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get noteAgencies =>
+      'Ranked by the coins of the gifts hosts received while in the agency. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String placeMe(int n) {
+    return 'You are number $n';
+  }
+
+  @override
+  String placeRoom(int n) {
+    return 'Your room is number $n';
+  }
+
+  @override
+  String placeAgency(int n) {
+    return 'Your agency is number $n';
+  }
+
+  @override
+  String get placeNone => 'No place yet';
+
+  @override
+  String get noEventsNow => 'No events at the moment.';
+
+  @override
+  String get eventsNow => 'Now';
+
+  @override
+  String get eventsSoon => 'Coming soon';
+
+  @override
+  String get eventsPast => 'Finished';
+
+  @override
+  String get eventOne => 'Event';
+
+  @override
+  String eventStarts(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String eventEnds(String time) {
+    return 'Ends $time';
+  }
+
+  @override
+  String eventEnded(String time) {
+    return 'Ended $time';
+  }
+
+  @override
+  String get eventCounting => 'Ended. The results are being counted.';
+
+  @override
+  String get eventRules => 'Rules';
+
+  @override
+  String get eventRewards => 'Rewards';
+
+  @override
+  String get eventPlaces => 'Places now';
+
+  @override
+  String get eventResults => 'Results';
+
+  @override
+  String get ruleGivers => 'Send gifts. Every coin you spend on them counts.';
+
+  @override
+  String get ruleReceivers => 'Receive gifts. Their coins count for you.';
+
+  @override
+  String get ruleRooms => 'Gifts sent inside a room count for that room.';
+
+  @override
+  String get ruleHosts => 'For approved hosts. The coins of the gifts they receive count.';
+
+  @override
+  String get ruleFamilies => 'Gifts sent by members count for their family.';
+
+  @override
+  String get ruleAgencies => 'Gifts received by an agency\'s hosts count for the agency.';
+
+  @override
+  String eventGifts(String names) {
+    return 'Only these gifts count: $names';
+  }
+
+  @override
+  String eventAccountAge(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'The account must be at least $n days old at the start.',
+      one: 'The account must be at least 1 day old at the start.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventLeast(String coins) {
+    return 'A reward needs at least $coins coins of gifts.';
+  }
+
+  @override
+  String get eventTie => 'With equal coins, whoever got there first is ahead.';
+
+  @override
+  String get eventOwner => 'The owner receives the reward.';
+
+  @override
+  String eventPlace(int n) {
+    return 'Place $n';
+  }
+
+  @override
+  String eventPlaceRange(int from, int to) {
+    return 'Places $from to $to';
+  }
+
+  @override
+  String get itemFrame => 'Frame';
+
+  @override
+  String get itemEntrance => 'Entrance';
+
+  @override
+  String get itemBadge => 'Badge';
+
+  @override
+  String get itemForever => 'Permanent';
+
+  @override
+  String itemDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n days', one: '1 day');
+    return '$_temp0';
+  }
 }
