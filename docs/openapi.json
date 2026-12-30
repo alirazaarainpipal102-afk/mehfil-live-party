@@ -11376,6 +11376,11 @@
            "request",
            "invite"
           ]
+         },
+         "logoUrl": {
+          "default": "",
+          "type": "string",
+          "pattern": "^(\\/v1\\/pictures\\/[0-9a-f-]{36})?$"
          }
         },
         "required": [
@@ -11522,6 +11527,10 @@
            "request",
            "invite"
           ]
+         },
+         "logoUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/pictures\\/[0-9a-f-]{36})?$"
          }
         },
         "additionalProperties": false
@@ -11853,6 +11862,164 @@
     },
     "responses": {
      "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Families"
+    ]
+   }
+  },
+  "/v1/families/{id}/room": {
+   "post": {
+    "operationId": "FamiliesController_openRoom",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "visibility": {
+          "default": "invite",
+          "type": "string",
+          "enum": [
+           "public",
+           "invite"
+          ]
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Families"
+    ]
+   }
+  },
+  "/v1/families/{id}/tasks": {
+   "get": {
+    "operationId": "FamiliesController_tasks",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Families"
+    ]
+   }
+  },
+  "/v1/families/{id}/check-in": {
+   "post": {
+    "operationId": "FamiliesController_checkIn",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Families"
+    ]
+   }
+  },
+  "/v1/families/{id}/tasks/{key}/collect": {
+   "post": {
+    "operationId": "FamiliesController_collect",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "key",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "checkin",
+        "checkin_week",
+        "chat",
+        "room",
+        "mic",
+        "mic_week",
+        "gifts_week"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
       "description": ""
      }
     },
@@ -12198,6 +12365,11 @@
           "minimum": 2,
           "maximum": 1000
          },
+         "placesPerLevel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+         },
          "strangerMessages": {
           "type": "integer",
           "minimum": 1,
@@ -12211,7 +12383,98 @@
         },
         "required": [
          "maxMembers",
+         "placesPerLevel",
          "strangerMessages",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: families"
+    ]
+   }
+  },
+  "/v1/admin/families/tasks": {
+   "get": {
+    "operationId": "AdminFamiliesController_taskList",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: families"
+    ]
+   },
+   "put": {
+    "operationId": "AdminFamiliesController_setTasks",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "tasks": {
+          "minItems": 1,
+          "maxItems": 7,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "key": {
+             "type": "string",
+             "enum": [
+              "checkin",
+              "checkin_week",
+              "chat",
+              "room",
+              "mic",
+              "mic_week",
+              "gifts_week"
+             ]
+            },
+            "goal": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 1000000
+            },
+            "points": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 10000
+            },
+            "enabled": {
+             "type": "boolean"
+            }
+           },
+           "required": [
+            "key",
+            "goal",
+            "points",
+            "enabled"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "tasks",
          "reason"
         ],
         "additionalProperties": false
@@ -12290,6 +12553,12 @@
            "open",
            "request",
            "invite"
+          ]
+         },
+         "logoUrl": {
+          "type": "string",
+          "enum": [
+           ""
           ]
          },
          "reason": {

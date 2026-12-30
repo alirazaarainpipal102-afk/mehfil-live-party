@@ -31,10 +31,14 @@ class PeopleServer extends HelpServer {
   http.Response? sayAnswer;
   final chat = <Json>[line(1, ali, 'سلام، کیسے ہیں؟'), line(2, sana, 'Theek! Aap?')], talk = <Json>[line(5, ali, 'Aaj mehfil 9 bajay')];
   final members = <Json>[{'person': ali, 'role': 'owner', 'joinedAt': '2026-12-01T05:00:00Z'}, {'person': zara, 'role': 'member', 'joinedAt': '2026-12-02T05:00:00Z'}];
+  Json? hall;
+  int points = 240, signedIn = 4;
+  bool here = false;
+  final collected = <String>{};
   final waiting = <Json>[{'person': zara, 'kind': 'request', 'createdAt': '2026-12-02T05:00:00Z'}];
 
   static Json line(int id, Json sender, String body, {String? picture, bool read = false}) => {'id': id, 'kind': picture == null ? 'text' : 'image', 'body': body, 'createdAt': '2026-12-29T05:00:00Z', 'sender': sender, 'pictureId': picture, 'read': read};
-  Json family([String id = 'f1', String name = 'Lahore Lights', String tag = 'LHR']) => {'id': id, 'publicId': 100001, 'name': name, 'tag': tag, 'notice': 'ہر جمعہ شاعری', 'joinMode': joinMode, 'status': familyStatus, 'createdAt': '2026-12-01T05:00:00Z', 'owner': ali, 'members': members.length};
+  Json family([String id = 'f1', String name = 'Lahore Lights', String tag = 'LHR']) => {'id': id, 'publicId': 100001, 'name': name, 'tag': tag, 'notice': 'ہر جمعہ شاعری', 'joinMode': joinMode, 'status': familyStatus, 'createdAt': '2026-12-01T05:00:00Z', 'owner': ali, 'members': members.length, 'logoUrl': '', 'level': points >= 300 ? 3 : 2};
   int _next = 100;
 
   @override
@@ -71,12 +75,20 @@ class PeopleServer extends HelpServer {
       'GET /families' => json([family(), family('f2', 'Karachi Kings', 'KHI')]),
       'GET /families/mine' => json({'family': role.isEmpty ? null : {...family(), 'myRole': role}, 'pending': [if (pending.isNotEmpty) {'kind': pending, 'createdAt': '2026-12-02T05:00:00Z', 'invitedBy': pending == 'invite' ? 'Ali Host' : null, 'family': family()}]}),
       'POST /families' => () { role = 'owner'; return json({'id': 'f1', 'publicId': 100001}, 201); }(),
-      'GET /families/f1' => json({...family(), 'myRole': role.isEmpty ? null : role, 'pending': pending.isEmpty ? null : pending, 'inFamily': role.isNotEmpty || inOther, 'maxMembers': 100, 'week': {'rank': 2, 'coins': 1250000}, 'requests': waiting.length,
+      'GET /families/f1' => json({...family(), 'myRole': role.isEmpty ? null : role, 'pending': pending.isEmpty ? null : pending, 'inFamily': role.isNotEmpty || inOther, 'maxMembers': 102, 'points': points, 'levelAt': points >= 300 ? 300 : 100, 'nextAt': points >= 300 ? 600 : 300, 'room': hall, 'week': {'rank': 2, 'coins': 1250000}, 'requests': waiting.length,
         'people': [...members, if (role.isNotEmpty) {'person': sana, 'role': role, 'joinedAt': '2026-12-03T05:00:00Z'}]}),
       'PATCH /families/f1' => none(),
       'DELETE /families/f1' => none(() => role = ''),
       'POST /families/f1/join' => () { if (joinMode == 'open' || pending == 'invite') { role = 'member'; pending = ''; } else { pending = 'request'; } return json({'joined': role.isNotEmpty}); }(),
       'DELETE /families/f1/join' => none(() => pending = ''),
+      'POST /me/pictures' => json({'id': '00000000-0000-4000-8000-000000000001'}, 201),
+      'GET /families/f1/tasks' => json({'checkedIn': here, 'tasks': [
+        for (final (key, per, goal, points, done) in [('checkin', 'day', 5, 60, signedIn), ('chat', 'day', 5, 20, 3), ('room', 'day', 5, 20, 1), ('mic', 'day', 60, 30, 45), ('checkin_week', 'week', 30, 100, 18), ('mic_week', 'week', 600, 150, 412), ('gifts_week', 'week', 50, 150, 38)])
+          {'key': key, 'per': per, 'goal': goal, 'points': points, 'done': done, 'collected': collected.contains(key), 'endsAt': '2026-12-31T19:00:00Z'},
+      ]}),
+      'POST /families/f1/check-in' => none(() { here = true; signedIn++; }),
+      'POST /families/f1/tasks/checkin/collect' => () { collected.add('checkin'); points += 60; return json({'points': points, 'level': 3, 'levelUp': true}); }(),
+      'POST /families/f1/room' => () { hall = {'id': 'r9', 'publicId': 500009, 'title': 'Lahore Lights', 'visibility': body()['visibility'], 'status': 'idle', 'online': 0}; return json({'id': 'r9', 'publicId': 500009}, 201); }(),
       'POST /families/f1/leave' => none(() => role = ''),
       'GET /families/f1/requests' => json(waiting),
       'POST /families/f1/requests/u3' => none(waiting.clear),
@@ -93,7 +105,7 @@ class PeopleServer extends HelpServer {
       _ => null,
     };
     if (answer == null) return super.handle(r);
-    calls.add('$call${r.body.isEmpty ? '' : ' ${r.body}'}');
+    calls.add('$call${r.bodyBytes.isEmpty || r.headers['content-type'] == 'image/jpeg' ? '' : ' ${r.body}'}');
     return answer;
   }
 }
@@ -135,6 +147,12 @@ void main() {
     await t.ensureVisible(f.first);
     await t.pump();
     await t.tap(f.first);
+    await settle(t);
+  }
+
+  /// Scrolls the page until something further down is built.
+  Future<void> reach(WidgetTester t, Finder f, {double by = -120}) async {
+    await t.dragUntilVisible(f, find.byType(ListView).last, Offset(0, by));
     await settle(t);
   }
 
@@ -311,7 +329,7 @@ void main() {
     final s = PeopleServer();
     await start(t, s, open: '/families');
     await tap(t, find.text('Lahore Lights'));
-    expect(find.text('2 of 100 members'), findsOneWidget);
+    expect(find.text('2 of 102 members'), findsOneWidget);
     expect(find.text('Number 2 this week'), findsOneWidget);
     await tap(t, find.text('Ask to join'));
     expect(s.pending, 'request');
@@ -342,6 +360,7 @@ void main() {
     await tap(t, find.widgetWithText(FilledButton, 'Create family'));
     expect(s.sent('POST /families'), {'name': 'Lahore Lights', 'tag': 'LHR', 'notice': '', 'joinMode': 'open'});
     expect(find.text('Family chat'), findsOneWidget);
+    await reach(t, find.text('Requests'));
     await tap(t, find.text('Requests'));
     await tap(t, find.byIcon(Icons.check));
     expect(s.sent('POST /families/f1/requests/u3'), {'accept': true});
@@ -352,11 +371,10 @@ void main() {
     await t.enterText(find.byType(TextField), '10000050');
     await tap(t, find.text('Confirm'));
     expect(s.sent('POST /families/f1/invites'), {'publicId': 10000050});
-    await t.drag(find.byType(ListView).last, const Offset(0, -500));
-    await settle(t);
+    await reach(t, find.widgetWithText(ListTile, 'Zara'));
     await tap(t, find.descendant(of: find.widgetWithText(ListTile, 'Zara'), matching: find.byType(PopupMenuButton<String>)));
-    await tap(t, find.text('Make owner'));
-    expect(find.text('Make Zara the owner?'), findsOneWidget);
+    await tap(t, find.text('Make leader'));
+    expect(find.text('Make Zara the leader?'), findsOneWidget);
     await tap(t, find.text('Confirm'));
     expect(s.sent('POST /families/f1/members/u3'), {'action': 'make_owner'});
     await menu(t, 'Edit family');
@@ -367,6 +385,31 @@ void main() {
     await tap(t, find.widgetWithText(FilledButton, 'Close family'));
     expect(s.calls, contains('DELETE /families/f1'));
     expect(find.byType(BottomAppBar), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('the family together: logo, checking in, points, the next level and the room', (t) async {
+    final s = PeopleServer()..role = 'owner';
+    await start(t, s, open: '/family/f1');
+    expect(find.text('240 of 300 points'), findsOneWidget);
+    await reach(t, find.text('Check in'));
+    await tap(t, find.text('Check in'));
+    expect(find.text('Checked in today'), findsWidgets);
+    await tap(t, find.text('Collect 60'));
+    expect(s.calls, contains('POST /families/f1/tasks/checkin/collect'));
+    expect(find.text('Your family is now level 3!'), findsOneWidget);
+    expect(find.text('Collect 60'), findsNothing);
+    await reach(t, find.text('300 of 600 points'), by: 200);
+    expect(find.text('300 of 600 points'), findsOneWidget);
+    await menu(t, 'Edit family');
+    await tap(t, find.byIcon(Icons.camera_alt));
+    await tap(t, find.text('Save'));
+    expect('${s.sent('PATCH /families/f1')['logoUrl']}', startsWith('/v1/pictures/'));
+    await reach(t, find.byTooltip('Make the family room'));
+    await tap(t, find.byTooltip('Make the family room'));
+    await tap(t, find.text('Everybody'));
+    await tap(t, find.widgetWithText(FilledButton, 'Make the family room'));
+    expect(s.sent('POST /families/f1/room'), {'visibility': 'public'});
     await close(t);
   });
 

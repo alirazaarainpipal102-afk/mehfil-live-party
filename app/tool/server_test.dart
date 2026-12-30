@@ -304,6 +304,21 @@ void main() {
     await until('Sana is out', () => sv().left == 'kicked' && !sana.voice.inside && av().room!.online == 1);
     await ali.box.read(roomsApi).close(id);
     await until('the room is closed', () => av().left == 'closed');
+    // The logo, checking in, and the family's own room, which any member opens.
+    final lights = await pa.create({'name': 'Noor ${ali.uid.substring(0, 6)}', 'tag': 'NUR', 'notice': '', 'joinMode': 'open'});
+    expect(await ps.join(lights), true);
+    final logo = await ali.box.read(roomsApi).picture(pixel);
+    await pa.update(lights, {'logoUrl': logo});
+    await ps.checkIn(lights);
+    await expectLater(ps.checkIn(lights), refusal('checked_in'));
+    final todo = await ps.tasks(lights), signedIn = Map<String, dynamic>.from((todo.data['tasks'] as List).first as Map);
+    expect((todo.b('checkedIn'), signedIn['key'], signedIn['done']), (true, 'checkin', 1));
+    await expectLater(ps.collect(lights, 'checkin'), refusal('task_open'));
+    await expectLater(ps.openFamilyRoom(lights, everybody: false), refusal('family_owner_only'));
+    final hall = await pa.openFamilyRoom(lights, everybody: false);
+    expect((await sana.box.read(roomsApi).join(hall, null))['status'], 'live');
+    final page = await ps.family(lights);
+    expect((page.s('logoUrl'), page.i('level'), page.i('nextAt'), page.m('room')['online']), (logo, 1, 100, 1));
     for (final p in [ali, sana]) {
       p.box.dispose();
     }

@@ -1,5 +1,7 @@
 import type { Sql } from '../common/db.js';
 import { forgetGames } from '../games/games.js';
+import { moveFamilyRoom } from '../rooms/family-room.js';
+import { handOverLogo } from './pictures.js';
 import { notify } from '../notifications/notify.js';
 
 /** Part of deleting an account: ends friendships, blocks and membership, and empties the person's private and family messages. */
@@ -28,6 +30,8 @@ export async function forget(tx: Sql, userId: string) {
     return;
   }
   await tx.query('UPDATE families SET owner_id = $2 WHERE id = $1', [family.id, heir]);
+  await handOverLogo(tx, family.id, heir);
+  await moveFamilyRoom(tx, family.id, userId, heir);
   await tx.query(`INSERT INTO family_log (family_id, action, user_id) VALUES ($1, 'make_owner', $2)`, [family.id, heir]);
-  await notify(tx, heir, 'family', { en: { title: family.name, body: 'You are now the owner of this family.' }, ur: { title: family.name, body: 'اب آپ اس فیملی کے مالک ہیں۔' } }, { familyId: family.id });
+  await notify(tx, heir, 'family', { en: { title: family.name, body: 'You are now the leader of this family.' }, ur: { title: family.name, body: 'اب آپ اس فیملی کے سربراہ ہیں۔' } }, { familyId: family.id });
 }

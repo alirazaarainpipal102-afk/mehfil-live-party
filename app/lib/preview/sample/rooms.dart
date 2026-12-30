@@ -65,6 +65,19 @@ class SampleRooms {
   _Room _find(String id) => _rooms[id] ?? (throw missing);
   void _changed(_Room r) => s.tell({'type': 'room', 'room': _view(r)}, room: r.id);
 
+  /// The room of a family, made and then empty until somebody comes.
+  String forFamily(String title, String visibility, String owner) {
+    final id = 'r${s.nextId()}';
+    _out(_add(id, {'title': title, 'category': 'family', 'visibility': visibility, 'status': 'idle', 'family': true}, owner, 9), owner);
+    return id;
+  }
+
+  /// What the family's page shows of its room. Null when it was closed.
+  Json? brief(String id) {
+    final r = _rooms[id];
+    return r == null ? null : {'id': id, 'publicId': r.data['publicId'], 'title': r.data['title'], 'visibility': r.data['visibility'], 'status': r.data['status'], 'online': r.inside.length + (r.data['extra'] as int)};
+  }
+
   void received(String room, String person, int coins) {
     final r = _rooms[room];
     if (r == null) return;
@@ -102,10 +115,10 @@ class SampleRooms {
     bool shown(_Room r, String q) => q.isEmpty || '${r.data['publicId']}' == q || '${r.data['title']}'.toLowerCase().contains(q.toLowerCase());
     s
       ..on('GET', '/v1/rooms', (a) => ([for (final r in _rooms.values) if (r.data['status'] == 'live' && (a.query['category'] ?? r.data['category']) == r.data['category'] && shown(r, a.query['q'] ?? '')) _view(r)]..sort((x, y) => a.query['sort'] == 'new' ? '${y['liveSince']}'.compareTo('${x['liveSince']}') : (y['online'] as int).compareTo(x['online'] as int))))
-      ..on('GET', '/v1/rooms/mine', (_) => [for (final r in _rooms.values) if (_role(r, meId) != null) _view(r)])
+      ..on('GET', '/v1/rooms/mine', (_) => [for (final r in _rooms.values) if (_role(r, meId) != null && r.data['family'] != true) _view(r)])
       ..on('GET', '/v1/rooms/layouts', (_) => [9, 13, 17, 25])
       ..on('POST', '/v1/rooms', (a) {
-        if (_rooms.values.any((r) => r.owner == meId)) throw const Refuse(409, 'room_exists', 'You already have a room.');
+        if (_rooms.values.any((r) => r.owner == meId && r.data['family'] != true)) throw const Refuse(409, 'room_exists', 'You already have a room.');
         final id = 'r${s.nextId()}', r = _add(id, {...a.body, 'status': 'idle'}..remove('seatCount'), meId, a.body['seatCount'] as int);
         _out(r, meId);
         return {'id': id, 'publicId': r.data['publicId']};

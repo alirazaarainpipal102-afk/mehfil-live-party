@@ -121,6 +121,17 @@ void main() {
     expect([(await get('/v1/me'))['vipLevel'], (await get('/v1/me'))['frameUrl']], [3, '/v1/artwork/frame_vip_3']);
     expect((await api.call('POST', '/v1/families/f1/join'))! as Map, {'joined': true});
     expect((await get('/v1/me'))['familyTag'], 'LHR');
+    // The fifth person to check in finishes the task, and its points are taken once.
+    await api.call('POST', '/v1/families/f1/check-in');
+    final got = (await api.call('POST', '/v1/families/f1/tasks/checkin/collect'))! as Map, home = await get('/v1/families/f1');
+    expect([got['points'], home['points'], home['level'], home['maxMembers']], [2880, 2880, 8, 114]);
+    await expectLater(api.call('POST', '/v1/families/f1/tasks/checkin/collect'), throwsA(isA<Object>()));
+    await api.call('POST', '/v1/families/f1/leave');
+    final mine = ((await api.call('POST', '/v1/families', {'name': 'Meri family', 'tag': 'MF', 'joinMode': 'open'}))! as Map)['id'];
+    final hall = ((await api.call('POST', '/v1/families/$mine/room', {'visibility': 'invite'}))! as Map)['id'];
+    await api.call('POST', '/v1/rooms/$hall/join', {});
+    expect(((await get('/v1/families/$mine'))['room'] as Map)['online'], 3, reason: 'two others come along');
+    expect([for (final r in (await api.call('GET', '/v1/rooms/mine'))! as List) (r as Map)['id']], [id], reason: 'the family room is not my own room');
 
     final g = (await api.call('POST', '/v1/games/tables', {'game': 'trivia', 'mode': 'mixed', 'language': 'en'}))! as Map;
     await api.call('POST', '/v1/games/tables/${g['id']}/start');

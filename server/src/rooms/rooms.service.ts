@@ -8,6 +8,7 @@ import { Limiter } from '../common/limiter.js';
 import { EXTRA_MODERATORS, FULL_ROOM_EXTRA, HAS, ITEM } from '../membership/levels.js';
 import { refuseWords } from '../common/text.js';
 import { notify } from '../notifications/notify.js';
+import { IN_FAMILY } from './family-room.js';
 import { Live, type Outgoing } from './live.js';
 import { mustOwn } from '../social/pictures.js';
 import { MESSAGE, PERSON, ROOM, ROOM_FROM, roomState } from './snapshot.js';
@@ -93,15 +94,15 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
     const like = `%${q.q.replace(/[\\%_]/g, '\\$&')}%`;
     return this.db.query(
       `SELECT ${ROOM}, ${MY_ROLE} AS "myRole" FROM ${ROOM_FROM} LEFT JOIN room_members m ON m.room_id = r.id AND m.user_id = $1
-       WHERE r.status = 'live' AND ($2::text IS NULL OR r.category = $2) AND ($3 = '' OR r.public_id::text = $3 OR r.title ILIKE $4) AND (r.visibility <> 'invite' OR ${MY_ROLE} IS NOT NULL)
+       WHERE r.status = 'live' AND ($2::text IS NULL OR r.category = $2) AND ($3 = '' OR r.public_id::text = $3 OR r.title ILIKE $4) AND (r.visibility <> 'invite' OR ${MY_ROLE} IS NOT NULL OR ${IN_FAMILY('$1')})
        ORDER BY ${q.sort === 'new' ? '' : 'online DESC, '}r.live_since DESC, r.id LIMIT $5 OFFSET $6`, [userId, q.category ?? null, q.q, like, q.limit, q.offset]);
   }
-  /** Rooms I own, moderate or was invited to, open or not. */
+  /** Rooms I own, moderate or was invited to, open or not. The room of my family is on the family's own page. */
   mine(userId: string) {
     return this.db.query(
       `SELECT ${ROOM}, ${MY_ROLE} AS "myRole"
        FROM ${ROOM_FROM} LEFT JOIN room_members m ON m.room_id = r.id AND m.user_id = $1
-       WHERE r.status <> 'closed' AND ${MY_ROLE} IS NOT NULL ORDER BY r.owner_id = $1 DESC, r.live_since DESC NULLS LAST, r.id LIMIT 50`, [userId]);
+       WHERE r.status <> 'closed' AND r.family_id IS NULL AND ${MY_ROLE} IS NOT NULL ORDER BY r.owner_id = $1 DESC, r.live_since DESC NULLS LAST, r.id LIMIT 50`, [userId]);
   }
   async layouts() { return (await this.db.query('SELECT seats FROM seat_layouts WHERE enabled ORDER BY seats')).map((r) => r.seats as number); }
 
@@ -115,20 +116,55 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
       if (!u || u.status === 'deleted') throw notFound('User');
       if (!byAdmin) {
         if (u.blocked) throw forbidden('rooms_restricted', 'Your account may not use rooms right now.');
-        if (await tx.one(`SELECT 1 FROM rooms WHERE owner_id = $1 AND status <> 'closed'`, [ownerId])) throw conflict('room_exists', 'You already have a room.');
+        if (await tx.one(`SELECT 1 FROM rooms WHERE owner_id = $1 AND status <> 'closed' AND family_id IS NULL`, [ownerId])) throw conflict('room_exists', 'You already have a room.');
         const s = await this.settings(tx);
         this.checkVisibility(s, p.visibility);
         refuseWords(s.blockedWords, p.title, p.announcement);
       }
       await this.checkLayout(tx, p.seatCount);
-      const r = (await tx.one(
-        `INSERT INTO rooms (title, category, owner_id, visibility, password_hash, announcement, seat_count, seat_permission) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id, public_id AS "publicId"`,
-        [p.title, p.category, ownerId, p.visibility, hash, p.announcement ?? '', p.seatCount, p.seatPermission ?? 'open']))!;
-      await tx.query('INSERT INTO microphone_seats (room_id, position) SELECT $1, generate_series(1, $2::int)', [r.id, p.seatCount]);
-      await tx.query(`INSERT INTO room_members (room_id, user_id, role) VALUES ($1, $2, 'owner')`, [r.id, ownerId]);
-      await byAdmin?.(tx, r as { id: string });
-      return r as { id: string; publicId: number };
+      const r = await this.insert(tx, ownerId, p, hash);
+      await byAdmin?.(tx, r);
+      return r;
     });
+  }
+  private async insert(tx: Sql, ownerId: string, p: RoomPatch & { title: string; category: string; visibility: string; seatCount: number }, hash: string | null, familyId: string | null = null) {
+    const r = (await tx.one(
+      `INSERT INTO rooms (title, category, owner_id, visibility, password_hash, announcement, seat_count, seat_permission, family_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id, public_id AS "publicId"`,
+      [p.title, p.category, ownerId, p.visibility, hash, p.announcement ?? '', p.seatCount, p.seatPermission ?? 'open', familyId]))!;
+    await tx.query('INSERT INTO microphone_seats (room_id, position) SELECT $1, generate_series(1, $2::int)', [r.id, p.seatCount]);
+    await tx.query(`INSERT INTO room_members (room_id, user_id, role) VALUES ($1, $2, 'owner')`, [r.id, ownerId]);
+    return r as { id: string; publicId: number };
+  }
+
+  // ---- The room of a family. The family is locked by the caller.
+
+  /** Its owner is the owner of the family, and the elders are moderators. It comes on top of the owner's own room. */
+  async createForFamily(tx: Sql, family: Row, visibility: 'public' | 'invite') {
+    if ((await tx.one('SELECT rooms_blocked_until > now() AS blocked FROM users WHERE id = $1', [family.owner_id]))!.blocked) throw forbidden('rooms_restricted', 'Your account may not use rooms right now.');
+    if (await tx.one(`SELECT 1 FROM rooms WHERE family_id = $1 AND status <> 'closed'`, [family.id])) throw conflict('family_room_exists', 'This family already has a room.');
+    this.checkVisibility(await this.settings(tx), visibility);
+    const seats = (await tx.one('SELECT seats FROM seat_layouts WHERE enabled ORDER BY abs(seats - 9), seats LIMIT 1'))?.seats as number | undefined;
+    if (!seats) throw bad('seat_count', 'This number of microphones is not available.');
+    const r = await this.insert(tx, family.owner_id, { title: family.name, category: 'family', visibility, seatCount: seats }, null, family.id);
+    await tx.query(`INSERT INTO room_members (room_id, user_id, role) SELECT $1, user_id, 'moderator' FROM family_members WHERE family_id = $2 AND role = 'elder'`, [r.id, family.id]);
+    return r;
+  }
+  private familyRoom(tx: Sql, familyId: string) { return tx.one(`SELECT * FROM rooms WHERE family_id = $1 AND status <> 'closed' FOR UPDATE`, [familyId]); }
+  /** The family is suspended (its room is emptied) or closed (its room ends too). A locked room stays locked for the administrators. */
+  async endFamilyRoom(tx: Sql, out: Outgoing[], familyId: string, forGood: boolean) {
+    const room = await this.familyRoom(tx, familyId);
+    if (!room || room.status === 'locked') return;
+    await this.empty({ tx, room, out }, 'closed');
+    if (forGood) await tx.query(`UPDATE rooms SET status = 'closed', live_since = NULL WHERE id = $1`, [room.id]);
+    out.push({ roomId: room.id, refresh: true });
+  }
+  /** Somebody is no longer in the family: a room for members only is not for them any more. */
+  async leftFamily(tx: Sql, out: Outgoing[], familyId: string, userId: string, reason: LeaveReason) {
+    const room = await this.familyRoom(tx, familyId);
+    if (!room) return;
+    await tx.query(`UPDATE room_members SET role = 'member', invited = false WHERE room_id = $1 AND user_id = $2 AND role <> 'owner'`, [room.id, userId]);
+    if (room.visibility === 'invite') await this.exit({ tx, room, out }, userId, reason);
+    out.push({ roomId: room.id, refresh: true });
   }
   private checkVisibility(s: { publicRooms: boolean; privateRooms: boolean }, v: string) {
     if (!(v === 'public' ? s.publicRooms : s.privateRooms)) throw forbidden('room_type_disabled', 'This kind of room is not available right now.');
@@ -229,13 +265,16 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
   private async mayEnter(tx: Sql, room: Row, userId: string, checkedHash: string | null) {
     if (room.status === 'locked') throw forbidden('room_locked', 'This room was locked by Mehfil Live.');
     const m = await tx.one('SELECT role, invited, banned_until > now() AS banned FROM room_members WHERE room_id = $1 AND user_id = $2', [room.id, userId]);
+    const family = room.family_id && (await tx.one('SELECT f.status, EXISTS (SELECT 1 FROM family_members WHERE family_id = f.id AND user_id = $2) AS member FROM families f WHERE f.id = $1', [room.family_id, userId]));
+    if (family && family.status !== 'active') throw forbidden('family_suspended', 'This family was suspended by Mehfil Live.');
     if (room.owner_id === userId || m?.role === 'moderator') return;
     if (m?.banned || (await tx.one('SELECT 1 FROM user_blocks WHERE blocker_id = $1 AND blocked_id = $2', [room.owner_id, userId]))) throw forbidden('room_banned', 'You were removed from this room.');
-    if (!m?.invited) {
+    if (!m?.invited && !family?.member) {
       if (room.visibility === 'invite') throw forbidden('invite_only', 'This room is only for invited people.');
       if (room.visibility === 'password' && checkedHash !== room.password_hash) throw forbidden('wrong_room_password', 'Wrong room password.');
     }
-    if (room.status === 'idle') throw conflict('room_not_open', 'The owner has not opened this room yet.');
+    // Any member opens the room of the family.
+    if (room.status === 'idle' && !family?.member) throw conflict('room_not_open', 'The owner has not opened this room yet.');
     const n = (await tx.one('SELECT count(*)::int AS n FROM room_visits WHERE room_id = $1 AND left_at IS NULL', [room.id]))!.n;
     const { maxPeople } = await this.settings(tx);
     if (n >= maxPeople && !(n < maxPeople + FULL_ROOM_EXTRA && (await tx.one(`SELECT ${HAS('$1', 'enterFullRooms')} AS yes`, [userId]))!.yes)) throw conflict('room_full', 'This room is full.');

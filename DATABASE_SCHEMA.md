@@ -18,6 +18,7 @@ PostgreSQL. The exact definition is `server/migrations/*.sql`; apply with `npm r
 | 051 membership artwork | builtin_artwork: which pictures of `server/artwork` were loaded. `migrate` adds each once: moving emblems, and the frames, badges and entrances of the levels |
 | 060 families, friends, chat | family_requests, family_log (append-only), plus join rules, read marks, message request ids and chat pictures on the 004 and 040 tables |
 | 061 family ranking | family_stints, a view: who was in which family when |
+| 140 family room, level, tasks | family_tasks (goals and points), family_checkins (one a day for each person), family_task_rewards (append-only, each task once in its day or week), `families.points`, `family_level()`, one open room for each family |
 
 Rules the database itself enforces: a finished withdrawal cannot change, a settlement cannot be edited, and one payment reference buys coins or seller stock once; a paid host or agency line is final; Golden Glory prices are fixed at 5 to 50 million, completion needs ten recorded gifts, its rewards need a completion, and a gift record changes only through a ledger reversal; one open withdrawal per person; a payment reference credits once; an order is "paid" only with a ledger transaction; an approver is never the requester. VIP and SVIP levels are disabled until the owner sets prices.
 

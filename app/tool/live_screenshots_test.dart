@@ -224,6 +224,7 @@ void main() {
       // ignore: invalid_use_of_visible_for_testing_member
       SharedPreferences.setMockInitialValues({'lang': lang});
       final prefs = await SharedPreferences.getInstance(), s = PeopleServer()..role = 'elder'..friendship = 'friends'..unreadFamily = 4;
+      s.hall = {'id': 'r9', 'publicId': 500009, 'title': 'Lahore Lights', 'visibility': 'invite', 'status': 'live', 'online': 7};
       s.chat.addAll([PeopleServer.line(3, ali, 'Aaj raat mehfil mein aa rahe hain?'), PeopleServer.line(4, sana, 'جی ضرور، نو بجے!', read: true)]);
       s.talk.addAll([PeopleServer.line(6, zara, 'میں غزل سناؤں گی'), PeopleServer.line(7, sana, 'Wah! Sab tayyar rahein.')]);
       final api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(s.handle));
@@ -239,6 +240,11 @@ void main() {
         unawaited(box.read(routerProvider).push(page));
         await settle();
         await shot(name);
+        if (name == 'family') {
+          await t.drag(find.byType(ListView).last, const Offset(0, -640));
+          await settle();
+          await shot('family-tasks');
+        }
         box.read(routerProvider).pop();
         await settle();
       }

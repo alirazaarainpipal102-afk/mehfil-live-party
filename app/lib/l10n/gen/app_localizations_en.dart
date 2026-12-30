@@ -808,16 +808,16 @@ class LEn extends L {
   String get contribution => 'Contribution';
 
   @override
-  String get owner => 'Owner';
+  String get owner => 'Leader';
 
   @override
-  String get elder => 'Elder';
+  String get elder => 'Admin';
 
   @override
-  String get makeElder => 'Make elder';
+  String get makeElder => 'Make admin';
 
   @override
-  String get removeElder => 'Remove elder';
+  String get removeElder => 'Remove admin';
 
   @override
   String get chat => 'Chat';
@@ -1955,16 +1955,16 @@ class LEn extends L {
   String get errorRequestGone => 'This request is no longer open.';
 
   @override
-  String get errorHandOver => 'Make somebody else the owner first, or close the family.';
+  String get errorHandOver => 'Make somebody else the leader first, or close the family.';
 
   @override
   String get errorNotInFamily => 'You are not in this family.';
 
   @override
-  String get errorEldersOnly => 'Only the owner and elders can do this.';
+  String get errorEldersOnly => 'Only the leader and admins can do this.';
 
   @override
-  String get errorOwnerOnly => 'Only the family owner can do this.';
+  String get errorOwnerOnly => 'Only the family leader can do this.';
 
   @override
   String get errorNotOnPerson => 'You cannot do this to this person.';
@@ -2073,18 +2073,19 @@ class LEn extends L {
   String get closeFamilyBody => 'Every member leaves and the family chat ends. This cannot be undone.';
 
   @override
-  String get makeOwner => 'Make owner';
+  String get makeOwner => 'Make leader';
 
   @override
   String makeOwnerTitle(String name) {
-    return 'Make $name the owner?';
+    return 'Make $name the leader?';
   }
 
   @override
-  String get makeOwnerBody => 'You become an elder. Only the new owner can give it back.';
+  String get makeOwnerBody => 'You become an admin. Only the new leader can give it back.';
 
   @override
-  String get elderCan => 'Elders accept and invite people, remove members, delete messages and write the notice.';
+  String get elderCan =>
+      'Admins accept and invite people, remove members, delete messages, write the notice and look after the family room.';
 
   @override
   String removeMemberTitle(String name) {
@@ -2639,4 +2640,125 @@ class LEn extends L {
 
   @override
   String get receivedHere => 'Received in this room';
+
+  @override
+  String get familyLogo => 'Family logo';
+
+  @override
+  String familyLevel(int n) {
+    return 'Level $n';
+  }
+
+  @override
+  String familyLevelNext(String points, String next) {
+    return '$points of $next points';
+  }
+
+  @override
+  String familyLevelTop(String points) {
+    return '$points points, the highest level';
+  }
+
+  @override
+  String get familyLevelNote =>
+      'Finished tasks give the family points. A higher level brings a better badge and room for more members. Points are not coins.';
+
+  @override
+  String get familyRoom => 'Family room';
+
+  @override
+  String familyRoomOnline(int n) {
+    return '$n in the room now';
+  }
+
+  @override
+  String get familyRoomQuiet => 'Nobody is in the room. Any member can open it.';
+
+  @override
+  String get familyRoomNone => 'The leader has not made a family room yet.';
+
+  @override
+  String get familyRoomMake => 'Make the family room';
+
+  @override
+  String get familyRoomMakeBody => 'It comes on top of your own room. Admins of the family are its moderators.';
+
+  @override
+  String get familyRoomMembers => 'Members only';
+
+  @override
+  String get familyRoomAll => 'Everybody';
+
+  @override
+  String get familyTasks => 'Family tasks';
+
+  @override
+  String get familyCheckIn => 'Check in';
+
+  @override
+  String get familyCheckedIn => 'Checked in today';
+
+  @override
+  String collectPoints(int n) {
+    return 'Collect $n';
+  }
+
+  @override
+  String get collectedDone => 'Collected';
+
+  @override
+  String collectedToast(int n) {
+    return '$n points for your family';
+  }
+
+  @override
+  String familyLevelUp(int n) {
+    return 'Your family is now level $n!';
+  }
+
+  @override
+  String familyTaskCheckin(int n) {
+    return '$n members check in';
+  }
+
+  @override
+  String familyTaskCheckinWeek(int n) {
+    return '$n check-ins together';
+  }
+
+  @override
+  String familyTaskChat(int n) {
+    return '$n members write in the family chat';
+  }
+
+  @override
+  String familyTaskRoom(int n) {
+    return '$n members visit the family room';
+  }
+
+  @override
+  String familyTaskMic(int n) {
+    return '$n minutes on the microphone';
+  }
+
+  @override
+  String familyTaskGifts(int n) {
+    return '$n gifts sent by members';
+  }
+
+  @override
+  String get tasksEnd =>
+      'A new day starts at midnight and a new week on Monday, Pakistan time. Collect points before then.';
+
+  @override
+  String get errorCheckedIn => 'You already checked in today.';
+
+  @override
+  String get errorTaskOpen => 'This task is not finished yet.';
+
+  @override
+  String get errorTaskCollected => 'Somebody already collected these points.';
+
+  @override
+  String get errorFamilyRoom => 'This family already has a room.';
 }
