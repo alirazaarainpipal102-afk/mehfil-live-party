@@ -223,7 +223,7 @@ class SampleRooms {
     if (r.inside.contains(id) || r.banned.contains(id)) return;
     r.inside.add(id);
     final p = s.people.all[id]!, svip = p['svip'] as int;
-    s.tell({'type': 'joined', 'person': p, 'entrance': svip > 0 ? {'id': id, 'name': 'SVIP $svip', 'assetUrl': '/v1/artwork/entrance_svip_$svip', 'animated': true, 'animationMs': 3400} : null}, room: r.id);
+    s.tell({'type': 'joined', 'person': p, 'entrance': svip > 0 ? {'id': id, 'name': 'SVIP $svip', 'assetUrl': '/v1/artwork/own_entrance_svip_$svip', 'animated': true, 'animationMs': 3400} : null}, room: r.id);
     _changed(r);
   }
 

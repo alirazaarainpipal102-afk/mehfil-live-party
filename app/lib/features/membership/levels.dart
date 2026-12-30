@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models.dart';
+import '../../core/providers.dart';
 import '../../core/services.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -48,6 +49,11 @@ class _LevelsScreenState extends ConsumerState<LevelsScreen> {
     if (mounted) ok ? refreshMine(ref) : ref.invalidate(levelsProvider);
   }
 
+  Future<void> _hide(bool on) async {
+    await run(context, () => ref.read(membershipApi).hideEntry(on));
+    if (mounted) ref.invalidate(levelsProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.t;
@@ -57,7 +63,9 @@ class _LevelsScreenState extends ConsumerState<LevelsScreen> {
         final l = s.ladders[_track]!, name = _track.toUpperCase(), mine = l.mine;
         return ListView(padding: const EdgeInsets.all(16), children: [
           Choices(options: const {'vip': 'VIP', 'svip': 'SVIP'}, value: _track, onChanged: (v) => setState(() => _track = v)), const SizedBox(height: 12),
-          _Mine(track: _track, emblems: l.emblems, title: mine == null ? t.levelNone(name) : mine.s('name'), level: mine?.i('level') ?? 0, until: mine == null ? null : t.levelUntil(dayOf(mine, 'endsAt'))),
+          _Mine(track: _track, emblems: l.emblems, title: mine == null ? t.levelNone(name) : mine.s('name'), level: mine?.i('level') ?? 0, until: mine == null ? null : t.levelUntil(dayOf(mine, 'endsAt')),
+            // A switch of my own: it only works while the level gives it.
+            hidden: mine != null && Doc('', mine.m('privileges')).b('invisibleEntry') ? s.hidden : null, onHide: _hide),
           const SizedBox(height: 14),
           if (l.levels.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(t.levelsClosed(name), textAlign: TextAlign.center, style: const TextStyle(color: C.muted))),
           _Emblems(_track, mine?.i('level') ?? 0, l.emblems, all: l.levels.isEmpty),
@@ -94,7 +102,11 @@ class _GoldText extends StatelessWidget {
 
 /// What I hold now. Without a level, the highest emblem shows what there is to reach.
 class _Mine extends StatelessWidget {
-  const _Mine({required this.track, required this.emblems, required this.title, required this.level, this.until});
+  const _Mine({required this.track, required this.emblems, required this.title, required this.level, this.until, this.hidden, required this.onHide});
+
+  /// Whether I come in unannounced; null when the level does not give it.
+  final bool? hidden;
+  final ValueChanged<bool> onHide;
   final String track, title;
   final List<String> emblems;
   final int level;
@@ -106,6 +118,10 @@ class _Mine extends StatelessWidget {
       MovingEmblem(track, level == 0 ? 10 : level, urls: emblems, size: 250, rays: true), const SizedBox(height: 6),
       Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: C.cream)),
       if (until != null) Text(until!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: C.cream)),
+      if (hidden case final on?) Material(color: Colors.transparent, child: SwitchListTile(
+        contentPadding: const EdgeInsets.only(top: 6), value: on, onChanged: onHide, secondary: const Icon(Icons.visibility_off_outlined, color: C.gold),
+        title: Text(context.t.hiddenEntry, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)), subtitle: Text(context.t.hiddenEntryNote, style: const TextStyle(fontSize: 12, color: C.cream)),
+      )),
     ]),
   );
 }
@@ -148,7 +164,11 @@ class _LevelCard extends StatelessWidget {
     final t = context.t, state = l.s('state'), p = Doc('', l.m('privileges')), regular = l.i('regularPriceCoins');
     Widget line(Widget icon, String text, {Color? color}) => Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [SizedBox(width: 34, child: Center(child: icon)), const SizedBox(width: 10), Expanded(child: Text(text, style: TextStyle(fontSize: 13.5, color: color)))]));
     Widget sign(IconData i, [Color c = C.violet]) => Icon(i, size: 20, color: c);
-    final items = [for (final (key, kind, label) in [('frame', 'frames', t.frame), ('badge', 'badges', t.badge), ('entrance', 'entrances', t.entrance)]) if (l.data[key] is Map) line(DecorArt(Doc('', l.m(key)), kind, size: 34), '$label: ${l.m(key)['name']}')];
+    // What the level puts in the bag, large enough to see it move. A touch shows it in use.
+    final items = [for (final (key, kind, label) in [('frame', 'frames', t.frame), ('entrance', 'entrances', t.entrance), ('bubble', 'bubbles', t.bubble), ('badge', 'badges', t.badge)]) if (l.data[key] is Map) Expanded(child: InkWell(
+      borderRadius: BorderRadius.circular(14), onTap: () => sheet<void>(context, _Large(Doc('', l.m(key)), kind)),
+      child: Column(children: [LayoutBuilder(builder: (_, box) => DecorArt(Doc('', l.m(key)), kind, size: box.maxWidth.clamp(40, 92))), const SizedBox(height: 4), Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: C.cream))]),
+    ))];
     final missing = [for (final m in l.data['missing'] as List? ?? const []) Doc('', Map<String, dynamic>.from(m as Map))];
     return _Luxury(
       track: track, margin: const EdgeInsets.only(bottom: 12),
@@ -162,11 +182,14 @@ class _LevelCard extends StatelessWidget {
             Text(t.forDays(l.i('durationDays')), style: const TextStyle(fontSize: 12, color: C.muted)),
           ]),
         ]),
-        ...items,
-        if (p.b('goldName')) line(sign(Icons.text_fields, C.gold), t.givesGoldName),
+        if (items.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12, bottom: 4), child: Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: items)),
+        if (p.b('goldName')) line(sign(Icons.text_fields, levelColor(track, l.i('level'))), t.levelColorName),
         if (p.b('listFirst')) line(sign(Icons.vertical_align_top), t.givesFirst),
         if (p.b('enterFullRooms')) line(sign(Icons.meeting_room_outlined), t.givesFullRooms),
         if (p.i('extraModerators') > 0) line(sign(Icons.shield_outlined), t.givesModerators(p.i('extraModerators'))),
+        if (p.b('invisibleEntry')) line(sign(Icons.visibility_off_outlined, C.gold), t.givesInvisible),
+        if (p.b('kickProtection')) line(sign(Icons.gpp_good_outlined, C.gold), t.givesNoKick),
+        if (p.b('globalEntryBanner')) line(sign(Icons.campaign_outlined, C.gold), t.givesBanner),
         for (final m in missing) line(sign(Icons.lock_outline, C.danger), switch (m.s('need')) {
           'coins_spent' => t.needCoins(inOrder(full(m.i('coins'))), inOrder(full(spent))),
           'previous_level' => t.needLevel('${track.toUpperCase()} ${m.i('level')}'),
@@ -181,5 +204,19 @@ class _LevelCard extends StatelessWidget {
         },
       ]),
     );
+  }
+}
+
+/// One piece of a level, large and in use.
+class _Large extends ConsumerWidget {
+  const _Large(this.item, this.kind);
+  final Doc item;
+  final String kind;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final u = ref.watch(me);
+    return Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 28), child: Column(mainAxisSize: MainAxisSize.min, children: [
+      TryOn(item, kind, name: u.name, photo: u.photo), const SizedBox(height: 8), Text(item.s('name'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+    ]));
   }
 }

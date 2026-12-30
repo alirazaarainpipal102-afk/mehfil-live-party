@@ -32,7 +32,8 @@ Json level(int n, String state, int price, {int? regular, Json? privileges, List
 /// Adds VIP, SVIP, the store and the bag to the fake server.
 class MemberServer extends MoneyServer {
   MemberServer({super.owner, super.count, super.rule});
-  Json? mine;
+  Json? mine, royal;
+  bool hidden = false;
   /// Whether the server has moving emblems.
   bool moving = false;
   List<String> _emblems(String t) => [for (var n = 1; n <= 10; n++) moving ? 'emblem_${t}_$n' : ''];
@@ -45,14 +46,18 @@ class MemberServer extends MoneyServer {
       buys.add('$call ${r.body}');
       return answers.isEmpty ? json({}) : answers.removeAt(0);
     }
+    if (call == 'PUT /memberships/hidden-entry') {
+      hidden = (jsonDecode(r.body) as Map)['on'] == true;
+      return http.Response('', 204);
+    }
     if (call.startsWith('POST /me/bag/')) {
       final id = call.split('/').last, on = (jsonDecode(r.body) as Map)['equipped'];
       bag = [for (final i in bag) i['id'] == id ? {...i, 'equipped': on} : i];
       return http.Response('', 204);
     }
     return switch (call) {
-      'GET /memberships' => json({'coinsSpent': 12000, 'vip': {'mine': mine, 'levels': vip, 'emblems': _emblems('vip')}, 'svip': {'mine': null, 'levels': svip, 'emblems': _emblems('svip')}}),
-      'GET /store/frames' => json(shop), 'GET /store/entrances' || 'GET /store/badges' => json(<Json>[]),
+      'GET /memberships' => json({'coinsSpent': 12000, 'hiddenEntry': hidden, 'vip': {'mine': mine, 'levels': vip, 'emblems': _emblems('vip')}, 'svip': {'mine': royal, 'levels': svip, 'emblems': _emblems('svip')}}),
+      'GET /store/frames' => json(shop), _ when call.startsWith('GET /store/') => json(<Json>[]),
       'GET /me/bag' => json(bag),
       _ => super.handle(r),
     };
@@ -125,7 +130,10 @@ void main() {
     s.answers.addAll([http.Response('', 502), json({}), error(409, 'price_changed'), json({})]);
     await start(t, s, open: '/vip');
     expect(find.text('You have no VIP level'), findsOneWidget);
-    expect(find.text('Frame: Moon Frame'), findsOneWidget);
+    await tap(t, find.text('Frame'));
+    expect(find.text('Moon Frame'), findsOneWidget, reason: 'a touch shows it large');
+    await t.tapAt(const Offset(170, 20));
+    await settle(t);
     expect(find.text('3 more moderators in your own room'), findsOneWidget);
     Future<void> join() async {
       await tap(t, find.text('Join').first);
@@ -185,17 +193,46 @@ void main() {
   });
 
   testWidgets('store: buying, an item for members only, and one already owned', (t) async {
-    Json sale(String id, String name, {int? days, String who = 'all', int min = 0, bool eligible = true}) => {...item(id, name), 'priceCoins': 5000, 'durationDays': days, 'eligibility': who, 'minLevel': min, 'eligible': eligible};
+    Json sale(String id, String name, {int? days, String who = 'all', int min = 0, bool eligible = true}) => {...item(id, name), 'priceCoins': 5000, 'durationDays': days, 'offers': [{'days': days, 'priceCoins': 5000}, if (days != null) {'days': 30, 'priceCoins': 15000}, if (days != null) {'days': null, 'priceCoins': 60000}], 'eligibility': who, 'minLevel': min, 'eligible': eligible};
     final s = MemberServer()
       ..shop = [sale('a', 'Rose Frame', days: 7), sale('b', 'Royal Frame', who: 'vip', min: 3, eligible: false), sale('xo1', 'Old Frame')]
       ..bag = [owned('o1', 'frames', 'Old Frame', until: null)];
     await start(t, s, open: '/store');
     expect(find.text('Needs VIP 3'), findsOneWidget);
     expect(find.text('In your bag'), findsOneWidget);
-    expect(t.widgetList<BusyButton>(find.byType(BusyButton)).map((b) => b.onPressed != null), [true, false], reason: 'the second is for members only');
-    await tap(t, find.text('Buy').first);
-    await tap(t, find.text('Buy').last);
-    expect(s.buys.single, startsWith('POST /store/frames/a/buy {"priceCoins":5000'));
+    bool mayBuy() => t.widget<BusyButton>(find.byType(BusyButton)).onPressed != null;
+    await tap(t, find.text('Royal Frame'));
+    expect(mayBuy(), false, reason: 'for members only');
+    await t.tapAt(const Offset(170, 20));
+    await settle(t);
+    await tap(t, find.text('Rose Frame'));
+    expect(mayBuy(), true);
+    expect(find.textContaining('5,000'), findsOneWidget, reason: 'the shortest time is chosen first');
+    await tap(t, find.text('Permanent').last);
+    expect(find.textContaining('60,000'), findsOneWidget);
+    s.answers.addAll([http.Response('', 502), json({}), json({})]);
+    await tap(t, find.text('Buy'));
+    await tap(t, find.text('Buy'));
+    expect(find.text('Buy'), findsNothing, reason: 'closed once it is bought');
+    final sent = [for (final b in s.buys) jsonDecode(b.split(' ').sublist(2).join(' ')) as Map];
+    expect(s.buys.first, startsWith('POST /store/frames/a/buy '));
+    expect([for (final b in sent) (b['priceCoins'], b['days'])], [(60000, null), (60000, null)]);
+    expect(sent[0]['requestId'], sent[1]['requestId'], reason: 'a lost answer never charges twice');
+    await close(t);
+  });
+
+  testWidgets('an SVIP with invisible entry turns it on and off', (t) async {
+    final s = MemberServer()
+      ..royal = {'level': 5, 'name': 'SVIP 5', 'endsAt': '2027-03-05T05:00:00Z', 'privileges': {'invisibleEntry': true}}
+      ..svip = [level(5, 'renew', 900000, track: 'SVIP', items: true, privileges: {'invisibleEntry': true, 'kickProtection': true})];
+    await start(t, s, open: '/vip');
+    expect(find.byType(Switch), findsNothing);
+    await tap(t, find.text('SVIP'));
+    await tap(t, find.byType(Switch));
+    expect([s.hidden, t.widget<Switch>(find.byType(Switch)).value], [true, true]);
+    await tap(t, find.byType(Switch));
+    expect(s.hidden, false);
+    await t.scrollUntilVisible(find.text('Nobody can kick you from a room'), 100, scrollable: find.byType(Scrollable).first);
     await close(t);
   });
 

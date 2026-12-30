@@ -51,7 +51,7 @@ void main() {
       // ignore: invalid_use_of_visible_for_testing_member
       SharedPreferences.setMockInitialValues({'lang': lang});
       final prefs = await SharedPreferences.getInstance(), link = FakeLink(), voice = FakeVoice();
-      Map<String, Object?> dressed(Map<String, Object?> p, String track, int n) => {...p, track: n, 'goldName': true, 'frameUrl': 'frame_${track}_$n'};
+      Map<String, Object?> dressed(Map<String, Object?> p, String track, int n) => {...p, track: n, 'goldName': true, 'frameUrl': 'own_frame_${track}_$n'};
       Map<String, Object?> art(Map<String, dynamic> x, String file) => {...x, 'assetUrl': file};
       final s = MemberServer(owner: sana, count: seats, rule: 'request')
         ..taken.addAll({1: dressed(sana, 'svip', 10), 2: dressed(ali, 'vip', 7), 3: dressed(zara, 'svip', 4), 6: person('u4', 'Bilal Khan'), 7: person('u5', 'Hamza')})
@@ -62,10 +62,10 @@ void main() {
         // Prices here are samples for the picture; the real ones are the owner's to set.
         ..moving = true
         ..mine = {'level': 5, 'name': 'VIP 5', 'endsAt': '2027-03-05T05:00:00Z', 'privileges': <String, Object?>{}}
-        ..vip = [for (final (n, state) in [(5, 'renew'), (6, 'open'), (7, 'locked')]) {...level(n, state, n * 100000, privileges: {'goldName': true, 'listFirst': n > 5}, missing: [if (n == 7) {'need': 'previous_level', 'level': 6}]), 'frame': art(item('f$n', 'VIP $n Frame'), 'frame_vip_$n'), 'badge': art(item('b$n', 'VIP $n Badge'), 'badge_vip_$n')}]
-        ..svip = [for (final n in [9, 10]) {...level(n, 'open', n * 1000000, track: 'SVIP', privileges: {'goldName': true, 'listFirst': true, 'enterFullRooms': true, 'extraModerators': 10}), 'frame': art(item('f$n', 'SVIP $n Frame'), 'frame_svip_$n'), 'badge': art(item('b$n', 'SVIP $n Badge'), 'badge_svip_$n'), 'entrance': art(item('e$n', 'SVIP $n Entrance'), 'entrance_svip_$n')}]
-        ..shop = [for (final n in [3, 6, 8]) {...art(item('s$n', 'VIP $n Frame'), 'frame_vip_$n'), 'priceCoins': n * 50000, 'durationDays': 30, 'eligibility': 'vip', 'minLevel': n, 'eligible': n < 6}]
-        ..bag = [for (final (n, on) in [(5, true), (4, false)]) art(owned('o$n', 'frames', 'VIP $n Frame', source: 'vip', equipped: on), 'frame_vip_$n'), art(owned('b5', 'badges', 'VIP 5 Badge', source: 'vip', equipped: true), 'badge_vip_5'), art(owned('e2', 'entrances', 'SVIP 2 Entrance', source: 'svip', expired: true, until: '2026-11-05T05:00:00Z'), 'entrance_svip_2')]
+        ..vip = [for (final (n, state) in [(5, 'renew'), (6, 'open'), (7, 'locked')]) {...level(n, state, n * 100000, privileges: {'goldName': true, 'listFirst': n > 5}, missing: [if (n == 7) {'need': 'previous_level', 'level': 6}]), 'frame': art(item('f$n', 'VIP $n Frame'), 'own_frame_vip_$n'), 'badge': art(item('b$n', 'VIP $n Badge'), 'badge_vip_$n')}]
+        ..svip = [for (final n in [9, 10]) {...level(n, 'open', n * 1000000, track: 'SVIP', privileges: {'goldName': true, 'listFirst': true, 'enterFullRooms': true, 'extraModerators': 10}), 'frame': art(item('f$n', 'SVIP $n Frame'), 'own_frame_svip_$n'), 'badge': art(item('b$n', 'SVIP $n Badge'), 'badge_svip_$n'), 'entrance': art(item('e$n', 'SVIP $n Entrance'), 'own_entrance_svip_$n')}]
+        ..shop = [for (final n in [3, 6, 8]) {...art(item('s$n', 'VIP $n Frame'), 'own_frame_vip_$n'), 'priceCoins': n * 50000, 'durationDays': 30, 'eligibility': 'vip', 'minLevel': n, 'eligible': n < 6}]
+        ..bag = [for (final (n, on) in [(5, true), (4, false)]) art(owned('o$n', 'frames', 'VIP $n Frame', source: 'vip', equipped: on), 'own_frame_vip_$n'), art(owned('b5', 'badges', 'VIP 5 Badge', source: 'vip', equipped: true), 'badge_vip_5'), art(owned('e2', 'entrances', 'SVIP 2 Entrance', source: 'svip', expired: true, until: '2026-11-05T05:00:00Z'), 'own_entrance_svip_2')]
         ..shelf = [for (final (c, n, u, p) in looks) gift(c, n, u, 'flowers', p)];
       final api = Api('https://x/api', MemoryStore(session('good')), client: MockClient(s.handle));
       final box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), ...apiOverrides(api, 'device-1', googleToken: () async => null, voice: voice), liveOpenProvider.overrideWithValue((_) async => link), artLoader.overrideWithValue((file, _) => Image.memory(File('../server/artwork/$file.webp').readAsBytesSync(), fit: BoxFit.contain))]);

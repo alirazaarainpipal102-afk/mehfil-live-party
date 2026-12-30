@@ -51,6 +51,9 @@ extension type Person(Doc d) {
   int get svip => d.i('svip');
   bool get goldName => d.b('goldName');
   String get frame => d.s('frameUrl');
+
+  /// The path of what the person wears of a kind (bubble, name_tag, mic_wave, banner), empty for none.
+  String wear(String kind) => '${d.m('wear')[kind] ?? ''}';
 }
 
 /// The server's room in the shape the shared widgets know.

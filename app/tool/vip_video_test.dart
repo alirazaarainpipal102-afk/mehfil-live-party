@@ -39,7 +39,7 @@ void main() {
     // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({'lang': 'en'});
     final prefs = await SharedPreferences.getInstance(), link = FakeLink();
-    Map<String, Object?> dressed(Map<String, Object?> p, String track, int n) => {...p, track: n, 'goldName': true, 'frameUrl': 'frame_${track}_$n'};
+    Map<String, Object?> dressed(Map<String, Object?> p, String track, int n) => {...p, track: n, 'goldName': true, 'frameUrl': 'own_frame_${track}_$n'};
     final s = MemberServer(owner: sana, count: 8)
       ..moving = true
       ..taken.addAll({1: dressed(sana, 'svip', 10), 2: dressed(ali, 'svip', 7), 3: dressed(zara, 'svip', 4), 4: dressed(person('u4', 'Bilal Khan'), 'vip', 9), 5: dressed(person('u5', 'Hamza'), 'vip', 6), 6: dressed(person('u6', 'Zoya'), 'vip', 3)});
@@ -77,7 +77,7 @@ void main() {
     link.push({'type': 'room', 'room': s.room});
     await frames(12, keep: false);
     await frames(40);
-    link.push({'type': 'joined', 'person': dressed(person('u9', 'Ayesha'), 'svip', 8), 'entrance': {'id': 'e', 'name': 'x', 'assetUrl': 'entrance_svip_8', 'animated': true, 'animationMs': 2520}});
+    link.push({'type': 'joined', 'person': dressed(person('u9', 'Ayesha'), 'svip', 8), 'entrance': {'id': 'e', 'name': 'x', 'assetUrl': 'own_entrance_svip_8', 'animated': true, 'animationMs': 2520}});
     await frames(65);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 1));

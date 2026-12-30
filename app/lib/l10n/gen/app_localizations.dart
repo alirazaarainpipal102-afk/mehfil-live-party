@@ -3302,7 +3302,7 @@ abstract class L {
   /// No description provided for @frames.
   ///
   /// In en, this message translates to:
-  /// **'Frames'**
+  /// **'Avatar frames'**
   String get frames;
 
   /// No description provided for @badges.
@@ -3314,7 +3314,7 @@ abstract class L {
   /// No description provided for @entrances.
   ///
   /// In en, this message translates to:
-  /// **'Entrances'**
+  /// **'Entry effects'**
   String get entrances;
 
   /// No description provided for @storeEmpty.
@@ -3376,6 +3376,108 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Prize'**
   String get itemPrize;
+
+  /// No description provided for @bubbles.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat bubbles'**
+  String get bubbles;
+
+  /// No description provided for @profileBanners.
+  ///
+  /// In en, this message translates to:
+  /// **'Banners'**
+  String get profileBanners;
+
+  /// No description provided for @nameTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Name tags'**
+  String get nameTags;
+
+  /// No description provided for @micWaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic waves'**
+  String get micWaves;
+
+  /// No description provided for @roomBackgrounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Room backgrounds'**
+  String get roomBackgrounds;
+
+  /// No description provided for @bubble.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble'**
+  String get bubble;
+
+  /// No description provided for @storeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Decorations only. Gifts are in the gift drawer of a room.'**
+  String get storeNote;
+
+  /// No description provided for @from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get from;
+
+  /// No description provided for @tryOnText.
+  ///
+  /// In en, this message translates to:
+  /// **'Salam everyone!'**
+  String get tryOnText;
+
+  /// No description provided for @givesInvisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Come into rooms without being announced'**
+  String get givesInvisible;
+
+  /// No description provided for @givesNoKick.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can kick you from a room'**
+  String get givesNoKick;
+
+  /// No description provided for @givesBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your arrival is shown in every room'**
+  String get givesBanner;
+
+  /// No description provided for @hiddenEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Invisible entry'**
+  String get hiddenEntry;
+
+  /// No description provided for @hiddenEntryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You come in without a message or animation. The host and moderators still see you in the list, and everybody does while you are on a mic.'**
+  String get hiddenEntryNote;
+
+  /// No description provided for @hiddenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Invisible'**
+  String get hiddenNow;
+
+  /// No description provided for @entryBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has come into {room}'**
+  String entryBanner(String name, String room);
+
+  /// No description provided for @levelColorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in the colour of this level'**
+  String get levelColorName;
 
   /// No description provided for @errorOwned.
   ///

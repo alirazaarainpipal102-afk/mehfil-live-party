@@ -302,6 +302,14 @@ class LevelBadges extends StatelessWidget {
   ]);
 }
 
+/// Only the VIP and SVIP signs, where the level has no room.
+class MemberTags extends StatelessWidget {
+  const MemberTags({super.key, required this.vip, required this.svip});
+  final int vip, svip;
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [if (svip > 0) _MemberTag('svip', svip), if (vip > 0 && svip > 0) const SizedBox(width: 4), if (vip > 0) _MemberTag('vip', vip)]);
+}
+
 /// The emblem of a VIP or SVIP level. [track] is vip or svip.
 class LevelEmblem extends StatelessWidget {
   const LevelEmblem(this.track, this.level, {super.key, this.size = 96});

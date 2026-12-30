@@ -13,7 +13,7 @@ class SampleEvents {
         return {
           ...e, 'categories': [if (board == 'givers') {'key': 'flowers', 'name': 'Flowers', 'nameUr': 'پھول'}], 'items': open ? _items(board) : <Json>[], 'mine': open ? _mine(board) : null,
           'rewards': [if (board != null) ...[
-            {'from': 1, 'to': 1, 'kind': 'frames', 'itemId': 'x', 'days': 30, 'name': 'Royal Rose Frame', 'assetUrl': '/v1/artwork/frame_vip_10'}, {'from': 2, 'to': 10, 'kind': 'badges', 'itemId': 'y', 'days': null, 'name': 'Top Ten', 'assetUrl': '/v1/artwork/badge_vip_7'},
+            {'from': 1, 'to': 1, 'kind': 'frames', 'itemId': 'x', 'days': 30, 'name': 'Royal Rose Frame', 'assetUrl': '/v1/artwork/own_frame_vip_10'}, {'from': 2, 'to': 10, 'kind': 'badges', 'itemId': 'y', 'days': null, 'name': 'Top Ten', 'assetUrl': '/v1/artwork/badge_vip_7'},
           ]],
         };
       });
