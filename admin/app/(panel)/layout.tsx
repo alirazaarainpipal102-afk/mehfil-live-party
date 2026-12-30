@@ -7,7 +7,7 @@ import { words } from '../../lib/format';
 import { AdminContext, ConfirmHost, type Admin } from '../../lib/ui';
 
 const NAV: [string, string, string][] = [
-  ['/', 'Dashboard', 'dashboard.read'], ['/users', 'Users', 'users.read'], ['/approvals', 'Approvals', 'wallets.read'],
+  ['/', 'Dashboard', 'dashboard.read'], ['/users', 'Users', 'users.read'], ['/rooms', 'Rooms', 'rooms.read'], ['/approvals', 'Approvals', 'wallets.read'],
   ['/reconciliation', 'Reconciliation', 'dashboard.finance'], ['/admins', 'Administrators', 'admins.manage'], ['/audit', 'Activity log', 'audit.read'],
 ];
 

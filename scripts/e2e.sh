@@ -15,6 +15,11 @@ trap cleanup EXIT
 (cd server && node dist/src/cli/migrate.js)
 LINK=$(cd server && node dist/src/cli/create-admin.js owner@example.com "Test Owner" | grep http)
 psql -q "$DATABASE_URL" -c "WITH u AS (INSERT INTO users (username, phone) VALUES ('test_sana', '+923001112233') RETURNING id) INSERT INTO profiles (user_id, display_name) SELECT id, 'Test Sana' FROM u"
+psql -q "$DATABASE_URL" -c "WITH u AS (INSERT INTO users (username) VALUES ('test_bilal') RETURNING id) INSERT INTO profiles (user_id, display_name) SELECT id, 'Test Bilal' FROM u"
+# A room with the owner on a microphone, as the app would leave it.
+psql -q "$DATABASE_URL" -c "WITH r AS (INSERT INTO rooms (title, owner_id, status, live_since) SELECT 'Test Mehfil', id, 'live', now() FROM users WHERE username = 'test_bilal' RETURNING id, owner_id),
+  v AS (INSERT INTO room_visits (room_id, user_id, seen_at) SELECT id, owner_id, now() + interval '1 hour' FROM r), m AS (INSERT INTO messages (room_id, sender_id, body) SELECT id, owner_id, 'Test message' FROM r)
+  INSERT INTO microphone_seats (room_id, position, user_id, taken_at) SELECT id, n, CASE n WHEN 1 THEN owner_id END, CASE n WHEN 1 THEN now() END FROM r, generate_series(1, 8) n"
 node server/dist/src/main.js & PIDS+=($!)
 (cd admin && API_URL=http://127.0.0.1:4100 exec node node_modules/next/dist/bin/next start -p 3100) & PIDS+=($!)
 for _ in $(seq 60); do curl -sf http://127.0.0.1:4100/health >/dev/null && curl -sf http://localhost:3100/login >/dev/null && break; sleep 0.5; done

@@ -40,7 +40,7 @@ await click('I have saved them');
 
 await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
 await page.getByText('Registered users').waitFor();
-assert.equal(await page.locator('.tile', { hasText: 'Registered users' }).locator('strong').innerText(), '1');
+assert.equal(await page.locator('.tile', { hasText: 'Registered users' }).locator('strong').innerText(), '2');
 await click('Last 30 days');
 await page.locator('.plot').first().hover();
 await page.locator('.tip').first().waitFor();
@@ -76,6 +76,43 @@ await page.getByRole('cell', { name: '+1,000,000' }).waitFor();
 await shot('admin-user');
 await adjust(50_000_000);
 await page.getByText('a second administrator must approve').waitFor();
+
+// A live room: edit, mute, lock and unlock, settings.
+await page.getByRole('link', { name: 'Rooms', exact: true }).click();
+await page.getByRole('link', { name: 'Test Mehfil' }).click();
+await page.getByRole('heading', { name: 'Test Mehfil' }).waitFor();
+await shot('admin-room');
+const act = async (button, submit, done) => { await click(button); await dialog.getByLabel('Reason').fill('End-to-end test'); await click(submit, dialog); await page.getByText(done).waitFor(); };
+await click('Edit');
+await dialog.getByLabel('Title').fill('Renamed Mehfil');
+await dialog.locator('[name=seatCount]').selectOption('16');
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Save', dialog);
+await page.getByRole('heading', { name: 'Renamed Mehfil' }).waitFor();
+await page.getByRole('cell', { name: '16', exact: true }).waitFor();
+await act('Mute', 'Mute', 'Muted by a moderator');
+await page.getByRole('cell', { name: 'Test message' }).waitFor();
+const roomPage = new URL(page.url()).pathname;
+await page.locator('.top').first().getByRole('button', { name: 'Lock', exact: true }).click();
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Lock', dialog);
+await page.getByText('Nobody is here now.').waitFor();
+await act('Unlock', 'Unlock', 'Done: Unlock room.');
+await page.getByRole('link', { name: 'Rooms', exact: true }).click();
+await click('Room settings');
+await dialog.getByLabel('Blocked words').fill('one\ntwo');
+await dialog.getByLabel('32').uncheck();
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Save settings', dialog);
+await page.getByText('Room settings saved.').waitFor();
+await click('Create room');
+assert.deepEqual(await dialog.locator('[name=seatCount]').locator('option').allInnerTexts(), ['8', '12', '16']);
+await dialog.getByLabel("Owner's user ID").fill('10000001');
+await dialog.getByLabel('Title').fill('Made by an administrator');
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Create', dialog);
+await page.getByRole('heading', { name: 'Made by an administrator' }).waitFor();
+
 await page.getByRole('link', { name: 'Approvals' }).click();
 await page.getByText('Someone else must decide').waitFor();
 await page.getByRole('link', { name: 'Reconciliation' }).click();
@@ -99,7 +136,7 @@ await page.getByText('signed in').first().waitFor();
 
 // Phone width: nothing may be wider than the screen.
 await page.setViewportSize({ width: 390, height: 844 });
-for (const path of ['/', '/users', '/admins', '/audit']) {
+for (const path of ['/', '/users', '/rooms', roomPage, '/admins', '/audit']) {
   await page.goto(base + path);
   await page.locator('h1').waitFor();
   await page.waitForTimeout(400);
