@@ -239,9 +239,10 @@ class _Chat extends StatelessWidget {
         child: GestureDetector(
           onTap: () => onPerson(l.from), onLongPress: () => onHold(l),
           child: _Said(from: l.from, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                LevelBadges(level: l.from.level, vip: l.from.vip, svip: l.from.svip), const SizedBox(width: 6),
-                Flexible(child: MemberName(l.from.name, vip: l.from.vip, svip: l.from.svip, on: l.from.goldName, style: const TextStyle(fontSize: 12, color: C.violet, fontWeight: FontWeight.w600))),
+              // A long name goes under the badges.
+              Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                LevelBadges(level: l.from.level, vip: l.from.vip, svip: l.from.svip),
+                MemberName(l.from.name, vip: l.from.vip, svip: l.from.svip, on: l.from.goldName, style: const TextStyle(fontSize: 12, color: C.violet, fontWeight: FontWeight.w600)),
               ]),
               const SizedBox(height: 2),
               UserText(l.body, style: const TextStyle(fontSize: 13.5)),
