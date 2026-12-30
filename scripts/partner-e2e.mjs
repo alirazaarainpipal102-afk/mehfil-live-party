@@ -101,7 +101,7 @@ sql(`
   UPDATE agency_membership_history SET joined_at = now() - interval '70 days'; UPDATE agency_terms SET effective_from = '2026-01-01'; UPDATE compensation_rules SET effective_from = '2026-01-01';
   INSERT INTO rooms (title, owner_id) SELECT 'Test room', id FROM users WHERE username = 'host_sana';
   INSERT INTO mic_sessions (room_id, user_id, started_at, ended_at) SELECT r.id, r.owner_id, d + interval '20 hours', d + interval '20 hours' + make_interval(mins => 60 + 17 * extract(day FROM d)::int % 90)
-    FROM rooms r, generate_series(date_trunc('month', now()) - interval '1 month', now() - interval '1 day', interval '1 day') d WHERE extract(dow FROM d) <> 1;
+    FROM rooms r, generate_series(date_trunc('month', now()) - interval '1 month', now() - interval '1 day', interval '1 day') d WHERE r.title = 'Test room' AND extract(dow FROM d) <> 1;
   DO $$ DECLARE d timestamptz; t uuid; s uuid; b uuid; n bigint; BEGIN
     SELECT id INTO s FROM users WHERE username = 'host_sana'; SELECT id INTO b FROM users WHERE username = 'agent_bilal';
     INSERT INTO accounts (user_id, kind) VALUES (s, 'eligible_earnings') ON CONFLICT DO NOTHING;
