@@ -42,6 +42,25 @@ test('lucky wheel and dice: the picture always fits the winner', () => {
   }
 });
 
+test('sher ya baaz, andar bahar, saat and the races: the picture always fits the winner', () => {
+  const { rng } = seeded(12), g = ROUND_GAMES as Record<string, RoundGame>, v = (c: string) => '23456789TJQKA'.indexOf(c[0]);
+  for (let i = 0; i < 2000; i++) {
+    const s = g.sher_baaz.draw(rng), { cards } = s.show as { cards: string[] }, d = Math.sign(v(cards[0]) - v(cards[1]));
+    assert.deepEqual(s.win, [d > 0 ? 'sher' : d < 0 ? 'baaz' : 'barabar']);
+    const a = g.andar_bahar.draw(rng), ab = a.show as { joker: string; cards: string[] };
+    assert.equal(new Set([ab.joker, ...ab.cards]).size, ab.cards.length + 1);
+    assert.equal(ab.cards.findIndex((c) => c[0] === ab.joker[0]), ab.cards.length - 1);
+    assert.deepEqual(a.win, [ab.cards.length % 2 ? 'andar' : 'bahar']);
+    const n = g.saat.draw(rng), total = sum((n.show as { dice: number[] }).dice);
+    assert.deepEqual(n.win, [total < 7 ? 'neeche' : total > 7 ? 'upar' : 'saat']);
+    for (const [key, letter, count] of [['gaari', 'c', 6], ['ghora', 'h', 8]] as const) {
+      const r = g[key].draw(rng), { order } = r.show as { order: number[] };
+      assert.deepEqual([...order].sort((x, y) => x - y), Array.from({ length: count }, (_, x) => x));
+      assert.deepEqual(r.win, [`${letter}${order[0] + 1}`]);
+    }
+  }
+});
+
 test('greedy dawat line: three of the same on a chosen line win', () => {
   const grid = ['mango', 'chai', 'samosa', 'chai', 'mango', 'jalebi', 'samosa', 'samosa', 'mango'];
   assert.deepEqual(lineWins(grid, 3), []);

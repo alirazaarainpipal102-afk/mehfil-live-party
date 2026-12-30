@@ -147,16 +147,20 @@ class _Card extends StatelessWidget {
 
 /// A game of chance, with its own picture.
 class _Chance extends StatelessWidget {
+  static const _looks = <String, ({List<Color> colors, IconData icon})>{
+    'sher_baaz': (colors: [Color(0xFF9A5A14), Color(0xFF241022)], icon: Icons.compare_arrows), 'andar_bahar': (colors: [Color(0xFF1F6A7A), Color(0xFF0A2230)], icon: Icons.view_week), 'saat': (colors: [Color(0xFF274B8F), Color(0xFF0B1433)], icon: Icons.looks_one),
+    'gaari': (colors: [Color(0xFF5A5F70), Color(0xFF1C1E27)], icon: Icons.directions_car_filled), 'ghora': (colors: [Color(0xFF4E8A3C), Color(0xFF1D3F1A)], icon: Icons.emoji_events),
+  };
   const _Chance(this.game, {required this.onTap});
   final String game;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final t = context.t, cafe = game == 'teen_haath', how = switch (game) { 'lucky_wheel' => t.howWheel, 'dice' => t.howDice, 'teen_haath' => t.howTeenHaath, 'dawat_line' => t.howLine, _ => t.howDawat };
+    final t = context.t, cafe = game == 'teen_haath', how = switch (game) { 'lucky_wheel' => t.howWheel, 'dice' => t.howDice, 'sher_baaz' => t.howSher, 'andar_bahar' => t.howAndar, 'saat' => t.howSaat, 'phal' => t.howPhal, 'gaari' => t.howGaari, 'ghora' => t.howGhora, 'teen_haath' => t.howTeenHaath, 'dawat_line' => t.howLine, _ => t.howDawat };
     return Panel(
-      gradient: LinearGradient(colors: cafe ? const [Color(0xFF17613F), Color(0xFF07261A)] : game == 'lucky_wheel' ? const [Color(0xFF3B3FA0), Color(0xFF12103A)] : game == 'dice' ? const [Color(0xFF8A1F4A), Color(0xFF2A0A18)] : const [Color(0xFF8A3A12), Color(0xFF2E1006)], begin: Alignment.topLeft, end: Alignment.bottomRight), onTap: onTap, padding: const EdgeInsets.all(12),
+      gradient: LinearGradient(colors: cafe ? const [Color(0xFF17613F), Color(0xFF07261A)] : game == 'lucky_wheel' ? const [Color(0xFF3B3FA0), Color(0xFF12103A)] : game == 'dice' ? const [Color(0xFF8A1F4A), Color(0xFF2A0A18)] : _looks[game]?.colors ?? const [Color(0xFF8A3A12), Color(0xFF2E1006)], begin: Alignment.topLeft, end: Alignment.bottomRight), onTap: onTap, padding: const EdgeInsets.all(12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        SizedBox(height: 36, child: cafe ? const Icon(Icons.style, size: 34, color: C.gold) : game == 'lucky_wheel' ? const Icon(Icons.attractions, size: 36, color: C.gold) : game == 'dice' ? const Row(mainAxisSize: MainAxisSize.min, children: [DieFace(5, size: 30), SizedBox(width: 6), DieFace(2, size: 30)]) : Row(mainAxisSize: MainAxisSize.min, children: [for (final d in switch (game) { 'dawat' => const ['mango', 'jalebi'], 'dawat_pro' => const ['sajji', 'biryani'], _ => const ['chai', 'chai', 'chai'] }) DishArt(d, size: 36)])),
+        SizedBox(height: 36, child: cafe ? const Icon(Icons.style, size: 34, color: C.gold) : game == 'lucky_wheel' ? const Icon(Icons.attractions, size: 36, color: C.gold) : game == 'dice' ? const Row(mainAxisSize: MainAxisSize.min, children: [DieFace(5, size: 30), SizedBox(width: 6), DieFace(2, size: 30)]) : _looks[game] != null ? Icon(_looks[game]!.icon, size: 36, color: C.gold) : Row(mainAxisSize: MainAxisSize.min, children: [for (final d in switch (game) { 'dawat' => const ['mango', 'jalebi'], 'phal' => const ['apple', 'grapes'], 'dawat_pro' => const ['sajji', 'biryani'], _ => const ['chai', 'chai', 'chai'] }) DishArt(d, size: 36)])),
         Text(chanceName(context, game), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.3)),
         Flexible(child: Text(how, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, height: 1.25, color: C.cream))),
       ]),

@@ -6,10 +6,10 @@ import '../../core/widgets.dart';
 
 String dishName(BuildContext c, String id) => switch (id) {
   'samosa' => c.t.dishSamosa, 'karahi' => c.t.dishKarahi, 'jalebi' => c.t.dishJalebi, 'kebab' => c.t.dishKebab, 'chai' => c.t.dishChai, 'biryani' => c.t.dishBiryani, 'gulab' => c.t.dishGulab, 'mango' => c.t.dishMango,
-  'pakora' => c.t.dishPakora, 'barfi' => c.t.dishBarfi, 'naan' => c.t.dishNaan, 'kheer' => c.t.dishKheer, 'sajji' => c.t.dishSajji, 'sweet' => c.t.dishSweet, 'savoury' => c.t.dishSavoury, _ => id,
+  'pakora' => c.t.dishPakora, 'barfi' => c.t.dishBarfi, 'naan' => c.t.dishNaan, 'kheer' => c.t.dishKheer, 'sajji' => c.t.dishSajji, 'banana' => c.t.fruitBanana, 'apple' => c.t.fruitApple, 'grapes' => c.t.fruitGrapes, 'orange' => c.t.fruitOrange, 'watermelon' => c.t.fruitWatermelon, 'guava' => c.t.fruitGuava, 'pomegranate' => c.t.fruitPomegranate, 'sweet' => c.t.dishSweet, 'savoury' => c.t.dishSavoury, _ => id,
 };
 
-/// Our own drawings of the dishes of Greedy Dawat.
+/// Our own drawings of the dishes of Greedy Dawat and the fruits of Phal Chakkar.
 class DishArt extends StatelessWidget {
   const DishArt(this.id, {super.key, this.size = 44});
   final String id;
@@ -148,6 +148,47 @@ class _Dish extends CustomPainter {
         c..drawCircle(const Offset(88, 23), 5, fill(0xF5E7D0))..drawCircle(const Offset(94, 29), 5, fill(0xF5E7D0));
         oval(36, 40, 18, 8, fill(0xE79A4C));
         oval(20, 74, 12, 6, fill(0x57A84C));
+      case 'banana':
+        c..drawPath(Path()..moveTo(78, 12)..cubicTo(82, 52, 60, 84, 14, 80)..quadraticBezierTo(8, 74, 14, 70)..cubicTo(44, 66, 62, 46, 66, 14)..close(), fill(0xF7CF3A))
+          ..drawPath(Path()..moveTo(72, 16)..cubicTo(74, 50, 54, 74, 16, 76), line(0xC99A1B, 3))
+          ..drawLine(const Offset(72, 14), const Offset(74, 5), line(0x6A4423, 8));
+        oval(13, 75, 8, 9, fill(0x4A3218));
+      case 'apple':
+        c..drawPath(Path()..moveTo(50, 30)..cubicTo(26, 14, 4, 40, 16, 66)..cubicTo(26, 92, 42, 92, 50, 86)..cubicTo(58, 92, 74, 92, 84, 66)..cubicTo(96, 40, 74, 14, 50, 30)..close(), fill(0xD6303C))
+          ..drawPath(Path()..moveTo(50, 30)..quadraticBezierTo(48, 18, 54, 8), line(0x6A4423, 5))
+          ..drawPath(Path()..moveTo(54, 20)..quadraticBezierTo(66, 4, 82, 12)..quadraticBezierTo(72, 26, 54, 20)..close(), fill(0x4FA348));
+        oval(29, 48, 10, 20, fill(0xF58A8A));
+      case 'grapes':
+        c..drawLine(const Offset(50, 24), const Offset(54, 6), line(0x6A4423, 5))..drawPath(Path()..moveTo(54, 16)..quadraticBezierTo(74, 0, 90, 16)..quadraticBezierTo(72, 32, 54, 16)..close(), fill(0x4FA348));
+        for (final (row, n) in [4, 3, 3, 2, 1].indexed) {
+          for (var i = 0; i < n; i++) {
+            final x = 50 + (i - (n - 1) / 2) * 18 + (row == 2 ? 4 : 0), y = 32.0 + row * 13;
+            c..drawCircle(Offset(x, y), 10.5, fill(0x6B2C8F))..drawCircle(Offset(x - 3, y - 3), 3, fill(0xB98AD6));
+          }
+        }
+      case 'orange':
+        c..drawCircle(const Offset(50, 54), 36, fill(0xF08A1D))..drawCircle(const Offset(46, 50), 29, fill(0xF9A23A))..drawPath(Path()..moveTo(50, 20)..quadraticBezierTo(64, 2, 84, 10)..quadraticBezierTo(74, 28, 50, 20)..close(), fill(0x4FA348));
+        for (final (x, y) in [(36.0, 44.0), (58.0, 40.0), (48.0, 62.0), (66.0, 58.0), (34.0, 64.0)]) {
+          oval(x, y, 3.5, 3.5, fill(0xDE7A12));
+        }
+      case 'watermelon':
+        c..drawArc(const Rect.fromLTWH(4, -22, 92, 104), 0, pi, true, fill(0x2F8F46))..drawArc(const Rect.fromLTWH(10, -16, 80, 91), 0, pi, true, fill(0xE9F6CF))..drawArc(const Rect.fromLTWH(14, -12, 72, 83), 0, pi, true, fill(0xE8394A));
+        for (final (x, y) in [(32.0, 40.0), (50.0, 44.0), (68.0, 40.0), (41.0, 54.0), (59.0, 54.0)]) {
+          oval(x, y, 4, 7, fill(0x2A1418));
+        }
+      case 'guava':
+        c..drawPath(Path()..moveTo(50, 14)..cubicTo(70, 14, 66, 34, 80, 48)..cubicTo(98, 72, 74, 92, 50, 92)..cubicTo(26, 92, 2, 72, 20, 48)..cubicTo(34, 34, 30, 14, 50, 14)..close(), fill(0x9CC94A))..drawLine(const Offset(50, 16), const Offset(52, 5), line(0x6A4423, 5));
+        oval(50, 62, 48, 46, fill(0xFFF1E4));
+        oval(50, 62, 34, 32, fill(0xF4788C));
+        for (var k = 0; k < 8; k++) {
+          oval(50 + 11 * cos(k * pi / 4), 62 + 10 * sin(k * pi / 4), 4, 4, fill(0xFFE9B8));
+        }
+      case 'pomegranate':
+        c..drawPath(Path()..moveTo(38, 22)..lineTo(34, 6)..lineTo(44, 13)..lineTo(50, 4)..lineTo(56, 13)..lineTo(66, 6)..lineTo(62, 22)..close(), fill(0xA31E30))..drawCircle(const Offset(50, 54), 36, fill(0xC4283C));
+        oval(52, 58, 46, 44, fill(0xF6DCC0));
+        for (final (x, y) in [(40.0, 48.0), (52.0, 44.0), (64.0, 50.0), (36.0, 60.0), (48.0, 58.0), (60.0, 62.0), (44.0, 70.0), (56.0, 74.0), (69.0, 62.0)]) {
+          c..drawCircle(Offset(x, y), 6, fill(0x96122A))..drawCircle(Offset(x - 1.5, y - 2), 2, fill(0xF07A8C));
+        }
       default:
         // A group of dishes.
         final (a, b) = id == 'sweet' ? ('barfi', 'jalebi') : ('kebab', 'samosa');

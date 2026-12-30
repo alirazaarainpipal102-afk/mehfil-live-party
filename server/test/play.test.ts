@@ -32,7 +32,7 @@ test('free play points once a day; asking again or many times at once changes no
   assert.deepEqual([(await ok(u, 'GET', '/play')).balance, (await ok(u, 'GET', '/play')).daily.taken], [0, false]);
   await Promise.all([1, 2, 3, 4].map(() => ok(u, 'POST', '/play/daily')));
   const v = await ok(u, 'POST', '/play/daily');
-  assert.deepEqual([v.balance, v.daily.taken, v.games.length], [5000, true, 6]);
+  assert.deepEqual([v.balance, v.daily.taken, v.games.length], [5000, true, 12]);
   assert.deepEqual((await ok(u, 'GET', '/play/history')).map((x: any) => [x.kind, x.amount]), [['daily', 5000]]);
 });
 
@@ -166,7 +166,7 @@ test('administrators see the chances and set limits, but never a result; games o
   const as = (a: typeof admin, method: string, path: string, body?: object) => http(t.app, method, `/v1/admin${path}`, { cookie: a.cookie, body });
   assert.equal((await as(content, 'GET', '/games/play')).status, 403);
   const d = (await as(admin, 'GET', '/games/play')).body;
-  assert.deepEqual(d.games.map((g: any) => g.game), ['lucky_wheel', 'dice', 'teen_haath', 'dawat', 'dawat_pro', 'dawat_line']);
+  assert.deepEqual(d.games.map((g: any) => g.game), ['lucky_wheel', 'dice', 'teen_haath', 'dawat', 'dawat_pro', 'sher_baaz', 'andar_bahar', 'saat', 'phal', 'gaari', 'ghora', 'dawat_line']);
   assert.ok(d.games[3].staked > 0 && d.games[3].chances.length === 8);
   const put = (game: string, config: object, enabled = true) => as(admin, 'PUT', `/games/play/${game}`, { enabled, config });
   assert.equal((await put('dawat', { seconds: 30, minBet: 20, maxRound: 200 })).status, 204);

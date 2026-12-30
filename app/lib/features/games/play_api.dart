@@ -10,7 +10,7 @@ import '../../core/widgets.dart';
 import '../people/people_api.dart' show newUuid;
 
 Json _map(Object? v) => Map<String, dynamic>.from(v! as Map);
-String chanceName(BuildContext c, String game) => switch (game) { 'lucky_wheel' => c.t.luckyWheel, 'dice' => c.t.diceGame, 'teen_haath' => c.t.teenHaath, 'dawat' => c.t.dawat, 'dawat_pro' => c.t.dawatPro, _ => c.t.dawatLine };
+String chanceName(BuildContext c, String game) => switch (game) { 'lucky_wheel' => c.t.luckyWheel, 'dice' => c.t.diceGame, 'sher_baaz' => c.t.sherBaaz, 'andar_bahar' => c.t.andarBahar, 'saat' => c.t.saatGame, 'phal' => c.t.phalChakkar, 'gaari' => c.t.gaariRace, 'ghora' => c.t.ghoraRace, 'teen_haath' => c.t.teenHaath, 'dawat' => c.t.dawat, 'dawat_pro' => c.t.dawatPro, _ => c.t.dawatLine };
 
 /// Games of chance with free play points. They have nothing to do with coins.
 class PlayApi {

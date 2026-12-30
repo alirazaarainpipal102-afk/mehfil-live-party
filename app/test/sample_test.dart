@@ -41,7 +41,7 @@ void main() {
 
   const pages = [
     '/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/family/f1', '/rankings', '/events', '/event/e1', '/event/e3',
-    '/games', '/patti/simple', '/patti/pro', '/patti/plus', '/play/lucky_wheel', '/play/dice', '/play/teen_haath', '/play/dawat', '/play/dawat_pro', '/play/dawat_line', '/games/history', '/blind-box', '/user/ayesha', '/user/sana', '/chat/ayesha', '/room/r1', '/room/r3',
+    '/games', '/patti/simple', '/patti/pro', '/patti/plus', '/play/lucky_wheel', '/play/dice', '/play/teen_haath', '/play/dawat', '/play/dawat_pro', '/play/sher_baaz', '/play/andar_bahar', '/play/saat', '/play/phal', '/play/gaari', '/play/ghora', '/play/dawat_line', '/games/history', '/blind-box', '/user/ayesha', '/user/sana', '/chat/ayesha', '/room/r1', '/room/r3',
   ];
   for (final lang in ['en', 'ur']) {
     testWidgets('every page opens on the sample server ($lang)', (t) async {

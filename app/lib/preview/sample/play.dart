@@ -51,6 +51,8 @@ class SamplePlay {
     ('jalebi', 8, 75, 'sweet'), ('samosa', 8, 75, 'savoury'), ('karahi', 30, 20, 'savoury'), ('gulab', 8, 75, 'sweet'), ('kebab', 10, 60, 'savoury'), ('mango', 20, 30, 'sweet'),
     ('pakora', 8, 75, 'savoury'), ('barfi', 8, 75, 'sweet'), ('biryani', 50, 12, 'savoury'), ('naan', 10, 60, 'savoury'), ('kheer', 10, 60, 'sweet'), ('sajji', 100, 6, 'savoury'),
   ];
+  static const _fruits = <(String, int, int, String)>[('banana', 5, 24, ''), ('mango', 15, 8, ''), ('apple', 5, 24, ''), ('grapes', 10, 12, ''), ('orange', 5, 24, ''), ('watermelon', 20, 6, ''), ('guava', 8, 15, ''), ('pomegranate', 10, 12, '')];
+  static const _cars = [(3, 40), (4, 30), (6, 20), (8, 15), (10, 12), (12, 10)], _horses = [(4, 30), (5, 24), (6, 20), (8, 15), (10, 12), (12, 10), (15, 8), (20, 6)];
   static const _reel = [('chai', 6, 8), ('samosa', 5, 12), ('jalebi', 4, 25), ('mango', 3, 55), ('biryani', 2, 170)];
   static const _lines = [[3, 4, 5], [0, 1, 2], [6, 7, 8], [0, 4, 8], [6, 4, 2]];
 
@@ -65,6 +67,11 @@ class SamplePlay {
     'dice': [for (final id in const ['small', 'big', 'odd', 'even']) _spot(id, 195, 105 / 216), _spot('triple', 3400, 6 / 216)],
     'teen_haath': [for (final id in const ['a', 'b', 'c']) _spot(id, 290, 1 / 3)],
     'dawat': _dawat(_dishes), 'dawat_pro': _dawat(_dishesPro),
+    'sher_baaz': [_spot('sher', 200, 24 / 51), _spot('barabar', 1600, 3 / 51), _spot('baaz', 200, 24 / 51)],
+    'andar_bahar': [_spot('andar', 185, .515), _spot('bahar', 196, .485)],
+    'saat': [_spot('neeche', 230, 15 / 36), _spot('saat', 570, 6 / 36), _spot('upar', 230, 15 / 36)],
+    'phal': _dawat(_fruits),
+    for (final (game, letter, runners) in const [('gaari', 'c', _cars), ('ghora', 'h', _horses)]) game: [for (final (i, (times, weight)) in runners.indexed) _spot('$letter${i + 1}', times * 100, weight / runners.fold(0, (n, r) => n + r.$2))],
   };
 
   static _Drawn _draw(String game, Random r) {
@@ -81,8 +88,24 @@ class SamplePlay {
           if (rates.where((x) => x.value == best).length > 1) continue;
           return (win: ['abc'[rates.indexWhere((x) => x.value == best)]], show: {'hands': hands, 'names': [for (final x in rates) x.name]});
         }
+      case 'sher_baaz':
+        final pack = pattiPack()..shuffle(r), a = _ranks.indexOf(pack[0][0]), b = _ranks.indexOf(pack[1][0]);
+        return (win: [a > b ? 'sher' : a < b ? 'baaz' : 'barabar'], show: {'cards': [pack[0], pack[1]]});
+      case 'andar_bahar':
+        final pack = pattiPack()..shuffle(r), joker = pack.removeLast(), cards = pack.sublist(0, pack.indexWhere((x) => x[0] == joker[0]) + 1);
+        return (win: [cards.length.isOdd ? 'andar' : 'bahar'], show: {'joker': joker, 'cards': cards});
+      case 'saat':
+        final dice = [r.nextInt(6) + 1, r.nextInt(6) + 1], total = dice[0] + dice[1];
+        return (win: [total < 7 ? 'neeche' : total > 7 ? 'upar' : 'saat'], show: {'dice': dice});
+      case 'gaari' || 'ghora':
+        final runners = game == 'gaari' ? _cars : _horses, left = [for (var i = 0; i < runners.length; i++) i], order = <int>[];
+        while (left.isNotEmpty) {
+          var n = r.nextInt(left.fold(0, (a, i) => a + runners[i].$2));
+          order.add(left.removeAt(left.indexWhere((i) => (n -= runners[i].$2) < 0)));
+        }
+        return (win: ['${game == 'gaari' ? 'c' : 'h'}${order.first + 1}'], show: {'order': order});
       default:
-        final d = game == 'dawat' ? _dishes : _dishesPro;
+        final d = game == 'dawat' ? _dishes : game == 'phal' ? _fruits : _dishesPro;
         var n = r.nextInt(d.fold(0, (n, x) => n + x.$3));
         final won = d.firstWhere((x) => (n -= x.$3) < 0);
         return (win: [won.$1, if (won.$4.isNotEmpty) won.$4], show: {'dish': won.$1});

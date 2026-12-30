@@ -13608,7 +13608,13 @@
         "dice",
         "teen_haath",
         "dawat",
-        "dawat_pro"
+        "dawat_pro",
+        "sher_baaz",
+        "andar_bahar",
+        "saat",
+        "phal",
+        "gaari",
+        "ghora"
        ]
       }
      }
@@ -13643,7 +13649,13 @@
         "dice",
         "teen_haath",
         "dawat",
-        "dawat_pro"
+        "dawat_pro",
+        "sher_baaz",
+        "andar_bahar",
+        "saat",
+        "phal",
+        "gaari",
+        "ghora"
        ]
       }
      }
@@ -13937,6 +13949,12 @@
         "teen_haath",
         "dawat",
         "dawat_pro",
+        "sher_baaz",
+        "andar_bahar",
+        "saat",
+        "phal",
+        "gaari",
+        "ghora",
         "dawat_line"
        ]
       }

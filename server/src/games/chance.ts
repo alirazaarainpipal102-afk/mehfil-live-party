@@ -1,4 +1,4 @@
-import { deck52, rate } from './patti.js';
+import { deck52, rankOf, rate } from './patti.js';
 
 /** Games of chance for play points: who wins, and what it pays. No database. Every chance here is published to the players. */
 type Rng = (n: number) => number;
@@ -19,6 +19,24 @@ function dawat(dishes: [string, number, number, string?][]): RoundGame {
     },
   };
 }
+
+/** A race. The likelier a runner is to win, the less it pays. The others follow by the same strength. */
+function race(letter: string, runners: [number, number][]): RoundGame {
+  const total = runners.reduce((n, r) => n + r[1], 0);
+  return {
+    spots: runners.map(([times, weight], i) => ({ id: `${letter}${i + 1}`, pay: times * 100, chance: weight / total })),
+    draw(rng) {
+      const left = runners.map((_, i) => i), order: number[] = [];
+      while (left.length) {
+        let n = rng(left.reduce((a, i) => a + runners[i][1], 0));
+        order.push(...left.splice(left.findIndex((i) => (n -= runners[i][1]) < 0), 1));
+      }
+      return { win: [`${letter}${order[0] + 1}`], show: { order } };
+    },
+  };
+}
+/** Andar gets the first card, so it wins a little more often: the sum over every odd card that can be the first match. */
+const ANDAR = Array.from({ length: 25 }, (_, i) => 2 * i + 1).reduce((n, k) => n + ((51 - k) * (50 - k)) / 2 / 20825, 0);
 
 /** The Lucky Wheel has 21 equal places. The app draws the same wheel, so a colour's chance can be counted on it. */
 export const WHEEL = ['gold', 'red', 'blue', 'red', 'green', 'red', 'blue', 'red', 'green', 'red', 'gold', 'red', 'blue', 'red', 'green', 'red', 'blue', 'red', 'green', 'red', 'blue'];
@@ -56,6 +74,32 @@ export const ROUND_GAMES = {
     ['jalebi', 8, 75, 'sweet'], ['samosa', 8, 75, 'savoury'], ['karahi', 30, 20, 'savoury'], ['gulab', 8, 75, 'sweet'], ['kebab', 10, 60, 'savoury'], ['mango', 20, 30, 'sweet'],
     ['pakora', 8, 75, 'savoury'], ['barfi', 8, 75, 'sweet'], ['biryani', 50, 12, 'savoury'], ['naan', 10, 60, 'savoury'], ['kheer', 10, 60, 'sweet'], ['sajji', 100, 6, 'savoury'],
   ]),
+  /** One card each; the higher rank wins. */
+  sher_baaz: {
+    spots: [{ id: 'sher', pay: 200, chance: 24 / 51 }, { id: 'barabar', pay: 1600, chance: 3 / 51 }, { id: 'baaz', pay: 200, chance: 24 / 51 }],
+    draw(rng: Rng) {
+      const pack = deck52(), cards = [0, 1].map(() => pack.splice(rng(pack.length), 1)[0]), [a, b] = cards.map((c) => rankOf(c));
+      return { win: [a > b ? 'sher' : a < b ? 'baaz' : 'barabar'], show: { cards } };
+    },
+  },
+  andar_bahar: {
+    spots: [{ id: 'andar', pay: 185, chance: ANDAR }, { id: 'bahar', pay: 196, chance: 1 - ANDAR }],
+    draw(rng: Rng) {
+      const pack = deck52(), next = () => pack.splice(rng(pack.length), 1)[0], joker = next(), cards: string[] = [];
+      do cards.push(next()); while (cards.at(-1)![0] !== joker[0]);
+      return { win: [cards.length % 2 ? 'andar' : 'bahar'], show: { joker, cards } };
+    },
+  },
+  saat: {
+    spots: [{ id: 'neeche', pay: 230, chance: 15 / 36 }, { id: 'saat', pay: 570, chance: 6 / 36 }, { id: 'upar', pay: 230, chance: 15 / 36 }],
+    draw(rng: Rng) {
+      const dice = [rng(6) + 1, rng(6) + 1], total = dice[0] + dice[1];
+      return { win: [total < 7 ? 'neeche' : total > 7 ? 'upar' : 'saat'], show: { dice } };
+    },
+  },
+  phal: dawat([['banana', 5, 24], ['mango', 15, 8], ['apple', 5, 24], ['grapes', 10, 12], ['orange', 5, 24], ['watermelon', 20, 6], ['guava', 8, 15], ['pomegranate', 10, 12]]),
+  gaari: race('c', [[3, 40], [4, 30], [6, 20], [8, 15], [10, 12], [12, 10]]),
+  ghora: race('h', [[4, 30], [5, 24], [6, 20], [8, 15], [10, 12], [12, 10], [15, 8], [20, 6]]),
 } satisfies Record<string, RoundGame>;
 export type RoundKey = keyof typeof ROUND_GAMES;
 export const ROUND_KEYS = Object.keys(ROUND_GAMES) as [RoundKey, ...RoundKey[]];

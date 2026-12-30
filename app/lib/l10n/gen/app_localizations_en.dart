@@ -2815,6 +2815,97 @@ class LEn extends L {
       '4 to 10 is small, 11 to 17 is big. When all three dice are the same, only “Three alike” wins.';
 
   @override
+  String get sherBaaz => 'Sher ya Baaz';
+
+  @override
+  String get andarBahar => 'Andar Bahar';
+
+  @override
+  String get saatGame => 'Saat Upar Neeche';
+
+  @override
+  String get phalChakkar => 'Phal Chakkar';
+
+  @override
+  String get gaariRace => 'Gaari Race';
+
+  @override
+  String get ghoraRace => 'Ghora Race';
+
+  @override
+  String get sher => 'Sher';
+
+  @override
+  String get baaz => 'Baaz';
+
+  @override
+  String get barabar => 'Equal';
+
+  @override
+  String get andar => 'Andar';
+
+  @override
+  String get bahar => 'Bahar';
+
+  @override
+  String get under7 => 'Below 7';
+
+  @override
+  String get exactly7 => '7';
+
+  @override
+  String get over7 => 'Above 7';
+
+  @override
+  String carNo(int n) {
+    return 'Car $n';
+  }
+
+  @override
+  String horseNo(int n) {
+    return 'Horse $n';
+  }
+
+  @override
+  String get howSher => 'One card each. The higher one wins.';
+
+  @override
+  String get howAndar => 'On which side will the same card come?';
+
+  @override
+  String get howSaat => 'Two dice: below 7, above 7, or exactly 7?';
+
+  @override
+  String get howPhal => 'Which fruit will the wheel stop at?';
+
+  @override
+  String get howGaari => 'Six cars. Which one comes first?';
+
+  @override
+  String get howGhora => 'Eight horses. Which one comes first?';
+
+  @override
+  String get fruitBanana => 'Banana';
+
+  @override
+  String get fruitApple => 'Apple';
+
+  @override
+  String get fruitGrapes => 'Grapes';
+
+  @override
+  String get fruitOrange => 'Orange';
+
+  @override
+  String get fruitWatermelon => 'Watermelon';
+
+  @override
+  String get fruitGuava => 'Guava';
+
+  @override
+  String get fruitPomegranate => 'Pomegranate';
+
+  @override
   String get teenHaath => 'Teen Haath';
 
   @override

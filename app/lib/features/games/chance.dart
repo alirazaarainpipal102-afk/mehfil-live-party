@@ -11,6 +11,7 @@ import '../help/help_api.dart' show time;
 import 'boards.dart' show DieFace;
 import '../people/people_api.dart' show newUuid;
 import 'dishes.dart';
+import 'more_chance.dart';
 import 'patti.dart';
 import 'play_api.dart';
 import 'table.dart' show Countdown;
@@ -92,7 +93,7 @@ class _Coins extends StatelessWidget {
   ]);
 }
 
-/// Lucky Wheel, Dice, Teen Haath and Greedy Dawat: one round for everybody.
+/// Every game of chance but Greedy Dawat Line: one round for everybody.
 class RoundScreen extends ConsumerStatefulWidget {
   const RoundScreen({super.key, required this.game});
   final String game;
@@ -102,7 +103,7 @@ class RoundScreen extends ConsumerStatefulWidget {
 
 class _RoundState extends ConsumerState<RoundScreen> with SingleTickerProviderStateMixin {
   late final _round = roundProvider(widget.game);
-  late final _turning = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  late final _turning = AnimationController(vsync: this, duration: Duration(milliseconds: const ['gaari', 'ghora'].contains(widget.game) ? 5000 : 2600));
   int _amount = 0;
 
   /// The round whose result has been seen, so that it turns only once.
@@ -119,19 +120,24 @@ class _RoundState extends ConsumerState<RoundScreen> with SingleTickerProviderSt
     if (!await run(context, () => ref.read(_round.notifier).bet(spot, _amount)) && mounted) await ref.read(_round.notifier).reload();
   }
 
-  String _name(String id) => widget.game == 'teen_haath' ? context.t.handLetter(id.toUpperCase()) : _placeName(context, id);
+  String _name(String id) => widget.game == 'teen_haath' ? context.t.handLetter(id.toUpperCase()) : placeName(context, id);
 
   Widget _board(Round r, bool settled) => switch (widget.game) {
     'teen_haath' => _Cafe(r, settled: settled, onTap: (s) => _put(r, s)),
     'lucky_wheel' => _Lucky(r, turn: _turning.value, settled: settled, onTap: (s) => _put(r, s)),
     'dice' => _Dice(r, turn: _turning.value, settled: settled, onTap: (s) => _put(r, s)),
+    'sher_baaz' => SherBaaz(r, turn: _turning.value, settled: settled, onTap: (s) => _put(r, s)),
+    'andar_bahar' => AndarBahar(r, turn: _turning.value, settled: settled, onTap: (s) => _put(r, s)),
+    'saat' => SaatDice(r, turn: _turning.value, settled: settled, onTap: (s) => _put(r, s)),
+    'gaari' || 'ghora' => RaceTrack(r, cars: widget.game == 'gaari', turn: _turning.value, settled: settled, onTap: (s) => _put(r, s)),
     _ => _Wheel(r, turn: _turning.value, settled: settled, onTap: (s) => _put(r, s)),
   };
 
   Widget _past(String w) => switch (widget.game) {
     'teen_haath' => CircleAvatar(radius: 14, backgroundColor: C.card, child: Text(w.toUpperCase(), style: const TextStyle(fontSize: 12, color: C.gold))),
     'lucky_wheel' => Semantics(label: _name(w), child: CircleAvatar(radius: 12, backgroundColor: _wheelColors[w])),
-    'dice' => Center(child: Text(_name(w), style: const TextStyle(fontSize: 12.5, color: C.gold))),
+    'gaari' || 'ghora' => CircleAvatar(radius: 14, backgroundColor: raceColors[laneOf(w)], child: Text('${laneOf(w) + 1}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white))),
+    'dice' || 'sher_baaz' || 'andar_bahar' || 'saat' => Center(child: Text(_name(w), style: const TextStyle(fontSize: 12.5, color: C.gold))),
     _ => DishArt(w, size: 30),
   };
 
@@ -205,7 +211,7 @@ class _Wheel extends StatelessWidget {
           Positioned.fill(child: Padding(padding: EdgeInsets.all(size / 2), child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFF8A5A2B), width: 6), gradient: const RadialGradient(colors: [Color(0xFF6A2A12), Color(0xFF2A0E08)]))))),
           Center(child: SizedBox(width: side * .36, child: settled && won >= 0
               ? Column(mainAxisSize: MainAxisSize.min, children: [DishArt(dishes[won].id, size: side * .24), FittedBox(child: Text('${dishName(context, dishes[won].id)} ${dishes[won].times}', style: const TextStyle(fontWeight: FontWeight.w700, color: C.gold)))])
-              : Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.restaurant, color: C.gold, size: 38), const SizedBox(height: 4), FittedBox(child: Text(r.open ? t.chooseNow : '…', style: const TextStyle(fontWeight: FontWeight.w600)))]))),
+              : Column(mainAxisSize: MainAxisSize.min, children: [Icon(r.d.s('game') == 'phal' ? Icons.eco : Icons.restaurant, color: C.gold, size: 38), const SizedBox(height: 4), FittedBox(child: Text(r.open ? t.chooseNow : '…', style: const TextStyle(fontWeight: FontWeight.w600)))]))),
           for (final (i, s) in dishes.indexed)
             Positioned(
               left: side / 2 - size / 2 + radius * sin(2 * pi * i / n), top: side / 2 - size / 2 - radius * cos(2 * pi * i / n), width: size, height: size,
@@ -226,15 +232,17 @@ class _Wheel extends StatelessWidget {
   }
 }
 
-String _placeName(BuildContext c, String id) => switch (id) {
+String placeName(BuildContext c, String id) => switch (id) {
   'red' => c.t.colorRed, 'blue' => c.t.colorBlue, 'green' => c.t.colorGreen, 'gold' => c.t.colorGold,
-  'small' => c.t.diceSmall, 'big' => c.t.diceBig, 'odd' => c.t.diceOdd, 'even' => c.t.diceEven, 'triple' => c.t.diceTriple, _ => dishName(c, id),
+  'small' => c.t.diceSmall, 'big' => c.t.diceBig, 'odd' => c.t.diceOdd, 'even' => c.t.diceEven, 'triple' => c.t.diceTriple,
+  'sher' => c.t.sher, 'baaz' => c.t.baaz, 'barabar' => c.t.barabar, 'andar' => c.t.andar, 'bahar' => c.t.bahar, 'neeche' => c.t.under7, 'saat' => c.t.exactly7, 'upar' => c.t.over7,
+  _ when RegExp(r'^c\d$').hasMatch(id) => c.t.carNo(laneOf(id) + 1), _ when RegExp(r'^h\d$').hasMatch(id) => c.t.horseNo(laneOf(id) + 1), _ => dishName(c, id),
 };
 const _wheelColors = {'red': Color(0xFFD6455D), 'blue': Color(0xFF3B73E0), 'green': Color(0xFF2F9E6B), 'gold': C.gold};
 
 /// A place to put play points on, with its name and what it pays.
-class _Place extends StatelessWidget {
-  const _Place(this.r, this.spot, {required this.won, required this.onTap, this.color});
+class SpotPlace extends StatelessWidget {
+  const SpotPlace(this.r, this.spot, {super.key, required this.won, required this.onTap, this.color});
   final Round r;
   final Spot spot;
   final bool won;
@@ -244,7 +252,7 @@ class _Place extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(child: Padding(padding: const EdgeInsets.all(4), child: Semantics(button: true, child: GestureDetector(key: ValueKey('spot-${spot.id}'), onTap: onTap, child: Container(
     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
     decoration: BoxDecoration(color: color?.withValues(alpha: .28) ?? C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: won ? C.gold : color ?? C.line, width: won ? 3.5 : 1.5)),
-    child: Column(children: [FittedBox(child: Text(_placeName(context, spot.id), style: const TextStyle(fontWeight: FontWeight.w600))), Text(spot.times, style: const TextStyle(fontSize: 13, height: 1.3, color: C.gold, fontWeight: FontWeight.w700)), _Put(r, spot.id)]),
+    child: Column(children: [FittedBox(child: Text(placeName(context, spot.id), style: const TextStyle(fontWeight: FontWeight.w600))), Text(spot.times, style: const TextStyle(fontSize: 13, height: 1.3, color: C.gold, fontWeight: FontWeight.w700)), _Put(r, spot.id)]),
   )))));
 }
 
@@ -267,7 +275,7 @@ class _Lucky extends StatelessWidget {
         const Positioned(top: 119, child: CircleAvatar(radius: 35, backgroundColor: C.ink, child: Icon(Icons.star_rounded, color: C.gold, size: 46))),
         const Positioned(top: -14, child: Icon(Icons.arrow_drop_down, size: 62, color: C.cream)),
       ]))),
-      Directionality(textDirection: TextDirection.ltr, child: Row(children: [for (final s in r.spots) _Place(r, s, color: _wheelColors[s.id], won: settled && r.winners.contains(s.id), onTap: () => onTap(s.id))])),
+      Directionality(textDirection: TextDirection.ltr, child: Row(children: [for (final s in r.spots) SpotPlace(r, s, color: _wheelColors[s.id], won: settled && r.winners.contains(s.id), onTap: () => onTap(s.id))])),
     ]);
   }
 }
@@ -300,7 +308,7 @@ class _Dice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t, thrown = [for (final x in r.show.data['dice'] as List? ?? const []) x as int], spots = r.spots;
-    Widget row(List<String> ids) => Row(children: [for (final s in spots) if (ids.contains(s.id)) _Place(r, s, won: settled && r.winners.contains(s.id), onTap: () => onTap(s.id))]);
+    Widget row(List<String> ids) => Row(children: [for (final s in spots) if (ids.contains(s.id)) SpotPlace(r, s, won: settled && r.winners.contains(s.id), onTap: () => onTap(s.id))]);
     return Column(children: [
       Container(
         height: 150, decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: const Color(0xFF8A5A2B), width: 6), gradient: const RadialGradient(colors: [Color(0xFF7A1F3D), Color(0xFF2A0A18)], radius: 1.2)),

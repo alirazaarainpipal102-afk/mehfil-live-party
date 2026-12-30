@@ -12,6 +12,7 @@ import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/features/games/blind_box.dart';
 import 'package:mehfil_live_party/features/games/boards.dart';
+import 'package:mehfil_live_party/features/games/more_chance.dart';
 import 'package:mehfil_live_party/features/games/patti.dart';
 import 'package:mehfil_live_party/features/games/patti_table.dart';
 import 'package:mehfil_live_party/features/help/inbox.dart';
@@ -64,7 +65,17 @@ class GameServer extends EventServer {
   bool gotToday = true, roundOpen = true;
   final put = <String, int>{};
   String drawn = 'mango';
-  Json round(String g) => {
+  /// Places, results and earlier winners of the newer games.
+  static final more = <String, ({List<(String, int, double)> spots, Json result, List<String> past})>{
+    'sher_baaz': (spots: [('sher', 200, 24 / 51), ('barabar', 1600, 3 / 51), ('baaz', 200, 24 / 51)], result: {'win': ['sher'], 'show': {'cards': ['Kh', '7s']}}, past: ['baaz', 'sher']),
+    'andar_bahar': (spots: [('andar', 185, .515), ('bahar', 196, .485)], result: {'win': ['bahar'], 'show': {'joker': '8d', 'cards': ['2s', 'Kh', '4c', 'Jd', '9s', 'Qc', 'As', '3h', '5d', '7c', 'Td', '6s', 'Ah', '2d', 'Ks', 'Jh', '4s', '8c']}}, past: ['andar', 'bahar']),
+    'saat': (spots: [('neeche', 230, 15 / 36), ('saat', 570, 6 / 36), ('upar', 230, 15 / 36)], result: {'win': ['saat'], 'show': {'dice': [3, 4]}}, past: ['upar', 'saat']),
+    'phal': (spots: [('banana', 500, .192), ('mango', 1500, .064), ('apple', 500, .192), ('grapes', 1000, .096), ('orange', 500, .192), ('watermelon', 2000, .048), ('guava', 800, .12), ('pomegranate', 1000, .096)], result: {'win': ['guava'], 'show': {'dish': 'guava'}}, past: ['banana', 'grapes']),
+    'gaari': (spots: [for (final (i, (p, w)) in const [(3, 40), (4, 30), (6, 20), (8, 15), (10, 12), (12, 10)].indexed) ('c${i + 1}', p * 100, w / 127)], result: {'win': ['c3'], 'show': {'order': [2, 0, 5, 1, 4, 3]}}, past: ['c1', 'c6']),
+    'ghora': (spots: [for (final (i, (p, w)) in const [(4, 30), (5, 24), (6, 20), (8, 15), (10, 12), (12, 10), (15, 8), (20, 6)].indexed) ('h${i + 1}', p * 100, w / 125)], result: {'win': ['h8'], 'show': {'order': [7, 0, 5, 1, 4, 3, 6, 2]}}, past: ['h1', 'h7']),
+  };
+  Json round(String g) => more[g] == null ? _first(g) : {..._first(g), 'spots': [for (final (id, pay, c) in more[g]!.spots) {'id': id, 'pay': pay, 'chance': c}], 'past': more[g]!.past, 'result': roundOpen ? null : more[g]!.result};
+  Json _first(String g) => {
     'game': g, 'number': roundNumber, 'phase': roundOpen ? 'open' : 'result', 'remainingMs': roundLeft, 'seconds': 20, 'minBet': 10, 'maxRound': 5000, 'spots': g == 'lucky_wheel' ? [for (final (id, n, c) in const [('red', 200, 10), ('blue', 400, 5), ('green', 500, 4), ('gold', 1000, 2)]) {'id': id, 'pay': n, 'chance': c / 21}] : g == 'dice' ? [for (final id in ['small', 'big', 'odd', 'even']) {'id': id, 'pay': 195, 'chance': 105 / 216}, {'id': 'triple', 'pay': 3400, 'chance': 1 / 36}] : g == 'teen_haath' ? [for (final s in ['a', 'b', 'c']) {'id': s, 'pay': 290, 'chance': 1 / 3}] : dawatSpots(g == 'dawat_pro'),
     'totals': {...put, 'chai': 1200, 'a': 300}, 'mine': put, 'balance': points, 'past': g == 'lucky_wheel' ? ['red', 'gold'] : g == 'dice' ? ['small', 'triple'] : g == 'teen_haath' ? ['a', 'c', 'c'] : ['samosa', 'mango', 'chai'], 'won': roundOpen ? null : roundWon,
     'result': roundOpen ? null : g == 'lucky_wheel' ? {'win': ['green'], 'show': {'slot': 4}} : g == 'dice' ? {'win': ['big', 'odd'], 'show': {'dice': [6, 4, 3], 'total': 13}} : g == 'teen_haath' ? {'win': ['b'], 'show': {'hands': [['As', 'Td', '4c'], ['9h', '9s', '2d'], ['Kc', '7c', '3h']], 'names': ['high', 'pair', 'high']}} : {'win': [drawn], 'show': {'dish': drawn}},
@@ -104,8 +115,10 @@ class GameServer extends EventServer {
         {'id': 'g9', 'game': 'mini', 'mode': 'cards', 'finishedAt': '2026-12-27T15:00:00Z', 'place': 3, 'points': 8, 'score': 40, 'voided': true, 'players': 3},
       ]),
       'POST /games/tables' || 'POST /games/quick' => () { game = body['game'] as String; mode = body['mode'] as String; language = body['language'] as String; roomId = body['roomId'] as String? ?? ''; tableStatus = 'waiting'; results = const []; auto = call.endsWith('quick'); return now(); }(),
-      'GET /play' => json({'balance': points, 'daily': {'amount': 5000, 'taken': gotToday, 'nextAt': '2026-12-30T19:00:00Z'}, 'games': [for (final g in ['lucky_wheel', 'dice', 'teen_haath', 'dawat', 'dawat_pro', 'dawat_line']) if (!closed) {'game': g, 'seconds': 20, 'minBet': 10, 'maxRound': 5000}]}),
+      'GET /play' => json({'balance': points, 'daily': {'amount': 5000, 'taken': gotToday, 'nextAt': '2026-12-30T19:00:00Z'}, 'games': [for (final g in ['lucky_wheel', 'dice', 'teen_haath', 'dawat', 'dawat_pro', ...more.keys, 'dawat_line']) if (!closed) {'game': g, 'seconds': 20, 'minBet': 10, 'maxRound': 5000}]}),
       'POST /play/daily' => () { gotToday = true; points += 5000; return json({}); }(),
+      final x when more.keys.any((g) => x == 'GET /play/rounds/$g') => json(round(r.url.pathSegments.last)),
+      final x when more.keys.any((g) => x == 'POST /play/rounds/$g/bets') => () { final a = body['amount'] as int; put.update(body['spot'] as String, (n) => n + a, ifAbsent: () => a); points -= a; return json(round(r.url.pathSegments[r.url.pathSegments.length - 2])); }(),
       'GET /play/rounds/lucky_wheel' || 'GET /play/rounds/dice' || 'GET /play/rounds/teen_haath' || 'GET /play/rounds/dawat' || 'GET /play/rounds/dawat_pro' => json(round(r.url.pathSegments.last)),
       'POST /play/rounds/lucky_wheel/bets' || 'POST /play/rounds/dice/bets' || 'POST /play/rounds/teen_haath/bets' || 'POST /play/rounds/dawat/bets' || 'POST /play/rounds/dawat_pro/bets' => () { final a = body['amount'] as int; put.update(body['spot'] as String, (n) => n + a, ifAbsent: () => a); points -= a; return json(round(r.url.pathSegments[r.url.pathSegments.length - 2])); }(),
       'GET /play/line' => json({'minBet': 10, 'maxRound': 5000, 'balance': points, 'lines': [[3, 4, 5], [0, 1, 2], [6, 7, 8], [0, 4, 8], [6, 4, 2]], 'pays': [for (final (id, pay, c) in const [('chai', 800, .027), ('samosa', 1200, .0156), ('jalebi', 2500, .008), ('mango', 5500, .0034), ('biryani', 17000, .001)]) {'id': id, 'pay': pay, 'chance': c}]}),
@@ -403,6 +416,41 @@ void main() {
     await t.scrollUntilVisible(find.text('13'), -100, scrollable: find.byType(Scrollable).first);
     expect(find.text('Not this time'), findsOneWidget);
     await close(t);
+  });
+
+  testWidgets('six more games of chance: a place, the picture, the result, both languages', (t) async {
+    final s = GameServer();
+    await start(t, s, open: '/games');
+    for (final lang in ['en', 'ur']) {
+      box.read(localeProvider.notifier).set(lang);
+      for (final MapEntry(key: game, value: g) in GameServer.more.entries) {
+        s..roundOpen = true..roundNumber += 29000..roundLeft = 5000..roundWon = 0..put.clear();
+        unawaited(box.read(routerProvider).push('/play/$game'));
+        await settle(t);
+        final win = (g.result['win'] as List).first, place = find.byKey(ValueKey('spot-$win'));
+        await t.ensureVisible(place);
+        await tap(t, place);
+        expect((s.moves.last.$1, s.moves.last.$2['spot']), ('POST /play/rounds/$game/bets', win));
+        s..roundOpen = false..roundLeft = 9000..roundWon = 70;
+        for (var i = 0; i < 24; i++) { // through the whole animation
+          await t.pump(const Duration(milliseconds: 500));
+          expect(t.takeException(), isNull, reason: '$game $lang');
+        }
+        await settle(t);
+        expect(find.text(lang == 'en' ? 'You won 70 play points!' : 'آپ نے 70 پلے پوائنٹس جیتے!'), findsOneWidget, reason: '$game $lang');
+        box.read(routerProvider).pop();
+        await settle(t);
+      }
+    }
+    await close(t);
+  });
+
+  test('a race ends in the order the server drew', () {
+    for (var n = 0; n < 8; n++) {
+      final ends = [for (var place = 0; place < 8; place++) RaceTrack.at(n, place, 1)];
+      expect(ends, [...ends]..sort((a, b) => b.compareTo(a)));
+      expect(RaceTrack.at(n, 0, 1), closeTo(1, 1e-9));
+    }
   });
 
   testWidgets('Greedy Dawat Line and Teen Haath', (t) async {

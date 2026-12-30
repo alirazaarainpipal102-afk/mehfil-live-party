@@ -5309,6 +5309,180 @@ abstract class L {
   /// **'4 to 10 is small, 11 to 17 is big. When all three dice are the same, only “Three alike” wins.'**
   String get tripleNote;
 
+  /// No description provided for @sherBaaz.
+  ///
+  /// In en, this message translates to:
+  /// **'Sher ya Baaz'**
+  String get sherBaaz;
+
+  /// No description provided for @andarBahar.
+  ///
+  /// In en, this message translates to:
+  /// **'Andar Bahar'**
+  String get andarBahar;
+
+  /// No description provided for @saatGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Saat Upar Neeche'**
+  String get saatGame;
+
+  /// No description provided for @phalChakkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Phal Chakkar'**
+  String get phalChakkar;
+
+  /// No description provided for @gaariRace.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaari Race'**
+  String get gaariRace;
+
+  /// No description provided for @ghoraRace.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghora Race'**
+  String get ghoraRace;
+
+  /// No description provided for @sher.
+  ///
+  /// In en, this message translates to:
+  /// **'Sher'**
+  String get sher;
+
+  /// No description provided for @baaz.
+  ///
+  /// In en, this message translates to:
+  /// **'Baaz'**
+  String get baaz;
+
+  /// No description provided for @barabar.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal'**
+  String get barabar;
+
+  /// No description provided for @andar.
+  ///
+  /// In en, this message translates to:
+  /// **'Andar'**
+  String get andar;
+
+  /// No description provided for @bahar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bahar'**
+  String get bahar;
+
+  /// No description provided for @under7.
+  ///
+  /// In en, this message translates to:
+  /// **'Below 7'**
+  String get under7;
+
+  /// No description provided for @exactly7.
+  ///
+  /// In en, this message translates to:
+  /// **'7'**
+  String get exactly7;
+
+  /// No description provided for @over7.
+  ///
+  /// In en, this message translates to:
+  /// **'Above 7'**
+  String get over7;
+
+  /// No description provided for @carNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Car {n}'**
+  String carNo(int n);
+
+  /// No description provided for @horseNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Horse {n}'**
+  String horseNo(int n);
+
+  /// No description provided for @howSher.
+  ///
+  /// In en, this message translates to:
+  /// **'One card each. The higher one wins.'**
+  String get howSher;
+
+  /// No description provided for @howAndar.
+  ///
+  /// In en, this message translates to:
+  /// **'On which side will the same card come?'**
+  String get howAndar;
+
+  /// No description provided for @howSaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Two dice: below 7, above 7, or exactly 7?'**
+  String get howSaat;
+
+  /// No description provided for @howPhal.
+  ///
+  /// In en, this message translates to:
+  /// **'Which fruit will the wheel stop at?'**
+  String get howPhal;
+
+  /// No description provided for @howGaari.
+  ///
+  /// In en, this message translates to:
+  /// **'Six cars. Which one comes first?'**
+  String get howGaari;
+
+  /// No description provided for @howGhora.
+  ///
+  /// In en, this message translates to:
+  /// **'Eight horses. Which one comes first?'**
+  String get howGhora;
+
+  /// No description provided for @fruitBanana.
+  ///
+  /// In en, this message translates to:
+  /// **'Banana'**
+  String get fruitBanana;
+
+  /// No description provided for @fruitApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple'**
+  String get fruitApple;
+
+  /// No description provided for @fruitGrapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Grapes'**
+  String get fruitGrapes;
+
+  /// No description provided for @fruitOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get fruitOrange;
+
+  /// No description provided for @fruitWatermelon.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermelon'**
+  String get fruitWatermelon;
+
+  /// No description provided for @fruitGuava.
+  ///
+  /// In en, this message translates to:
+  /// **'Guava'**
+  String get fruitGuava;
+
+  /// No description provided for @fruitPomegranate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pomegranate'**
+  String get fruitPomegranate;
+
   /// No description provided for @teenHaath.
   ///
   /// In en, this message translates to:

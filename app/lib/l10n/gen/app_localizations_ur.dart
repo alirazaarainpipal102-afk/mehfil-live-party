@@ -2814,6 +2814,97 @@ class LUr extends L {
       '4 سے 10 چھوٹا ہے، 11 سے 17 بڑا۔ جب تینوں پاسے ایک جیسے ہوں تو صرف ”تینوں ایک جیسے“ جیتتا ہے۔';
 
   @override
+  String get sherBaaz => 'شیر یا باز';
+
+  @override
+  String get andarBahar => 'اندر باہر';
+
+  @override
+  String get saatGame => 'سات اوپر نیچے';
+
+  @override
+  String get phalChakkar => 'پھل چکر';
+
+  @override
+  String get gaariRace => 'گاڑی ریس';
+
+  @override
+  String get ghoraRace => 'گھوڑا ریس';
+
+  @override
+  String get sher => 'شیر';
+
+  @override
+  String get baaz => 'باز';
+
+  @override
+  String get barabar => 'برابر';
+
+  @override
+  String get andar => 'اندر';
+
+  @override
+  String get bahar => 'باہر';
+
+  @override
+  String get under7 => '7 سے نیچے';
+
+  @override
+  String get exactly7 => '7';
+
+  @override
+  String get over7 => '7 سے اوپر';
+
+  @override
+  String carNo(int n) {
+    return 'گاڑی $n';
+  }
+
+  @override
+  String horseNo(int n) {
+    return 'گھوڑا $n';
+  }
+
+  @override
+  String get howSher => 'دونوں کو ایک ایک پتہ۔ بڑا پتہ جیتتا ہے۔';
+
+  @override
+  String get howAndar => 'ویسا ہی پتہ کس طرف آئے گا؟';
+
+  @override
+  String get howSaat => 'دو پاسے: 7 سے نیچے، اوپر، یا پورے 7؟';
+
+  @override
+  String get howPhal => 'پہیہ کس پھل پر رکے گا؟';
+
+  @override
+  String get howGaari => 'چھ گاڑیاں۔ پہلے کون سی آئے گی؟';
+
+  @override
+  String get howGhora => 'آٹھ گھوڑے۔ پہلے کون سا آئے گا؟';
+
+  @override
+  String get fruitBanana => 'کیلا';
+
+  @override
+  String get fruitApple => 'سیب';
+
+  @override
+  String get fruitGrapes => 'انگور';
+
+  @override
+  String get fruitOrange => 'مالٹا';
+
+  @override
+  String get fruitWatermelon => 'تربوز';
+
+  @override
+  String get fruitGuava => 'امرود';
+
+  @override
+  String get fruitPomegranate => 'انار';
+
+  @override
   String get teenHaath => 'تین ہاتھ';
 
   @override

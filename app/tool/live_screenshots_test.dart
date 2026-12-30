@@ -219,7 +219,7 @@ void main() {
       }
       await shot('patti-winner');
       await t.pump(const Duration(seconds: 4));
-      for (final p in ['patti/plus', 'play/lucky_wheel', 'play/dice', 'play/teen_haath', 'play/dawat', 'play/dawat_pro', 'play/dawat_line']) {
+      for (final p in ['patti/plus', 'play/lucky_wheel', 'play/dice', for (final g in GameServer.more.keys) 'play/$g', 'play/teen_haath', 'play/dawat', 'play/dawat_pro', 'play/dawat_line']) {
         if (p == 'play/lucky_wheel') s.roundOpen = false;
         if (p == 'play/dawat') s..roundOpen = true..put['mango'] = 100;
         unawaited(box.read(routerProvider).push('/$p'));
