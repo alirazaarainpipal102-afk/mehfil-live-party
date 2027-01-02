@@ -15,6 +15,8 @@ const reportBody = z.object({
   gameId: z.uuid().optional(),
   /** The reported message. Its sender becomes the reported person. */
   messageId: z.number().int().positive().optional(),
+  /** A reported moment, or a comment under one. Its writer becomes the reported person. */
+  momentId: z.number().int().positive().optional(), commentId: z.number().int().positive().optional(),
   /** Needed for payment disputes. */
   transactionReference: z.string().trim().min(3).max(100).optional(),
   details: z.string().trim().max(2000).default(''), attachmentIds,
@@ -22,7 +24,7 @@ const reportBody = z.object({
 type Report = z.output<typeof reportBody>;
 /** At least one of these must be given for each kind. */
 const NEEDS: Record<Report['kind'], (keyof Report)[]> = {
-  user: ['userId'], harassment: ['userId', 'messageId'], fraud: ['userId', 'messageId'], cheating: ['userId'], seller: ['userId'],
+  user: ['userId', 'momentId', 'commentId'], harassment: ['userId', 'messageId', 'momentId', 'commentId'], fraud: ['userId', 'messageId', 'momentId', 'commentId'], cheating: ['userId'], seller: ['userId'],
   room: ['roomId'], chat: ['messageId'], family: ['familyId'], payment: ['transactionReference'],
 };
 
@@ -66,6 +68,17 @@ export class ReportsController {
           evidence.game = g;
         }
         if (b.messageId) { const m = await this.conversation(tx, me.id, b.messageId); evidence.messages = m.messages; target = m.sender; }
+        if (b.momentId || b.commentId) {
+          const m = await tx.one(
+            b.commentId
+              ? `SELECT c.id, 'comment' AS what, c.user_id, c.body, '' AS "pictureUrl", c.created_at AS "createdAt" FROM moment_comments c WHERE c.id = $1 AND c.removed_at IS NULL`
+              : `SELECT m.id, 'moment' AS what, m.user_id, m.body, CASE WHEN m.picture_id IS NULL THEN '' ELSE '/v1/pictures/' || m.picture_id END AS "pictureUrl", m.created_at AS "createdAt" FROM moments m WHERE m.id = $1 AND m.removed_at IS NULL`,
+            [b.commentId ?? b.momentId]);
+          if (!m) throw notFound('Moment');
+          const { user_id, ...moment } = m;
+          evidence.moment = moment;
+          target = user_id;
+        }
         if (target) {
           const u = await tx.one(
             `SELECT u.public_id AS "publicId", u.username::text, p.display_name AS "displayName", p.bio, p.photo_url AS "photoUrl", EXISTS (SELECT 1 FROM sellers s WHERE s.user_id = u.id) AS seller
@@ -76,7 +89,7 @@ export class ReportsController {
           if (b.kind === 'seller' && !seller) throw bad('not_a_seller', 'This person is not a coin seller.');
           evidence.user = user;
         }
-        const key = [b.kind, target, b.roomId, b.messageId, b.familyId, b.transactionReference, ...(b.gameId ? [b.gameId] : [])].map((x) => x ?? '').join('|');
+        const key = [b.kind, target, b.roomId, b.messageId, b.familyId, b.transactionReference, ...(b.gameId ? [b.gameId] : []), ...(b.momentId ? [`moment ${b.momentId}`] : []), ...(b.commentId ? [`comment ${b.commentId}`] : [])].map((x) => x ?? '').join('|');
         const r = (await tx.one(
           `INSERT INTO reports (reporter_id, kind, target_user_id, target_room_id, target_message_id, target_family_id, transaction_reference, details, evidence, subject_key, target_game_id)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id, number`,

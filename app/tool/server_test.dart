@@ -16,6 +16,7 @@ import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/live/live_room.dart';
 import 'package:mehfil_live_party/features/membership/membership_api.dart';
 import 'package:mehfil_live_party/features/money/money.dart';
+import 'package:mehfil_live_party/features/people/moments.dart';
 import 'package:mehfil_live_party/features/people/people_api.dart';
 
 import '../test/help_test.dart' show pixel;
@@ -112,6 +113,13 @@ void main() {
     await rooms.update(id, {'coverUrl': cover, 'backgroundUrl': cover});
     await until('the new background arrives', () => sv().room!.d.s('backgroundUrl') == cover);
     await expectLater(sana.box.read(backendProvider).call('updateProfile', {'displayName': 'Sana', 'bio': '', 'country': 'PK', 'coverUrl': cover}), throwsA(isA<AppError>()), reason: 'somebody else\'s picture');
+    final moments = ali.box.read(momentsApi);
+    await moments.post('آج کی محفل', picture: cover.split('/').last, requestId: newUuid());
+    final moment = (await sana.box.read(momentsApi).list()).first;
+    expect([moment['pictureUrl'], (moment['person'] as Map)['id']], [cover, ali.uid]);
+    await sana.box.read(momentsApi).like(moment['id'] as int, on: true);
+    await sana.box.read(momentsApi).comment(moment['id'] as int, 'Wah');
+    expect([(await moments.one('${moment['id']}'))['likes'], (await moments.comments(moment['id'] as int)).single['body']], [1, 'Wah']);
     await rooms.emoji(id, 'clap');
     await until('the emoji shows over the owner', () => sv().emoji[ali.uid] == '👏');
     await expectLater(sana.box.read(s.notifier).seat({'action': 'take', 'position': 5}), throwsA(isA<AppError>().having((e) => e.code, 'code', 'mic_by_request')));

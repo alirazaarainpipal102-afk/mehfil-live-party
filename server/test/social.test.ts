@@ -137,6 +137,26 @@ test('a stranger may write three messages and no pictures until the other person
   await dm(ali, sana, '', { pictureId: await picture(ali) });
 });
 
+test('voice notes: sound only, private, alone, and evidence like pictures', async () => {
+  const [ali, sana, zara] = [await person(), await person(), await person()], to = `/chats/${sana.userId}/messages`;
+  await friends(ali, sana);
+  const send = (u: U, payload: Buffer) => t.app.inject({ method: 'POST', url: '/v1/me/voice-notes', payload, headers: { authorization: `Bearer ${u.accessToken}`, 'content-type': 'audio/mp4' } });
+  const sound = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypM4A isom', 'latin1'), Buffer.alloc(100), Buffer.from('soun mp4a', 'latin1'), Buffer.alloc(50)]);
+  for (const bad of [Buffer.alloc(300), Buffer.concat([sound, Buffer.from('vide')])]) assert.equal((await send(ali, bad)).statusCode, 400);
+  assert.equal((await send(ali, Buffer.alloc(1024 * 1024 + 1))).statusCode, 413);
+  const id = (await send(ali, sound)).json().id as string;
+  await no(ali, 'invalid_input', 'POST', to, text('', { voiceId: id }));
+  await no(ali, 'invalid_input', 'POST', to, text('hi', { voiceId: id, voiceSeconds: 4 }));
+  await no(ali, 'attachment_missing', 'POST', to, text('', { pictureId: id }));
+  await no(ali, 'attachment_missing', 'POST', to, text('', { voiceId: await picture(ali), voiceSeconds: 4 }));
+  const m = await dm(ali, sana, '', { voiceId: id, voiceSeconds: 4 });
+  assert.deepEqual([m.kind, m.voiceId, m.voiceSeconds, m.pictureId], ['voice', id, 4, null]);
+  assert.deepEqual([await sees(sana, id), await sees(zara, id)], [200, 404]);
+  const report = await ok(sana, 'POST', '/reports', { kind: 'chat', messageId: m.id });
+  const copy = (await as(moderator, 'GET', `/reports/${report.id}`)).body.evidence.messages[0];
+  assert.deepEqual([copy.kind, copy.pictureId], ['voice', id]);
+});
+
 test('pictures in a chat: seen by the two people, used once, kept as evidence', async () => {
   const [ali, sana, zara] = [await person(), await person(), await person()];
   await friends(ali, sana);

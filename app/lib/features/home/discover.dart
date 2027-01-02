@@ -13,6 +13,7 @@ import '../events/events_api.dart';
 import '../events/standings.dart' show Score, StandingPhoto, boardNames, metal;
 import '../games/games_api.dart' show gameName, gamesProvider;
 import '../people/families.dart' show FamilyCard;
+import '../people/moments.dart' show MomentCard, newestMoments;
 import '../people/people.dart' show findPerson;
 import '../people/people_api.dart';
 
@@ -36,6 +37,7 @@ class DiscoverTab extends ConsumerWidget {
           ref.invalidate(p);
         }
         ref.invalidate(standingProvider);
+        ref.invalidate(newestMoments);
         await ref.read(eventsProvider.future).then<void>((_) {}, onError: (_) {});
       },
       child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 90), children: [
@@ -55,6 +57,9 @@ class DiscoverTab extends ConsumerWidget {
             ])),
           ))),
         ],
+        Section(t.moments, trailing: all('/moments')),
+        if (ref.watch(newestMoments).value case final list? when list.isNotEmpty) for (final m in list) MomentCard(m, key: ValueKey(m['id']))
+        else Panel(onTap: () => context.push('/moments'), child: Text(t.shareMoment, style: const TextStyle(color: C.muted))),
         Section(t.games, trailing: all('/games')),
         SizedBox(height: 92, child: ListView(scrollDirection: Axis.horizontal, children: [
           for (final g in games) _Tile(gameName(context, g), switch (g) { 'ludo' => Icons.casino, 'trivia' => Icons.lightbulb, 'word' => Icons.abc, _ => Icons.style }, () => unawaited(context.push('/games'))),
