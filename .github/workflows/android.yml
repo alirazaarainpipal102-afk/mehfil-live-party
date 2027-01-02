@@ -56,7 +56,8 @@ jobs:
           base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/release.jks"
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/release.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
       - run: flutter build apk --release --split-per-abi --build-number "$GITHUB_RUN_NUMBER" --dart-define-from-file "$RUNNER_TEMP/defines.json"
-      - run: flutter build appbundle --release --build-number "$GITHUB_RUN_NUMBER" --dart-define-from-file "$RUNNER_TEMP/defines.json"
+      # The version for Google Play: coins only through Google Play, no coin sellers. The APKs above keep every way to buy.
+      - run: flutter build appbundle --release --build-number "$GITHUB_RUN_NUMBER" --dart-define-from-file "$RUNNER_TEMP/defines.json" --dart-define PLAY_STORE=true
       - name: Verify the artifacts
         run: |
           for f in build/app/outputs/flutter-apk/app-*-release.apk; do "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$f" | head -1; done

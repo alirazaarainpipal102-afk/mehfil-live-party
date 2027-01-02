@@ -30,7 +30,7 @@ const person = async (coins = 0) => {
   return u;
 };
 const coins = async (u: U) => (await by(u, 'GET', '/me/wallet')).body.purchasedCoins as number;
-const BASE = { enabled: true, priceCoins: 100_000, durationDays: 30, renewable: true, renewalPriceCoins: null, renewalGraceDays: 0, requiredSpend: 0, requiresPrevious: false, frameId: null, badgeId: null, entranceId: null, privileges: {}, reason: 'automated test' };
+const BASE = { enabled: true, priceCoins: 100_000, durationDays: 30, renewable: true, renewalPriceCoins: null, renewalGraceDays: 0, requiredSpend: 0, requiresPrevious: false, frameId: null, badgeId: null, entranceId: null, bubbleId: null, privileges: {}, reason: 'automated test' };
 const level = (track: string, n: number, o: object = {}) => as(vipAdmin, 'PUT', `/memberships/levels/${track}/${n}`, { ...BASE, name: `${track.toUpperCase()} ${n}`, ...o });
 const buy = (u: U, track: string, n: number, priceCoins = 100_000, requestId = rid()) => by(u, 'POST', `/memberships/${track}/${n}/buy`, { priceCoins, requestId });
 const offer = async (u: U, track: string, n: number) => ok(await by(u, 'GET', '/memberships'))[track].levels.find((l: any) => l.level === n);
@@ -48,16 +48,20 @@ async function later(u: U, days: number) {
   await t.owner.query(`UPDATE inventory SET expires_at = expires_at - make_interval(days => $2) WHERE user_id = $1 AND source IN ('vip', 'svip')`, [u.userId, days]);
 }
 
-test('nothing is on sale until the owner opens a level with a price', async () => {
+test('levels start with prices that rise, and the owner can close one or change its price', async () => {
   const u = await person(1_000_000);
   const { coinsSpent, vip, svip } = ok(await by(u, 'GET', '/memberships'));
-  assert.deepEqual([coinsSpent, vip.mine, vip.levels, svip.mine, svip.levels], [0, null, [], null, []]);
+  assert.deepEqual([coinsSpent, vip.mine, vip.levels.length, svip.mine, svip.levels.length], [0, null, 10, null, 10]);
   assert.equal(new Set([...vip.emblems, ...svip.emblems].filter((e: string) => /^\/v1\/media\/[0-9a-f-]{36}$/.test(e))).size, 20, 'every level shows its own emblem');
-  assert.equal((await buy(u, 'vip', 1)).status, 404);
+  const levels = [...vip.levels, ...svip.levels], prices = levels.map((l: any) => l.priceCoins);
+  assert.ok(prices.every((p: number, i: number) => i === 0 || p > prices[i - 1]), prices.join());
+  assert.ok(levels.every((l: any) => l.durationDays === 30 && l.renewalPriceCoins === l.priceCoins * 0.8 || l.durationDays === 30 && l.renewalPriceCoins === undefined));
+  for (const part of ['frame', 'entrance', 'bubble', 'badge']) assert.equal(new Set(levels.map((l: any) => l[part].assetUrl)).size, 20, `every level has its own ${part}`);
   const all = ok(await as(vipAdmin, 'GET', '/memberships/levels'));
   assert.deepEqual([all.vip.length, all.svip.length], [10, 10]);
-  assert.ok([...all.vip, ...all.svip].every((l: any) => !l.enabled && l.priceCoins === null));
   assert.equal(code(await level('vip', 1, { priceCoins: null })), 'price_needed');
+  ok(await level('vip', 1, { enabled: false }));
+  assert.equal((await buy(u, 'vip', 1)).status, 404);
   assert.equal(await coins(u), 1_000_000);
 });
 
@@ -79,7 +83,7 @@ test('only the right administrators set levels and look into bags, and each chan
   assert.equal((await level('vip', 9, { badgeId: rid() })).status, 404);
   assert.equal((await level('vip', 9, { enabled: false, priceCoins: 777 })).status, 204);
   const log = (await t.db.one(`SELECT reason, detail FROM audit_logs WHERE action = 'membership.level_changed' AND target_id = '9'`))!;
-  assert.deepEqual([log.reason, log.detail.before.price_coins, log.detail.after.priceCoins], ['automated test', null, 777]);
+  assert.deepEqual([log.reason, log.detail.before.price_coins, log.detail.after.priceCoins], ['automated test', 25_000_000, 777]);
 });
 
 test('joining, renewing and coming back: charged once, time added, items follow', async () => {
@@ -210,6 +214,80 @@ test('privileges work in rooms: gold name, first in the list, full rooms, more m
   ok(await promote(star));
 });
 
+/** Everything the server says to rooms while [what] runs. */
+async function heardDuring(what: () => Promise<unknown>) {
+  const heard: any[] = [], sub = t.app.get(Limiter).redis.duplicate();
+  await sub.subscribe('mehfil:live');
+  sub.on('message', (_, m) => heard.push(...JSON.parse(m)));
+  await what();
+  await new Promise((r) => setTimeout(r, 200));
+  sub.disconnect();
+  return heard;
+}
+
+test('SVIP in rooms: entry banner in every room, coming in unannounced, and protection from kicks', async () => {
+  await t.owner.query(`UPDATE app_settings SET value = '500' WHERE key = 'room_max_people'`);
+  await t.owner.query(`UPDATE app_settings SET value = '5' WHERE key = 'room_max_moderators'`);
+  const bubble = await decor('bubbles', 'Royal bubble');
+  ok(await level('svip', 8, { bubbleId: bubble, privileges: { invisibleEntry: true, kickProtection: true, globalEntryBanner: true } }));
+  const [owner, mod, guest, star] = [await person(), await person(), await person(), await person(200_000)];
+  const open = async (o: U, visibility = 'public') => ok(await by(o, 'POST', '/rooms', { title: 'Royal', category: 'music', visibility, seatCount: 9, seatPermission: 'open' })).id as string;
+  const room = await open(owner), join = (u: U) => by(u, 'POST', `/rooms/${room}/join`, {}), act = (u: U, on: U, action: string) => by(u, 'POST', `/rooms/${room}/people/${on.userId}`, { action });
+  for (const u of [owner, mod, guest]) ok(await join(u));
+  ok(await act(owner, mod, 'make_moderator'));
+  assert.equal((await by(star, 'PUT', '/memberships/hidden-entry', { on: true })).status, 403, 'only with the benefit');
+  ok(await buy(star, 'svip', 8));
+
+  let heard = await heardDuring(async () => ok(await join(star)));
+  const banner = heard.find((e) => e.everywhere);
+  assert.deepEqual([banner.event.type, banner.event.person.svip, banner.event.room.id], ['entry_banner', 8, room]);
+  ok(await by(star, 'POST', `/rooms/${room}/leave`, {}));
+  heard = await heardDuring(async () => ok(await join(star)));
+  assert.ok(heard.some((e) => e.event?.type === 'joined') && !heard.some((e) => e.everywhere), 'the banner does not come again at once');
+
+  assert.equal(code(await act(owner, star, 'kick')), 'kick_protected');
+  assert.equal(code(await act(mod, star, 'kick')), 'kick_protected');
+  assert.equal(code(await act(mod, star, 'ban')), 'kick_protected');
+  ok(await by(star, 'POST', `/rooms/${room}/leave`, {}));
+
+  ok(await by(star, 'PUT', '/memberships/hidden-entry', { on: true }));
+  assert.equal(ok(await by(star, 'GET', '/memberships')).hiddenEntry, true);
+  await t.app.get(Limiter).redis.del(`entry_banner:${star.userId}`);
+  heard = await heardDuring(async () => ok(await join(star)));
+  assert.ok(!heard.some((e) => e.event?.type === 'joined' || e.everywhere), 'nobody is told');
+  const sees = async (u: U) => (ok(await by(u, 'GET', `/rooms/${room}/people`)) as any[]).some((p) => p.person.id === star.userId);
+  assert.deepEqual([await sees(guest), await sees(mod), await sees(owner), await sees(star)], [false, true, true, true], 'those who keep order still see everybody');
+  ok(await by(star, 'POST', `/rooms/${room}/seats`, { action: 'take', position: 3 }));
+  assert.equal(await sees(guest), true, 'on a microphone nobody is hidden');
+  ok(await act(owner, star, 'ban'));
+  assert.equal((await join(star)).status, 403, 'the owner has the last word');
+  ok(await by(star, 'PUT', '/memberships/hidden-entry', { on: false }));
+});
+
+test('an administrator gives a level and ends it again: no coins move, everything is logged', async () => {
+  const u = await person(300_000), who = ok(await by(u, 'GET', '/me')).publicId as number;
+  const give = (a: A, body: object = {}) => as(a, 'POST', '/memberships/grants', { publicId: who, track: 'svip', level: 9, days: 30, reason: 'automated test', requestId: rid(), ...body });
+  for (const a of [content, finance, userAdmin]) assert.equal((await give(a)).status, 403);
+  for (const bad of [{ days: 0 }, { level: 11 }, { reason: '' }, { coins: 5 }]) assert.equal((await give(vipAdmin, bad)).status, 400, JSON.stringify(bad));
+  assert.equal((await give(vipAdmin, { publicId: 1 })).status, 404);
+  const requestId = rid(), one = ok(await give(vipAdmin, { requestId })), again = ok(await give(vipAdmin, { requestId }));
+  assert.equal(one.membershipId, again.membershipId);
+  assert.deepEqual([ok(await by(u, 'GET', '/me')).svipLevel, await coins(u), (await bag(u)).filter((i) => i.equipped).map((i) => i.kind).sort()], [9, 300_000, ['badges', 'bubbles', 'entrances', 'frames']]);
+  const row = ok(await as(vipAdmin, 'GET', '/memberships/members?track=svip&level=9')).rows.find((m: any) => m.userId === u.userId);
+  assert.deepEqual([row.coins ?? null, row.givenBecause, typeof row.givenBy], [null, 'automated test', 'string']);
+  await healthy();
+  ok(await buy(u, 'vip', 6));
+  const paid = ok(await as(vipAdmin, 'GET', '/memberships/members?track=vip&level=6')).rows.find((m: any) => m.userId === u.userId);
+  const end = (id: string) => as(vipAdmin, 'POST', `/memberships/grants/${id}/end`, { reason: 'automated test' });
+  assert.equal(code(await end(paid.id)), 'paid_membership');
+  ok(await end(one.membershipId));
+  assert.equal(code(await end(one.membershipId)), 'already_ended');
+  assert.deepEqual([ok(await by(u, 'GET', '/me')).svipLevel, ok(await by(u, 'GET', '/me')).vipLevel], [0, 6]);
+  assert.ok((await bag(u)).filter((i) => i.source === 'svip').every((i) => i.expired && !i.equipped));
+  assert.deepEqual((await t.db.query(`SELECT action FROM audit_logs WHERE target_id = $1 AND action LIKE 'membership.%' ORDER BY id`, [u.userId])).map((r: any) => r.action), ['membership.given', 'membership.ended']);
+  await healthy();
+});
+
 test('reminders come once, before and at the end, and not when a longer level goes on', async () => {
   ok(await level('vip', 7, { durationDays: 20 })); ok(await level('vip', 8, { durationDays: 90 }));
   const [one, two] = [await person(500_000), await person(500_000)], jobs = t.app.get(MembershipJobs);
@@ -254,22 +332,26 @@ test('the bag in the panel: search, sources, payments, and the check finds what 
   assert.deepEqual(ok(await as(userAdmin, 'GET', '/inventory/check')).problems.map((p: any) => p.problem).sort(), ['a membership has no matching payment', 'an item marked as bought has no payment']);
 });
 
-test('our own artwork is on every level, for no price, and is added only once', async () => {
+test('our own artwork is on every level and in the store, and is added only once', async () => {
   const fresh = await setup();
   try {
     const q = async (sql: string) => (await fresh.owner.query(sql)).rows;
-    for (const [t, entrances] of [['vip', 0], ['svip', 10]] as const) {
-      const [n] = await q(`SELECT count(f.id)::int AS f, count(b.id)::int AS b, count(e.id)::int AS e, bool_or(l.enabled OR l.price_coins IS NOT NULL) AS sale FROM ${t}_levels l
-        JOIN frames f ON f.id = l.frame_id AND f.name = l.name || ' Frame' AND f.min_level = l.level AND f.eligibility = '${t}' AND f.price_coins IS NULL AND f.animated
-        JOIN badges b ON b.id = l.badge_id AND b.name = l.name || ' Badge' LEFT JOIN entrance_effects e ON e.id = l.entrance_effect_id AND e.animated AND e.min_level = l.level`);
-      assert.deepEqual(n, { f: 10, b: 10, e: entrances, sale: false });
+    for (const track of ['vip', 'svip']) {
+      const [n] = await q(`SELECT count(DISTINCT f.asset_url)::int AS f, count(DISTINCT b.asset_url)::int AS b, count(DISTINCT e.asset_url)::int AS e, count(DISTINCT d.asset_url)::int AS d FROM ${track}_levels l
+        JOIN frames f ON f.id = l.frame_id AND f.min_level = l.level AND f.eligibility = '${track}' AND f.price_coins IS NULL JOIN badges b ON b.id = l.badge_id AND b.name = l.name || ' Badge'
+        JOIN entrance_effects e ON e.id = l.entrance_effect_id AND e.min_level = l.level JOIN decorations d ON d.id = l.bubble_id AND d.kind = 'bubble' AND d.min_level = l.level`);
+      assert.deepEqual(n, { f: 10, b: 10, e: 10, d: 10 });
     }
-    const url = (await q(`SELECT asset_url FROM frames WHERE name = 'SVIP 10 Frame'`))[0].asset_url;
+    assert.ok((await q(`SELECT min(animation_ms) > (SELECT max(e.animation_ms) FROM vip_levels l JOIN entrance_effects e ON e.id = l.entrance_effect_id) AS longer FROM svip_levels l JOIN entrance_effects e ON e.id = l.entrance_effect_id`))[0].longer);
+    const shop = await q(`SELECT kind, count(DISTINCT asset_url)::int AS n FROM (SELECT 'frame' AS kind, asset_url, more_offers FROM frames WHERE price_coins > 0 UNION ALL SELECT 'entrance', asset_url, more_offers FROM entrance_effects WHERE price_coins > 0
+      UNION ALL SELECT kind, asset_url, more_offers FROM decorations WHERE price_coins > 0) x WHERE jsonb_array_length(more_offers) = 2 GROUP BY 1 ORDER BY 1`);
+    assert.deepEqual(shop, ['background', 'banner', 'bubble', 'entrance', 'frame', 'mic_wave', 'name_tag'].map((kind) => ({ kind, n: 10 })));
+    const url = (await q(`SELECT f.asset_url FROM frames f JOIN svip_levels l ON l.frame_id = f.id WHERE l.level = 10`))[0].asset_url;
     const r = await fresh.app.inject({ method: 'GET', url });
     assert.deepEqual([r.statusCode, r.headers['content-type'], r.rawPayload.toString('latin1', 8, 12)], [200, 'image/webp', 'WEBP']);
     // The owner takes one off and renames another: starting the server again changes nothing back.
     await q(`UPDATE vip_levels SET frame_id = NULL WHERE level = 1`);
-    await q(`UPDATE frames SET name = 'Mine' WHERE name = 'VIP 2 Frame'`);
+    await q(`UPDATE frames SET name = 'Mine' WHERE name = 'Steel Knight Frame'`);
     const before = await q('SELECT count(*)::int AS n FROM frames');
     await migrate(fresh.ownerUrl);
     assert.deepEqual(await q('SELECT count(*)::int AS n FROM frames'), before);

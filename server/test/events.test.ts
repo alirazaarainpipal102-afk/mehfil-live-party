@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { Limiter } from '../src/common/limiter.js';
 import { Events } from '../src/events/events.js';
+import { RankingBadges } from '../src/events/ranking-badges.js';
 import { post } from '../src/ledger/ledger.js';
 import { http, newAdmin, newUser, setup, type T } from './helpers.js';
 
@@ -181,9 +182,12 @@ test('repeating events, new accounts, announcements and cancelling', async () =>
   assert.deepEqual([+tomorrow.starts_at - +old.starts_at, +tomorrow.ends_at - +old.ends_at, tomorrow.repeats], [86_400_000, 86_400_000, true]);
   await done('POST', `/events/${tomorrow.id}/cancel`, { reason: 'Enough days' });
   assert.equal((await call(ali, 'GET', `/events/${tomorrow.id}`)).status, 404);
+  // The daily lucky event is there from the start.
+  const lucky = (await ok(ali, 'GET', '/events')).running.find((e: any) => e.board === 'lucky');
+  assert.deepEqual([lucky.title, lucky.kind], ['Lucky Champion of the day', 'daily']);
   const news = await make({ kind: 'promotion', board: null });
   await started(news);
-  assert.deepEqual([(await ok(ali, 'GET', `/events/${news}`)).items, (await ok(ali, 'GET', '/events')).running.map((e: any) => e.id)], [[], [news]]);
+  assert.deepEqual([(await ok(ali, 'GET', `/events/${news}`)).items, (await ok(ali, 'GET', '/events')).running.map((e: any) => e.id).filter((id: string) => id !== lucky.id)], [[], [news]]);
   await ended(news); await settle();
   assert.equal((await ok(ali, 'GET', `/events/${news}`)).state, 'ended');
   const past = await done('POST', '/events', draft({ startsAt: at(-60) }));
@@ -192,4 +196,47 @@ test('repeating events, new accounts, announcements and cancelling', async () =>
   assert.ok((await done('GET', '/events/options')).items.some((i: any) => i.name === 'Winner Frame'));
   for (const path of ['/events', '/events/options', `/events/${past.id}`]) assert.equal((await as(content, 'GET', path)).status, 403);
   assert.equal((await as(content, 'POST', '/events', draft())).status, 403);
+});
+
+test('ranking badges: the first three of a finished day, week and month, once, and never coins', async () => {
+  const badges = t.app.get(RankingBadges), [ali, sana, zara, dua, far] = [await person('Ali'), await person('Sana'), await person('Zara'), await person('Dua'), await person('Far')];
+  await rewrite([`UPDATE gift_transactions SET created_at = created_at - interval '90 days'`, []]);
+  // Everything about the clock is relative to today, so this test gives gifts "yesterday".
+  await give(ali, far, 4); await give(sana, far, 3); await give(zara, far, 2); await give(dua, far, 1);
+  const moved = `(date_trunc('day', now() AT TIME ZONE 'Asia/Karachi') - interval '12 hours') AT TIME ZONE 'Asia/Karachi'`;
+  await rewrite([`UPDATE gift_transactions SET created_at = ${moved} WHERE receiver_id = $1`, [far.userId]]);
+  const coins = async () => (await t.db.one(`SELECT sum(balance) AS n FROM accounts WHERE user_id = ANY($1)`, [[ali, sana, zara, dua, far].map((u) => u.userId)]))!.n;
+  const before = await coins(), bag = async (u: U) => (await ok(u, 'GET', '/me/bag')).filter((i: any) => i.kind === 'badges');
+  await badges.awardDue();
+  assert.equal((await t.db.one('SELECT count(*)::int AS n FROM ranking_results'))!.n, 0, 'nothing for a time before the feature');
+  await t.db.query(`UPDATE app_settings SET value = to_jsonb(now() - interval '100 days') WHERE key = 'ranking_badges_since'`);
+  await Promise.all([badges.awardDue(), badges.awardDue(), badges.awardDue()]);
+  const day = async (b: string) => (await done('GET', `/rankings/${b}/badges`)).awards.filter((w: any) => w.period === 'day').map((w: any) => [w.place, w.displayName, w.badge]);
+  assert.deepEqual(await day('givers'), [[1, 'Ali', 'Gold Top Rich'], [2, 'Sana', 'Silver Top Rich'], [3, 'Zara', 'Bronze Top Rich']]);
+  assert.deepEqual(await day('receivers'), [[1, 'Far', 'Gold Top Charm']]);
+  assert.deepEqual(await day('agencies'), []);
+  const mine = await bag(ali);
+  assert.ok(mine.length >= 1 && mine.every((i: any) => i.equipped && i.name === 'Gold Top Rich' && i.assetUrl.startsWith('/v1/media/')), JSON.stringify(mine));
+  assert.deepEqual(await bag(dua), [], 'fourth');
+  assert.equal(await coins(), before, 'a ranking never moves a coin');
+  const mail = (await ok(sana, 'GET', '/me/notifications')).items.find((n: any) => n.data.ranking === 'givers' && n.data.period === 'yesterday');
+  assert.match(mail.body, /Number 2 of the daily ranking.*Silver Top Rich for a day/);
+  const shown = await ok(ali, 'GET', '/rankings/givers?period=yesterday');
+  assert.deepEqual([shown.items.slice(0, 4).map((x: any) => x.name), shown.badges.days, shown.badges.items.map((x: any) => x.name)], [['Ali', 'Sana', 'Zara', 'Dua'], 1, ['Gold Top Rich', 'Silver Top Rich', 'Bronze Top Rich']]);
+  assert.equal((await ok(ali, 'GET', '/rankings/lucky?period=today')).badges, null, 'the daily lucky event has its own badge');
+  assert.equal((await ok(ali, 'GET', '/rankings/lucky?period=last_month')).badges.days, 30);
+  // Taking one back, and switching all of them off.
+  const award = (await done('GET', '/rankings/givers/badges')).awards.find((w: any) => w.period === 'day' && w.place === 1), had = mine.length;
+  await done('POST', `/rankings/awards/${award.id}/revoke`, { reason: 'Gifts were reversed' });
+  await refused('already_revoked', 'POST', `/rankings/awards/${award.id}/revoke`, { reason: 'Gifts were reversed' });
+  assert.equal((await bag(ali)).length, had - 1);
+  await done('PUT', '/rankings/badges', { on: false, reason: 'Taking a break' });
+  assert.equal((await ok(ali, 'GET', '/rankings/givers')).badges, null);
+  assert.equal((await done('GET', '/rankings/givers/badges')).on, false);
+  await done('PUT', '/rankings/badges', { on: true, reason: 'Back again' });
+  const results = async () => (await t.db.one('SELECT count(*)::int AS n FROM ranking_results'))!.n, n = await results();
+  await badges.awardDue();
+  assert.equal(await results(), n, 'what ended while it was off gives nothing later');
+  assert.equal((await as(content, 'PUT', '/rankings/badges', { on: false, reason: 'Not allowed' })).status, 403);
+  assert.equal((await done('GET', '/events/options')).usual.length, 3);
 });

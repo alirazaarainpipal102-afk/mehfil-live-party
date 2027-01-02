@@ -13,6 +13,9 @@ import '../../core/widgets.dart';
 typedef ArtLoader = Widget Function(String url, Widget missing);
 final artLoader = Provider<ArtLoader>((ref) => (url, missing) => CachedNetworkImage(imageUrl: '${ref.read(apiProvider).base}$url', fit: BoxFit.contain, placeholder: (_, _) => missing, fadeInDuration: Duration.zero, fadeOutDuration: Duration.zero, errorWidget: (_, _, _) => missing));
 
+/// The same pictures for places that need more than a widget, such as a bubble that stretches. A picture has [scale] pixels for each point.
+final artImage = Provider<ImageProvider Function(String url, double scale)>((ref) => (url, scale) => CachedNetworkImageProvider('${ref.read(apiProvider).base}$url', scale: scale));
+
 /// A photo inside the frame the person wears. [frame] is the path of the artwork on our server, empty for none.
 class FramedAvatar extends ConsumerWidget {
   const FramedAvatar(this.photo, {super.key, required this.frame, this.name = '', this.size = 44, this.ring});
@@ -110,9 +113,128 @@ class _Halo extends CustomPainter {
   bool shouldRepaint(_Halo old) => old.t != t || old.color != color;
 }
 
-IconData decorIcon(String kind) => switch (kind) { 'frames' => Icons.filter_frames_outlined, 'entrances' => Icons.auto_awesome, _ => Icons.military_tech_outlined };
+/// The colour of a level: the light behind its emblem and the member's name.
+Color levelColor(String track, int level) => _stones[track]![level.clamp(1, 10) - 1];
 
-/// The artwork of a frame, entrance or badge, or a plain sign when it has none yet.
+/// A member's name in the colours of the level; SVIP names shine. Everybody else's is plain.
+class MemberName extends StatelessWidget {
+  const MemberName(this.name, {super.key, this.vip = 0, this.svip = 0, required this.on, this.style = const TextStyle()});
+  final String name;
+  final int vip, svip;
+
+  /// The level gives this benefit.
+  final bool on;
+  final TextStyle style;
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: on ? style.copyWith(color: Colors.white) : style);
+    if (!on || (vip < 1 && svip < 1)) return on ? Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: style.copyWith(color: C.gold)) : text;
+    final stone = levelColor(svip > 0 ? 'svip' : 'vip', svip > 0 ? svip : vip), light = Color.lerp(stone, Colors.white, .62)!;
+    Widget shine(double t, Widget child) => ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (r) => LinearGradient(
+        colors: svip > 0 ? [const Color(0xFFFFE2A0), light, Colors.white, light, const Color(0xFFFFE2A0)] : [light, Color.lerp(stone, Colors.white, .30)!, light],
+        begin: Alignment(-3 + 4 * t, 0), end: Alignment(-1 + 4 * t, 0), tileMode: TileMode.mirror,
+      ).createShader(r),
+      child: child,
+    );
+    return svip > 0 ? Moving(seconds: 3, builder: (_, t, child) => shine(t, child!), child: text) : shine(.5, text);
+  }
+}
+
+/// A chat bubble that stretches round [child]. Its corners keep their ornaments. The numbers belong to tools/artwork/pack_designs.py.
+class WornBubble extends ConsumerWidget {
+  const WornBubble({super.key, required this.url, required this.child, this.plain, this.scale = 3.6});
+  final String url;
+  final double scale;
+  final Widget child;
+
+  /// Shown when the person wears no bubble.
+  final Widget? plain;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => url.isEmpty ? plain ?? child : Container(
+    constraints: BoxConstraints(minWidth: 124 * 2 / scale, minHeight: 100 * 2 / scale),
+    padding: EdgeInsets.symmetric(horizontal: 92 / scale, vertical: 50 / scale),
+    decoration: BoxDecoration(image: DecorationImage(image: ref.watch(artImage)(url, scale), centerSlice: Rect.fromLTRB(120 / scale, 96 / scale, 180 / scale, 120 / scale), onError: (_, _) {})),
+    child: child,
+  );
+}
+
+/// A name on a tag that grows with it.
+class NameTag extends ConsumerWidget {
+  const NameTag({super.key, required this.url, required this.child, this.height = 44});
+  final String url;
+  final double height;
+  final Widget child;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (url.isEmpty) return child;
+    final scale = 96 / height;
+    return Container(
+      height: height, constraints: BoxConstraints(minWidth: 236 / scale), padding: EdgeInsets.symmetric(horizontal: 90 / scale),
+      decoration: BoxDecoration(image: DecorationImage(image: ref.watch(artImage)(url, scale), centerSlice: Rect.fromLTRB(130 / scale, 44 / scale, 200 / scale, 52 / scale), onError: (_, _) {})),
+      child: Center(widthFactor: 1, child: child),
+    );
+  }
+}
+
+/// The wave round a photo of [size] while its owner speaks. It reaches beyond the photo on every side.
+class WornWave extends ConsumerWidget {
+  const WornWave({super.key, required this.url, required this.size, required this.child, this.speaking = true});
+  final String url;
+  final double size;
+  final bool speaking;
+  final Widget child;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The empty middle of the picture is .56 of its width.
+    final over = -size * (1 / .56 - 1) / 2;
+    return SizedBox.square(dimension: size, child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
+      if (speaking && url.isNotEmpty) Positioned(left: over, right: over, top: over, bottom: over, child: IgnorePointer(child: ref.watch(artLoader)(url, const SizedBox.shrink()))),
+      child,
+    ]));
+  }
+}
+
+/// The banner behind a profile, three times as wide as high.
+class ProfileBanner extends ConsumerWidget {
+  const ProfileBanner(this.url, {super.key});
+  final String url;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => url.isEmpty ? const SizedBox.shrink() : AspectRatio(aspectRatio: 3, child: DecoratedBox(decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(18), image: DecorationImage(image: ref.watch(artImage)(url, 1), fit: BoxFit.cover, onError: (_, _) {}),
+  )));
+}
+
+/// An item as it looks in use, on me.
+class TryOn extends ConsumerWidget {
+  const TryOn(this.item, this.kind, {super.key, required this.name, required this.photo});
+  final Doc item;
+  final String kind, name, photo;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = item.s('assetUrl'), style = const TextStyle(fontWeight: FontWeight.w600, fontSize: 15);
+    if (url.isEmpty) return DecorArt(item, kind, size: 160);
+    return switch (kind) {
+      'frames' => Padding(padding: const EdgeInsets.all(34), child: FramedAvatar(photo, frame: url, name: name, size: 150)),
+      'mic_waves' => Padding(padding: const EdgeInsets.all(48), child: WornWave(url: url, size: 120, child: Avatar(photo, name: name, size: 120))),
+      'bubbles' => Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: WornBubble(url: url, scale: 2.4, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(name, style: const TextStyle(fontSize: 12.5, color: C.cream, fontWeight: FontWeight.w600)), Text(context.t.tryOnText, style: style),
+      ]))),
+      'name_tags' => Padding(padding: const EdgeInsets.symmetric(vertical: 36), child: NameTag(url: url, height: 62, child: Text(name, style: style.copyWith(fontSize: 18)))),
+      'banners' => Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: ProfileBanner(url)),
+      'backgrounds' => ClipRRect(borderRadius: BorderRadius.circular(22), child: SizedBox(width: 196, height: 348, child: Image(image: ref.watch(artImage)(url, 1), fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()))),
+      _ => DecorArt(item, kind, size: 260),
+    };
+  }
+}
+
+IconData decorIcon(String kind) => switch (kind) {
+  'frames' => Icons.filter_frames_outlined, 'entrances' => Icons.auto_awesome, 'bubbles' => Icons.chat_bubble_outline, 'banners' => Icons.panorama_outlined, 'name_tags' => Icons.label_outline,
+  'mic_waves' => Icons.graphic_eq, 'backgrounds' => Icons.wallpaper, _ => Icons.military_tech_outlined,
+};
+
+/// The artwork of an item, or a plain sign when it has none yet.
 class DecorArt extends ConsumerWidget {
   const DecorArt(this.item, this.kind, {super.key, this.size = 56});
   final Doc item;

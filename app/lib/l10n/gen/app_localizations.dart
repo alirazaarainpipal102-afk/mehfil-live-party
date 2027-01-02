@@ -566,19 +566,19 @@ abstract class L {
   /// No description provided for @topGifters.
   ///
   /// In en, this message translates to:
-  /// **'Top gifters'**
+  /// **'Top Rich'**
   String get topGifters;
 
   /// No description provided for @topHosts.
   ///
   /// In en, this message translates to:
-  /// **'Top hosts'**
+  /// **'Top Hosts'**
   String get topHosts;
 
   /// No description provided for @topRooms.
   ///
   /// In en, this message translates to:
-  /// **'Top rooms'**
+  /// **'Top Rooms'**
   String get topRooms;
 
   /// No description provided for @daily.
@@ -1634,25 +1634,25 @@ abstract class L {
   /// No description provided for @owner.
   ///
   /// In en, this message translates to:
-  /// **'Owner'**
+  /// **'Leader'**
   String get owner;
 
   /// No description provided for @elder.
   ///
   /// In en, this message translates to:
-  /// **'Elder'**
+  /// **'Admin'**
   String get elder;
 
   /// No description provided for @makeElder.
   ///
   /// In en, this message translates to:
-  /// **'Make elder'**
+  /// **'Make admin'**
   String get makeElder;
 
   /// No description provided for @removeElder.
   ///
   /// In en, this message translates to:
-  /// **'Remove elder'**
+  /// **'Remove admin'**
   String get removeElder;
 
   /// No description provided for @chat.
@@ -2510,19 +2510,19 @@ abstract class L {
   /// No description provided for @purchasedCoins.
   ///
   /// In en, this message translates to:
-  /// **'Purchased Coins'**
+  /// **'Coins'**
   String get purchasedCoins;
 
   /// No description provided for @eligibleEarnings.
   ///
   /// In en, this message translates to:
-  /// **'Eligible Earnings'**
+  /// **'Diamonds'**
   String get eligibleEarnings;
 
   /// No description provided for @pendingEarnings.
   ///
   /// In en, this message translates to:
-  /// **'Pending Earnings'**
+  /// **'Pending diamonds'**
   String get pendingEarnings;
 
   /// No description provided for @reservedWithdrawal.
@@ -2540,7 +2540,7 @@ abstract class L {
   /// No description provided for @earningsNote.
   ///
   /// In en, this message translates to:
-  /// **'Earned from approved activity. Kept apart from coins.'**
+  /// **'Earned from gifts and approved activity. Only diamonds can be withdrawn.'**
   String get earningsNote;
 
   /// No description provided for @loadMore.
@@ -3308,7 +3308,7 @@ abstract class L {
   /// No description provided for @frames.
   ///
   /// In en, this message translates to:
-  /// **'Frames'**
+  /// **'Avatar frames'**
   String get frames;
 
   /// No description provided for @badges.
@@ -3320,7 +3320,7 @@ abstract class L {
   /// No description provided for @entrances.
   ///
   /// In en, this message translates to:
-  /// **'Entrances'**
+  /// **'Entry effects'**
   String get entrances;
 
   /// No description provided for @storeEmpty.
@@ -3382,6 +3382,108 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Prize'**
   String get itemPrize;
+
+  /// No description provided for @bubbles.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat bubbles'**
+  String get bubbles;
+
+  /// No description provided for @profileBanners.
+  ///
+  /// In en, this message translates to:
+  /// **'Banners'**
+  String get profileBanners;
+
+  /// No description provided for @nameTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Name tags'**
+  String get nameTags;
+
+  /// No description provided for @micWaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic waves'**
+  String get micWaves;
+
+  /// No description provided for @roomBackgrounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Room backgrounds'**
+  String get roomBackgrounds;
+
+  /// No description provided for @bubble.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble'**
+  String get bubble;
+
+  /// No description provided for @storeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Decorations only. Gifts are in the gift drawer of a room.'**
+  String get storeNote;
+
+  /// No description provided for @from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get from;
+
+  /// No description provided for @tryOnText.
+  ///
+  /// In en, this message translates to:
+  /// **'Salam everyone!'**
+  String get tryOnText;
+
+  /// No description provided for @givesInvisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Come into rooms without being announced'**
+  String get givesInvisible;
+
+  /// No description provided for @givesNoKick.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can kick you from a room'**
+  String get givesNoKick;
+
+  /// No description provided for @givesBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your arrival is shown in every room'**
+  String get givesBanner;
+
+  /// No description provided for @hiddenEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Invisible entry'**
+  String get hiddenEntry;
+
+  /// No description provided for @hiddenEntryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You come in without a message or animation. The host and moderators still see you in the list, and everybody does while you are on a mic.'**
+  String get hiddenEntryNote;
+
+  /// No description provided for @hiddenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Invisible'**
+  String get hiddenNow;
+
+  /// No description provided for @entryBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has come into {room}'**
+  String entryBanner(String name, String room);
+
+  /// No description provided for @levelColorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in the colour of this level'**
+  String get levelColorName;
 
   /// No description provided for @errorOwned.
   ///
@@ -3602,7 +3704,7 @@ abstract class L {
   /// No description provided for @payoutsClosed.
   ///
   /// In en, this message translates to:
-  /// **'Withdrawals are not open yet. Your earnings stay safe in your wallet.'**
+  /// **'Withdrawals are not open yet. Your diamonds stay safe in your wallet.'**
   String get payoutsClosed;
 
   /// No description provided for @amountUsd.
@@ -3812,7 +3914,7 @@ abstract class L {
   /// No description provided for @errorHandOver.
   ///
   /// In en, this message translates to:
-  /// **'Make somebody else the owner first, or close the family.'**
+  /// **'Make somebody else the leader first, or close the family.'**
   String get errorHandOver;
 
   /// No description provided for @errorNotInFamily.
@@ -3824,13 +3926,13 @@ abstract class L {
   /// No description provided for @errorEldersOnly.
   ///
   /// In en, this message translates to:
-  /// **'Only the owner and elders can do this.'**
+  /// **'Only the leader and admins can do this.'**
   String get errorEldersOnly;
 
   /// No description provided for @errorOwnerOnly.
   ///
   /// In en, this message translates to:
-  /// **'Only the family owner can do this.'**
+  /// **'Only the family leader can do this.'**
   String get errorOwnerOnly;
 
   /// No description provided for @errorNotOnPerson.
@@ -4028,25 +4130,25 @@ abstract class L {
   /// No description provided for @makeOwner.
   ///
   /// In en, this message translates to:
-  /// **'Make owner'**
+  /// **'Make leader'**
   String get makeOwner;
 
   /// No description provided for @makeOwnerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Make {name} the owner?'**
+  /// **'Make {name} the leader?'**
   String makeOwnerTitle(String name);
 
   /// No description provided for @makeOwnerBody.
   ///
   /// In en, this message translates to:
-  /// **'You become an elder. Only the new owner can give it back.'**
+  /// **'You become an admin. Only the new leader can give it back.'**
   String get makeOwnerBody;
 
   /// No description provided for @elderCan.
   ///
   /// In en, this message translates to:
-  /// **'Elders accept and invite people, remove members, delete messages and write the notice.'**
+  /// **'Admins accept and invite people, remove members, delete messages, write the notice and look after the family room.'**
   String get elderCan;
 
   /// No description provided for @removeMemberTitle.
@@ -4112,7 +4214,7 @@ abstract class L {
   /// No description provided for @topReceivers.
   ///
   /// In en, this message translates to:
-  /// **'Top receivers'**
+  /// **'Top Charm'**
   String get topReceivers;
 
   /// No description provided for @agencies.
@@ -4466,7 +4568,7 @@ abstract class L {
   /// No description provided for @gamesFree.
   ///
   /// In en, this message translates to:
-  /// **'All games are free. You win points for the ranking, not coins.'**
+  /// **'In games you win points for the ranking, not coins.'**
   String get gamesFree;
 
   /// No description provided for @gamesClosed.
@@ -4859,6 +4961,1032 @@ abstract class L {
   /// **'You can invite only your friends.'**
   String get errorFriendsOnly;
 
+  /// No description provided for @dawat.
+  ///
+  /// In en, this message translates to:
+  /// **'Greedy Dawat'**
+  String get dawat;
+
+  /// No description provided for @dawatPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Greedy Dawat Pro'**
+  String get dawatPro;
+
+  /// No description provided for @dawatLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Greedy Dawat Line'**
+  String get dawatLine;
+
+  /// No description provided for @howTeenPatti.
+  ///
+  /// In en, this message translates to:
+  /// **'Three cards each. Play blind or look, stay in or pack. The best hand takes the pot of play points.'**
+  String get howTeenPatti;
+
+  /// No description provided for @howDawat.
+  ///
+  /// In en, this message translates to:
+  /// **'Which dish will the wheel stop at?'**
+  String get howDawat;
+
+  /// No description provided for @howLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Three of the same on a line win.'**
+  String get howLine;
+
+  /// No description provided for @chanceGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Games of chance'**
+  String get chanceGames;
+
+  /// No description provided for @playPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Play points'**
+  String get playPoints;
+
+  /// No description provided for @playPointsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Play points are free. They cannot be bought, sent, exchanged for coins or withdrawn.'**
+  String get playPointsNote;
+
+  /// No description provided for @takeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Take today’s {n}'**
+  String takeDaily(String n);
+
+  /// No description provided for @bringsPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody brings {n} play points to the table.'**
+  String bringsPoints(String n);
+
+  /// No description provided for @boxChances0.
+  ///
+  /// In en, this message translates to:
+  /// **'Chances and pay'**
+  String get boxChances0;
+
+  /// No description provided for @chanceFair.
+  ///
+  /// In en, this message translates to:
+  /// **'The server draws every result with exactly these chances, after everybody has chosen. Nobody can change it.'**
+  String get chanceFair;
+
+  /// No description provided for @chooseNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose now'**
+  String get chooseNow;
+
+  /// No description provided for @resultNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get resultNow;
+
+  /// No description provided for @tapToPut.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a place to put play points on it.'**
+  String get tapToPut;
+
+  /// No description provided for @youPut.
+  ///
+  /// In en, this message translates to:
+  /// **'You put in {n}'**
+  String youPut(String n);
+
+  /// No description provided for @youWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You won {n} play points!'**
+  String youWon(String n);
+
+  /// No description provided for @notThisTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this time'**
+  String get notThisTime;
+
+  /// No description provided for @wonBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} wins'**
+  String wonBy(String what);
+
+  /// No description provided for @handLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand {letter}'**
+  String handLetter(String letter);
+
+  /// No description provided for @handTrail.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail'**
+  String get handTrail;
+
+  /// No description provided for @handPure.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure sequence'**
+  String get handPure;
+
+  /// No description provided for @handSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Sequence'**
+  String get handSequence;
+
+  /// No description provided for @handColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get handColor;
+
+  /// No description provided for @handPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get handPair;
+
+  /// No description provided for @handHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High card'**
+  String get handHigh;
+
+  /// No description provided for @handOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand {n} of {total}'**
+  String handOf(int n, int total);
+
+  /// No description provided for @pot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot'**
+  String get pot;
+
+  /// No description provided for @packed.
+  ///
+  /// In en, this message translates to:
+  /// **'Packed'**
+  String get packed;
+
+  /// No description provided for @seenCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get seenCards;
+
+  /// No description provided for @blind.
+  ///
+  /// In en, this message translates to:
+  /// **'Blind'**
+  String get blind;
+
+  /// No description provided for @seeCards.
+  ///
+  /// In en, this message translates to:
+  /// **'See cards'**
+  String get seeCards;
+
+  /// No description provided for @pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack'**
+  String get pack;
+
+  /// No description provided for @chaal.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaal'**
+  String get chaal;
+
+  /// No description provided for @raiseIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise'**
+  String get raiseIt;
+
+  /// No description provided for @showCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showCards;
+
+  /// No description provided for @nextHandWait.
+  ///
+  /// In en, this message translates to:
+  /// **'You are out of this hand. The next one starts soon.'**
+  String get nextHandWait;
+
+  /// No description provided for @wonHand.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won {n}'**
+  String wonHand(String name, String n);
+
+  /// No description provided for @endedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} play points'**
+  String endedWith(String n);
+
+  /// No description provided for @linesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 line} other{{n} lines}}'**
+  String linesOf(int n);
+
+  /// No description provided for @lineHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Three of the same on a line win.'**
+  String get lineHow;
+
+  /// No description provided for @spinFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Spin for {n}'**
+  String spinFor(String n);
+
+  /// No description provided for @threeOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Three {dish}'**
+  String threeOf(String dish);
+
+  /// No description provided for @dishSamosa.
+  ///
+  /// In en, this message translates to:
+  /// **'Samosa'**
+  String get dishSamosa;
+
+  /// No description provided for @dishKarahi.
+  ///
+  /// In en, this message translates to:
+  /// **'Karahi'**
+  String get dishKarahi;
+
+  /// No description provided for @dishJalebi.
+  ///
+  /// In en, this message translates to:
+  /// **'Jalebi'**
+  String get dishJalebi;
+
+  /// No description provided for @dishKebab.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebab'**
+  String get dishKebab;
+
+  /// No description provided for @dishChai.
+  ///
+  /// In en, this message translates to:
+  /// **'Chai'**
+  String get dishChai;
+
+  /// No description provided for @dishBiryani.
+  ///
+  /// In en, this message translates to:
+  /// **'Biryani'**
+  String get dishBiryani;
+
+  /// No description provided for @dishGulab.
+  ///
+  /// In en, this message translates to:
+  /// **'Gulab jamun'**
+  String get dishGulab;
+
+  /// No description provided for @dishMango.
+  ///
+  /// In en, this message translates to:
+  /// **'Mango'**
+  String get dishMango;
+
+  /// No description provided for @dishPakora.
+  ///
+  /// In en, this message translates to:
+  /// **'Pakora'**
+  String get dishPakora;
+
+  /// No description provided for @dishBarfi.
+  ///
+  /// In en, this message translates to:
+  /// **'Barfi'**
+  String get dishBarfi;
+
+  /// No description provided for @dishNaan.
+  ///
+  /// In en, this message translates to:
+  /// **'Naan'**
+  String get dishNaan;
+
+  /// No description provided for @dishKheer.
+  ///
+  /// In en, this message translates to:
+  /// **'Kheer'**
+  String get dishKheer;
+
+  /// No description provided for @dishSajji.
+  ///
+  /// In en, this message translates to:
+  /// **'Sajji'**
+  String get dishSajji;
+
+  /// No description provided for @dishSweet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweets'**
+  String get dishSweet;
+
+  /// No description provided for @dishSavoury.
+  ///
+  /// In en, this message translates to:
+  /// **'Savoury'**
+  String get dishSavoury;
+
+  /// No description provided for @errorFewPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have enough play points.'**
+  String get errorFewPoints;
+
+  /// No description provided for @errorRoundOver.
+  ///
+  /// In en, this message translates to:
+  /// **'This round is over. Choose in the next one.'**
+  String get errorRoundOver;
+
+  /// No description provided for @errorRoundLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than one person can use in a round.'**
+  String get errorRoundLimit;
+
+  /// No description provided for @teenPatti.
+  ///
+  /// In en, this message translates to:
+  /// **'Teen Patti'**
+  String get teenPatti;
+
+  /// No description provided for @diceGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Dice'**
+  String get diceGame;
+
+  /// No description provided for @howWheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Which colour will the wheel stop at?'**
+  String get howWheel;
+
+  /// No description provided for @howDice.
+  ///
+  /// In en, this message translates to:
+  /// **'Three dice: small, big, odd or even?'**
+  String get howDice;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get colorRed;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colorBlue;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get colorGreen;
+
+  /// No description provided for @colorGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get colorGold;
+
+  /// No description provided for @diceSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get diceSmall;
+
+  /// No description provided for @diceBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Big'**
+  String get diceBig;
+
+  /// No description provided for @diceOdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Odd'**
+  String get diceOdd;
+
+  /// No description provided for @diceEven.
+  ///
+  /// In en, this message translates to:
+  /// **'Even'**
+  String get diceEven;
+
+  /// No description provided for @diceTriple.
+  ///
+  /// In en, this message translates to:
+  /// **'Three alike'**
+  String get diceTriple;
+
+  /// No description provided for @tripleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'4 to 10 is small, 11 to 17 is big. When all three dice are the same, only “Three alike” wins.'**
+  String get tripleNote;
+
+  /// No description provided for @sherBaaz.
+  ///
+  /// In en, this message translates to:
+  /// **'Sher ya Baaz'**
+  String get sherBaaz;
+
+  /// No description provided for @andarBahar.
+  ///
+  /// In en, this message translates to:
+  /// **'Andar Bahar'**
+  String get andarBahar;
+
+  /// No description provided for @saatGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Saat Upar Neeche'**
+  String get saatGame;
+
+  /// No description provided for @phalChakkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Phal Chakkar'**
+  String get phalChakkar;
+
+  /// No description provided for @gaariRace.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaari Race'**
+  String get gaariRace;
+
+  /// No description provided for @ghoraRace.
+  ///
+  /// In en, this message translates to:
+  /// **'Ghora Race'**
+  String get ghoraRace;
+
+  /// No description provided for @sher.
+  ///
+  /// In en, this message translates to:
+  /// **'Sher'**
+  String get sher;
+
+  /// No description provided for @baaz.
+  ///
+  /// In en, this message translates to:
+  /// **'Baaz'**
+  String get baaz;
+
+  /// No description provided for @barabar.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal'**
+  String get barabar;
+
+  /// No description provided for @andar.
+  ///
+  /// In en, this message translates to:
+  /// **'Andar'**
+  String get andar;
+
+  /// No description provided for @bahar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bahar'**
+  String get bahar;
+
+  /// No description provided for @under7.
+  ///
+  /// In en, this message translates to:
+  /// **'Below 7'**
+  String get under7;
+
+  /// No description provided for @exactly7.
+  ///
+  /// In en, this message translates to:
+  /// **'7'**
+  String get exactly7;
+
+  /// No description provided for @over7.
+  ///
+  /// In en, this message translates to:
+  /// **'Above 7'**
+  String get over7;
+
+  /// No description provided for @carNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Car {n}'**
+  String carNo(int n);
+
+  /// No description provided for @horseNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Horse {n}'**
+  String horseNo(int n);
+
+  /// No description provided for @howSher.
+  ///
+  /// In en, this message translates to:
+  /// **'One card each. The higher one wins.'**
+  String get howSher;
+
+  /// No description provided for @howAndar.
+  ///
+  /// In en, this message translates to:
+  /// **'On which side will the same card come?'**
+  String get howAndar;
+
+  /// No description provided for @howSaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Two dice: below 7, above 7, or exactly 7?'**
+  String get howSaat;
+
+  /// No description provided for @howPhal.
+  ///
+  /// In en, this message translates to:
+  /// **'Which fruit will the wheel stop at?'**
+  String get howPhal;
+
+  /// No description provided for @howGaari.
+  ///
+  /// In en, this message translates to:
+  /// **'Six cars. Which one comes first?'**
+  String get howGaari;
+
+  /// No description provided for @howGhora.
+  ///
+  /// In en, this message translates to:
+  /// **'Eight horses. Which one comes first?'**
+  String get howGhora;
+
+  /// No description provided for @fruitBanana.
+  ///
+  /// In en, this message translates to:
+  /// **'Banana'**
+  String get fruitBanana;
+
+  /// No description provided for @fruitApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple'**
+  String get fruitApple;
+
+  /// No description provided for @fruitGrapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Grapes'**
+  String get fruitGrapes;
+
+  /// No description provided for @fruitOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get fruitOrange;
+
+  /// No description provided for @fruitWatermelon.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermelon'**
+  String get fruitWatermelon;
+
+  /// No description provided for @fruitGuava.
+  ///
+  /// In en, this message translates to:
+  /// **'Guava'**
+  String get fruitGuava;
+
+  /// No description provided for @fruitPomegranate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pomegranate'**
+  String get fruitPomegranate;
+
+  /// No description provided for @carrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrom'**
+  String get carrom;
+
+  /// No description provided for @snakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Saanp Seerhi'**
+  String get snakes;
+
+  /// No description provided for @tictac.
+  ///
+  /// In en, this message translates to:
+  /// **'Tic Tac Toe'**
+  String get tictac;
+
+  /// No description provided for @four.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaar Ki Line'**
+  String get four;
+
+  /// No description provided for @rps.
+  ///
+  /// In en, this message translates to:
+  /// **'Pathar Kaghaz Qainchi'**
+  String get rps;
+
+  /// No description provided for @memoryGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Yaad ke Card'**
+  String get memoryGame;
+
+  /// No description provided for @numbersGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Number Pakro'**
+  String get numbersGame;
+
+  /// No description provided for @tambola.
+  ///
+  /// In en, this message translates to:
+  /// **'Tambola'**
+  String get tambola;
+
+  /// No description provided for @draughts.
+  ///
+  /// In en, this message translates to:
+  /// **'Draughts'**
+  String get draughts;
+
+  /// No description provided for @shatranj.
+  ///
+  /// In en, this message translates to:
+  /// **'Shatranj'**
+  String get shatranj;
+
+  /// No description provided for @howCarrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag on the board to aim. Pocket your own nine coins first.'**
+  String get howCarrom;
+
+  /// No description provided for @howSnakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ladders take you up, snakes down. 100 wins.'**
+  String get howSnakes;
+
+  /// No description provided for @howTictac.
+  ///
+  /// In en, this message translates to:
+  /// **'Three in a row. Two rounds win.'**
+  String get howTictac;
+
+  /// No description provided for @howFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Four of your own in a line win.'**
+  String get howFour;
+
+  /// No description provided for @howRps.
+  ///
+  /// In en, this message translates to:
+  /// **'Stone, paper or scissors. Three rounds win.'**
+  String get howRps;
+
+  /// No description provided for @howMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the pairs. A pair gives another turn.'**
+  String get howMemory;
+
+  /// No description provided for @howNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'A number from 1 to 100 is hidden. Catch it.'**
+  String get howNumbers;
+
+  /// No description provided for @howTambola.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody has a ticket. Call numbers in turn; the server marks them.'**
+  String get howTambola;
+
+  /// No description provided for @howDraughts.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump over the other side. Taking is a must.'**
+  String get howDraughts;
+
+  /// No description provided for @howShatranj.
+  ///
+  /// In en, this message translates to:
+  /// **'Chess with all the rules. A pawn at the end becomes a queen.'**
+  String get howShatranj;
+
+  /// No description provided for @ladderUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} climbs up to {n}'**
+  String ladderUp(String name, int n);
+
+  /// No description provided for @snakeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'A snake takes {name} down to {n}'**
+  String snakeDown(String name, int n);
+
+  /// No description provided for @movedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on {n}'**
+  String movedTo(String name, int n);
+
+  /// No description provided for @roundTie.
+  ///
+  /// In en, this message translates to:
+  /// **'This round is a tie'**
+  String get roundTie;
+
+  /// No description provided for @roundWon.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wins the round'**
+  String roundWon(String name);
+
+  /// No description provided for @roundNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {n}'**
+  String roundNo(int n);
+
+  /// No description provided for @stone.
+  ///
+  /// In en, this message translates to:
+  /// **'Stone'**
+  String get stone;
+
+  /// No description provided for @paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get paper;
+
+  /// No description provided for @scissors.
+  ///
+  /// In en, this message translates to:
+  /// **'Scissors'**
+  String get scissors;
+
+  /// No description provided for @otherChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has chosen'**
+  String otherChosen(String name);
+
+  /// No description provided for @hiddenBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'The number is between these two.'**
+  String get hiddenBetween;
+
+  /// No description provided for @numberFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} caught it: {n}'**
+  String numberFound(String name, int n);
+
+  /// No description provided for @numberHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher than {n}'**
+  String numberHigher(int n);
+
+  /// No description provided for @numberLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower than {n}'**
+  String numberLower(int n);
+
+  /// No description provided for @sayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Say {n}'**
+  String sayNumber(int n);
+
+  /// No description provided for @numbersCalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers called: {n} of 90'**
+  String numbersCalled(int n);
+
+  /// No description provided for @callNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callNumber;
+
+  /// No description provided for @prizeFive.
+  ///
+  /// In en, this message translates to:
+  /// **'First five numbers'**
+  String get prizeFive;
+
+  /// No description provided for @prizeTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top line'**
+  String get prizeTop;
+
+  /// No description provided for @prizeMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle line'**
+  String get prizeMiddle;
+
+  /// No description provided for @prizeBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom line'**
+  String get prizeBottom;
+
+  /// No description provided for @prizeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full house'**
+  String get prizeFull;
+
+  /// No description provided for @check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check! Save the king.'**
+  String get check;
+
+  /// No description provided for @youAre.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youAre;
+
+  /// No description provided for @youAreWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coins are white'**
+  String get youAreWhite;
+
+  /// No description provided for @youAreBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coins are black'**
+  String get youAreBlack;
+
+  /// No description provided for @coinInWay.
+  ///
+  /// In en, this message translates to:
+  /// **'A coin is in the way. Move the striker.'**
+  String get coinInWay;
+
+  /// No description provided for @shoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot'**
+  String get shoot;
+
+  /// No description provided for @teenHaath.
+  ///
+  /// In en, this message translates to:
+  /// **'Teen Haath'**
+  String get teenHaath;
+
+  /// No description provided for @howTeenHaath.
+  ///
+  /// In en, this message translates to:
+  /// **'Three hands. Choose the one that will win.'**
+  String get howTeenHaath;
+
+  /// No description provided for @modeSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get modeSimple;
+
+  /// No description provided for @modePro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get modePro;
+
+  /// No description provided for @modePlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus'**
+  String get modePlus;
+
+  /// No description provided for @pattiSimpleHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee table, small boot'**
+  String get pattiSimpleHow;
+
+  /// No description provided for @pattiProHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Table with chairs, medium boot'**
+  String get pattiProHow;
+
+  /// No description provided for @pattiPlusHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal table with cakes, high boot'**
+  String get pattiPlusHow;
+
+  /// No description provided for @bootIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Boot {n}'**
+  String bootIs(String n);
+
+  /// No description provided for @fewPointsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'You need {n} play points for this table. New free points come every day.'**
+  String fewPointsFor(String n);
+
+  /// No description provided for @blindBet.
+  ///
+  /// In en, this message translates to:
+  /// **'Blind'**
+  String get blindBet;
+
+  /// No description provided for @sideShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Side show'**
+  String get sideShow;
+
+  /// No description provided for @sideAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asks you for a side show'**
+  String sideAsked(String name);
+
+  /// No description provided for @sideWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} asked {b} for a side show'**
+  String sideWaits(String a, String b);
+
+  /// No description provided for @sideYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get sideYes;
+
+  /// No description provided for @sideNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get sideNo;
+
+  /// No description provided for @sideCards.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s cards in the side show'**
+  String sideCards(String name);
+
+  /// No description provided for @winsPot.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wins!'**
+  String winsPot(String name);
+
   /// No description provided for @discover.
   ///
   /// In en, this message translates to:
@@ -5014,6 +6142,1044 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Received in this room'**
   String get receivedHere;
+
+  /// No description provided for @familyLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Family logo'**
+  String get familyLogo;
+
+  /// No description provided for @familyLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {n}'**
+  String familyLevel(int n);
+
+  /// No description provided for @familyLevelNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} of {next} points'**
+  String familyLevelNext(String points, String next);
+
+  /// No description provided for @familyLevelTop.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points, the highest level'**
+  String familyLevelTop(String points);
+
+  /// No description provided for @familyLevelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished tasks give the family points. A higher level brings a better badge and room for more members. Points are not coins.'**
+  String get familyLevelNote;
+
+  /// No description provided for @familyRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Family room'**
+  String get familyRoom;
+
+  /// No description provided for @familyRoomOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} in the room now'**
+  String familyRoomOnline(int n);
+
+  /// No description provided for @familyRoomQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is in the room. Any member can open it.'**
+  String get familyRoomQuiet;
+
+  /// No description provided for @familyRoomNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The leader has not made a family room yet.'**
+  String get familyRoomNone;
+
+  /// No description provided for @familyRoomMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the family room'**
+  String get familyRoomMake;
+
+  /// No description provided for @familyRoomMakeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It comes on top of your own room. Admins of the family are its moderators.'**
+  String get familyRoomMakeBody;
+
+  /// No description provided for @familyRoomMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members only'**
+  String get familyRoomMembers;
+
+  /// No description provided for @familyRoomAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody'**
+  String get familyRoomAll;
+
+  /// No description provided for @familyTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Family tasks'**
+  String get familyTasks;
+
+  /// No description provided for @familyCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get familyCheckIn;
+
+  /// No description provided for @familyCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in today'**
+  String get familyCheckedIn;
+
+  /// No description provided for @collectPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {n}'**
+  String collectPoints(int n);
+
+  /// No description provided for @collectedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get collectedDone;
+
+  /// No description provided for @collectedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} points for your family'**
+  String collectedToast(int n);
+
+  /// No description provided for @familyLevelUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family is now level {n}!'**
+  String familyLevelUp(int n);
+
+  /// No description provided for @familyTaskCheckin.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} members check in'**
+  String familyTaskCheckin(int n);
+
+  /// No description provided for @familyTaskCheckinWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} check-ins together'**
+  String familyTaskCheckinWeek(int n);
+
+  /// No description provided for @familyTaskChat.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} members write in the family chat'**
+  String familyTaskChat(int n);
+
+  /// No description provided for @familyTaskRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} members visit the family room'**
+  String familyTaskRoom(int n);
+
+  /// No description provided for @familyTaskMic.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} minutes on the microphone'**
+  String familyTaskMic(int n);
+
+  /// No description provided for @familyTaskGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} gifts sent by members'**
+  String familyTaskGifts(int n);
+
+  /// No description provided for @tasksEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'A new day starts at midnight and a new week on Monday, Pakistan time. Collect points before then.'**
+  String get tasksEnd;
+
+  /// No description provided for @errorCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You already checked in today.'**
+  String get errorCheckedIn;
+
+  /// No description provided for @errorTaskOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This task is not finished yet.'**
+  String get errorTaskOpen;
+
+  /// No description provided for @errorTaskCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody already collected these points.'**
+  String get errorTaskCollected;
+
+  /// No description provided for @errorFamilyRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'This family already has a room.'**
+  String get errorFamilyRoom;
+
+  /// No description provided for @rank.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank'**
+  String get rank;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @lastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get lastMonth;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @stSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get stSuspended;
+
+  /// No description provided for @stHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold'**
+  String get stHeld;
+
+  /// No description provided for @stPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get stPaid;
+
+  /// No description provided for @hostSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Your host account is suspended.'**
+  String get hostSuspended;
+
+  /// No description provided for @agencySuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'This agency is suspended.'**
+  String get agencySuspended;
+
+  /// No description provided for @agencyInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invites you to join'**
+  String agencyInvites(String name);
+
+  /// No description provided for @agencyAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to join {name}'**
+  String agencyAsked(String name);
+
+  /// No description provided for @inviteNeedsHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply as a host first. You can accept when you are approved.'**
+  String get inviteNeedsHost;
+
+  /// No description provided for @paySoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary and bonus so far'**
+  String get paySoFar;
+
+  /// No description provided for @payOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary and bonus of the month'**
+  String get payOfMonth;
+
+  /// No description provided for @dailyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily target'**
+  String get dailyTarget;
+
+  /// No description provided for @weeklyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly target'**
+  String get weeklyTarget;
+
+  /// No description provided for @nextBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Next bonus'**
+  String get nextBonus;
+
+  /// No description provided for @allReached.
+  ///
+  /// In en, this message translates to:
+  /// **'All targets reached. Well done!'**
+  String get allReached;
+
+  /// No description provided for @workNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic time is added when you leave the mic. Salary and bonus are checked after the month ends and then added to your diamonds.'**
+  String get workNote;
+
+  /// No description provided for @monthPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary and bonus'**
+  String get monthPay;
+
+  /// No description provided for @bonusDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Target bonus ({days} days, {weeks} weeks)'**
+  String bonusDays(int days, int weeks);
+
+  /// No description provided for @agencyBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus from the agency'**
+  String get agencyBonus;
+
+  /// No description provided for @myTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'My target'**
+  String get myTarget;
+
+  /// No description provided for @agencyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target of my agency'**
+  String get agencyTarget;
+
+  /// No description provided for @planForHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach it in the month and your agency gives you {n} of its commission on your gifts.'**
+  String planForHost(String n);
+
+  /// No description provided for @planShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosts who reach it get {n} of the commission on their gifts'**
+  String planShare(String n);
+
+  /// No description provided for @planNoShare.
+  ///
+  /// In en, this message translates to:
+  /// **'No extra bonus from the agency.'**
+  String get planNoShare;
+
+  /// No description provided for @salaryLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary levels'**
+  String get salaryLevels;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day by day'**
+  String get everyDay;
+
+  /// No description provided for @myAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'My agency'**
+  String get myAgency;
+
+  /// No description provided for @noAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in an agency. You can work without one.'**
+  String get noAgency;
+
+  /// No description provided for @joinAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinAgency;
+
+  /// No description provided for @leaveAgencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this agency?'**
+  String get leaveAgencyTitle;
+
+  /// No description provided for @leaveAgencyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To return, the agency must accept you again.'**
+  String get leaveAgencyBody;
+
+  /// No description provided for @whatHostsEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'What hosts can earn'**
+  String get whatHostsEarn;
+
+  /// No description provided for @targetHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours on the mic in a month (0 for none)'**
+  String get targetHours;
+
+  /// No description provided for @targetDiamonds.
+  ///
+  /// In en, this message translates to:
+  /// **'Diamonds from gifts in a month (0 for none)'**
+  String get targetDiamonds;
+
+  /// No description provided for @shareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus for the host: {n} of the commission on their gifts'**
+  String shareLabel(String n);
+
+  /// No description provided for @agencyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp number or email'**
+  String get agencyContact;
+
+  /// No description provided for @givenToHosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus to your hosts'**
+  String get givenToHosts;
+
+  /// No description provided for @yourShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share'**
+  String get yourShare;
+
+  /// No description provided for @agencyMonthTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency target of the month'**
+  String get agencyMonthTarget;
+
+  /// No description provided for @targetRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission is paid only in months that reach the target.'**
+  String get targetRequired;
+
+  /// No description provided for @inviteHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a host'**
+  String get inviteHost;
+
+  /// No description provided for @targetForHosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Target for my hosts'**
+  String get targetForHosts;
+
+  /// No description provided for @noPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not set a target for your hosts.'**
+  String get noPlan;
+
+  /// No description provided for @planFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {month}: {plan}'**
+  String planFrom(String month, String plan);
+
+  /// No description provided for @planNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The bonus comes out of your commission, never out of the host\'s diamonds. A change starts next month, so your hosts keep this month\'s terms.'**
+  String get planNote;
+
+  /// No description provided for @planSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It counts from {month}.'**
+  String planSaved(String month);
+
+  /// No description provided for @commissionRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission payments'**
+  String get commissionRecords;
+
+  /// No description provided for @wantsToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to join your agency'**
+  String get wantsToJoin;
+
+  /// No description provided for @notHostYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to join. You can accept when Mehfil Live has approved them as a host.'**
+  String get notHostYet;
+
+  /// No description provided for @hasLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get hasLeft;
+
+  /// No description provided for @setTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set target'**
+  String get setTarget;
+
+  /// No description provided for @targetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {name}'**
+  String targetOf(String name);
+
+  /// No description provided for @targetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The host sees this target and the progress. Salary follows the rules of Mehfil Live.'**
+  String get targetNote;
+
+  /// No description provided for @playAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'The coins are in your wallet.'**
+  String get playAdded;
+
+  /// No description provided for @playPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play is still waiting for your payment. The coins come as soon as it arrives.'**
+  String get playPending;
+
+  /// No description provided for @playNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay through Google Play. If Google returns your money, the coins are taken back.'**
+  String get playNote;
+
+  /// No description provided for @errorPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play could not be reached. A payment you made is safe and is checked again by itself.'**
+  String get errorPlay;
+
+  /// No description provided for @errorPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play does not confirm this purchase.'**
+  String get errorPurchase;
+
+  /// No description provided for @errorOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase belongs to another account. Sign in with that account to get the coins.'**
+  String get errorOtherAccount;
+
+  /// No description provided for @sellerPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller Panel'**
+  String get sellerPanel;
+
+  /// No description provided for @sellerStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins in my seller wallet'**
+  String get sellerStock;
+
+  /// No description provided for @sellerSoldToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold today'**
+  String get sellerSoldToday;
+
+  /// No description provided for @sellerSoldTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold in total'**
+  String get sellerSoldTotal;
+
+  /// No description provided for @sellerRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling rate'**
+  String get sellerRate;
+
+  /// No description provided for @sellerSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send coins'**
+  String get sellerSend;
+
+  /// No description provided for @sellerBuyerId.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer\'s ID'**
+  String get sellerBuyerId;
+
+  /// No description provided for @sellerSendWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the money first and check the name. A sale cannot be undone.'**
+  String get sellerSendWarning;
+
+  /// No description provided for @sellerSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins sent.'**
+  String get sellerSent;
+
+  /// No description provided for @sellerStockShort.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have that many coins in stock.'**
+  String get sellerStockShort;
+
+  /// No description provided for @sellerStockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock from the office'**
+  String get sellerStockIn;
+
+  /// No description provided for @sellerStockOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock taken back'**
+  String get sellerStockOut;
+
+  /// No description provided for @sellerWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application is being checked.'**
+  String get sellerWaiting;
+
+  /// No description provided for @sellerSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seller account is stopped.'**
+  String get sellerSuspended;
+
+  /// No description provided for @sellerAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers buy coins from us at a lower rate and sell them to customers. We check every application.'**
+  String get sellerAbout;
+
+  /// No description provided for @sellerBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get sellerBusiness;
+
+  /// No description provided for @withdrawHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how to withdraw'**
+  String get withdrawHow;
+
+  /// No description provided for @officialWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Official withdrawal'**
+  String get officialWithdraw;
+
+  /// No description provided for @officialNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team checks the request, then sends the money.'**
+  String get officialNote;
+
+  /// No description provided for @sellerWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin seller withdrawal'**
+  String get sellerWithdraw;
+
+  /// No description provided for @sellerFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast: paid as soon as the seller accepts'**
+  String get sellerFast;
+
+  /// No description provided for @sellerPayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer withdrawals'**
+  String get sellerPayouts;
+
+  /// No description provided for @sellerPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'I have paid'**
+  String get sellerPaid;
+
+  /// No description provided for @sellerWaitCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the customer'**
+  String get sellerWaitCustomer;
+
+  /// No description provided for @sellerAcceptCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'These coins leave your stock and reach the customer at once. The office pays you back in PKR.'**
+  String get sellerAcceptCoins;
+
+  /// No description provided for @sellerAcceptMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'You send this amount from your own money. The office pays you back after the customer confirms.'**
+  String get sellerAcceptMoney;
+
+  /// No description provided for @coinsPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'You get {n} coins in your wallet as soon as the seller accepts.'**
+  String coinsPayout(String n);
+
+  /// No description provided for @officialDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes {from} to {to} days'**
+  String officialDays(int from, int to);
+
+  /// No description provided for @luckyPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky play'**
+  String get luckyPlay;
+
+  /// No description provided for @luckyMine.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} lucky points'**
+  String luckyMine(String points);
+
+  /// No description provided for @luckyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String luckyPoints(String points);
+
+  /// No description provided for @luckyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} more points to unlock {name}'**
+  String luckyNext(String points, String name);
+
+  /// No description provided for @luckySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a lucky gift'**
+  String get luckySend;
+
+  /// No description provided for @luckyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky gifts are closed at the moment.'**
+  String get luckyClosed;
+
+  /// No description provided for @luckyFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free box of the day'**
+  String get luckyFree;
+
+  /// No description provided for @luckyChances.
+  ///
+  /// In en, this message translates to:
+  /// **'Chance of each result, for every lucky gift'**
+  String get luckyChances;
+
+  /// No description provided for @luckyRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Each lucky gift gives you its price ÷ 1,000, times the number drawn, in lucky points. Points are not coins. They cannot be spent, sent or withdrawn. They only unlock the rewards below.'**
+  String get luckyRule;
+
+  /// No description provided for @luckyRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get luckyRewards;
+
+  /// No description provided for @luckyWinners.
+  ///
+  /// In en, this message translates to:
+  /// **'Big draws this week'**
+  String get luckyWinners;
+
+  /// No description provided for @luckyWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You got {points} lucky points'**
+  String luckyWon(String points);
+
+  /// No description provided for @luckyUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked: {name}. It is in your bag.'**
+  String luckyUnlocked(String name);
+
+  /// No description provided for @roomEarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Room earning'**
+  String get roomEarning;
+
+  /// No description provided for @roomToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get roomToday;
+
+  /// No description provided for @roomAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get roomAllTime;
+
+  /// No description provided for @roomEarningNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The coins spent on gifts in this room. It is a total to look at, not a balance. A new day starts at midnight, Pakistan time.'**
+  String get roomEarningNote;
+
+  /// No description provided for @roomTopSenders.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent the most today'**
+  String get roomTopSenders;
+
+  /// No description provided for @roomTopReceivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Received the most today'**
+  String get roomTopReceivers;
+
+  /// No description provided for @roomNoGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'No gifts yet today.'**
+  String get roomNoGifts;
+
+  /// No description provided for @seatReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts received here today'**
+  String get seatReceived;
+
+  /// No description provided for @tabHot.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot'**
+  String get tabHot;
+
+  /// No description provided for @tabStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get tabStandard;
+
+  /// No description provided for @tabPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get tabPremium;
+
+  /// No description provided for @tabLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky'**
+  String get tabLucky;
+
+  /// No description provided for @tabPrime.
+  ///
+  /// In en, this message translates to:
+  /// **'Prime Set'**
+  String get tabPrime;
+
+  /// No description provided for @backpack.
+  ///
+  /// In en, this message translates to:
+  /// **'Backpack'**
+  String get backpack;
+
+  /// No description provided for @allOnMic.
+  ///
+  /// In en, this message translates to:
+  /// **'All on mic'**
+  String get allOnMic;
+
+  /// No description provided for @comboTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo ×{n}'**
+  String comboTimes(int n);
+
+  /// No description provided for @comboAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo'**
+  String get comboAgain;
+
+  /// No description provided for @primeBadgeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending a Prime gift gives you the Prime badge for 30 days.'**
+  String get primeBadgeNote;
+
+  /// No description provided for @primeBadgeWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You now wear the Prime badge'**
+  String get primeBadgeWon;
+
+  /// No description provided for @gloryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These gifts are announced in every room.'**
+  String get gloryNote;
+
+  /// No description provided for @bannerIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {room}'**
+  String bannerIn(String room);
+
+  /// No description provided for @goToRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the room {room}?'**
+  String goToRoom(String room);
+
+  /// No description provided for @bagPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your frames, entrances and badges. Tap one to wear it or take it off.'**
+  String get bagPlay;
+
+  /// No description provided for @topLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Lucky'**
+  String get topLucky;
+
+  /// No description provided for @noteLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the lucky points from lucky gifts. A new day starts at midnight, Pakistan time.'**
+  String get noteLucky;
+
+  /// No description provided for @ruleLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Send lucky gifts. The lucky points you get count.'**
+  String get ruleLucky;
+
+  /// No description provided for @noteGlory.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins spent on Golden Glory gifts. A new week starts on Monday, Pakistan time.'**
+  String get noteGlory;
+
+  /// No description provided for @ruleGlory.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Golden Glory gifts. Every coin you spend on them counts.'**
+  String get ruleGlory;
+
+  /// No description provided for @luckyDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s lucky ranking'**
+  String get luckyDaily;
+
+  /// No description provided for @gloryRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden Glory ranking'**
+  String get gloryRanking;
+
+  /// No description provided for @topFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Family'**
+  String get topFamily;
+
+  /// No description provided for @topAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Agency'**
+  String get topAgency;
+
+  /// No description provided for @rankDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get rankDaily;
+
+  /// No description provided for @rankWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get rankWeekly;
+
+  /// No description provided for @rankMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get rankMonthly;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @rankBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{The first three wear a badge for a day. Rankings give fame, not coins.} other{The first three wear a badge for {days} days. Rankings give fame, not coins.}}'**
+  String rankBadges(int days);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

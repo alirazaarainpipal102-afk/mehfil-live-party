@@ -249,13 +249,13 @@ class LEn extends L {
   String get rankings => 'Rankings';
 
   @override
-  String get topGifters => 'Top gifters';
+  String get topGifters => 'Top Rich';
 
   @override
-  String get topHosts => 'Top hosts';
+  String get topHosts => 'Top Hosts';
 
   @override
-  String get topRooms => 'Top rooms';
+  String get topRooms => 'Top Rooms';
 
   @override
   String get daily => 'Today';
@@ -811,16 +811,16 @@ class LEn extends L {
   String get contribution => 'Contribution';
 
   @override
-  String get owner => 'Owner';
+  String get owner => 'Leader';
 
   @override
-  String get elder => 'Elder';
+  String get elder => 'Admin';
 
   @override
-  String get makeElder => 'Make elder';
+  String get makeElder => 'Make admin';
 
   @override
-  String get removeElder => 'Remove elder';
+  String get removeElder => 'Remove admin';
 
   @override
   String get chat => 'Chat';
@@ -1279,13 +1279,13 @@ class LEn extends L {
   String get noSignIn => 'Sign-in is not set up on this server yet.';
 
   @override
-  String get purchasedCoins => 'Purchased Coins';
+  String get purchasedCoins => 'Coins';
 
   @override
-  String get eligibleEarnings => 'Eligible Earnings';
+  String get eligibleEarnings => 'Diamonds';
 
   @override
-  String get pendingEarnings => 'Pending Earnings';
+  String get pendingEarnings => 'Pending diamonds';
 
   @override
   String get reservedWithdrawal => 'Reserved for withdrawal';
@@ -1294,7 +1294,7 @@ class LEn extends L {
   String get coinsNote => 'For gifts and purchases in the app. They cannot be withdrawn.';
 
   @override
-  String get earningsNote => 'Earned from approved activity. Kept apart from coins.';
+  String get earningsNote => 'Earned from gifts and approved activity. Only diamonds can be withdrawn.';
 
   @override
   String get loadMore => 'Show more';
@@ -1699,13 +1699,13 @@ class LEn extends L {
   String get entrance => 'Entrance';
 
   @override
-  String get frames => 'Frames';
+  String get frames => 'Avatar frames';
 
   @override
   String get badges => 'Badges';
 
   @override
-  String get entrances => 'Entrances';
+  String get entrances => 'Entry effects';
 
   @override
   String get storeEmpty => 'Nothing is for sale here yet.';
@@ -1738,6 +1738,60 @@ class LEn extends L {
 
   @override
   String get itemPrize => 'Prize';
+
+  @override
+  String get bubbles => 'Chat bubbles';
+
+  @override
+  String get profileBanners => 'Banners';
+
+  @override
+  String get nameTags => 'Name tags';
+
+  @override
+  String get micWaves => 'Mic waves';
+
+  @override
+  String get roomBackgrounds => 'Room backgrounds';
+
+  @override
+  String get bubble => 'Bubble';
+
+  @override
+  String get storeNote => 'Decorations only. Gifts are in the gift drawer of a room.';
+
+  @override
+  String get from => 'From';
+
+  @override
+  String get tryOnText => 'Salam everyone!';
+
+  @override
+  String get givesInvisible => 'Come into rooms without being announced';
+
+  @override
+  String get givesNoKick => 'Nobody can kick you from a room';
+
+  @override
+  String get givesBanner => 'Your arrival is shown in every room';
+
+  @override
+  String get hiddenEntry => 'Invisible entry';
+
+  @override
+  String get hiddenEntryNote =>
+      'You come in without a message or animation. The host and moderators still see you in the list, and everybody does while you are on a mic.';
+
+  @override
+  String get hiddenNow => 'Invisible';
+
+  @override
+  String entryBanner(String name, String room) {
+    return '$name has come into $room';
+  }
+
+  @override
+  String get levelColorName => 'Name in the colour of this level';
 
   @override
   String get errorOwned => 'You already own this.';
@@ -1850,7 +1904,7 @@ class LEn extends L {
       'This order has expired. Please make a new one. If you already paid, ask support for help.';
 
   @override
-  String get payoutsClosed => 'Withdrawals are not open yet. Your earnings stay safe in your wallet.';
+  String get payoutsClosed => 'Withdrawals are not open yet. Your diamonds stay safe in your wallet.';
 
   @override
   String get amountUsd => 'Amount in US dollars';
@@ -1958,16 +2012,16 @@ class LEn extends L {
   String get errorRequestGone => 'This request is no longer open.';
 
   @override
-  String get errorHandOver => 'Make somebody else the owner first, or close the family.';
+  String get errorHandOver => 'Make somebody else the leader first, or close the family.';
 
   @override
   String get errorNotInFamily => 'You are not in this family.';
 
   @override
-  String get errorEldersOnly => 'Only the owner and elders can do this.';
+  String get errorEldersOnly => 'Only the leader and admins can do this.';
 
   @override
-  String get errorOwnerOnly => 'Only the family owner can do this.';
+  String get errorOwnerOnly => 'Only the family leader can do this.';
 
   @override
   String get errorNotOnPerson => 'You cannot do this to this person.';
@@ -2076,18 +2130,19 @@ class LEn extends L {
   String get closeFamilyBody => 'Every member leaves and the family chat ends. This cannot be undone.';
 
   @override
-  String get makeOwner => 'Make owner';
+  String get makeOwner => 'Make leader';
 
   @override
   String makeOwnerTitle(String name) {
-    return 'Make $name the owner?';
+    return 'Make $name the leader?';
   }
 
   @override
-  String get makeOwnerBody => 'You become an elder. Only the new owner can give it back.';
+  String get makeOwnerBody => 'You become an admin. Only the new leader can give it back.';
 
   @override
-  String get elderCan => 'Elders accept and invite people, remove members, delete messages and write the notice.';
+  String get elderCan =>
+      'Admins accept and invite people, remove members, delete messages, write the notice and look after the family room.';
 
   @override
   String removeMemberTitle(String name) {
@@ -2127,7 +2182,7 @@ class LEn extends L {
   String get noRankYet => 'Not ranked this week yet';
 
   @override
-  String get topReceivers => 'Top receivers';
+  String get topReceivers => 'Top Charm';
 
   @override
   String get agencies => 'Agencies';
@@ -2340,7 +2395,7 @@ class LEn extends L {
   String get howTruth => 'Answer a question or do a small task. Nobody wins, everybody laughs.';
 
   @override
-  String get gamesFree => 'All games are free. You win points for the ranking, not coins.';
+  String get gamesFree => 'In games you win points for the ranking, not coins.';
 
   @override
   String get gamesClosed => 'The games are closed at the moment.';
@@ -2562,6 +2617,585 @@ class LEn extends L {
   String get errorFriendsOnly => 'You can invite only your friends.';
 
   @override
+  String get dawat => 'Greedy Dawat';
+
+  @override
+  String get dawatPro => 'Greedy Dawat Pro';
+
+  @override
+  String get dawatLine => 'Greedy Dawat Line';
+
+  @override
+  String get howTeenPatti =>
+      'Three cards each. Play blind or look, stay in or pack. The best hand takes the pot of play points.';
+
+  @override
+  String get howDawat => 'Which dish will the wheel stop at?';
+
+  @override
+  String get howLine => 'Three of the same on a line win.';
+
+  @override
+  String get chanceGames => 'Games of chance';
+
+  @override
+  String get playPoints => 'Play points';
+
+  @override
+  String get playPointsNote => 'Play points are free. They cannot be bought, sent, exchanged for coins or withdrawn.';
+
+  @override
+  String takeDaily(String n) {
+    return 'Take today’s $n';
+  }
+
+  @override
+  String bringsPoints(String n) {
+    return 'Everybody brings $n play points to the table.';
+  }
+
+  @override
+  String get boxChances0 => 'Chances and pay';
+
+  @override
+  String get chanceFair =>
+      'The server draws every result with exactly these chances, after everybody has chosen. Nobody can change it.';
+
+  @override
+  String get chooseNow => 'Choose now';
+
+  @override
+  String get resultNow => 'Result';
+
+  @override
+  String get tapToPut => 'Tap a place to put play points on it.';
+
+  @override
+  String youPut(String n) {
+    return 'You put in $n';
+  }
+
+  @override
+  String youWon(String n) {
+    return 'You won $n play points!';
+  }
+
+  @override
+  String get notThisTime => 'Not this time';
+
+  @override
+  String wonBy(String what) {
+    return '$what wins';
+  }
+
+  @override
+  String handLetter(String letter) {
+    return 'Hand $letter';
+  }
+
+  @override
+  String get handTrail => 'Trail';
+
+  @override
+  String get handPure => 'Pure sequence';
+
+  @override
+  String get handSequence => 'Sequence';
+
+  @override
+  String get handColor => 'Colour';
+
+  @override
+  String get handPair => 'Pair';
+
+  @override
+  String get handHigh => 'High card';
+
+  @override
+  String handOf(int n, int total) {
+    return 'Hand $n of $total';
+  }
+
+  @override
+  String get pot => 'Pot';
+
+  @override
+  String get packed => 'Packed';
+
+  @override
+  String get seenCards => 'Seen';
+
+  @override
+  String get blind => 'Blind';
+
+  @override
+  String get seeCards => 'See cards';
+
+  @override
+  String get pack => 'Pack';
+
+  @override
+  String get chaal => 'Chaal';
+
+  @override
+  String get raiseIt => 'Raise';
+
+  @override
+  String get showCards => 'Show';
+
+  @override
+  String get nextHandWait => 'You are out of this hand. The next one starts soon.';
+
+  @override
+  String wonHand(String name, String n) {
+    return '$name won $n';
+  }
+
+  @override
+  String endedWith(String n) {
+    return '$n play points';
+  }
+
+  @override
+  String linesOf(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n lines', one: '1 line');
+    return '$_temp0';
+  }
+
+  @override
+  String get lineHow => 'Three of the same on a line win.';
+
+  @override
+  String spinFor(String n) {
+    return 'Spin for $n';
+  }
+
+  @override
+  String threeOf(String dish) {
+    return 'Three $dish';
+  }
+
+  @override
+  String get dishSamosa => 'Samosa';
+
+  @override
+  String get dishKarahi => 'Karahi';
+
+  @override
+  String get dishJalebi => 'Jalebi';
+
+  @override
+  String get dishKebab => 'Kebab';
+
+  @override
+  String get dishChai => 'Chai';
+
+  @override
+  String get dishBiryani => 'Biryani';
+
+  @override
+  String get dishGulab => 'Gulab jamun';
+
+  @override
+  String get dishMango => 'Mango';
+
+  @override
+  String get dishPakora => 'Pakora';
+
+  @override
+  String get dishBarfi => 'Barfi';
+
+  @override
+  String get dishNaan => 'Naan';
+
+  @override
+  String get dishKheer => 'Kheer';
+
+  @override
+  String get dishSajji => 'Sajji';
+
+  @override
+  String get dishSweet => 'Sweets';
+
+  @override
+  String get dishSavoury => 'Savoury';
+
+  @override
+  String get errorFewPoints => 'You do not have enough play points.';
+
+  @override
+  String get errorRoundOver => 'This round is over. Choose in the next one.';
+
+  @override
+  String get errorRoundLimit => 'That is more than one person can use in a round.';
+
+  @override
+  String get teenPatti => 'Teen Patti';
+
+  @override
+  String get diceGame => 'Dice';
+
+  @override
+  String get howWheel => 'Which colour will the wheel stop at?';
+
+  @override
+  String get howDice => 'Three dice: small, big, odd or even?';
+
+  @override
+  String get colorRed => 'Red';
+
+  @override
+  String get colorBlue => 'Blue';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get colorGold => 'Gold';
+
+  @override
+  String get diceSmall => 'Small';
+
+  @override
+  String get diceBig => 'Big';
+
+  @override
+  String get diceOdd => 'Odd';
+
+  @override
+  String get diceEven => 'Even';
+
+  @override
+  String get diceTriple => 'Three alike';
+
+  @override
+  String get tripleNote =>
+      '4 to 10 is small, 11 to 17 is big. When all three dice are the same, only “Three alike” wins.';
+
+  @override
+  String get sherBaaz => 'Sher ya Baaz';
+
+  @override
+  String get andarBahar => 'Andar Bahar';
+
+  @override
+  String get saatGame => 'Saat Upar Neeche';
+
+  @override
+  String get phalChakkar => 'Phal Chakkar';
+
+  @override
+  String get gaariRace => 'Gaari Race';
+
+  @override
+  String get ghoraRace => 'Ghora Race';
+
+  @override
+  String get sher => 'Sher';
+
+  @override
+  String get baaz => 'Baaz';
+
+  @override
+  String get barabar => 'Equal';
+
+  @override
+  String get andar => 'Andar';
+
+  @override
+  String get bahar => 'Bahar';
+
+  @override
+  String get under7 => 'Below 7';
+
+  @override
+  String get exactly7 => '7';
+
+  @override
+  String get over7 => 'Above 7';
+
+  @override
+  String carNo(int n) {
+    return 'Car $n';
+  }
+
+  @override
+  String horseNo(int n) {
+    return 'Horse $n';
+  }
+
+  @override
+  String get howSher => 'One card each. The higher one wins.';
+
+  @override
+  String get howAndar => 'On which side will the same card come?';
+
+  @override
+  String get howSaat => 'Two dice: below 7, above 7, or exactly 7?';
+
+  @override
+  String get howPhal => 'Which fruit will the wheel stop at?';
+
+  @override
+  String get howGaari => 'Six cars. Which one comes first?';
+
+  @override
+  String get howGhora => 'Eight horses. Which one comes first?';
+
+  @override
+  String get fruitBanana => 'Banana';
+
+  @override
+  String get fruitApple => 'Apple';
+
+  @override
+  String get fruitGrapes => 'Grapes';
+
+  @override
+  String get fruitOrange => 'Orange';
+
+  @override
+  String get fruitWatermelon => 'Watermelon';
+
+  @override
+  String get fruitGuava => 'Guava';
+
+  @override
+  String get fruitPomegranate => 'Pomegranate';
+
+  @override
+  String get carrom => 'Carrom';
+
+  @override
+  String get snakes => 'Saanp Seerhi';
+
+  @override
+  String get tictac => 'Tic Tac Toe';
+
+  @override
+  String get four => 'Chaar Ki Line';
+
+  @override
+  String get rps => 'Pathar Kaghaz Qainchi';
+
+  @override
+  String get memoryGame => 'Yaad ke Card';
+
+  @override
+  String get numbersGame => 'Number Pakro';
+
+  @override
+  String get tambola => 'Tambola';
+
+  @override
+  String get draughts => 'Draughts';
+
+  @override
+  String get shatranj => 'Shatranj';
+
+  @override
+  String get howCarrom => 'Drag on the board to aim. Pocket your own nine coins first.';
+
+  @override
+  String get howSnakes => 'Ladders take you up, snakes down. 100 wins.';
+
+  @override
+  String get howTictac => 'Three in a row. Two rounds win.';
+
+  @override
+  String get howFour => 'Four of your own in a line win.';
+
+  @override
+  String get howRps => 'Stone, paper or scissors. Three rounds win.';
+
+  @override
+  String get howMemory => 'Find the pairs. A pair gives another turn.';
+
+  @override
+  String get howNumbers => 'A number from 1 to 100 is hidden. Catch it.';
+
+  @override
+  String get howTambola => 'Everybody has a ticket. Call numbers in turn; the server marks them.';
+
+  @override
+  String get howDraughts => 'Jump over the other side. Taking is a must.';
+
+  @override
+  String get howShatranj => 'Chess with all the rules. A pawn at the end becomes a queen.';
+
+  @override
+  String ladderUp(String name, int n) {
+    return '$name climbs up to $n';
+  }
+
+  @override
+  String snakeDown(String name, int n) {
+    return 'A snake takes $name down to $n';
+  }
+
+  @override
+  String movedTo(String name, int n) {
+    return '$name is on $n';
+  }
+
+  @override
+  String get roundTie => 'This round is a tie';
+
+  @override
+  String roundWon(String name) {
+    return '$name wins the round';
+  }
+
+  @override
+  String roundNo(int n) {
+    return 'Round $n';
+  }
+
+  @override
+  String get stone => 'Stone';
+
+  @override
+  String get paper => 'Paper';
+
+  @override
+  String get scissors => 'Scissors';
+
+  @override
+  String otherChosen(String name) {
+    return '$name has chosen';
+  }
+
+  @override
+  String get hiddenBetween => 'The number is between these two.';
+
+  @override
+  String numberFound(String name, int n) {
+    return '$name caught it: $n';
+  }
+
+  @override
+  String numberHigher(int n) {
+    return 'Higher than $n';
+  }
+
+  @override
+  String numberLower(int n) {
+    return 'Lower than $n';
+  }
+
+  @override
+  String sayNumber(int n) {
+    return 'Say $n';
+  }
+
+  @override
+  String numbersCalled(int n) {
+    return 'Numbers called: $n of 90';
+  }
+
+  @override
+  String get callNumber => 'Call';
+
+  @override
+  String get prizeFive => 'First five numbers';
+
+  @override
+  String get prizeTop => 'Top line';
+
+  @override
+  String get prizeMiddle => 'Middle line';
+
+  @override
+  String get prizeBottom => 'Bottom line';
+
+  @override
+  String get prizeFull => 'Full house';
+
+  @override
+  String get check => 'Check! Save the king.';
+
+  @override
+  String get youAre => 'You';
+
+  @override
+  String get youAreWhite => 'Your coins are white';
+
+  @override
+  String get youAreBlack => 'Your coins are black';
+
+  @override
+  String get coinInWay => 'A coin is in the way. Move the striker.';
+
+  @override
+  String get shoot => 'Shoot';
+
+  @override
+  String get teenHaath => 'Teen Haath';
+
+  @override
+  String get howTeenHaath => 'Three hands. Choose the one that will win.';
+
+  @override
+  String get modeSimple => 'Simple';
+
+  @override
+  String get modePro => 'Pro';
+
+  @override
+  String get modePlus => 'Plus';
+
+  @override
+  String get pattiSimpleHow => 'Coffee table, small boot';
+
+  @override
+  String get pattiProHow => 'Table with chairs, medium boot';
+
+  @override
+  String get pattiPlusHow => 'Royal table with cakes, high boot';
+
+  @override
+  String bootIs(String n) {
+    return 'Boot $n';
+  }
+
+  @override
+  String fewPointsFor(String n) {
+    return 'You need $n play points for this table. New free points come every day.';
+  }
+
+  @override
+  String get blindBet => 'Blind';
+
+  @override
+  String get sideShow => 'Side show';
+
+  @override
+  String sideAsked(String name) {
+    return '$name asks you for a side show';
+  }
+
+  @override
+  String sideWaits(String a, String b) {
+    return '$a asked $b for a side show';
+  }
+
+  @override
+  String get sideYes => 'Accept';
+
+  @override
+  String get sideNo => 'Decline';
+
+  @override
+  String sideCards(String name) {
+    return '$name’s cards in the side show';
+  }
+
+  @override
+  String winsPot(String name) {
+    return '$name wins!';
+  }
+
+  @override
   String get discover => 'Discover';
 
   @override
@@ -2642,4 +3276,607 @@ class LEn extends L {
 
   @override
   String get receivedHere => 'Received in this room';
+
+  @override
+  String get familyLogo => 'Family logo';
+
+  @override
+  String familyLevel(int n) {
+    return 'Level $n';
+  }
+
+  @override
+  String familyLevelNext(String points, String next) {
+    return '$points of $next points';
+  }
+
+  @override
+  String familyLevelTop(String points) {
+    return '$points points, the highest level';
+  }
+
+  @override
+  String get familyLevelNote =>
+      'Finished tasks give the family points. A higher level brings a better badge and room for more members. Points are not coins.';
+
+  @override
+  String get familyRoom => 'Family room';
+
+  @override
+  String familyRoomOnline(int n) {
+    return '$n in the room now';
+  }
+
+  @override
+  String get familyRoomQuiet => 'Nobody is in the room. Any member can open it.';
+
+  @override
+  String get familyRoomNone => 'The leader has not made a family room yet.';
+
+  @override
+  String get familyRoomMake => 'Make the family room';
+
+  @override
+  String get familyRoomMakeBody => 'It comes on top of your own room. Admins of the family are its moderators.';
+
+  @override
+  String get familyRoomMembers => 'Members only';
+
+  @override
+  String get familyRoomAll => 'Everybody';
+
+  @override
+  String get familyTasks => 'Family tasks';
+
+  @override
+  String get familyCheckIn => 'Check in';
+
+  @override
+  String get familyCheckedIn => 'Checked in today';
+
+  @override
+  String collectPoints(int n) {
+    return 'Collect $n';
+  }
+
+  @override
+  String get collectedDone => 'Collected';
+
+  @override
+  String collectedToast(int n) {
+    return '$n points for your family';
+  }
+
+  @override
+  String familyLevelUp(int n) {
+    return 'Your family is now level $n!';
+  }
+
+  @override
+  String familyTaskCheckin(int n) {
+    return '$n members check in';
+  }
+
+  @override
+  String familyTaskCheckinWeek(int n) {
+    return '$n check-ins together';
+  }
+
+  @override
+  String familyTaskChat(int n) {
+    return '$n members write in the family chat';
+  }
+
+  @override
+  String familyTaskRoom(int n) {
+    return '$n members visit the family room';
+  }
+
+  @override
+  String familyTaskMic(int n) {
+    return '$n minutes on the microphone';
+  }
+
+  @override
+  String familyTaskGifts(int n) {
+    return '$n gifts sent by members';
+  }
+
+  @override
+  String get tasksEnd =>
+      'A new day starts at midnight and a new week on Monday, Pakistan time. Collect points before then.';
+
+  @override
+  String get errorCheckedIn => 'You already checked in today.';
+
+  @override
+  String get errorTaskOpen => 'This task is not finished yet.';
+
+  @override
+  String get errorTaskCollected => 'Somebody already collected these points.';
+
+  @override
+  String get errorFamilyRoom => 'This family already has a room.';
+
+  @override
+  String get rank => 'Rank';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get lastMonth => 'Last month';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get stSuspended => 'Suspended';
+
+  @override
+  String get stHeld => 'On hold';
+
+  @override
+  String get stPaid => 'Paid';
+
+  @override
+  String get hostSuspended => 'Your host account is suspended.';
+
+  @override
+  String get agencySuspended => 'This agency is suspended.';
+
+  @override
+  String agencyInvites(String name) {
+    return '$name invites you to join';
+  }
+
+  @override
+  String agencyAsked(String name) {
+    return 'You asked to join $name';
+  }
+
+  @override
+  String get inviteNeedsHost => 'Apply as a host first. You can accept when you are approved.';
+
+  @override
+  String get paySoFar => 'Salary and bonus so far';
+
+  @override
+  String get payOfMonth => 'Salary and bonus of the month';
+
+  @override
+  String get dailyTarget => 'Daily target';
+
+  @override
+  String get weeklyTarget => 'Weekly target';
+
+  @override
+  String get nextBonus => 'Next bonus';
+
+  @override
+  String get allReached => 'All targets reached. Well done!';
+
+  @override
+  String get workNote =>
+      'Mic time is added when you leave the mic. Salary and bonus are checked after the month ends and then added to your diamonds.';
+
+  @override
+  String get monthPay => 'Salary and bonus';
+
+  @override
+  String bonusDays(int days, int weeks) {
+    return 'Target bonus ($days days, $weeks weeks)';
+  }
+
+  @override
+  String get agencyBonus => 'Bonus from the agency';
+
+  @override
+  String get myTarget => 'My target';
+
+  @override
+  String get agencyTarget => 'Target of my agency';
+
+  @override
+  String planForHost(String n) {
+    return 'Reach it in the month and your agency gives you $n of its commission on your gifts.';
+  }
+
+  @override
+  String planShare(String n) {
+    return 'Hosts who reach it get $n of the commission on their gifts';
+  }
+
+  @override
+  String get planNoShare => 'No extra bonus from the agency.';
+
+  @override
+  String get salaryLevels => 'Salary levels';
+
+  @override
+  String get everyDay => 'Day by day';
+
+  @override
+  String get myAgency => 'My agency';
+
+  @override
+  String get noAgency => 'You are not in an agency. You can work without one.';
+
+  @override
+  String get joinAgency => 'Join';
+
+  @override
+  String get leaveAgencyTitle => 'Leave this agency?';
+
+  @override
+  String get leaveAgencyBody => 'To return, the agency must accept you again.';
+
+  @override
+  String get whatHostsEarn => 'What hosts can earn';
+
+  @override
+  String get targetHours => 'Hours on the mic in a month (0 for none)';
+
+  @override
+  String get targetDiamonds => 'Diamonds from gifts in a month (0 for none)';
+
+  @override
+  String shareLabel(String n) {
+    return 'Bonus for the host: $n of the commission on their gifts';
+  }
+
+  @override
+  String get agencyContact => 'WhatsApp number or email';
+
+  @override
+  String get givenToHosts => 'Bonus to your hosts';
+
+  @override
+  String get yourShare => 'Your share';
+
+  @override
+  String get agencyMonthTarget => 'Agency target of the month';
+
+  @override
+  String get targetRequired => 'Commission is paid only in months that reach the target.';
+
+  @override
+  String get inviteHost => 'Invite a host';
+
+  @override
+  String get targetForHosts => 'Target for my hosts';
+
+  @override
+  String get noPlan => 'You have not set a target for your hosts.';
+
+  @override
+  String planFrom(String month, String plan) {
+    return 'From $month: $plan';
+  }
+
+  @override
+  String get planNote =>
+      'The bonus comes out of your commission, never out of the host\'s diamonds. A change starts next month, so your hosts keep this month\'s terms.';
+
+  @override
+  String planSaved(String month) {
+    return 'Saved. It counts from $month.';
+  }
+
+  @override
+  String get commissionRecords => 'Commission payments';
+
+  @override
+  String get wantsToJoin => 'Wants to join your agency';
+
+  @override
+  String get notHostYet => 'Wants to join. You can accept when Mehfil Live has approved them as a host.';
+
+  @override
+  String get hasLeft => 'Left';
+
+  @override
+  String get setTarget => 'Set target';
+
+  @override
+  String targetOf(String name) {
+    return 'Target: $name';
+  }
+
+  @override
+  String get targetNote => 'The host sees this target and the progress. Salary follows the rules of Mehfil Live.';
+
+  @override
+  String get playAdded => 'The coins are in your wallet.';
+
+  @override
+  String get playPending => 'Google Play is still waiting for your payment. The coins come as soon as it arrives.';
+
+  @override
+  String get playNote => 'You pay through Google Play. If Google returns your money, the coins are taken back.';
+
+  @override
+  String get errorPlay =>
+      'Google Play could not be reached. A payment you made is safe and is checked again by itself.';
+
+  @override
+  String get errorPurchase => 'Google Play does not confirm this purchase.';
+
+  @override
+  String get errorOtherAccount =>
+      'This purchase belongs to another account. Sign in with that account to get the coins.';
+
+  @override
+  String get sellerPanel => 'Seller Panel';
+
+  @override
+  String get sellerStock => 'Coins in my seller wallet';
+
+  @override
+  String get sellerSoldToday => 'Sold today';
+
+  @override
+  String get sellerSoldTotal => 'Sold in total';
+
+  @override
+  String get sellerRate => 'Selling rate';
+
+  @override
+  String get sellerSend => 'Send coins';
+
+  @override
+  String get sellerBuyerId => 'Customer\'s ID';
+
+  @override
+  String get sellerSendWarning => 'Take the money first and check the name. A sale cannot be undone.';
+
+  @override
+  String get sellerSent => 'Coins sent.';
+
+  @override
+  String get sellerStockShort => 'You do not have that many coins in stock.';
+
+  @override
+  String get sellerStockIn => 'Stock from the office';
+
+  @override
+  String get sellerStockOut => 'Stock taken back';
+
+  @override
+  String get sellerWaiting => 'Your application is being checked.';
+
+  @override
+  String get sellerSuspended => 'Your seller account is stopped.';
+
+  @override
+  String get sellerAbout =>
+      'Sellers buy coins from us at a lower rate and sell them to customers. We check every application.';
+
+  @override
+  String get sellerBusiness => 'Business name';
+
+  @override
+  String get withdrawHow => 'Choose how to withdraw';
+
+  @override
+  String get officialWithdraw => 'Official withdrawal';
+
+  @override
+  String get officialNote => 'Our team checks the request, then sends the money.';
+
+  @override
+  String get sellerWithdraw => 'Coin seller withdrawal';
+
+  @override
+  String get sellerFast => 'Fast: paid as soon as the seller accepts';
+
+  @override
+  String get sellerPayouts => 'Customer withdrawals';
+
+  @override
+  String get sellerPaid => 'I have paid';
+
+  @override
+  String get sellerWaitCustomer => 'Waiting for the customer';
+
+  @override
+  String get sellerAcceptCoins =>
+      'These coins leave your stock and reach the customer at once. The office pays you back in PKR.';
+
+  @override
+  String get sellerAcceptMoney =>
+      'You send this amount from your own money. The office pays you back after the customer confirms.';
+
+  @override
+  String coinsPayout(String n) {
+    return 'You get $n coins in your wallet as soon as the seller accepts.';
+  }
+
+  @override
+  String officialDays(int from, int to) {
+    return 'Takes $from to $to days';
+  }
+
+  @override
+  String get luckyPlay => 'Lucky play';
+
+  @override
+  String luckyMine(String points) {
+    return '$points lucky points';
+  }
+
+  @override
+  String luckyPoints(String points) {
+    return '$points points';
+  }
+
+  @override
+  String luckyNext(String points, String name) {
+    return '$points more points to unlock $name';
+  }
+
+  @override
+  String get luckySend => 'Send a lucky gift';
+
+  @override
+  String get luckyClosed => 'Lucky gifts are closed at the moment.';
+
+  @override
+  String get luckyFree => 'Free box of the day';
+
+  @override
+  String get luckyChances => 'Chance of each result, for every lucky gift';
+
+  @override
+  String get luckyRule =>
+      'Each lucky gift gives you its price ÷ 1,000, times the number drawn, in lucky points. Points are not coins. They cannot be spent, sent or withdrawn. They only unlock the rewards below.';
+
+  @override
+  String get luckyRewards => 'Rewards';
+
+  @override
+  String get luckyWinners => 'Big draws this week';
+
+  @override
+  String luckyWon(String points) {
+    return 'You got $points lucky points';
+  }
+
+  @override
+  String luckyUnlocked(String name) {
+    return 'Unlocked: $name. It is in your bag.';
+  }
+
+  @override
+  String get roomEarning => 'Room earning';
+
+  @override
+  String get roomToday => 'Today';
+
+  @override
+  String get roomAllTime => 'All time';
+
+  @override
+  String get roomEarningNote =>
+      'The coins spent on gifts in this room. It is a total to look at, not a balance. A new day starts at midnight, Pakistan time.';
+
+  @override
+  String get roomTopSenders => 'Sent the most today';
+
+  @override
+  String get roomTopReceivers => 'Received the most today';
+
+  @override
+  String get roomNoGifts => 'No gifts yet today.';
+
+  @override
+  String get seatReceived => 'Gifts received here today';
+
+  @override
+  String get tabHot => 'Hot';
+
+  @override
+  String get tabStandard => 'Standard';
+
+  @override
+  String get tabPremium => 'Premium';
+
+  @override
+  String get tabLucky => 'Lucky';
+
+  @override
+  String get tabPrime => 'Prime Set';
+
+  @override
+  String get backpack => 'Backpack';
+
+  @override
+  String get allOnMic => 'All on mic';
+
+  @override
+  String comboTimes(int n) {
+    return 'Combo ×$n';
+  }
+
+  @override
+  String get comboAgain => 'Combo';
+
+  @override
+  String get primeBadgeNote => 'Sending a Prime gift gives you the Prime badge for 30 days.';
+
+  @override
+  String get primeBadgeWon => 'You now wear the Prime badge';
+
+  @override
+  String get gloryNote => 'These gifts are announced in every room.';
+
+  @override
+  String bannerIn(String room) {
+    return 'in $room';
+  }
+
+  @override
+  String goToRoom(String room) {
+    return 'Go to the room $room?';
+  }
+
+  @override
+  String get bagPlay => 'Your frames, entrances and badges. Tap one to wear it or take it off.';
+
+  @override
+  String get topLucky => 'Top Lucky';
+
+  @override
+  String get noteLucky => 'Ranked by the lucky points from lucky gifts. A new day starts at midnight, Pakistan time.';
+
+  @override
+  String get ruleLucky => 'Send lucky gifts. The lucky points you get count.';
+
+  @override
+  String get noteGlory =>
+      'Ranked by the coins spent on Golden Glory gifts. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get ruleGlory => 'Send Golden Glory gifts. Every coin you spend on them counts.';
+
+  @override
+  String get luckyDaily => 'Today\'s lucky ranking';
+
+  @override
+  String get gloryRanking => 'Golden Glory ranking';
+
+  @override
+  String get topFamily => 'Top Family';
+
+  @override
+  String get topAgency => 'Top Agency';
+
+  @override
+  String get rankDaily => 'Daily';
+
+  @override
+  String get rankWeekly => 'Weekly';
+
+  @override
+  String get rankMonthly => 'Monthly';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String rankBadges(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'The first three wear a badge for $days days. Rankings give fame, not coins.',
+      one: 'The first three wear a badge for a day. Rankings give fame, not coins.',
+    );
+    return '$_temp0';
+  }
 }

@@ -91,6 +91,15 @@ class PeopleApi {
   Future<List<Json>> requests(String id) async => _list(await _api.call('GET', '/v1/families/$id/requests'));
   Future<void> answer(String id, String user, {required bool accept}) => _api.call('POST', '/v1/families/$id/requests/$user', {'accept': accept});
   Future<void> invite(String id, int publicId) => _api.call('POST', '/v1/families/$id/invites', {'publicId': publicId});
+  /// The leader's: a room for the members, or for everybody.
+  Future<String> openFamilyRoom(String id, {required bool everybody}) async => '${_map(await _api.call('POST', '/v1/families/$id/room', {'visibility': everybody ? 'public' : 'invite'}))['id']}';
+  Future<Doc> tasks(String id) async => Doc(id, _map(await _api.call('GET', '/v1/families/$id/tasks')));
+  Future<void> checkIn(String id) => _api.call('POST', '/v1/families/$id/check-in');
+  Future<({int level, bool levelUp})> collect(String id, String task) async {
+    final m = _map(await _api.call('POST', '/v1/families/$id/tasks/$task/collect'));
+    return (level: m['level'] as int, levelUp: m['levelUp'] == true);
+  }
+
   Future<void> member(String id, String user, String action) => _api.call('POST', '/v1/families/$id/members/$user', {'action': action});
 }
 
@@ -193,5 +202,11 @@ final myFamilyProvider = FutureProvider.autoDispose<({Doc? family, List<Json> pe
 final familyProvider = FutureProvider.autoDispose.family<Doc, String>((ref, id) {
   ref.watch(mailbox.select((m) => m.families));
   return ref.watch(peopleApi).family(id);
+});
+
+/// Today's and this week's tasks of my family, and whether I checked in.
+final familyTasksProvider = FutureProvider.autoDispose.family<Doc, String>((ref, id) {
+  ref.watch(mailbox.select((m) => (m.families, m.chats)));
+  return ref.watch(peopleApi).tasks(id);
 });
 final rankingProvider = FutureProvider.autoDispose.family<Doc, String>((ref, period) => ref.watch(peopleApi).ranking(period));

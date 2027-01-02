@@ -80,11 +80,11 @@ test('room: cover and background, emoji, what each speaker received, newest firs
   await t.db.tx((tx) => post(tx, { type: 'recharge', reference: `test:${randomUUID()}`, entries: [{ user: sana.userId, account: 'purchased_coins', amount: 1_000_000 }, { account: 'sys_coins_issued', amount: -1_000_000 }] }));
   const gift = (await call(sana, 'GET', '/gifts')).body.gifts.find((g: any) => g.code === 'rose');
   for (const roomId of [id, undefined]) assert.equal((await call(sana, 'POST', '/gifts/send', { giftId: gift.id, priceCoins: gift.priceCoins, receiverId: ali.userId, quantity: 5, requestId: randomUUID(), roomId })).status < 300, true);
-  const received = async () => (await call(sana, 'POST', `/rooms/${id}/join`, {})).body.seats.map((s: any) => s.gifts);
+  const received = async () => (await call(sana, 'POST', `/rooms/${id}/join`, {})).body.seats.map((s: any) => s.giftCoins);
   assert.deepEqual((await received()).slice(0, 2), [gift.priceCoins * 5, 0], 'only what was given in this room');
   assert.deepEqual((await call(bilal, 'GET', `/users/${ali.userId}/gifts`)).body.map((g: any) => [g.code, g.count]), [['rose', 10]]);
-  await t.owner.query(`UPDATE rooms SET live_since = now() + interval '1 second' WHERE id = $1`, [id]);
-  assert.equal((await received())[0], 0, 'a new opening starts at nothing');
+  await t.owner.query(`UPDATE room_gift_days SET day = day - 1 WHERE room_id = $1`, [id]);
+  assert.equal((await received())[0], 0, 'a new day starts at nothing');
 
   const fresh = await make(bilal, 'Nayi mehfil');
   await t.owner.query(`UPDATE rooms SET live_since = now() - interval '1 hour' WHERE id = $1`, [id]);

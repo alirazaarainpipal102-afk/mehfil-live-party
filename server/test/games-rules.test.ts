@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { choose } from '../src/games/blind-box.js';
+import { choose } from '../src/common/chance.js';
 import { HOME, IllegalMove, ludoOptions, playing, TURN_GAMES, type Base, type CardsState, type Ctx, type DominoState, type LudoState } from '../src/games/engines.js';
 import { advance, answer, dropQuiz, mix, plain, quizEnds, quizView, REVEAL_MS, startQuiz } from '../src/games/quiz.js';
 
@@ -70,7 +70,7 @@ test('domino: a tile must fit, and a blocked game goes to the lowest hand', () =
 });
 test('every turn game always comes to an end when the server plays for everybody, also when people leave', () => {
   for (const [key, e] of Object.entries(TURN_GAMES)) for (let seed = 1; seed <= 60; seed++) {
-    const c = seeded(seed * 7919), players = ['a', 'b', 'c', 'd'].slice(0, 2 + (seed % 3));
+    const c = seeded(seed * 7919), players = ['a', 'b', 'c', 'd'].slice(0, Math.min(e.max, 2 + (seed % 3)));
     let s = e.init(players, c), n = 0;
     for (; !s.over; n++) {
       assert.ok(n < 20_000, `${key} ${seed} does not end`);

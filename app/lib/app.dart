@@ -9,11 +9,14 @@ import 'core/widgets.dart';
 import 'features/admin/admin.dart';
 import 'features/auth/login.dart';
 import 'features/events/events.dart';
+import 'features/events/global_banner.dart';
 import 'features/events/standings.dart';
 import 'features/family/family.dart';
 import 'features/family/host_center.dart';
 import 'features/games/blind_box.dart';
+import 'features/games/chance.dart';
 import 'features/games/games.dart';
+import 'features/games/patti_lobby.dart';
 import 'features/games/lobby.dart';
 import 'features/games/table.dart';
 import 'features/games/rewards.dart';
@@ -23,6 +26,7 @@ import 'features/help/tickets.dart';
 import 'features/home/connected_shell.dart';
 import 'features/home/home.dart';
 import 'features/home/rankings.dart';
+import 'features/partner/host_work.dart';
 import 'features/people/chats.dart';
 import 'features/people/families.dart';
 import 'features/people/moments.dart';
@@ -33,7 +37,9 @@ import 'features/live/live_room_screen.dart';
 import 'features/membership/levels.dart';
 import 'features/membership/store.dart';
 import 'features/money/payouts.dart';
+import 'features/money/play_store.dart';
 import 'features/money/recharge.dart';
+import 'features/money/seller_panel.dart';
 import 'features/money/sellers.dart';
 import 'features/room/room_screen.dart';
 import 'features/social/chat.dart';
@@ -44,8 +50,8 @@ import 'features/wallet/withdraw.dart';
 import 'l10n/gen/app_localizations.dart';
 
 /// Screens that work with server/ today. The others open again as their modules move there.
-const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/rankings', '/events', '/games', '/games/history', '/blind-box', '/moments'};
-const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/', '/event/', '/game/', '/moment/'];
+const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/seller', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/rankings', '/events', '/games', '/games/history', '/blind-box', '/host', '/moments'};
+const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/', '/event/', '/game/', '/play/', '/patti/', '/moment/'];
 
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
@@ -58,6 +64,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final open = s.matchedLocation == '/login' || s.matchedLocation == '/splash';
       if (uid.value == null) return s.matchedLocation == '/login' ? null : '/login';
       if (ref.read(connectedProvider) && !_onServer.contains(s.matchedLocation) && !_onServerPrefixes.any(s.matchedLocation.startsWith)) return '/';
+      if (ref.read(playBuildProvider) && const {'/sellers', '/seller', '/trades'}.contains(s.matchedLocation)) return '/wallet';
       return open ? '/' : null;
     },
     routes: [
@@ -77,14 +84,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/support/:id', builder: (_, s) => TicketScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/wallet', builder: (_, _) => ref.read(connectedProvider) ? const ApiWalletScreen() : const WalletScreen()),
       GoRoute(path: '/sellers', builder: (_, _) => ref.read(connectedProvider) ? const CoinSellersScreen() : const SellersScreen()),
+      GoRoute(path: '/seller', builder: (_, _) => const SellerPanelScreen()),
       GoRoute(path: '/trades', builder: (_, _) => const TradesScreen()),
       GoRoute(path: '/withdraw', builder: (_, _) => ref.read(connectedProvider) ? const PayoutsScreen() : const WithdrawScreen()),
-      GoRoute(path: '/recharge', builder: (_, _) => const RechargeScreen()),
+      GoRoute(path: '/recharge', builder: (_, _) => ref.read(playBuildProvider) ? const PlayRechargeScreen() : const RechargeScreen()),
       GoRoute(path: '/recharge/:id', builder: (_, s) => OrderScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/vip', builder: (_, _) => const LevelsScreen()),
       GoRoute(path: '/store', builder: (_, _) => const StoreScreen()),
       GoRoute(path: '/bag', builder: (_, _) => const BagScreen()),
-      GoRoute(path: '/rankings', builder: (_, s) => ref.read(connectedProvider) ? StandingsScreen(board: s.uri.queryParameters['board']) : const RankingsScreen()),
+      GoRoute(path: '/rankings', builder: (_, s) => ref.read(connectedProvider) ? StandingsScreen(board: s.uri.queryParameters['board'], period: s.uri.queryParameters['period']) : const RankingsScreen()),
       GoRoute(path: '/events', builder: (_, _) => const EventsScreen()),
       GoRoute(path: '/event/:id', builder: (_, s) => EventScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
@@ -92,10 +100,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/families/ranking', builder: (_, _) => const FamilyRankingScreen()),
       GoRoute(path: '/family/:id', builder: (_, s) => ref.read(connectedProvider) ? FamilyPage(id: s.pathParameters['id']!) : FamilyScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/family/:id/chat', builder: (_, s) => FamilyChatScreen(id: s.pathParameters['id']!)),
-      GoRoute(path: '/host', builder: (_, _) => const HostCenter()),
+      GoRoute(path: '/host', builder: (_, s) => ref.read(connectedProvider) ? PartnerScreen(tab: s.uri.queryParameters['tab']) : const HostCenter()),
       GoRoute(path: '/games', builder: (_, s) => ref.read(connectedProvider) ? GamesScreen(roomId: s.uri.queryParameters['room']) : GamesLobby(roomId: s.uri.queryParameters['room'])),
       GoRoute(path: '/games/history', builder: (_, _) => const GameHistoryScreen()),
       GoRoute(path: '/blind-box', builder: (_, _) => const BlindBoxScreen()),
+      GoRoute(path: '/patti/:mode', builder: (_, s) => PattiLobbyScreen(mode: s.pathParameters['mode']!, roomId: s.uri.queryParameters['room'])),
+      GoRoute(path: '/play/:game', builder: (_, s) => ChanceScreen(game: s.pathParameters['game']!)),
       GoRoute(path: '/game/:id', builder: (_, s) => ref.read(connectedProvider) ? TableScreen(id: s.pathParameters['id']!) : GameScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/moments', builder: (_, s) => MomentsScreen(person: s.uri.queryParameters['person'] ?? '')),
       GoRoute(path: '/moment/:id', builder: (_, s) => MomentScreen(id: s.pathParameters['id']!)),
@@ -126,9 +136,9 @@ class MehfilApp extends ConsumerWidget {
             ? Column(children: [
                 // A strip, not a ribbon: it must never cover a button.
                 Material(color: C.purple, child: SafeArea(bottom: false, child: SizedBox(width: double.infinity, height: 20, child: Center(child: Text(c.t.preview, style: const TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600)))))),
-                Expanded(child: MediaQuery.removePadding(context: c, removeTop: true, child: child!)),
+                Expanded(child: MediaQuery.removePadding(context: c, removeTop: true, child: GlobalBannerHost(child: child!))),
               ])
-            : child!,
+            : GlobalBannerHost(child: child!),
       ),
     );
   }

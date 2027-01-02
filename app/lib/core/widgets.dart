@@ -59,6 +59,9 @@ String friendly(BuildContext c, Object e) {
     'reference_used' => c.t.errorReferenceUsed,
     'too_many_orders' => c.t.errorManyOrders,
     'expired' => c.t.orderExpired,
+    'play_unavailable' => c.t.errorPlay,
+    'purchase_invalid' => c.t.errorPurchase,
+    'other_account' => c.t.errorOtherAccount,
     'file_used' => c.t.errorPictureUsed,
     'complaint_open' => c.t.errorComplaintOpen,
     'too_late' => c.t.errorTooLate,
@@ -87,6 +90,10 @@ String friendly(BuildContext c, Object e) {
     'not_in_family' => c.t.errorNotInFamily,
     'family_elders_only' => c.t.errorEldersOnly,
     'family_owner_only' => c.t.errorOwnerOnly,
+    'family_room_exists' => c.t.errorFamilyRoom,
+    'checked_in' => c.t.errorCheckedIn,
+    'task_open' => c.t.errorTaskOpen,
+    'task_collected' => c.t.errorTaskCollected,
     'not_allowed_on_person' => c.t.errorNotOnPerson,
     'game_closed' => c.t.errorGameClosed,
     'at_a_table' => c.t.errorAtTable,
@@ -100,10 +107,14 @@ String friendly(BuildContext c, Object e) {
     'friends_only' => c.t.errorFriendsOnly,
     'room_table' => c.t.gamesRoomHint,
     'box_closed' => c.t.boxClosed,
+    'few_points' => c.t.errorFewPoints,
+    'round_over' => c.t.errorRoundOver,
+    'round_limit' => c.t.errorRoundLimit,
     'microphone' => c.t.voiceNoMic,
     'wrong_code' => c.t.errorCode,
     'username_taken' => c.t.errorUsername,
     'withdrawal_open' => c.t.errorWithdrawalOpen,
+    'needs_approval' => c.t.stAdmin,
     'unauthenticated' => c.t.errorSignIn,
     'permission-denied' => c.t.errorNotAllowed,
     'resource-exhausted' || 'too-many-requests' => c.t.errorSlowDown,
@@ -316,6 +327,14 @@ class LevelBadges extends StatelessWidget {
   ]);
 }
 
+/// Only the VIP and SVIP signs, where the level has no room.
+class MemberTags extends StatelessWidget {
+  const MemberTags({super.key, required this.vip, required this.svip});
+  final int vip, svip;
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [if (svip > 0) _MemberTag('svip', svip), if (vip > 0 && svip > 0) const SizedBox(width: 4), if (vip > 0) _MemberTag('vip', vip)]);
+}
+
 /// The emblem of a VIP or SVIP level. [track] is vip or svip.
 class LevelEmblem extends StatelessWidget {
   const LevelEmblem(this.track, this.level, {super.key, this.size = 96});
@@ -367,7 +386,15 @@ class GiftArt extends StatelessWidget {
   const GiftArt(this.id, {super.key, this.url = '', this.size = 56});
   final String id, url;
   final double size;
-  static const builtIn = {'rose', 'chai', 'heart', 'lantern', 'crown', 'car', 'lion', 'palace'};
+  /// Our own pictures in assets/gifts, drawn by tools/artwork/gifts.py.
+  static const builtIn = {
+    'balloons', 'biryani', 'bouquet', 'butterfly', 'cake', 'car', 'carriage', 'chai', 'chocolate', 'crown', 'dhol', 'falcon', 'fireworks', 'golden_glory_1',
+    'golden_glory_10', 'golden_glory_2', 'golden_glory_3', 'golden_glory_4', 'golden_glory_5', 'golden_glory_6', 'golden_glory_7', 'golden_glory_8', 'golden_glory_9',
+    'heart', 'heavy_bike', 'horse', 'jasmine', 'kitten', 'lantern', 'lion', 'lollipop', 'love_letter', 'lucky_box', 'lucky_clover', 'lucky_coin', 'lucky_diamond',
+    'lucky_lamp', 'lucky_wheel', 'mango', 'moon', 'palace', 'panda', 'parrot', 'peacock', 'perfume', 'prime_butterfly',
+    'prime_car', 'prime_horse', 'prime_jet', 'prime_phoenix', 'prime_ring', 'prime_swans', 'prime_yacht', 'private_jet', 'rickshaw', 'ring', 'rocket', 'rose', 'samosa',
+    'sceptre', 'sports_car', 'sunflower', 'swans', 'teddy', 'throne', 'tulip', 'watch', 'yacht',
+  };
   @override
   Widget build(BuildContext context) => url.isNotEmpty
       ? CachedNetworkImage(imageUrl: url, width: size, height: size, errorWidget: (_, _, _) => Icon(Icons.card_giftcard, size: size * .8, color: C.gold))

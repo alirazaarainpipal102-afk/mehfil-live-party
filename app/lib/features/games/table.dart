@@ -12,8 +12,10 @@ import '../events/events_api.dart' show eventsApi;
 import '../help/reports.dart';
 import '../live/live_api.dart';
 import '../people/people_api.dart';
+import 'board_games.dart';
 import 'boards.dart';
 import 'games_api.dart';
+import 'patti_table.dart';
 import 'quiz.dart';
 
 /// A game table: waiting for players, playing, and the result.
@@ -48,11 +50,13 @@ class _TableState extends ConsumerState<TableScreen> {
     }
   }
 
-  Future<void> _again(GameTable g) => run(context, () async {
-    final api = ref.read(gamesApi), room = g.d.s('roomId'), language = g.d.s('language');
-    final next = room.isNotEmpty ? await api.open(g.game, g.mode, language, roomId: room) : await api.quick(g.game, g.mode, language);
-    if (mounted) context.pushReplacement('/game/${next.id}');
-  });
+  Future<void> _again(GameTable g) async {
+    await run(context, () async {
+      final api = ref.read(gamesApi), room = g.d.s('roomId'), language = g.d.s('language');
+      final next = room.isNotEmpty ? await api.open(g.game, g.mode, language, roomId: room) : await api.quick(g.game, g.mode, language);
+      if (mounted) context.pushReplacement('/game/${next.id}');
+    });
+  }
 
   Future<void> _person(GameTable g, Person p) async {
     if (p.id == ref.read(myUid)) return;
@@ -92,17 +96,19 @@ class _TableState extends ConsumerState<TableScreen> {
   Widget _playing(GameTable g) {
     final t = context.t, me = ref.watch(myUid), st = g.state, quiz = isQuiz(g.game), mine = g.sitting && !quiz && g.turn == me, name = g.player(g.turn)?.person.name ?? '';
     return Column(children: [
-      _Strip(g, onPerson: (p) => _person(g, p)),
+      if (g.game != 'teenpatti') _Strip(g, onPerson: (p) => _person(g, p)),
       if (!g.sitting) Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Text(t.notPlaying, textAlign: TextAlign.center, style: const TextStyle(color: C.muted, fontSize: 12.5))),
       if (quiz) Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 6), child: Countdown(ends: g.ends, total: st.s('phase') == 'question' ? st.i('seconds') : 4)),
       Expanded(child: switch ((g.game, g.mode)) {
+        ('teenpatti', _) => PattiTable(g, me: me, myTurn: mine, move: _move, onPerson: (p) => _person(g, p), photo: ref.watch(eventsApi).picture),
         ('ludo', _) => LudoTable(st, myTurn: mine, me: me, move: _move),
         ('mini', 'domino') => DominoTable(st, hand: g.hand, myTurn: mine, move: _move),
         ('mini', 'cards') => CardsTable(st, hand: g.hand, myTurn: mine, move: _move),
+        ('mini', final m) when m != 'truth' => BoardGame(g, me: me, myTurn: mine, move: _move),
         ('mini', _) => TruthTable(st, myTurn: mine, name: name, move: _move),
         _ => QuizTable(st, urdu: g.d.s('language') == 'ur', playing: g.sitting, move: _move),
       }),
-      if (!quiz) Container(
+      if (!quiz && g.game != 'teenpatti') Container(
         color: C.night, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(mine ? t.yourTurn : t.turnOf(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: mine ? C.gold : Colors.white)), const SizedBox(height: 6),
@@ -174,7 +180,7 @@ class _Strip extends ConsumerWidget {
   final void Function(Person) onPerson;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final st = g.state, quiz = isQuiz(g.game), ludo = g.game == 'ludo', order = quiz ? [for (final p in g.players) p.person.id] : st.l('players'), scores = st.l('scores'), counts = st.l('counts'), colors = st.l('colors');
+    final st = g.state, quiz = isQuiz(g.game), ludo = g.game == 'ludo', order = quiz ? [for (final p in g.players) p.person.id] : st.l('players'), scores = st.l('scores'), counts = [for (final k in const ['counts', 'wins', 'got', 'marks', 'pos']) if (st.data[k] is List) st.l(k)].firstOrNull ?? const <String>[], colors = st.l('colors');
     final answered = st.l('answered'), right = st.l('right'), shown = st.s('phase') == 'reveal';
     return SizedBox(height: 92, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
       for (final (i, id) in order.indexed)
@@ -210,6 +216,7 @@ class _Lobby extends ConsumerWidget {
         for (var i = n; i < g.d.i('min').clamp(2, 12); i++) const SizedBox(width: 88, child: Column(children: [CircleAvatar(radius: 31, backgroundColor: C.card, child: Icon(Icons.person_add_alt, color: C.line)), SizedBox(height: 4), Text('…', style: TextStyle(color: C.muted))])),
       ]),
       const SizedBox(height: 22),
+      if (g.buyIn > 0) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(t.bringsPoints(full(g.buyIn)), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: C.cream))),
       if (!g.sitting) BusyButton(label: t.join, onPressed: join)
       else ...[
         if (auto && n >= 2) ...[Text(t.startsSoon, textAlign: TextAlign.center), const SizedBox(height: 8), Countdown(ends: g.ends), const SizedBox(height: 14)],
@@ -271,11 +278,11 @@ class _Result extends ConsumerWidget {
           _Face(p.person, size: 38, ring: p.place == 1 ? C.gold : null), const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(p.person.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: p.person.id == me ? C.gold : Colors.white)),
-            if (p.out) Text(t.leftGame, style: const TextStyle(fontSize: 12, color: C.muted)) else if (isQuiz(g.game)) Text(t.scoreIs(p.score), style: const TextStyle(fontSize: 12, color: C.muted)),
+            if (p.out) Text(t.leftGame, style: const TextStyle(fontSize: 12, color: C.muted)) else if (g.game == 'teenpatti') Text(t.endedWith(full(p.score)), style: const TextStyle(fontSize: 12, color: C.muted)) else if (isQuiz(g.game)) Text(t.scoreIs(p.score), style: const TextStyle(fontSize: 12, color: C.muted)),
           ])),
           if (p.points > 0 && !g.d.b('voided')) Pill(plus(p.points), icon: Icons.stars_rounded, gold: true),
         ])),
-      if (placed) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(alone ? t.practice : t.pointsNote, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: C.muted))),
+      if (placed) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(g.game == 'teenpatti' ? t.playPointsNote : alone ? t.practice : t.pointsNote, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: C.muted))),
       const SizedBox(height: 10), BusyButton(label: t.playAgain, icon: Icons.replay, onPressed: again), const SizedBox(height: 10),
       OutlinedButton(onPressed: back, child: Text(t.back)),
     ]);

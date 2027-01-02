@@ -130,6 +130,7 @@ export class AdminRoomsController {
     const to = await this.userId(b.publicId);
     await this.rooms.change(room, async (c) => {
       if (c.room.owner_id === to) throw conflict('no_change', 'This person already owns the room.');
+      if (c.room.family_id) throw conflict('family_room', 'This is the room of a family. Change the owner of the family instead.');
       await c.tx.query(`UPDATE room_members SET role = 'member' WHERE room_id = $1 AND role = 'owner'`, [room]);
       await c.tx.query(`INSERT INTO room_members (room_id, user_id, role) VALUES ($1, $2, 'owner') ON CONFLICT (room_id, user_id) DO UPDATE SET role = 'owner', banned_until = NULL, chat_muted_until = NULL`, [room, to]);
       await c.tx.query('UPDATE rooms SET owner_id = $2 WHERE id = $1', [room, to]);

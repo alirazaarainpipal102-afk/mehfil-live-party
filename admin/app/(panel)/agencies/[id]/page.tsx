@@ -14,7 +14,7 @@ const NEXT: Record<string, (keyof typeof LABEL)[]> = { applied: ['approve', 'rej
 
 export default function AgencyPage() {
   const { id } = useParams<{ id: string }>(), can = useCan(), [month, setMonth] = useState(thisMonth), state = useLoad(`/agencies/${id}?month=${month}`);
-  const [open, setOpen] = useState<Open | null>(null), [done, setDone] = useState('');
+  const [open, setOpen] = useState<Open | null>(null), [done, setDone] = useState(''), start = useLoad('/host-pay-rules');
   const finish = (m: string) => { setOpen(null); setDone(m); void state.reload(); }, show = (o: Open) => { setDone(''); setOpen(o); }, close = () => setOpen(null);
   return (
     <Loaded state={state}>{(a) => {
@@ -33,7 +33,8 @@ export default function AgencyPage() {
               <dt>Applied</dt><dd>{when(a.appliedAt)}</dd><dt>Approved</dt><dd>{when(a.approvedAt)}</dd><dt>Contact</dt><dd>{a.contact || '—'}</dd></dl></div>
             {s && <div className="card"><div className="top"><h2 style={{ margin: 0 }}>{monthName(a.report.month)}</h2><div className="row"><MonthSelect value={month} onChange={setMonth} /></div></div>
               <Progress label="Gift earnings of its hosts" value={s.giftEarnings} target={s.monthlyTarget} show={num} none="No target set" />
-              <dl className="gap"><dt>Rank</dt><dd>{s.rank} of {s.of}</dd><dt>Commission</dt><dd>{percent(s.commissionBps)}{s.targetRequired && ', only if the target is met'}</dd><dt>Commission so far</dt><dd>{num(s.commission)}</dd></dl></div>}
+              <dl className="gap"><dt>Rank</dt><dd>{s.rank} of {s.of}</dd><dt>Commission</dt><dd>{percent(s.commissionBps)}{s.targetRequired && ', only if the target is met'}</dd><dt>Commission so far</dt><dd>{num(s.commission)}</dd>{s.hostBonus > 0 && <><dt>Given to its hosts</dt><dd>{num(s.hostBonus)}, leaves {num(s.net)}</dd></>}
+                <dt>Its target for hosts</dt><dd>{a.plan ? `${hours(a.plan.minMinutes)} and ${num(a.plan.minGiftEarnings)} gift earnings; ${percent(a.plan.shareBps)} of the commission on their gifts` : 'None set by the agency'}</dd></dl></div>}
           </div>
           {a.report && <>
             <h2>Members in {monthName(a.report.month)}</h2>
@@ -50,7 +51,7 @@ export default function AgencyPage() {
             const code = ((f.get('code') as string) ?? '').trim();
             await api('POST', `/agencies/${id}/decision`, { action: decision, reason: f.get('reason') as string, ...(decision === 'approve' && { terms: readTerms(f), ...(code && { code }) }) });
             finish(`Done: ${LABEL[decision].toLowerCase()}.`);
-          }}>{decision === 'approve' && <><label>Agency ID (empty: chosen for you)<input name="code" pattern="[A-Za-z0-9]{3,12}" title="3 to 12 letters and digits" defaultValue={a.code ?? ''} /></label><AgencyTerms /></>}
+          }}>{decision === 'approve' && <><label>Agency ID (empty: chosen for you)<input name="code" pattern="[A-Za-z0-9]{3,12}" title="3 to 12 letters and digits" defaultValue={a.code ?? ''} /></label><AgencyTerms terms={start.data && { commissionBps: start.data.defaults.commissionBps, monthlyTarget: start.data.defaults.agencyTarget, targetRequired: false }} key={start.data ? 'ready' : 'wait'} /></>}
             <Reason label={decision === 'reject' || decision === 'suspend' ? 'Reason (the owner will see this)' : 'Reason'} /></ActionForm></Modal>}
           {open === 'terms' && <Modal title="Commission and target" onClose={close}><ActionForm submit="Save" onCancel={close} onSubmit={async (f) => { await api('PUT', `/agencies/${id}/terms`, { terms: readTerms(f), from: f.get('from') as string, reason: f.get('reason') as string }); finish('Commission and target saved.'); }}>
             <FromMonth label="In force from" /><AgencyTerms terms={a.terms[0]} /><p className="muted">Finished months keep the numbers they had.</p><Reason /></ActionForm></Modal>}

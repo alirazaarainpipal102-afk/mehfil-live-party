@@ -18,6 +18,11 @@ PostgreSQL. The exact definition is `server/migrations/*.sql`; apply with `npm r
 | 051 membership artwork | builtin_artwork: which pictures of `server/artwork` were loaded. `migrate` adds each once: moving emblems, and the frames, badges and entrances of the levels |
 | 060 families, friends, chat | family_requests, family_log (append-only), plus join rules, read marks, message request ids and chat pictures on the 004 and 040 tables |
 | 061 family ranking | family_stints, a view: who was in which family when |
+| 140 family room, level, tasks | family_tasks (goals and points), family_checkins (one a day for each person), family_task_rewards (append-only, each task once in its day or week), `families.points`, `family_level()`, one open room for each family |
+| 110 decorations | decorations (bubbles, banners, name tags, mic waves, room backgrounds), more_offers on every kind of item (7 days, 30 days, for good), decoration columns on inventory (one worn of each kind), bubble_id on vip_levels and svip_levels, hidden_entry on profiles, granted_by and grant_reason on memberships (only a given period can be ended early) |
+| 111 level prices | first prices, days and benefits of VIP 1 to 10 and SVIP 1 to 10, only where the owner had set none |
+| 100 lucky gifts and room totals | 42 more gifts, category lucky, lucky_odds, lucky_draws (append-only), lucky_points, lucky_milestones; room_gift_totals and room_gift_days, which triggers keep from gift_transactions |
+| 101 gift drawer | Category prime with 8 gifts; gift_transactions.combo; setting gift_banner_min_coins; builtin_badges (Prime, Lucky Champion); boards lucky and golden_glory for events; the daily Lucky Champion event |
 
 Rules the database itself enforces: a finished withdrawal cannot change, a settlement cannot be edited, and one payment reference buys coins or seller stock once; a paid host or agency line is final; Golden Glory prices are fixed at 5 to 50 million, completion needs ten recorded gifts, its rewards need a completion, and a gift record changes only through a ledger reversal; one open withdrawal per person; a payment reference credits once; an order is "paid" only with a ledger transaction; an approver is never the requester. VIP and SVIP levels are disabled until the owner sets prices.
 

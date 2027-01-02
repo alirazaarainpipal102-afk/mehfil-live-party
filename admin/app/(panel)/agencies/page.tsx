@@ -9,7 +9,7 @@ import { monthName, MonthSelect, percent, thisMonth } from '../../../lib/work';
 
 export default function Agencies() {
   const can = useCan(), [text, setText] = useState(''), [q, setQ] = useState(''), [status, setStatus] = useState(''), [month, setMonth] = useState(thisMonth), [page, setPage] = useState(1);
-  const [adding, setAdding] = useState(false), [done, setDone] = useState('');
+  const [adding, setAdding] = useState(false), [done, setDone] = useState(''), start = useLoad('/host-pay-rules');
   useEffect(() => { const t = setTimeout(() => { setQ(text.trim()); setPage(1); }, 300); return () => clearTimeout(t); }, [text]);
   const state = useLoad(`/agencies?${new URLSearchParams({ q, month, page: String(page), ...(status && { status }) })}`);
   return (
@@ -46,7 +46,7 @@ export default function Agencies() {
           setAdding(false); setDone(`Agency added. Its ID is ${r.code}.`); void state.reload();
         }}>
           <label>Agency name<input name="name" required minLength={3} maxLength={40} /></label><label>Owner: user ID number<input name="owner" type="number" min={1} required /></label>
-          <label>Agency ID (empty: chosen for you)<input name="code" pattern="[A-Za-z0-9]{3,12}" title="3 to 12 letters and digits" /></label><label>Contact<input name="contact" maxLength={100} /></label><AgencyTerms /><Reason />
+          <label>Agency ID (empty: chosen for you)<input name="code" pattern="[A-Za-z0-9]{3,12}" title="3 to 12 letters and digits" /></label><label>Contact<input name="contact" maxLength={100} /></label><AgencyTerms terms={start.data && { commissionBps: start.data.defaults.commissionBps, monthlyTarget: start.data.defaults.agencyTarget, targetRequired: false }} key={start.data ? 'ready' : 'wait'} /><Reason />
         </ActionForm>
       </Modal>}
     </>

@@ -1,16 +1,16 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api';
-import { BOARDS, ofGames } from '../../../lib/boards';
+import { BOARDS, ofGames, ofPoints } from '../../../lib/boards';
 import { Check, DateField, fromField } from '../../../lib/content';
-import { GAMES } from '../../../lib/games';
+import { RANKED } from '../../../lib/games';
 import { ActionForm, Loaded, Modal, useLoad } from '../../../lib/ui';
 
 export const KINDS: Record<string, string> = {
   gift: 'Gift competition', game: 'Game tournament', room: 'Room competition', family: 'Family competition', host: 'Host competition', daily: 'Daily event', weekly: 'Weekly event', monthly: 'Monthly event', seasonal: 'Seasonal event', promotion: 'Limited-time promotion',
 };
 export const ITEM: Record<string, string> = { frames: 'Frame', entrances: 'Entrance', badges: 'Badge' };
-const USUAL: Record<string, string> = { room: 'rooms', family: 'families', host: 'hosts', game: 'players', promotion: '' }, PERSONAL = ['givers', 'receivers', 'hosts', 'players'], REPEATS = ['daily', 'weekly', 'monthly'];
+const USUAL: Record<string, string> = { room: 'rooms', family: 'families', host: 'hosts', game: 'players', promotion: '' }, PERSONAL = ['givers', 'receivers', 'hosts', 'players', 'lucky', 'golden_glory'], REPEATS = ['daily', 'weekly', 'monthly'];
 const BLANK = { title: '', titleUr: '', description: '', descriptionUr: '', kind: 'gift', board: 'givers', startsAt: null, endsAt: null, repeats: false, rules: { categories: [], minAccountDays: 0, minScore: 0 }, rewards: [], bannerId: null };
 interface Prize { key: number; from: number; to: number; item: string; days: number | '' }
 
@@ -19,6 +19,9 @@ export function EventForm({ item, onClose, onDone }: { item: any; onClose: () =>
   const e = item ?? BLANK, fixed = item?.state === 'running' || item?.state === 'finishing', options = useLoad('/events/options');
   const [kind, setKind] = useState<string>(e.kind), [board, setBoard] = useState<string>(e.board ?? '');
   const [prizes, setPrizes] = useState<Prize[]>(e.rewards.map((r: any, key: number) => ({ key, from: r.from, to: r.to, item: `${r.kind}:${r.itemId}`, days: r.days ?? '' })));
+  const usual = options.data?.usual;
+  // A new event begins with the gold, silver and bronze event badges for 30 days; they can be changed or removed.
+  useEffect(() => { if (!item && usual) setPrizes(usual.map((u: any, key: number) => ({ key, from: u.place, to: u.place, item: `badges:${u.id}`, days: 30 }))); }, [item, usual]);
   const set = (key: number, change: Partial<Prize>) => setPrizes(prizes.map((p) => (p.key === key ? { ...p, ...change } : p)));
   return (
     <Modal title={item ? `Edit event: ${item.title}` : 'New event'} onClose={onClose}>
@@ -51,10 +54,10 @@ export function EventForm({ item, onClose, onDone }: { item: any; onClose: () =>
             {REPEATS.includes(kind) && <Check name="repeats" label="Start again by itself after it ends" value={e.repeats} />}
             <label>Banner<select name="bannerId" defaultValue={e.bannerId ?? ''}><option value="">None</option>{o.banners.map((b: any) => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
             {!fixed && board && <>
-              {ofGames(board) ? <fieldset className="gap-s"><b>Games that count</b> <span className="muted">(none ticked: every game)</span>{Object.entries(GAMES).map(([k, l]) => <label key={k} className="inline"><input type="checkbox" name="game" value={k} defaultChecked={e.rules.games?.includes(k)} />{l}</label>)}</fieldset>
+              {ofGames(board) ? <fieldset className="gap-s"><b>Games that count</b> <span className="muted">(none ticked: every game)</span>{Object.entries(RANKED).map(([k, l]) => <label key={k} className="inline"><input type="checkbox" name="game" value={k} defaultChecked={e.rules.games?.includes(k)} />{l}</label>)}</fieldset>
                 : <fieldset className="gap-s"><b>Gifts that count</b> <span className="muted">(none ticked: every gift)</span>{o.categories.map((c: any) => <label key={c.key} className="inline"><input type="checkbox" name="category" value={c.key} defaultChecked={e.rules.categories.includes(c.key)} />{c.name}</label>)}</fieldset>}
               {PERSONAL.includes(board) && <label>Account must be this many days old at the start<input name="minAccountDays" type="number" required min={0} max={365} step={1} defaultValue={e.rules.minAccountDays} /></label>}
-              <label>{ofGames(board) ? 'Points' : 'Coins'} needed for a reward<input name="minScore" type="number" required min={0} max={1e12} step={1} defaultValue={e.rules.minScore} /></label>
+              <label>{ofPoints(board) ? 'Points' : 'Coins'} needed for a reward<input name="minScore" type="number" required min={0} max={1e12} step={1} defaultValue={e.rules.minScore} /></label>
               <h2>Rewards</h2>
               {!items.length && <p className="muted">No event items yet. In Frames and entrances, make a frame, entrance or badge for &ldquo;Event reward only&rdquo;.</p>}
               {prizes.map((p, i) => (

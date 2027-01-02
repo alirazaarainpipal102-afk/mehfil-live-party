@@ -33,12 +33,16 @@ String? inboxTarget(Doc n) {
     'friend_request' => '/friends?tab=requests',
     'message' when data.s('userId').isNotEmpty => '/chat/${data.s('userId')}',
     'family' || 'family_request' || 'family_invite' when data.s('familyId').isNotEmpty => '/family/${data.s('familyId')}',
+    'event' when data.s('ranking').isNotEmpty => '/rankings?board=${data.s('ranking')}${data.s('period').isEmpty ? '' : '&period=${data.s('period')}'}',
     'event' => data.s('eventId').isEmpty ? '/events' : '/event/${data.s('eventId')}',
     'recharge' when data.s('orderId').isNotEmpty => '/recharge/${data.s('orderId')}',
     'recharge' => '/wallet',
     'withdrawal' => '/withdraw',
+    'seller' => '/seller',
     'membership' => '/vip',
     'golden_glory' => '/bag',
+    // News for the owner of an agency opens the agency panel, everything else the host page.
+    'partner' => const {'agency_request', 'agency_new_host', 'agency_left', 'agency_approved', 'agency_rejected', 'agency_suspended', 'agency_owner', 'agency_terms', 'agency_paid'}.contains(data.s('code')) ? '/host?tab=agency' : '/host',
     _ => null,
   };
 }

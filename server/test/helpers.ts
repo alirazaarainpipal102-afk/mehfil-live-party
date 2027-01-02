@@ -9,6 +9,7 @@ import { totp, totpStep } from '../src/common/crypto.js';
 import { Db } from '../src/common/db.js';
 import { Limiter } from '../src/common/limiter.js';
 import { PushSender, type PushDevice, type PushMessage, type PushResult } from '../src/notifications/push.js';
+import { PlayStore, type PlayPurchase } from '../src/money/play.js';
 import { migrate } from '../src/common/migrate.js';
 import { readFile } from 'node:fs/promises';
 
@@ -30,6 +31,19 @@ export class TestPush extends PushSender {
   async send(d: PushDevice, m: PushMessage) { this.sent.push({ device: d.id, title: m.title, data: m.data }); return this.answers.get(d.id) ?? 'sent'; }
 }
 
+/** Google Play as the tests want it to answer. */
+export class TestPlay extends PlayStore {
+  enabled = false;
+  down = false;
+  purchases = new Map<string, PlayPurchase & { productId: string }>();
+  consumed: string[] = [];
+  refunded: string[] = [];
+  private check() { if (this.down) throw new Error('unreachable'); }
+  async purchase(productId: string, token: string) { this.check(); const p = this.purchases.get(token); return p?.productId === productId ? p : null; }
+  async consume(_: string, token: string) { this.check(); this.consumed.push(token); }
+  async voided() { this.check(); return this.refunded; }
+}
+
 export async function setup(google?: (c: Config) => GoogleVerifier) {
   const name = `mehfil_test_${randomUUID().slice(0, 8)}`;
   const root = new pg.Client({ connectionString: ADMIN_URL });
@@ -48,14 +62,14 @@ export async function setup(google?: (c: Config) => GoogleVerifier) {
     NODE_ENV: 'test', DATABASE_URL: url.href, REDIS_URL: process.env.TEST_REDIS_URL ?? 'redis://127.0.0.1:6379/9', JWT_SECRET: 'j'.repeat(40), OTP_SECRET: 'o'.repeat(40),
     MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'), GOOGLE_CLIENT_IDS: 'test-client', TEST_PHONES: '+923009999999=482913',
   });
-  const sms = new TestSms(), push = new TestPush();
-  const app = await createApp(config, { sms, push, google: google?.(config) });
+  const sms = new TestSms(), push = new TestPush(), play = new TestPlay();
+  const app = await createApp(config, { sms, push, play, google: google?.(config) });
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
   await app.get(Limiter).redis.flushdb();
   const db = app.get(Db);
   return {
-    app, db, sms, push, owner: o, ownerUrl: owner.href,
+    app, db, sms, push, play, owner: o, ownerUrl: owner.href,
     async close() { await app.close(); await o.end(); await root.query(`DROP DATABASE ${name} WITH (FORCE)`); await root.end(); },
   };
 }

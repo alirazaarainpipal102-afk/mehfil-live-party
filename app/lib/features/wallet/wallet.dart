@@ -38,7 +38,7 @@ class WalletScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         Row(children: [
-          for (final (i, (label, go)) in [(t.exchange, () => sheet<void>(context, const _Exchange())), (t.sellers, () => context.push<void>('/sellers')), (t.withdraw, () => context.push<void>('/withdraw'))].indexed) ...[
+          for (final (i, (label, go)) in [(t.exchange, () => sheet<void>(context, const _Exchange())), if (!ref.watch(playBuildProvider)) (t.sellers, () => context.push<void>('/sellers')), (t.withdraw, () => context.push<void>('/withdraw'))].indexed) ...[
             if (i > 0) const SizedBox(width: 8),
             Expanded(child: OutlinedButton(onPressed: go, style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)), child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)))),
           ],

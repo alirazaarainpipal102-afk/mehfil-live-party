@@ -9,13 +9,14 @@ import { Tokens } from '../auth/tokens.js';
 import { BLOCKED } from '../common/access.js';
 import { Db } from '../common/db.js';
 import { Limiter } from '../common/limiter.js';
+import { bannerNow } from '../notifications/global-banner.js';
 import { recentMessages, roomState } from './snapshot.js';
 
 /**
  * `refresh` sends the room's current state to everyone in it. `event` goes to the whole room, or only to one person in it.
- * An event of type `left` also ends the connection. With `users` it goes to those people wherever they are in the app.
+ * An event of type `left` also ends the connection. With `users` it goes to those people wherever they are in the app, with `everywhere` to every room, and with `everybody` to everyone who has the app open.
  */
-export type Outgoing = { roomId: string; refresh: true } | { roomId: string; userId?: string; event: Event } | { users: string[]; event: Event };
+export type Outgoing = { roomId: string; refresh: true } | { roomId: string; userId?: string; event: Event } | { users: string[]; event: Event } | { everywhere: true; event: Event } | { everybody: true; event: Event };
 interface Event { type: string; [k: string]: unknown }
 /** roomId: a room, or `me:` and the person's id for a personal connection. */
 interface Client { ws: WebSocket; userId: string; sessionId: string; roomId: string; alive: boolean }
@@ -27,8 +28,8 @@ const personal = (userId: string) => `me:${userId}`, isRoom = (key: string) => !
 
 /**
  * Live connection of phones to their room, at /v1/live. The first message is {"token", "roomId"}; after that only the server
- * speaks: `room` (full state), `messages`, `message`, `message_deleted`, `emoji`, `gift`, `joined`, `game_table`, `left`. Actions go through the HTTP API.
- * Without a roomId it is the person's own connection, for private and family chat: `ready`, `chat`, `chat_deleted`, `chat_read`, `people`, `family`, `game`.
+ * speaks: `room` (full state), `messages`, `message`, `message_deleted`, `emoji`, `gift`, `gift_banner` (a big gift in some room), `joined`, `entry_banner`, `game_table`, `left`. Actions go through the HTTP API.
+ * Without a roomId it is the person's own connection, for private and family chat: `ready`, `chat`, `chat_deleted`, `chat_read`, `people`, `family`, `game`, `global_banner` (also to whoever connects while it is shown), `global_banner_end`.
  * Close codes: 4401 sign in again, 4403 join the room first, 4400 bad first message.
  * Events travel through Redis, so several copies of the server can run side by side.
  */
@@ -109,7 +110,12 @@ export class Live implements OnApplicationBootstrap, OnApplicationShutdown {
     this.rooms.set(c.roomId, set.add(c));
     ws.on('pong', () => { c.alive = true; });
     ws.on('close', () => { set.delete(c); if (!set.size && this.rooms.get(c.roomId) === set) this.rooms.delete(c.roomId); });
-    if (!roomId) return this.send(c, JSON.stringify({ type: 'ready' }));
+    if (!roomId) {
+      this.send(c, JSON.stringify({ type: 'ready' }));
+      const banner = await bannerNow(this.db);
+      if (banner) this.send(c, JSON.stringify({ type: 'global_banner', banner }));
+      return;
+    }
     // Removed from the room while the connection was being set up.
     if (!(await visit())) return ws.close(4403, 'join the room first');
     const [room, messages] = await Promise.all([roomState(this.db, c.roomId), recentMessages(this.db, c.roomId)]);
@@ -128,6 +134,11 @@ export class Live implements OnApplicationBootstrap, OnApplicationShutdown {
     if ('users' in o) {
       const text = JSON.stringify(o.event);
       for (const id of o.users) for (const c of this.rooms.get(personal(id)) ?? []) this.send(c, text);
+      return;
+    }
+    if ('everywhere' in o || 'everybody' in o) {
+      const text = JSON.stringify(o.event), rooms = 'everywhere' in o;
+      for (const [key, set] of this.rooms) if (isRoom(key) === rooms) for (const c of set) this.send(c, text);
       return;
     }
     const set = this.rooms.get(o.roomId);

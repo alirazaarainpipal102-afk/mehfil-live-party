@@ -6,9 +6,11 @@ import { Admin, Perm, type AdminCtx } from '../common/access.js';
 import { Db, type Sql } from '../common/db.js';
 import { conflict, notFound } from '../common/errors.js';
 import { GIFT, Gifts, GoldenGlory, requestId } from '../content/gifts.js';
+import { Lucky } from '../content/lucky.js';
 import { checkMedia, mediaPath } from '../content/media.js';
-import { DECOR, decorKind, PLACEMENTS, type DecorKind } from '../content/store.js';
+import { DECOR, ofKind, OFFERS, PLACEMENTS, storeKind, type StoreKind } from '../content/store.js';
 import { once } from '../ledger/ledger.js';
+import { checkEconomy } from '../money/shared.js';
 import { audit } from './audit.js';
 import { RANGE, range } from './dashboard.js';
 
@@ -21,7 +23,10 @@ const gift = z.object({
   imageUrl: mediaPath, animationUrl: mediaPath, animationMs, enabled: z.boolean(), availableFrom: time, availableUntil: time, sortOrder: z.number().int().min(0).max(100_000),
 }).refine((g) => !g.availableFrom || !g.availableUntil || new Date(g.availableFrom) < new Date(g.availableUntil), 'the end must be after the start');
 type GiftInput = z.output<typeof gift>;
-const settings = z.object({ receiverShareBps: z.number().int().min(0).max(10_000), sendingEnabled: z.boolean(), reason: z.string().trim().min(5).max(500) });
+const settings = z.object({ receiverShareBps: z.number().int().min(0).max(10_000), sendingEnabled: z.boolean(), bannerMinCoins: z.number().int().min(100_000).max(1e12).optional(), reason: z.string().trim().min(5).max(500) });
+const lucky = z.object({
+  enabled: z.boolean(), odds: z.array(z.object({ multiplier: z.number().int().min(1).max(1000), weight: z.number().int().min(1).max(1_000_000) })).min(1).max(12), reason: z.string().trim().min(5).max(500),
+}).refine((l) => new Set(l.odds.map((o) => o.multiplier)).size === l.odds.length, 'each multiplier may appear once');
 const page = { page: z.coerce.number().int().min(1).max(10_000).default(1) };
 const PAGE = 25;
 const transactions = z.object({ q: z.string().trim().max(60).default(''), view: z.enum(['all', 'golden_glory', 'duplicates', 'reversed']).default('all'), ...page });
@@ -29,10 +34,16 @@ const reversal = z.object({ reason: z.string().trim().min(5).max(500), requestId
 const collectors = z.object({ q: z.string().trim().max(60).default(''), complete: z.enum(['true', 'false']).optional(), ...page });
 const decor = z.object({
   name: z.string().trim().min(1).max(40), assetUrl: mediaPath, priceCoins: coins.nullable(), durationDays: z.number().int().min(1).max(3650).nullable(),
+  /** Other times it is sold for; days null means for ever. */
+  moreOffers: z.array(z.object({ days: z.number().int().min(1).max(3650).nullable(), priceCoins: coins }).strict()).max(4).default([]),
   eligibility: z.enum(['all', 'vip', 'svip', 'golden_glory', 'event']), minLevel: z.number().int().min(0).max(10), active: z.boolean(), animationMs: animationMs.default(3000),
 }).refine((d) => d.eligibility !== 'event' || d.priceCoins === null, 'event items are not for sale')
+  .refine((d) => d.priceCoins !== null || !d.moreOffers.length, 'set the first price before other offers')
+  .refine((d) => new Set([d.durationDays, ...d.moreOffers.map((o) => o.days)]).size === d.moreOffers.length + 1, 'each offer needs a different time')
   .refine((d) => d.eligibility === 'vip' || d.eligibility === 'svip' || d.minLevel === 0, 'a lowest level needs VIP or SVIP');
 type Decor = z.output<typeof decor>;
+/** Offers as the table holds them. */
+const stored = (offers: Decor['moreOffers']) => JSON.stringify(offers.map((o) => ({ days: o.days, coins: o.priceCoins })));
 const banner = z.object({
   placement: z.enum(PLACEMENTS), title: z.string().trim().min(1).max(80), imageUrl: mediaPath.refine((v) => v !== '', 'a picture is needed'),
   /** Empty, a page of the app such as /wallet, or an https address. */
@@ -47,26 +58,39 @@ const like = (q: string) => `%${q.replace(/[\\%_]/g, '\\$&')}%`;
 @ApiTags('Admin: gifts')
 @Controller('v1/admin/gifts')
 export class AdminGiftsController {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(Gifts) private readonly gifts: Gifts) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(Gifts) private readonly gifts: Gifts, @Inject(Lucky) private readonly lucky: Lucky) {}
 
   @Get() @Perm('content.read')
   async list() {
-    const [categories, gifts, settings] = await Promise.all([
+    const [categories, gifts, settings, odds, milestones] = await Promise.all([
       this.db.query('SELECT key, name FROM gift_categories ORDER BY sort_order'),
       this.db.query(`SELECT ${GIFT}, g.enabled, g.available_from AS "availableFrom", g.available_until AS "availableUntil", g.sort_order AS "sortOrder" FROM gifts g JOIN gift_categories c ON c.key = g.category ORDER BY c.sort_order, g.sort_order, g.price_coins, g.id`),
-      this.gifts.settings(),
+      this.gifts.settings(), this.lucky.odds(this.db), this.lucky.milestones(this.db),
     ]);
-    return { categories, gifts, settings };
+    return { categories, gifts, settings, lucky: { enabled: settings.luckyEnabled, odds, milestones } };
   }
 
   /** Share of a gift's price that becomes the receiver's Eligible Earnings, and whether gifts are open. Applies to later gifts only. */
   @Put('settings') @Perm('settings.manage', { confirm: true }) @HttpCode(204)
   async change(@Admin() a: AdminCtx, @Body({ schema: settings }) b: z.output<typeof settings>) {
     await this.db.tx(async (tx) => {
-      await tx.query(`SELECT 1 FROM app_settings WHERE key IN ('gift_receiver_share_bps', 'gifts_enabled') ORDER BY key FOR UPDATE`);
-      const before = await this.gifts.settings(tx), after = { receiverShareBps: b.receiverShareBps, sendingEnabled: b.sendingEnabled };
-      await tx.query(`UPDATE app_settings SET value = CASE key WHEN 'gifts_enabled' THEN to_jsonb($1::boolean) ELSE to_jsonb($2::int) END, updated_by = $3, updated_at = now() WHERE key IN ('gift_receiver_share_bps', 'gifts_enabled')`, [b.sendingEnabled, b.receiverShareBps, a.id]);
+      await tx.query(`SELECT 1 FROM app_settings WHERE key IN ('gift_banner_min_coins', 'gift_receiver_share_bps', 'gifts_enabled') ORDER BY key FOR UPDATE`);
+      const { luckyEnabled: _, ...before } = await this.gifts.settings(tx), after = { receiverShareBps: b.receiverShareBps, sendingEnabled: b.sendingEnabled, bannerMinCoins: b.bannerMinCoins ?? before.bannerMinCoins };
+      await tx.query(`UPDATE app_settings SET value = CASE key WHEN 'gifts_enabled' THEN to_jsonb($1::boolean) WHEN 'gift_banner_min_coins' THEN to_jsonb($4::bigint) ELSE to_jsonb($2::int) END, updated_by = $3, updated_at = now() WHERE key IN ('gift_banner_min_coins', 'gift_receiver_share_bps', 'gifts_enabled')`, [b.sendingEnabled, b.receiverShareBps, a.id, after.bannerMinCoins]);
+      await checkEconomy(tx);
       await audit(tx, a, 'gift.settings_changed', { type: 'settings', id: 'gifts' }, { before, after }, b.reason);
+    });
+  }
+
+  /** Whether lucky gifts can be sent, and the chances. People see the new chances at once; prizes stay points. */
+  @Put('lucky') @Perm('settings.manage', { confirm: true }) @HttpCode(204)
+  async changeLucky(@Admin() a: AdminCtx, @Body({ schema: lucky }) b: z.output<typeof lucky>) {
+    await this.db.tx(async (tx) => {
+      const s = await tx.one(`SELECT value::text::boolean AS enabled FROM app_settings WHERE key = 'lucky_gifts_enabled' FOR UPDATE`), before = { enabled: s!.enabled, odds: await this.lucky.odds(tx) };
+      await tx.query(`UPDATE app_settings SET value = to_jsonb($1::boolean), updated_by = $2, updated_at = now() WHERE key = 'lucky_gifts_enabled'`, [b.enabled, a.id]);
+      await tx.query('DELETE FROM lucky_odds');
+      await tx.query('INSERT INTO lucky_odds SELECT * FROM unnest($1::int[], $2::int[])', [b.odds.map((o) => o.multiplier), b.odds.map((o) => o.weight)]);
+      await audit(tx, a, 'gift.lucky_changed', { type: 'settings', id: 'lucky_gifts' }, { before, after: { enabled: b.enabled, odds: b.odds } }, b.reason);
     });
   }
 
@@ -228,22 +252,23 @@ export class AdminContentController {
   constructor(@Inject(Db) private readonly db: Db) {}
 
   @Get('decor/:kind') @Perm('content.read')
-  decor(@Param('kind', { schema: decorKind }) kind: DecorKind) {
-    const { table, column } = DECOR[kind];
+  decor(@Param('kind', { schema: storeKind }) kind: StoreKind) {
+    const { table, column, type } = DECOR[kind];
     return this.db.query(
-      `SELECT d.id, d.name, d.asset_url AS "assetUrl", d.animated, d.price_coins AS "priceCoins", d.duration_days AS "durationDays", d.eligibility, d.min_level AS "minLevel", d.active, ${kind === 'entrances' ? 'd.animation_ms AS "animationMs",' : ''}
-         EXISTS (SELECT 1 FROM golden_glory_rewards r WHERE r.${column} = d.id) AS "goldenGloryReward",
+      `SELECT d.id, d.name, d.asset_url AS "assetUrl", d.animated, d.price_coins AS "priceCoins", d.duration_days AS "durationDays", CASE WHEN d.price_coins IS NULL THEN '[]' ELSE ${OFFERS} END AS offers, d.eligibility, d.min_level AS "minLevel", d.active, ${kind === 'entrances' ? 'd.animation_ms AS "animationMs",' : ''}
+         ${type ? 'false' : `EXISTS (SELECT 1 FROM golden_glory_rewards r WHERE r.${column} = d.id)`} AS "goldenGloryReward",
          (SELECT count(*)::int FROM inventory i WHERE i.${column} = d.id AND i.revoked_at IS NULL AND (i.expires_at IS NULL OR i.expires_at > now())) AS owners
-       FROM ${table} d ORDER BY d.created_at DESC, d.id`);
+       FROM ${table} d WHERE ${ofKind(kind)} ORDER BY d.created_at DESC, d.id`);
   }
 
   @Post('decor/:kind') @Perm('content.manage', { confirm: true })
-  addDecor(@Admin() a: AdminCtx, @Param('kind', { schema: decorKind }) kind: DecorKind, @Body({ schema: decor }) b: Decor) {
+  addDecor(@Admin() a: AdminCtx, @Param('kind', { schema: storeKind }) kind: StoreKind, @Body({ schema: decor }) b: Decor) {
     return this.db.tx(async (tx) => {
-      const animated = await checkMedia(tx, b.assetUrl), entrance = kind === 'entrances';
+      if (DECOR[kind].type && b.eligibility === 'golden_glory') throw conflict('golden_glory_fixed', 'Golden Glory gives one frame, one entrance and one badge.');
+      const animated = await checkMedia(tx, b.assetUrl), entrance = kind === 'entrances', type = DECOR[kind].type;
       const id = (await tx.one(
-        `INSERT INTO ${DECOR[kind].table} (name, asset_url, animated, price_coins, duration_days, eligibility, min_level, active${entrance ? ', animation_ms' : ''}) VALUES ($1,$2,$3,$4,$5,$6,$7,$8${entrance ? ',$9' : ''}) RETURNING id`,
-        [b.name, b.assetUrl, animated, b.priceCoins, b.durationDays, b.eligibility, b.minLevel, b.active, ...(entrance ? [b.animationMs] : [])]))!.id as string;
+        `INSERT INTO ${DECOR[kind].table} (name, asset_url, animated, price_coins, duration_days, eligibility, min_level, active, more_offers${entrance ? ', animation_ms' : ''}${type ? ', kind' : ''}) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9${entrance ? ',$10' : ''}${type ? `,'${type}'` : ''}) RETURNING id`,
+        [b.name, b.assetUrl, animated, b.priceCoins, b.durationDays, b.eligibility, b.minLevel, b.active, stored(b.moreOffers), ...(entrance ? [b.animationMs] : [])]))!.id as string;
       await audit(tx, a, 'decor.created', { type: kind, id }, { after: b });
       return { id };
     });
@@ -251,15 +276,16 @@ export class AdminContentController {
 
   /** A change applies to later purchases; items people already own keep their end date. */
   @Put('decor/:kind/:id') @Perm('content.manage', { confirm: true }) @HttpCode(204)
-  async editDecor(@Admin() a: AdminCtx, @Param('kind', { schema: decorKind }) kind: DecorKind, @Param('id', { schema: uuid }) id: string, @Body({ schema: decor }) b: Decor) {
+  async editDecor(@Admin() a: AdminCtx, @Param('kind', { schema: storeKind }) kind: StoreKind, @Param('id', { schema: uuid }) id: string, @Body({ schema: decor }) b: Decor) {
     try {
       await this.db.tx(async (tx) => {
-        const before = await tx.one(`SELECT * FROM ${DECOR[kind].table} WHERE id = $1 FOR UPDATE`, [id]);
+        const before = await tx.one(`SELECT d.* FROM ${DECOR[kind].table} d WHERE d.id = $1 AND ${ofKind(kind)} FOR UPDATE`, [id]);
         if (!before) throw notFound('Item');
+        if (DECOR[kind].type && b.eligibility === 'golden_glory') throw conflict('golden_glory_fixed', 'Golden Glory gives one frame, one entrance and one badge.');
         const animated = await checkMedia(tx, b.assetUrl), entrance = kind === 'entrances';
         await tx.query(
-          `UPDATE ${DECOR[kind].table} SET name = $2, asset_url = $3, animated = $4, price_coins = $5, duration_days = $6, eligibility = $7, min_level = $8, active = $9${entrance ? ', animation_ms = $10' : ''} WHERE id = $1`,
-          [id, b.name, b.assetUrl, animated, b.priceCoins, b.durationDays, b.eligibility, b.minLevel, b.active, ...(entrance ? [b.animationMs] : [])]);
+          `UPDATE ${DECOR[kind].table} SET name = $2, asset_url = $3, animated = $4, price_coins = $5, duration_days = $6, eligibility = $7, min_level = $8, active = $9, more_offers = $10${entrance ? ', animation_ms = $11' : ''} WHERE id = $1`,
+          [id, b.name, b.assetUrl, animated, b.priceCoins, b.durationDays, b.eligibility, b.minLevel, b.active, stored(b.moreOffers), ...(entrance ? [b.animationMs] : [])]);
         await audit(tx, a, 'decor.updated', { type: kind, id }, { before, after: b });
       });
     } catch (e) {

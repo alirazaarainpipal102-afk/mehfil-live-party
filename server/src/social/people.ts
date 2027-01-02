@@ -58,7 +58,7 @@ export class People {
     const count = (table: string, column: string) => `(SELECT count(*)::int FROM ${table} WHERE ${column} = u.id)`;
     const u = await this.db.one(
       `SELECT ${PERSON} AS person, u.username, p.cover_url AS "coverUrl", p.bio, p.country, u.verified_at IS NOT NULL AS verified, ${count('follows', 'followed_id')} AS followers, ${count('follows', 'follower_id')} AS following,
-         (SELECT json_build_object('id', f.id, 'publicId', f.public_id, 'name', f.name, 'tag', f.tag, 'role', m.role) FROM family_members m JOIN families f ON f.id = m.family_id WHERE m.user_id = u.id AND f.status = 'active') AS family,
+         (SELECT json_build_object('id', f.id, 'publicId', f.public_id, 'name', f.name, 'tag', f.tag, 'logoUrl', f.logo_url, 'level', family_level(f.points), 'role', m.role) FROM family_members m JOIN families f ON f.id = m.family_id WHERE m.user_id = u.id AND f.status = 'active') AS family,
          (SELECT CASE WHEN status = 'accepted' THEN 'friends' WHEN requester_id = $1 THEN 'sent' ELSE 'received' END FROM friendships WHERE (requester_id = $1 AND addressee_id = u.id) OR (requester_id = u.id AND addressee_id = $1)) AS friendship,
          EXISTS (SELECT 1 FROM follows WHERE follower_id = $1 AND followed_id = u.id) AS "iFollow", EXISTS (SELECT 1 FROM follows WHERE follower_id = u.id AND followed_id = $1) AS "followsMe",
          EXISTS (SELECT 1 FROM user_blocks WHERE blocker_id = $1 AND blocked_id = u.id) AS "iBlocked"

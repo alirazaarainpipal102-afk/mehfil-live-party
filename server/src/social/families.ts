@@ -5,21 +5,26 @@ import { Me, UserOnly, type UserCtx } from '../common/access.js';
 import { Db, isDuplicate, type Row, type Sql } from '../common/db.js';
 import { conflict, forbidden, notFound } from '../common/errors.js';
 import { Limiter } from '../common/limiter.js';
-import { checkWords, lines, setting, text } from '../common/text.js';
+import { checkWords, lines, text } from '../common/text.js';
 import { notify, notifyOnce, type Text } from '../notifications/notify.js';
+import { familyRoomRole, moveFamilyRoom } from '../rooms/family-room.js';
 import { Live, type Outgoing as Event } from '../rooms/live.js';
-import { PERSON } from '../rooms/snapshot.js';
+import { Rooms } from '../rooms/rooms.service.js';
+import { ONLINE, PERSON } from '../rooms/snapshot.js';
 import { CHAT, CHAT_FROM, history, mayWrite, messageId, outgoing, save, sentBefore, upTo, type Outgoing } from './messages.js';
 import { mayContact, nameOf } from './people.js';
 import { FAMILY, FAMILY_FROM, period, placeOf, ranking, type Period } from './family-ranking.js';
+import { checkedIn, checkIn, PLACES, reward, steps, TASKS, tasksOf } from './family-tasks.js';
+import { handOverLogo, mustOwn, picturePath } from './pictures.js';
 
 export const familyFields = {
   name: text(3, 30), tag: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,5}$/, '2 to 5 letters and digits'),
   notice: lines(0, 500), joinMode: z.enum(['open', 'request', 'invite']),
 };
+const withLogo = { ...familyFields, logoUrl: picturePath };
 export const MEMBER_ACTIONS = ['make_elder', 'remove_elder', 'make_owner', 'remove'] as const;
 type MemberAction = (typeof MEMBER_ACTIONS)[number];
-type Patch_ = { name?: string; tag?: string; notice?: string; joinMode?: string };
+type Patch_ = { name?: string; tag?: string; notice?: string; joinMode?: string; logoUrl?: string };
 /** Who does it: a member, or an administrator, who stands above everybody. */
 export type Actor = { user: string } | { admin: string };
 /** An open change to one family: its row is locked, and `out` is sent only after everything is saved. */
@@ -28,10 +33,15 @@ export interface Change { tx: Sql; family: Row; out: Event[] }
 const RANK: Record<string, number> = { member: 1, elder: 2, owner: 3 }, ELDER = 2, OWNER = 3, ADMIN = 4;
 export const MEMBERS = `SELECT ${PERSON} AS person, m.role, m.joined_at AS "joinedAt" FROM family_members m JOIN users u ON u.id = m.user_id JOIN profiles p ON p.user_id = u.id
   WHERE m.family_id = $1 ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'elder' THEN 1 ELSE 2 END, m.joined_at, u.id`;
+/** The room of a family, or null. */
+export const familyRoom = async (sql: Sql, familyId: string) => (await sql.one(
+  `SELECT r.id, r.public_id AS "publicId", r.title, r.visibility, r.status, ${ONLINE} AS online FROM rooms r WHERE r.family_id = $1 AND r.status <> 'closed'`, [familyId])) ?? null;
 
 @Injectable()
 export class Families {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(Live) private readonly live: Live, @Inject(Limiter) private readonly limiter: Limiter) {}
+  constructor(
+    @Inject(Db) private readonly db: Db, @Inject(Live) private readonly live: Live, @Inject(Limiter) private readonly limiter: Limiter, @Inject(Rooms) private readonly rooms: Rooms,
+  ) {}
 
   /** Every change to a family goes through here: one at a time per family. frozen: also while it is suspended. Afterwards the members' phones are told. */
   async change<R>(id: string, fn: (c: Change) => Promise<R>, frozen = false): Promise<R> {
@@ -96,26 +106,27 @@ export class Families {
   }
   async view(id: string, me: string) {
     const f = await this.db.one(
-      `SELECT ${FAMILY}, (SELECT role FROM family_members WHERE family_id = f.id AND user_id = $2) AS "myRole", (SELECT kind FROM family_requests WHERE family_id = f.id AND user_id = $2) AS pending,
+      `SELECT ${FAMILY}, f.points, ${PLACES} AS "maxMembers", (SELECT role FROM family_members WHERE family_id = f.id AND user_id = $2) AS "myRole", (SELECT kind FROM family_requests WHERE family_id = f.id AND user_id = $2) AS pending,
          EXISTS (SELECT 1 FROM family_members WHERE user_id = $2) AS "inFamily" FROM ${FAMILY_FROM} WHERE f.id = $1 AND f.status <> 'closed'`, [id, me]);
     // A suspended family is visible to its own members only.
     if (!f || (f.status === 'suspended' && !f.myRole)) throw notFound('Family');
-    const [people, waiting, most, week] = await Promise.all([
+    const [people, waiting, week, room] = await Promise.all([
       this.db.query(MEMBERS, [id]),
       RANK[f.myRole] >= ELDER ? this.db.one(`SELECT count(*)::int AS n FROM family_requests WHERE family_id = $1 AND kind = 'request'`, [id]) : null,
-      setting<number>(this.db, 'family_max_members'),
       placeOf(this.db, id, 'week'),
+      familyRoom(this.db, id),
     ]);
-    return { ...f, maxMembers: most, week, people, requests: (waiting?.n ?? 0) as number };
+    return { ...f, ...steps(f.level), week, room, people, requests: (waiting?.n ?? 0) as number };
   }
 
   // ---- Creating and changing
 
-  async create(me: string, b: { name: string; tag: string; notice: string; joinMode: string }) {
+  async create(me: string, b: { name: string; tag: string; notice: string; joinMode: string; logoUrl: string }) {
     try {
       return await this.db.tx(async (tx) => {
         await checkWords(tx, b.name, b.tag, b.notice);
-        const f = (await tx.one('INSERT INTO families (name, tag, notice, join_mode, owner_id) VALUES ($1,$2,$3,$4,$5) RETURNING *', [b.name, b.tag, b.notice, b.joinMode, me]))!;
+        await mustOwn(tx, me, b.logoUrl);
+        const f = (await tx.one('INSERT INTO families (name, tag, notice, join_mode, owner_id, logo_url) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *', [b.name, b.tag, b.notice, b.joinMode, me, b.logoUrl]))!;
         await tx.query(`INSERT INTO family_members (user_id, family_id, role) VALUES ($1,$2,'owner')`, [me, f.id]);
         await tx.query('DELETE FROM family_requests WHERE user_id = $1', [me]);
         await this.log({ tx, family: f }, 'created', { user: me }, me, { name: b.name, tag: b.tag });
@@ -132,8 +143,9 @@ export class Families {
       if ('user' in by) {
         await this.need(c, by.user, Object.keys(p).some((k) => k !== 'notice') ? OWNER : ELDER);
         await checkWords(c.tx, p.name, p.tag, p.notice);
+        await mustOwn(c.tx, by.user, p.logoUrl);
       }
-      await c.tx.query('UPDATE families SET name = coalesce($2, name), tag = coalesce($3, tag), notice = coalesce($4, notice), join_mode = coalesce($5, join_mode) WHERE id = $1', [id, p.name ?? null, p.tag ?? null, p.notice ?? null, p.joinMode ?? null]);
+      await c.tx.query('UPDATE families SET name = coalesce($2, name), tag = coalesce($3, tag), notice = coalesce($4, notice), join_mode = coalesce($5, join_mode), logo_url = coalesce($6, logo_url) WHERE id = $1', [id, p.name ?? null, p.tag ?? null, p.notice ?? null, p.joinMode ?? null, p.logoUrl ?? null]);
       // Nobody can ask any more, so nobody is left waiting.
       if (p.joinMode === 'invite') await c.tx.query(`DELETE FROM family_requests WHERE family_id = $1 AND kind = 'request'`, [id]);
       await this.log(c, 'edited', by, null, p);
@@ -144,6 +156,7 @@ export class Families {
   async close(id: string, by: Actor, also?: (c: Change) => Promise<unknown>, reason: string | null = null) {
     await this.change(id, async (c) => {
       if ('user' in by) await this.need(c, by.user, OWNER);
+      await this.rooms.endFamilyRoom(c.tx, c.out, id, true);
       await c.tx.query('DELETE FROM family_members WHERE family_id = $1', [id]);
       await c.tx.query('DELETE FROM family_requests WHERE family_id = $1', [id]);
       await c.tx.query(`UPDATE families SET status = 'closed', status_reason = $2 WHERE id = $1`, [id, reason]);
@@ -155,8 +168,7 @@ export class Families {
   // ---- Coming and going
 
   private async admit(c: Change, userId: string, by: Actor) {
-    const max = await setting<number>(c.tx, 'family_max_members');
-    if ((await c.tx.one('SELECT count(*)::int AS n FROM family_members WHERE family_id = $1', [c.family.id]))!.n >= max) throw conflict('family_full', 'This family is full.');
+    if ((await c.tx.one(`SELECT (SELECT count(*) FROM family_members WHERE family_id = f.id) >= ${PLACES} AS yes FROM families f WHERE f.id = $1`, [c.family.id]))!.yes) throw conflict('family_full', 'This family is full.');
     await c.tx.query('INSERT INTO family_members (user_id, family_id) VALUES ($1,$2)', [userId, c.family.id]);
     await c.tx.query('DELETE FROM family_requests WHERE user_id = $1', [userId]);
     await this.log(c, 'joined', by, userId);
@@ -185,6 +197,7 @@ export class Families {
       const rank = await this.need(c, me, 1);
       if (rank === OWNER) throw conflict('owner_must_hand_over', 'Make somebody else the owner first, or close the family.');
       await c.tx.query('DELETE FROM family_members WHERE user_id = $1', [me]);
+      await this.rooms.leftFamily(c.tx, c.out, id, me, 'left');
       await this.log(c, 'left', { user: me }, me);
     }, true);
   }
@@ -237,18 +250,60 @@ export class Families {
       const role = (r: string, user = target) => c.tx.query('UPDATE family_members SET role = $2 WHERE user_id = $1', [user, r]);
       if (action !== 'make_owner' && theirs === OWNER) throw conflict('owner_must_hand_over', 'Make somebody else the owner first, or close the family.');
       switch (action) {
-        case 'make_elder': await role('elder'); await this.say(c, target, 'You are now an elder of this family.', 'اب آپ اس فیملی کے بزرگ ہیں۔'); break;
-        case 'remove_elder': await role('member'); break;
-        case 'remove': await c.tx.query('DELETE FROM family_members WHERE user_id = $1', [target]); await this.say(c, target, 'You are no longer in this family.', 'اب آپ اس فیملی میں نہیں ہیں۔'); break;
+        case 'make_elder': await role('elder'); await familyRoomRole(c.tx, id, target, 'moderator'); await this.say(c, target, 'You are now an admin of this family.', 'اب آپ اس فیملی کے ایڈمن ہیں۔'); break;
+        case 'remove_elder': await role('member'); await familyRoomRole(c.tx, id, target, 'member'); break;
+        case 'remove': await c.tx.query('DELETE FROM family_members WHERE user_id = $1', [target]); await this.rooms.leftFamily(c.tx, c.out, id, target, 'kicked'); await this.say(c, target, 'You are no longer in this family.', 'اب آپ اس فیملی میں نہیں ہیں۔'); break;
         case 'make_owner':
           if (theirs === OWNER) throw conflict('no_change', 'This person already owns the family.');
           await role('elder', c.family.owner_id); await role('owner');
           await c.tx.query('UPDATE families SET owner_id = $2 WHERE id = $1', [id, target]);
-          await this.say(c, target, 'You are now the owner of this family.', 'اب آپ اس فیملی کے مالک ہیں۔');
+          await handOverLogo(c.tx, id, target);
+          await moveFamilyRoom(c.tx, id, c.family.owner_id, target);
+          await this.say(c, target, 'You are now the leader of this family.', 'اب آپ اس فیملی کے سربراہ ہیں۔');
       }
       await this.log(c, action, by, target);
       await also?.(c);
     }, 'admin' in by);
+  }
+
+  // ---- The room, and what the family does together
+
+  /** The owner opens a room for the family, for its members only or for everybody. */
+  openRoom(id: string, me: string, visibility: 'public' | 'invite') {
+    return this.change(id, async (c) => {
+      await this.need(c, me, OWNER);
+      const room = await this.rooms.createForFamily(c.tx, c.family, visibility);
+      await this.log(c, 'room_opened', { user: me }, null, { roomId: room.id });
+      return room;
+    });
+  }
+  async tasks(id: string, me: string) {
+    await this.inside(this.db, id, me);
+    const [tasks, today] = await Promise.all([tasksOf(this.db, id), checkedIn(this.db, me)]);
+    return { checkedIn: today, tasks };
+  }
+  async checkIn(id: string, me: string) {
+    await this.change(id, async (c) => {
+      await this.need(c, me, 1);
+      if (!(await checkIn(c.tx, id, me))) throw conflict('checked_in', 'You already checked in today.');
+    });
+  }
+  /** Any member collects the points of a finished task for the whole family, once in its day or week. */
+  collect(id: string, me: string, key: string) {
+    return this.change(id, async (c) => {
+      await this.need(c, me, 1);
+      const [task] = await tasksOf(c.tx, id, key);
+      if (!task) throw notFound('Task');
+      if (task.collected) throw conflict('task_collected', 'These points were already collected.');
+      if (task.done < task.goal) throw conflict('task_open', 'This task is not finished yet.');
+      const r = await reward(c.tx, id, me, task);
+      if (!r) throw conflict('task_collected', 'These points were already collected.');
+      if (r.level > r.before) {
+        await this.log(c, 'level_up', null, null, { level: r.level });
+        for (const u of await this.others(c.tx, id)) await this.say(c, u, `Your family reached level ${r.level}.`, `آپ کی فیملی لیول ${r.level} پر پہنچ گئی ہے۔`);
+      }
+      return { points: r.points as number, level: r.level as number, levelUp: r.level > r.before };
+    });
   }
 
   // ---- Chat. Members see what was written since they joined.
@@ -299,10 +354,12 @@ export class Families {
 
 const id = { schema: z.uuid() };
 const search = z.object({ q: z.string().trim().max(60).default(''), offset: z.coerce.number().int().min(0).max(10_000).default(0), limit: z.coerce.number().int().min(1).max(50).default(30) });
-const create = z.object({ ...familyFields, notice: familyFields.notice.default(''), joinMode: familyFields.joinMode.default('request') }).strict();
-const patch = z.object(familyFields).partial().strict().refine((p) => Object.keys(p).length > 0, 'nothing to change');
+const create = z.object({ ...withLogo, logoUrl: picturePath.default(''), notice: familyFields.notice.default(''), joinMode: familyFields.joinMode.default('request') }).strict();
+const patch = z.object(withLogo).partial().strict().refine((p) => Object.keys(p).length > 0, 'nothing to change');
 const answer = z.object({ accept: z.boolean() }).strict();
 const invite = z.object({ publicId: z.number().int().positive() }).strict();
+const room = z.object({ visibility: z.enum(['public', 'invite']).default('invite') }).strict();
+const taskKey = { schema: z.enum(TASKS) };
 const member = z.object({ action: z.enum(MEMBER_ACTIONS) }).strict();
 
 @ApiTags('Families') @ApiBearerAuth()
@@ -355,6 +412,18 @@ export class FamiliesController {
   /** remove: elders and the owner. The rest: the owner only; after make_owner the earlier owner is an elder. */
   @Post(':id/members/:userId') @UserOnly() @HttpCode(204)
   member(@Me() me: UserCtx, @Param('id', id) family: string, @Param('userId', id) user: string, @Body({ schema: member }) b: z.output<typeof member>) { return this.families.member(family, { user: me.id }, user, b.action); }
+
+  /** The owner opens the room of the family. After that it is changed and closed like any other room. */
+  @Post(':id/room') @UserOnly()
+  openRoom(@Me() me: UserCtx, @Param('id', id) family: string, @Body({ schema: room }) b: z.output<typeof room>) { return this.families.openRoom(family, me.id, b.visibility); }
+  /** Today's and this week's tasks, for members. Days and weeks follow Pakistan time. */
+  @Get(':id/tasks') @UserOnly()
+  tasks(@Me() me: UserCtx, @Param('id', id) family: string) { return this.families.tasks(family, me.id); }
+  @Post(':id/check-in') @UserOnly() @HttpCode(204)
+  checkIn(@Me() me: UserCtx, @Param('id', id) family: string) { return this.families.checkIn(family, me.id); }
+  /** Adds the points of a finished task to the level of the family. Points are never coins. */
+  @Post(':id/tasks/:key/collect') @UserOnly() @HttpCode(200)
+  collect(@Me() me: UserCtx, @Param('id', id) family: string, @Param('key', taskKey) key: string) { return this.families.collect(family, me.id, key); }
 
   @Get(':id/messages') @UserOnly()
   messages(@Me() me: UserCtx, @Param('id', id) family: string, @Query({ schema: history }) q: z.output<typeof history>) { return this.families.messages(family, me.id, q); }

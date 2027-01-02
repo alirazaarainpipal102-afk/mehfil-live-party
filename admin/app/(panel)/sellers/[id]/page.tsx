@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '../../../../lib/api';
 import { num, pkr, usd, when, words } from '../../../../lib/format';
-import { hundredths, officialPaisa, Pager, text } from '../../../../lib/money';
+import { hundredths, Pager, priceAt, text } from '../../../../lib/money';
 import { SellerFields, sellerValues } from '../../../../lib/seller-form';
 import { ActionForm, Loaded, Modal, Status, Table, useCan, useLoad } from '../../../../lib/ui';
 
@@ -21,8 +21,8 @@ function Stock({ s, onClose, onDone }: { s: any; onClose: () => void; onDone: (m
     }}>
       <label>What happened<select value={direction} onChange={(e) => setDirection(e.target.value as 'in')}>{s.status === 'approved' && <option value="in">The seller bought stock</option>}<option value="out">Take stock back</option></select></label>
       <label>Coins<input type="number" min={1} step={1} required value={coins || ''} onChange={(e) => setCoins(Number(e.target.value))} /></label>
-      {direction === 'in' && <><p className="muted">Official price: {pkr(officialPaisa(coins))}. The seller receives {num(coins + extra)} coins{extra > 0 && `, of which ${num(extra)} are commission`}.</p>
-        <label>Amount received, in PKR<input name="price" type="number" min={1} step={0.01} required /></label><label>Payment reference<input name="reference" required minLength={6} maxLength={80} autoComplete="off" /></label></>}
+      {direction === 'in' && <><p className="muted">Wholesale price: {pkr(priceAt(coins, s.wholesaleCoinsPer1000Pkr))} (PKR 1,000 = {num(s.wholesaleCoinsPer1000Pkr)} coins). The seller receives {num(coins + extra)} coins{extra > 0 && `, of which ${num(extra)} are commission`}.</p>
+        <label>Amount received, in PKR<input key={coins} name="price" type="number" min={1} step={0.01} required defaultValue={coins ? priceAt(coins, s.wholesaleCoinsPer1000Pkr) / 100 : undefined} /></label><label>Payment reference<input name="reference" required minLength={6} maxLength={80} autoComplete="off" /></label></>}
       <label>Reason<textarea name="reason" required minLength={5} maxLength={500} rows={2} /></label>
     </ActionForm></Modal>
   );
@@ -43,7 +43,7 @@ export default function Seller() {
         <>
           <p><Link href="/sellers">← Coin sellers</Link></p>
           <div className="top"><div><h1>{s.businessName}</h1><span className="muted">{s.code ?? 'No seller ID yet'} · @{s.username}</span></div><div className="row">
-            {manage && <>{OPTIONS[s.status].map((d) => <button key={d} className={d === 'suspend' || d === 'reject' ? 'danger' : 'primary'} onClick={() => setOpen(d)}>{words(d)}</button>)}{s.code && <button onClick={() => setOpen('edit')}>Edit</button>}{s.code && <button onClick={() => setOpen('stock')}>Stock</button>}</>}
+            {manage && <>{OPTIONS[s.status].map((d) => <button key={d} className={d === 'suspend' || d === 'reject' ? 'danger' : 'primary'} onClick={() => setOpen(d)}>{d === 'suspend' ? 'Remove seller' : words(d)}</button>)}{s.code && <button onClick={() => setOpen('edit')}>Edit</button>}{s.code && <button onClick={() => setOpen('stock')}>Stock</button>}</>}
             {can('withdrawals.review') && owed > 0 && <button onClick={() => setOpen('settle')}>Record settlement</button>}</div></div>
           {done && <p className="notice good" role="status">{done}</p>}
           <div className="tiles">{([['Inventory', num(s.inventory)], ['Coins sold', num(s.totals.coinsSold)], ['Sales', num(s.totals.sales)], ['Reported sales value', pkr(s.totals.salesPaisa)], ['Stock bought', num(s.totals.stockIn)], ['Paid for stock', pkr(s.totals.stockPaisa)], ['We owe the seller', usd(owed)]] as const).map(([l, v]) => <div className="tile" key={l}><span>{l}</span><strong className={v.length > 9 ? 'long' : undefined}>{v}</strong></div>)}</div>
@@ -59,12 +59,12 @@ export default function Seller() {
 
           {open === 'stock' && <Stock s={s} onClose={close} onDone={finish} />}
           {open === 'edit' && <Modal title={`Edit: ${s.businessName}`} onClose={close}><ActionForm submit="Save" onCancel={close} onSubmit={async (f) => { await api('PUT', `/sellers/${id}`, sellerValues(f)); finish('Saved.'); }}><SellerFields s={s} /></ActionForm></Modal>}
-          {open === 'settle' && <Modal title="Record settlement" onClose={close}><p>{usd(s.owed.usdCents)} for {num(s.owed.withdrawals)} withdrawal(s) + {usd(s.owed.commissionCents)} commission = <strong>{usd(owed)}</strong></p><p className="muted">Send the money first; the panel does not send it.</p>
+          {open === 'settle' && <Modal title="Record settlement" onClose={close}><p>{usd(s.owed.usdCents)} for {num(s.owed.withdrawals)} withdrawal(s) + {usd(s.owed.commissionCents)} commission = <strong>{usd(owed)}</strong>{s.owed.payoutPaisa > 0 && <>, <strong>{pkr(s.owed.payoutPaisa)}</strong> at the rate of each withdrawal</>}</p><p className="muted">Send the money first; the panel does not send it.</p>
             <ActionForm submit="Record settlement" onCancel={close} onSubmit={async (f) => { await api('POST', `/sellers/${id}/settlements`, { expectedCents: owed, paidPaisa: hundredths(f, 'amount'), paymentReference: text(f, 'reference'), note: text(f, 'note') }); finish('Settlement recorded.'); }}>
-              <label>Amount sent, in PKR<input name="amount" type="number" min={1} step={0.01} required /></label><label>Payment reference<input name="reference" required minLength={6} maxLength={80} autoComplete="off" /></label><label>Note<textarea name="note" required minLength={3} maxLength={500} rows={2} /></label></ActionForm></Modal>}
-          {open && open in { approve: 1, reject: 1, suspend: 1, reactivate: 1 } && <Modal title={`${words(open)}: ${s.businessName}`} onClose={close}>
-            {open === 'suspend' && <p className="muted">They keep their inventory but cannot sell or pay out until you reactivate them.</p>}
-            <ActionForm submit={words(open)} danger={open === 'reject' || open === 'suspend'} onCancel={close} onSubmit={async (f) => { await api('POST', `/sellers/${id}/decision`, { action: open, reason: text(f, 'reason') }); finish(open === 'approve' ? 'Approved. Set their commission and limits with Edit.' : `Done: ${open}.`); }}>
+              <label>Amount sent, in PKR<input name="amount" type="number" min={1} step={0.01} required defaultValue={s.owed.payoutPaisa ? s.owed.payoutPaisa / 100 : undefined} /></label><label>Payment reference<input name="reference" required minLength={6} maxLength={80} autoComplete="off" /></label><label>Note<textarea name="note" required minLength={3} maxLength={500} rows={2} /></label></ActionForm></Modal>}
+          {open && open in { approve: 1, reject: 1, suspend: 1, reactivate: 1 } && <Modal title={`${open === 'suspend' ? 'Remove seller' : words(open)}: ${s.businessName}`} onClose={close}>
+            {open === 'suspend' && <p className="muted">They can no longer sell or pay out. Their coins stay until you take them back under Stock, and you can reactivate them later.</p>}
+            <ActionForm submit={open === 'suspend' ? 'Remove seller' : words(open)} danger={open === 'reject' || open === 'suspend'} onCancel={close} onSubmit={async (f) => { await api('POST', `/sellers/${id}/decision`, { action: open, reason: text(f, 'reason') }); finish(open === 'approve' ? 'Approved. Set their commission and limits with Edit.' : `Done: ${open}.`); }}>
               <label>Reason{(open === 'reject' || open === 'suspend') && ' (the seller sees this)'}<textarea name="reason" required minLength={5} maxLength={500} rows={3} /></label></ActionForm></Modal>}
         </>
       );

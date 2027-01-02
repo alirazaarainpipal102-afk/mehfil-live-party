@@ -10,8 +10,8 @@ export const reason = z.string().trim().min(5).max(500);
 /** Bank and wallet references are compared without spaces, dashes or letter case, so "tid 123-456" and "TID123456" are one payment. */
 export const paymentReference = z.string().max(80).transform((v) => v.toUpperCase().replace(/[^A-Z0-9]/g, '')).pipe(z.string().min(6, 'is too short').max(40));
 export const paisa = z.number().int().min(1).max(1e12);
-/** The official purchase rate: PKR 300 for 1,000,000 coins. */
-export const officialPaisa = (coins: number) => Math.ceil((coins * 30_000) / 1_000_000);
+/** The price of coins at a rate given in coins for PKR 1,000. */
+export const priceAt = (coins: number, per1000: number) => Math.round((coins * 100_000) / per1000);
 
 export const page = { page: z.coerce.number().int().min(1).max(1000).default(1), limit: z.coerce.number().int().min(1).max(100).default(25) };
 export const period = { from: z.iso.date().optional(), to: z.iso.date().optional() };
@@ -28,7 +28,8 @@ export const exportable = <T>(rows: T[]) => {
 /** Turns `count(*) OVER ()` rows into one page. */
 export const paged = (rows: Record<string, any>[], pageNo: number) => ({ total: (rows[0]?.total ?? 0) as number, page: pageNo, rows: rows.map(({ total: _, ...r }) => r) });
 
-const NUMBERS = ['earnings_per_usd', 'min_withdrawal_earnings', 'official_withdrawal_hours', 'dual_approval_threshold', 'recharge_dual_approval_coins', 'withdrawal_dual_approval_cents'] as const;
+const NUMBERS = ['earnings_per_usd', 'paisa_per_usd', 'min_withdrawal_earnings', 'official_withdrawal_hours', 'dual_approval_threshold', 'recharge_dual_approval_coins', 'withdrawal_dual_approval_cents',
+  'official_coins_per_1000_pkr', 'seller_coins_per_1000_pkr', 'wholesale_coins_per_1000_pkr'] as const;
 const SWITCHES = ['payments_enabled', 'withdrawals_enabled', 'seller_trading_enabled'] as const;
 export type MoneySettings = Record<(typeof NUMBERS)[number], number> & Record<(typeof SWITCHES)[number], boolean>;
 export async function moneySettings(sql: Sql): Promise<MoneySettings> {
@@ -39,6 +40,17 @@ export async function moneySettings(sql: Sql): Promise<MoneySettings> {
   return Object.fromEntries([...numbers, ...SWITCHES.map((k) => [k, of(k) === true])]) as MoneySettings;
 }
 
+/**
+ * Call after changing a rate or the receiver's share of gifts. Coins bought at the cheapest rate, sent as gifts and
+ * withdrawn must return clearly less money than they cost, or people could draw money out of the platform in a circle.
+ */
+export async function checkEconomy(tx: Sql) {
+  const s = await moneySettings(tx), share = (await tx.one(`SELECT value::text::int AS n FROM app_settings WHERE key = 'gift_receiver_share_bps'`))!.n as number;
+  if (s.official_coins_per_1000_pkr > s.seller_coins_per_1000_pkr || s.seller_coins_per_1000_pkr > s.wholesale_coins_per_1000_pkr) throw conflict('rates_out_of_order', 'For the same money the app must give the fewest coins, a seller more, and wholesale the most.');
+  const back = (((s.wholesale_coins_per_1000_pkr * share) / 10_000 / s.earnings_per_usd) * s.paisa_per_usd) / 100;
+  if (back > 800) throw conflict('rates_lose_money', `With these numbers, coins bought for PKR 1,000 could be withdrawn again as PKR ${Math.round(back).toLocaleString('en')}. The most allowed is PKR 800.`);
+}
+
 /** Titles and bodies as pairs; see notifications/notify.ts. */
 export const notify = (tx: Sql, userId: string, kind: string, { en, ur }: { en: [string, string]; ur: [string, string] }, data: Record<string, string> = {}) =>
   send(tx, userId, kind, { en: { title: en[0], body: en[1] }, ur: { title: ur[0], body: ur[1] } }, data);
@@ -47,6 +59,7 @@ export const notify = (tx: Sql, userId: string, kind: string, { en, ur }: { en: 
 export const lockUser = (tx: Sql, userId: string) => tx.one('SELECT id, status FROM users WHERE id = $1 FOR NO KEY UPDATE', [userId]);
 
 const ONCE: Record<string, [string, string]> = {
+  recharge_packages_play_product_id_key: ['product_used', 'Another package has this Google Play product.'],
   payments_reference_once: ['reference_used', 'This payment reference already bought coins.'],
   seller_stock_payment_once: ['reference_used', 'This payment reference already bought stock.'],
   withdrawals_reference_once: ['reference_used', 'This payment reference was already used for another withdrawal.'],

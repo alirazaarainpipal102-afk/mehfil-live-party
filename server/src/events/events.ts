@@ -6,9 +6,10 @@ import { CONFIG, type Config } from '../common/config.js';
 import { Db, type Row, type Sql } from '../common/db.js';
 import { notFound } from '../common/errors.js';
 import { DECOR, decorKind } from '../content/store.js';
-import { gameParam, type Game } from '../games/config.js';
+import { rankedParam, type Game } from '../games/config.js';
 import { notify } from '../notifications/notify.js';
 import { period, RANGE, type Period } from '../social/family-ranking.js';
+import { giveItem, RankingBadges } from './ranking-badges.js';
 import { boardSql, BOARDS, mineOn, myPlace, rowOf, top, type Board, type Mine, type Span } from './boards.js';
 
 export const KINDS = ['daily', 'weekly', 'monthly', 'gift', 'room', 'family', 'host', 'seasonal', 'promotion', 'game'] as const;
@@ -22,13 +23,13 @@ export const rules = z.object({
   /** Empty: every gift counts. */
   categories: z.array(z.string().max(40)).max(20).default([]),
   /** For players: only these games count. Empty or missing: every game. */
-  games: z.array(gameParam).max(10).optional(),
+  games: z.array(rankedParam).max(10).optional(),
   minAccountDays: z.number().int().min(0).max(365).default(0),
   /** Coins, or points of the games, needed for a reward. */
   minScore: z.number().int().min(0).max(1e12).default(0),
 }).strict();
 export type Rules = z.output<typeof rules>;
-export const rankingQuery = period.extend({ game: gameParam.optional() });
+export const rankingQuery = period.extend({ game: rankedParam.optional() });
 
 /** After the end, gifts that were already on their way are still saved. Results are fixed a minute later. */
 const SETTLE_AFTER = `interval '1 minute'`, EVERY_MS = 20_000, SHOWN = 100;
@@ -42,7 +43,7 @@ export const EVENT_FROM = 'events e LEFT JOIN banners b ON b.id = e.banner_id';
 export class Events implements OnModuleInit, OnModuleDestroy {
   private timer?: NodeJS.Timeout;
   private running?: Promise<void>;
-  constructor(@Inject(Db) private readonly db: Db, @Inject(CONFIG) private readonly config: Config) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(CONFIG) private readonly config: Config, @Inject(RankingBadges) private readonly badges: RankingBadges) {}
   onModuleInit() {
     if (this.config.NODE_ENV === 'test') return;
     this.timer = setInterval(() => { this.running ??= this.settleDue().catch((e: Error) => console.error('events', e.message)).finally(() => { this.running = undefined; }); }, EVERY_MS);
@@ -53,8 +54,8 @@ export class Events implements OnModuleInit, OnModuleDestroy {
   async range(p: Period): Promise<Span> { return (await this.db.one(`SELECT ${RANGE[p][0]} AS "from", ${RANGE[p][1]} AS "until"`)) as unknown as Span; }
   async ranking(b: Board, p: Period, limit: number, me?: string, game?: Game) {
     const span = { ...await this.range(p), only: b === 'players' && game ? [game] : [] };
-    const [items, mine] = await Promise.all([top(this.db, b, span, limit), me ? myPlace(this.db, b, span, me) : null]);
-    return { board: b, period: p, from: span.from, until: span.until, items, mine };
+    const [items, mine, badges] = await Promise.all([top(this.db, b, span, limit), me ? myPlace(this.db, b, span, me) : null, this.badges.shown(b, p)]);
+    return { board: b, period: p, from: span.from, until: span.until, items, mine, badges };
   }
 
   /** Rewards with the name and picture of each item. */
@@ -130,14 +131,8 @@ export class Events implements OnModuleInit, OnModuleDestroy {
     for (const w of winners) {
       for (const [i, r] of list.entries()) {
         if (w.place < r.from || w.place > r.to) continue;
-        const { column } = DECOR[r.kind];
-        await tx.query(`SELECT pg_advisory_xact_lock(hashtextextended('bag:' || $1::text, 0))`, [w.id]);
-        // A timed item that the person already has continues after its present end.
-        const item = (await tx.one(
-          `INSERT INTO inventory (user_id, ${column}, source, source_reference, expires_at)
-           SELECT $1, $2, 'event', $3, greatest(now(), (SELECT max(expires_at) FROM inventory WHERE user_id = $1 AND ${column} = $2 AND revoked_at IS NULL)) + make_interval(days => $4::int) RETURNING id`,
-          [w.id, r.itemId, `event:${e.id}`, r.days]))!;
-        await tx.query('INSERT INTO event_awards (event_id, place, reward, user_id, inventory_id) VALUES ($1,$2,$3,$4,$5)', [e.id, w.place, i, w.id, item.id]);
+        const item = await giveItem(tx, w.id, DECOR[r.kind].column, r.itemId, r.days, `event:${e.id}`);
+        await tx.query('INSERT INTO event_awards (event_id, place, reward, user_id, inventory_id) VALUES ($1,$2,$3,$4,$5)', [e.id, w.place, i, w.id, item]);
         const x: { place: number; names: string[] } = won.get(w.id) ?? { place: w.place, names: [] };
         x.names.push(r.name);
         won.set(w.id, x);
@@ -166,7 +161,7 @@ export class Events implements OnModuleInit, OnModuleDestroy {
 @Controller('v1/rankings')
 export class RankingsController {
   constructor(@Inject(Events) private readonly events: Events) {}
-  /** The best 50 by the coins of the gifts sent or received, or for `players` by their game points (of one `game` if given), and `mine`: my own place, or that of my room, family or agency. */
+  /** The best 50 by the coins of the gifts sent or received, for `players` by their game points (of one `game` if given), for `lucky` by lucky points, for `golden_glory` by the coins of Golden Glory gifts sent, and `mine`: my own place, or that of my room, family or agency. `badges`: what the first three wear afterwards; a ranking never pays coins. */
   @Get(':board') @UserOnly()
   board(@Me() me: UserCtx, @Param('board', { schema: boardParam }) b: Board, @Query({ schema: rankingQuery }) q: z.output<typeof rankingQuery>) { return this.events.ranking(b, q.period, 50, me.id, q.game); }
 }

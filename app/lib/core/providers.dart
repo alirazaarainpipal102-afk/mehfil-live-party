@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'env.dart';
 import 'models.dart';
 import 'services.dart';
 import 'voice.dart';
@@ -20,6 +21,8 @@ final voiceProvider = Provider<Voice>((_) => throw UnimplementedError());
 final connectedProvider = Provider<bool>((_) => false);
 /// Turns the address of a photo into a picture. Our server gives paths, which start with a slash.
 final photos = Provider<ImageProvider Function(String url)>((_) => CachedNetworkImageProvider.new);
+/// True in the version for Google Play: coins only through Google Play, and no coin sellers.
+final playBuildProvider = Provider<bool>((_) => Env.playStore);
 final prefsProvider = Provider<SharedPreferences>((_) => throw UnimplementedError());
 
 final uidProvider = StreamProvider<String?>((ref) => ref.watch(authProvider).changes());

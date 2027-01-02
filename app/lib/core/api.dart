@@ -152,12 +152,12 @@ class Api {
     // The codes the app already translates; see friendly().
     throw AppError(
       switch (code) {
-        'account_blocked' || 'wrong_code' || 'username_taken' || 'withdrawal_open' || 'insufficient_balance' ||
+        'account_blocked' || 'wrong_code' || 'username_taken' || 'withdrawal_open' || 'needs_approval' || 'insufficient_balance' || 'play_unavailable' || 'purchase_invalid' || 'other_account' ||
         'wrong_room_password' || 'invite_only' || 'room_not_open' || 'room_full' || 'room_exists' || 'room_banned' || 'room_locked' || 'rooms_restricted' ||
         'seat_taken' || 'no_free_seat' || 'seat_locked' || 'seat_reserved' || 'seats_busy' || 'mic_by_request' || 'mic_by_invite' || 'muted_by_moderator' || 'chat_muted' || 'words_not_allowed' ||
         'payments_off' || 'withdrawals_off' || 'trading_off' || 'reference_used' || 'too_many_orders' || 'expired' || 'file_used' || 'complaint_open' || 'too_late' || 'price_changed' || 'not_eligible' || 'already_owned' || 'lower_level' || 'not_renewable' || 'item_expired' || 'gifts_closed' || 'not_in_room' || 'already_reported' || 'own_account' || 'too_many_tickets' || 'ticket_closed' || 'not_an_image' || 'not_a_sound' || 'attachment_missing' ||
-        'yourself' || 'you_blocked' || 'contact_refused' || 'wait_for_reply' || 'pictures_later' || 'messaging_restricted' || 'family_name_taken' || 'in_family' || 'family_full' || 'family_invite_only' || 'family_refused' || 'family_suspended' || 'family_request_gone' || 'owner_must_hand_over' || 'not_in_family' || 'family_elders_only' || 'family_owner_only' || 'not_allowed_on_person' ||
-        'game_closed' || 'at_a_table' || 'game_started' || 'game_full' || 'few_players' || 'few_questions' || 'not_table_host' || 'not_at_table' || 'game_not_running' || 'illegal_move' || 'friends_only' || 'room_table' || 'box_closed' => code,
+        'yourself' || 'you_blocked' || 'contact_refused' || 'wait_for_reply' || 'pictures_later' || 'messaging_restricted' || 'family_name_taken' || 'in_family' || 'family_full' || 'family_invite_only' || 'family_refused' || 'family_suspended' || 'family_request_gone' || 'owner_must_hand_over' || 'not_in_family' || 'family_elders_only' || 'family_owner_only' || 'family_room_exists' || 'checked_in' || 'task_open' || 'task_collected' || 'not_allowed_on_person' ||
+        'game_closed' || 'at_a_table' || 'game_started' || 'game_full' || 'few_players' || 'few_questions' || 'not_table_host' || 'not_at_table' || 'game_not_running' || 'illegal_move' || 'friends_only' || 'room_table' || 'box_closed' || 'few_points' || 'round_over' || 'round_limit' => code,
         'too_large' => 'picture_too_large',
         'not_configured' => 'unavailable',
         _ => switch (r.statusCode) { 400 => 'invalid-argument', 401 => 'unauthenticated', 403 => 'permission-denied', 404 => 'not-found', 409 => 'failed-precondition', 429 => 'resource-exhausted', _ => 'unavailable' },

@@ -5,7 +5,7 @@ import 'people.dart' show meId;
 import 'sample.dart';
 
 class _Room {
-  _Room(this.data, int seats) : seats = [for (var i = 1; i <= seats; i++) {'position': i, 'locked': false, 'muted': false, 'mutedByModerator': false, 'user': null, 'gifts': 0}];
+  _Room(this.data, int seats) : seats = [for (var i = 1; i <= seats; i++) {'position': i, 'locked': false, 'muted': false, 'mutedByModerator': false, 'user': null}];
 
   /// Everything of the room that is not counted from the lists below.
   final Json data;
@@ -59,17 +59,25 @@ class SampleRooms {
   }
 
   Json _view(_Room r) => {
-    ...r.data, 'owner': s.people.all[r.owner], 'online': r.inside.length + (r.data['extra'] as int), 'seatCount': r.seats.length, 'seats': [for (final x in r.seats) {...x, 'gifts': x['user'] == null ? 0 : r.got[(x['user'] as Map)['id']] ?? 0}], 'moderators': [...r.moderators], 'micRequests': r.asks, 'myRole': _role(r, meId),
+    ...r.data, 'backgroundUrl': (s.people.all[r.owner]!['wear'] as Map?)?['background'] ?? r.data['backgroundUrl'], 'owner': s.people.all[r.owner], 'online': r.inside.length + (r.data['extra'] as int), 'seatCount': r.seats.length, 'giftCoins': s.gifts.worth(r.id), 'seats': [for (final x in r.seats) {...x, 'giftCoins': x['user'] == null ? 0 : (r.got[(x['user'] as Map)['id']] ?? 0) + s.gifts.received(r.id, '${(x['user'] as Map)['id']}')}], 'moderators': [...r.moderators], 'micRequests': r.asks, 'myRole': _role(r, meId),
   }..remove('password')..remove('extra')..remove('ownerId');
   String? _role(_Room r, String id) => r.owner == id ? 'owner' : r.moderators.contains(id) ? 'moderator' : null;
+  /// How a banner names a room. Rooms that are not open are not named.
+  Json? place(String id) => _find(id).data['visibility'] == 'public' ? {'id': id, 'publicId': _find(id).data['publicId'], 'title': _find(id).data['title']} : null;
   _Room _find(String id) => _rooms[id] ?? (throw missing);
   void _changed(_Room r) => s.tell({'type': 'room', 'room': _view(r)}, room: r.id);
 
-  void received(String room, String person, int coins) {
-    final r = _rooms[room];
-    if (r == null) return;
-    r.got.update(person, (n) => n + coins, ifAbsent: () => coins);
-    _changed(r);
+  /// The room of a family, made and then empty until somebody comes.
+  String forFamily(String title, String visibility, String owner) {
+    final id = 'r${s.nextId()}';
+    _out(_add(id, {'title': title, 'category': 'family', 'visibility': visibility, 'status': 'idle', 'family': true}, owner, 9), owner);
+    return id;
+  }
+
+  /// What the family's page shows of its room. Null when it was closed.
+  Json? brief(String id) {
+    final r = _rooms[id];
+    return r == null ? null : {'id': id, 'publicId': r.data['publicId'], 'title': r.data['title'], 'visibility': r.data['visibility'], 'status': r.data['status'], 'online': r.inside.length + (r.data['extra'] as int)};
   }
 
   /// Public ids and titles of people sitting in [room], for gifts.
@@ -102,10 +110,10 @@ class SampleRooms {
     bool shown(_Room r, String q) => q.isEmpty || '${r.data['publicId']}' == q || '${r.data['title']}'.toLowerCase().contains(q.toLowerCase());
     s
       ..on('GET', '/v1/rooms', (a) => ([for (final r in _rooms.values) if (r.data['status'] == 'live' && (a.query['category'] ?? r.data['category']) == r.data['category'] && shown(r, a.query['q'] ?? '')) _view(r)]..sort((x, y) => a.query['sort'] == 'new' ? '${y['liveSince']}'.compareTo('${x['liveSince']}') : (y['online'] as int).compareTo(x['online'] as int))))
-      ..on('GET', '/v1/rooms/mine', (_) => [for (final r in _rooms.values) if (_role(r, meId) != null) _view(r)])
+      ..on('GET', '/v1/rooms/mine', (_) => [for (final r in _rooms.values) if (_role(r, meId) != null && r.data['family'] != true) _view(r)])
       ..on('GET', '/v1/rooms/layouts', (_) => [9, 13, 17, 25])
       ..on('POST', '/v1/rooms', (a) {
-        if (_rooms.values.any((r) => r.owner == meId)) throw const Refuse(409, 'room_exists', 'You already have a room.');
+        if (_rooms.values.any((r) => r.owner == meId && r.data['family'] != true)) throw const Refuse(409, 'room_exists', 'You already have a room.');
         final id = 'r${s.nextId()}', r = _add(id, {...a.body, 'status': 'idle'}..remove('seatCount'), meId, a.body['seatCount'] as int);
         _out(r, meId);
         return {'id': id, 'publicId': r.data['publicId']};
@@ -115,7 +123,7 @@ class SampleRooms {
         if (r.owner != meId && (_role(r, meId) == null || change.keys.any((k) => !const {'announcement', 'coverUrl', 'backgroundUrl'}.contains(k)))) throw const Refuse(403, 'owner_only', 'Only the room owner can do this.');
         if (change.remove('seatCount') case final int n when n != r.seats.length) {
           if (r.seats.skip(n).any((x) => x['user'] != null)) throw const Refuse(409, 'seats_busy', 'Clear the last microphones first.');
-          r.seats = [...r.seats.take(n), for (var i = r.seats.length + 1; i <= n; i++) {'position': i, 'locked': false, 'muted': false, 'mutedByModerator': false, 'user': null, 'gifts': 0}];
+          r.seats = [...r.seats.take(n), for (var i = r.seats.length + 1; i <= n; i++) {'position': i, 'locked': false, 'muted': false, 'mutedByModerator': false, 'user': null}];
         }
         r.data.addAll(change);
         _changed(r);
@@ -228,7 +236,7 @@ class SampleRooms {
   void watch(SampleLink l, String id) {
     final r = _find(id);
     l..push({'type': 'room', 'room': _view(r)})..push({'type': 'messages', 'messages': r.lines});
-    s.tell({'type': 'joined', 'person': s.people.me, 'entrance': s.membership.entrance}, room: id);
+    if (!s.membership.hidden) s.tell({'type': 'joined', 'person': s.people.me, 'entrance': s.membership.entrance}, room: id);
     _life?.cancel();
     if (!s.lively) return;
     _life = Timer.periodic(const Duration(seconds: 7), (t) => _beat(r, t.tick));
@@ -239,15 +247,20 @@ class SampleRooms {
   void _come(_Room r, String id) {
     if (r.inside.contains(id) || r.banned.contains(id)) return;
     r.inside.add(id);
-    final p = s.people.all[id]!, svip = p['svip'] as int;
-    s.tell({'type': 'joined', 'person': p, 'entrance': svip > 0 ? {'id': id, 'name': 'SVIP $svip', 'assetUrl': '/v1/artwork/entrance_svip_$svip', 'animated': true, 'animationMs': 3400} : null}, room: r.id);
+    final p = s.people.all[id]!, svip = p['svip'] as int, vip = p['vip'] as int, level = svip > 0 ? 'svip_$svip' : 'vip_$vip';
+    s.tell({'type': 'joined', 'person': p, 'entrance': svip + vip > 0 ? {'id': id, 'name': level, 'assetUrl': '/v1/artwork/own_entrance_$level', 'animated': true, 'animationMs': svip > 0 ? 3744 : 2496} : null}, room: r.id);
     _changed(r);
   }
 
   void _beat(_Room r, int n) {
+    // Now and then a high SVIP comes into another room, which every room hears of.
+    final star = s.people.all.values.where((p) => (p['svip'] as int) >= 8 && p['id'] != meId && !r.inside.contains(p['id'])).firstOrNull, other = _rooms.values.where((x) => x != r).firstOrNull;
+    if (n % 9 == 4 && star != null && other != null) s.tell({'type': 'entry_banner', 'person': star, 'room': {'id': other.id, 'publicId': other.data['publicId'], 'title': other.data['title']}}, room: r.id);
     final others = [for (final id in r.inside) if (id != meId && !r.silent.contains(id)) id];
     if (others.isEmpty) return;
     final from = others[s.random.nextInt(others.length)];
+    // A great gift in another room, for the banner across the top.
+    if (n % 12 == 11) return s.gifts.announce(r.id == 'r2' ? 'r1' : 'r2', 'bilal', 'sana', s.gifts.golden());
     if (n % 5 == 2) return _come(r, s.people.all.keys.elementAt(1 + s.random.nextInt(s.people.all.length - 1)));
     if (n % 5 == 4) {
       final seated = [for (final x in r.seats) if (x['user'] != null && (x['user'] as Map)['id'] != from) (x['user'] as Map)['id'] as String];

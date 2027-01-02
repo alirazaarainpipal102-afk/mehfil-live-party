@@ -13,6 +13,8 @@ abstract final class Env {
   /// Address of server/, such as https://example.com/api. When set, the app uses it and not Firebase.
   static const apiUrl = String.fromEnvironment('API_URL');
   static const connected = apiUrl != '';
+  /// The version for Google Play. Google's rules allow it to sell coins only through Google Play and to point to no other way.
+  static const playStore = bool.fromEnvironment('PLAY_STORE');
   static const emulatorHost = String.fromEnvironment('EMULATOR_HOST');
   static const region = 'asia-south1';
 

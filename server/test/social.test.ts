@@ -269,13 +269,13 @@ test('a family: create, ask, accept, invite, roles, leaving, handing over, closi
 
 test('a family never holds more than its limit, and nobody is in two families', async () => {
   const [ali, sana] = [await person(), await person()], a = await family(ali, { joinMode: 'open' }), b = await family(sana, { joinMode: 'open' });
-  assert.equal((await as(staff, 'PUT', '/families/settings', { maxMembers: 4, strangerMessages: 3, reason: 'test of the limit' })).status, 204);
+  assert.equal((await as(staff, 'PUT', '/families/settings', { maxMembers: 4, placesPerLevel: 2, strangerMessages: 3, reason: 'test of the limit' })).status, 204);
   const crowd: U[] = []; for (let i = 0; i < 8; i++) crowd.push(await person());
   const r = await Promise.all(crowd.map((u) => call(u, 'POST', `/families/${a}/join`)));
   assert.equal(r.filter((x) => x.status === 200).length, 3);
   assert.ok(r.filter((x) => x.status !== 200).every((x) => x.body.error.code === 'family_full'));
   const free = crowd[r.findIndex((x) => x.status !== 200)];
-  await as(staff, 'PUT', '/families/settings', { maxMembers: 100, strangerMessages: 3, reason: 'test of the limit' });
+  await as(staff, 'PUT', '/families/settings', { maxMembers: 100, placesPerLevel: 2, strangerMessages: 3, reason: 'test of the limit' });
   const both = await Promise.all([call(free, 'POST', `/families/${a}/join`), call(free, 'POST', `/families/${b}/join`)]);
   assert.deepEqual(both.map((x) => x.status).sort(), [200, 409]);
 });

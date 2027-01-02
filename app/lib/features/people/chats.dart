@@ -34,7 +34,7 @@ class ChatsTab extends ConsumerWidget {
         ])),
         if (family != null) Panel(
           margin: const EdgeInsets.fromLTRB(8, 0, 8, 8), padding: const EdgeInsets.all(12), gradient: C.royal, onTap: () => context.push('/family/${family.id}/chat'),
-          child: Row(children: [Crest(family.s('tag'), size: 44), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [UserText(family.s('name'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600)), Text(t.familyChat, style: const TextStyle(fontSize: 12, color: C.cream))])), badge(unread?.family ?? 0)]),
+          child: Row(children: [Crest(family.s('tag'), logo: family.s('logoUrl'), size: 44), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [UserText(family.s('name'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w600)), Text(t.familyChat, style: const TextStyle(fontSize: 12, color: C.cream))])), badge(unread?.family ?? 0)]),
         ),
       ],
       item: (c, m) {
@@ -54,16 +54,19 @@ class ChatsTab extends ConsumerWidget {
   }
 }
 
-/// The family's tag on gold.
+/// The family's logo, or its tag on gold.
 class Crest extends StatelessWidget {
-  const Crest(this.tag, {super.key, this.size = 52});
-  final String tag;
+  const Crest(this.tag, {super.key, this.logo = '', this.size = 52});
+  final String tag, logo;
   final double size;
   @override
-  Widget build(BuildContext context) => Container(
-    width: size, height: size, alignment: Alignment.center, decoration: BoxDecoration(gradient: C.goldGradient, borderRadius: BorderRadius.circular(size * .3)),
-    child: FittedBox(child: Padding(padding: const EdgeInsets.all(6), child: Text(tag, textScaler: TextScaler.noScaling, style: TextStyle(fontSize: size * .3, color: C.ink, fontWeight: FontWeight.w700)))),
-  );
+  Widget build(BuildContext context) {
+    final words = Center(child: FittedBox(child: Padding(padding: const EdgeInsets.all(6), child: Text(tag, textScaler: TextScaler.noScaling, style: TextStyle(fontSize: size * .3, color: C.ink, fontWeight: FontWeight.w700)))));
+    return Container(
+      width: size, height: size, padding: logo.isEmpty ? null : EdgeInsets.all(size * .035), decoration: BoxDecoration(gradient: C.goldGradient, borderRadius: BorderRadius.circular(size * .3)),
+      child: logo.isEmpty ? words : ClipRRect(borderRadius: BorderRadius.circular(size * .27), child: Photo(logo, cacheWidth: 256, missing: words)),
+    );
+  }
 }
 
 /// One tick: sent. Two: read.

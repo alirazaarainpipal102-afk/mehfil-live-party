@@ -139,6 +139,15 @@ void drawPips(Canvas c, Rect r, int n, Color color) {
   }
 }
 
+/// One of our dice.
+class DieFace extends StatelessWidget {
+  const DieFace(this.n, {super.key, this.size = 54});
+  final int n;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Semantics(label: '$n', child: CustomPaint(size: Size.square(size), painter: _Die(n)));
+}
+
 class _Die extends CustomPainter {
   _Die(this.n);
   final int n;

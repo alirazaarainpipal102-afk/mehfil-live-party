@@ -11,8 +11,10 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../help/help_widgets.dart';
 import '../help/reports.dart';
+import '../help/help_api.dart' show choosePicture;
 import '../live/live_api.dart';
 import 'chats.dart';
+import 'family_home.dart';
 import 'people.dart';
 import 'people_api.dart';
 
@@ -81,9 +83,9 @@ class FamilyCard extends StatelessWidget {
   Widget build(BuildContext context) => Panel(
     margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(12), gradient: mine ? C.royal : null, onTap: () => context.push('/family/${f.id}'),
     child: Row(children: [
-      Crest(f.s('tag')), const SizedBox(width: 12),
+      Crest(f.s('tag'), logo: f.s('logoUrl')), const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(f.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Row(children: [Flexible(child: Text(f.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))), const SizedBox(width: 6), FamilyLevel(f.i('level'))]),
         Text('${context.t.memberCount(f.i('members'))} · ${joinModes(context)[f.s('joinMode')]}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: mine ? C.cream : C.muted)),
       ])),
       const Icon(Icons.chevron_right, color: C.muted),
@@ -101,7 +103,7 @@ class _Pending extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t, f = familyOf(p['family']), invited = p['kind'] == 'invite';
     return Panel(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(12), onTap: () => context.push('/family/${f.id}'), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [Crest(f.s('tag'), size: 40), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Crest(f.s('tag'), logo: f.s('logoUrl'), size: 40), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(f.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)), Text(invited ? t.familyInvited('${p['invitedBy'] ?? ''}') : t.familyAsked, style: const TextStyle(fontSize: 12, color: C.muted)),
       ]))]),
       const SizedBox(height: 10),
@@ -130,7 +132,7 @@ class FamilyForm extends ConsumerStatefulWidget {
 class _FamilyFormState extends ConsumerState<FamilyForm> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.family?.s('name')), _tag = TextEditingController(text: widget.family?.s('tag')), _notice = TextEditingController(text: widget.family?.s('notice'));
-  late String _mode = widget.family?.s('joinMode') ?? 'request';
+  late String _mode = widget.family?.s('joinMode') ?? 'request', _logo = widget.family?.s('logoUrl') ?? '';
   @override
   void dispose() {
     for (final c in [_name, _tag, _notice]) {
@@ -139,12 +141,20 @@ class _FamilyFormState extends ConsumerState<FamilyForm> {
     super.dispose();
   }
 
+  /// Sends the picture now; others see it once the form is saved.
+  Future<void> _choose() => run(context, () async {
+    final bytes = await ref.read(choosePicture)();
+    if (bytes == null) return;
+    final url = await ref.read(roomsApi).picture(bytes);
+    if (mounted) setState(() => _logo = url);
+  });
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final f = widget.family, nav = Navigator.of(context), router = GoRouter.of(context);
-    final all = {'name': _name.text.trim(), 'tag': _tag.text.trim().toUpperCase(), 'notice': _notice.text.trim(), 'joinMode': _mode};
+    final all = {'name': _name.text.trim(), 'tag': _tag.text.trim().toUpperCase(), 'notice': _notice.text.trim(), 'joinMode': _mode, 'logoUrl': _logo};
     // Only what was changed is sent: an elder may not send the rest.
-    final change = {for (final e in all.entries) if (f == null || f.s(e.key) != e.value) e.key: e.value};
+    final change = {for (final e in all.entries) if (f == null ? e.key != 'logoUrl' || _logo.isNotEmpty : f.s(e.key) != e.value) e.key: e.value};
     if (change.isEmpty) return nav.pop();
     var id = f?.id ?? '';
     if (!await changeFamily(context, ref, (api) async => f == null ? id = await api.create(change) : await api.update(id, change), done: f == null ? null : context.t.saved)) return;
@@ -159,6 +169,11 @@ class _FamilyFormState extends ConsumerState<FamilyForm> {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (all) ...[
+          Center(child: Semantics(button: true, label: t.familyLogo, child: GestureDetector(onTap: _choose, child: Stack(children: [
+            Crest(_tag.text.trim().isEmpty ? '✦' : _tag.text.trim().toUpperCase(), logo: _logo, size: 84),
+            const PositionedDirectional(end: 0, bottom: 0, child: CircleAvatar(radius: 14, backgroundColor: C.purple, child: Icon(Icons.camera_alt, size: 15))),
+          ])))),
+          Center(child: _logo.isEmpty ? Padding(padding: const EdgeInsets.all(8), child: Text(t.familyLogo, style: const TextStyle(fontSize: 12, color: C.muted))) : TextButton(onPressed: () => setState(() => _logo = ''), child: Text(t.remove))),
           TextFormField(controller: _name, maxLength: 30, validator: (v) => (v ?? '').trim().characters.length < 3 ? t.familyNameShort : null, decoration: InputDecoration(labelText: t.familyName)),
           TextFormField(
             controller: _tag, maxLength: 5, textCapitalization: TextCapitalization.characters, textDirection: TextDirection.ltr, inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]'))],
@@ -207,7 +222,7 @@ class FamilyPage extends ConsumerWidget {
       body: Refreshed(value: value, reload: () => ref.refresh(familyProvider(id).future).then<void>((_) {}, onError: (_) {}), builder: (f) {
         final week = f.data['week'] is Map ? Doc('', f.m('week')) : null, pending = f.s('pending');
         return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
-          Center(child: Crest(f.s('tag'), size: 84)), const SizedBox(height: 10),
+          Center(child: Crest(f.s('tag'), logo: f.s('logoUrl'), size: 84)), const SizedBox(height: 10),
           Text(f.s('name'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           Center(child: InkWell(
             onTap: () { unawaited(Clipboard.setData(ClipboardData(text: '${f.i('publicId')}'))); toast(context, t.copied); },
@@ -218,6 +233,7 @@ class FamilyPage extends ConsumerWidget {
             Pill(t.membersOf(f.i('members'), f.i('maxMembers')), icon: Icons.groups), Pill(joinModes(context)[f.s('joinMode')] ?? '', icon: Icons.lock_open),
             if (role.isNotEmpty) Pill(roleName(context, role), gold: true),
           ]),
+          const SizedBox(height: 12), FamilyProgress(f),
           if (!open) Padding(padding: const EdgeInsets.only(top: 12), child: Text(t.familySuspended, textAlign: TextAlign.center, style: const TextStyle(color: C.danger))),
           if (f.s('notice').isNotEmpty) Panel(margin: const EdgeInsets.only(top: 14), padding: const EdgeInsets.all(12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Icon(Icons.campaign_outlined, size: 20, color: C.gold), const SizedBox(width: 10), Expanded(child: UserText(f.s('notice')))])),
           const SizedBox(height: 12),
@@ -232,6 +248,7 @@ class FamilyPage extends ConsumerWidget {
           else if (f.s('joinMode') == 'invite') Text(t.errorFamilyInvite, textAlign: TextAlign.center, style: const TextStyle(color: C.muted))
           else if (f.i('members') >= f.i('maxMembers')) Text(t.errorFamilyFull, textAlign: TextAlign.center, style: const TextStyle(color: C.muted))
           else BusyButton(label: f.s('joinMode') == 'open' ? t.joinNow : t.joinFamily, onPressed: () => joinFamily(context, ref, id)),
+          FamilyRoom(f, open: open),
           if (elder && open) Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
             ActionChip(avatar: const Icon(Icons.person_add_alt, size: 18, color: C.violet), label: Text(t.invitePerson), onPressed: () async {
               final n = await ask(context, t.enterUserId, max: 10, keyboard: TextInputType.number);
@@ -242,6 +259,7 @@ class FamilyPage extends ConsumerWidget {
             }),
             ActionChip(avatar: Badge.count(count: asking, isLabelVisible: asking > 0, child: const Icon(Icons.how_to_reg, size: 18, color: C.violet)), label: Text(t.requests), onPressed: () => sheet<void>(context, _Requests(id), tall: true)),
           ])),
+          if (role.isNotEmpty && open) FamilyTasks(id),
           Section(t.members),
           for (final m in f.data['people'] as List) _member(context, ref, Map<String, dynamic>.from(m as Map), role, open),
         ]);
@@ -364,9 +382,10 @@ class _Row extends StatelessWidget {
             width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: metal == null ? C.line : null, gradient: metal == null ? null : LinearGradient(colors: metal, begin: Alignment.topLeft, end: Alignment.bottomRight)),
             child: FittedBox(child: Padding(padding: const EdgeInsets.all(4), child: Text('$rank', style: TextStyle(fontWeight: FontWeight.w700, color: metal == null ? Colors.white : C.ink)))),
           ),
-          const SizedBox(width: 10), Crest(f.s('tag'), size: 44), const SizedBox(width: 10),
+          const SizedBox(width: 10), Crest(f.s('tag'), logo: f.s('logoUrl'), size: 44), const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(f.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)), Text(context.t.memberCount(f.i('members')), style: const TextStyle(fontSize: 12, color: C.muted)),
+            Text(f.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)), const SizedBox(height: 2),
+            Row(children: [FamilyLevel(f.i('level')), const SizedBox(width: 6), Flexible(child: Text(context.t.memberCount(f.i('members')), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.muted)))]),
           ])),
           const SizedBox(width: 6), Amount(f.i('coins')),
         ])),

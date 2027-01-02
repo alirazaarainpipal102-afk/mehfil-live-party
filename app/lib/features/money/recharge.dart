@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api.dart';
 import '../../core/models.dart';
+import '../../core/providers.dart';
 import '../../core/services.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -142,7 +143,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
           ])),
           const SizedBox(height: 14),
           if (state == 'pending') ...[
-            if (method == null) Empty(t.rechargeClosed) else ...[
+            if (method == null || ref.watch(playBuildProvider)) Empty(t.rechargeClosed) else ...[
               Section(t.payStep), Choices(options: {for (final m in x.methods) m.id: methodName(context, m.id)}, value: method.id, onChanged: (v) => setState(() => _method = v)), const SizedBox(height: 10),
               Panel(child: SelectionArea(child: UserText(method.s('instructions').isEmpty ? t.payAsk : method.s('instructions')))),
               Section(t.paidStep),

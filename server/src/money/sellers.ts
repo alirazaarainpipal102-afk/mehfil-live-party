@@ -19,8 +19,9 @@ const complaintBody = z.object({
   sellerCode: z.string().trim().toUpperCase().max(20).optional(), transactionId: uuid.optional(), withdrawalId: uuid.optional(), description: z.string().trim().min(5).max(1000),
 }).refine((b) => [b.sellerCode, b.transactionId, b.withdrawalId].filter(Boolean).length === 1, 'name one seller, purchase or withdrawal');
 
-/** What the platform owes a seller for withdrawals they paid out. */
-export const OWED = `SELECT count(*)::int AS withdrawals, coalesce(sum(usd_cents), 0) AS "usdCents", coalesce(sum(seller_commission_cents), 0) AS "commissionCents" FROM withdrawals WHERE seller_id = $1 AND status = 'completed' AND settlement_id IS NULL`;
+/** What the platform owes a seller for withdrawals they paid out; in PKR at the rate each customer was promised. */
+export const OWED = `SELECT count(*)::int AS withdrawals, coalesce(sum(usd_cents), 0) AS "usdCents", coalesce(sum(seller_commission_cents), 0) AS "commissionCents",
+  coalesce(sum((usd_cents + seller_commission_cents) * paisa_per_usd / 100), 0) AS "payoutPaisa" FROM withdrawals WHERE seller_id = $1 AND status = 'completed' AND settlement_id IS NULL`;
 
 @ApiTags('Coin seller dashboard') @ApiBearerAuth()
 @Controller('v1/seller')
@@ -33,7 +34,7 @@ export class SellerController {
     return s;
   }
 
-  /** `seller` is null when this person never applied. */
+  /** `seller` is null when this person never applied. `coinsPer1000Pkr` is the advised selling rate. */
   @Get() @UserOnly()
   async overview(@Me() me: UserCtx) {
     const [seller, stats, owed, settings] = await Promise.all([
@@ -41,11 +42,11 @@ export class SellerController {
         can_pay_withdrawals AS "canPayWithdrawals", CASE WHEN status IN ('rejected','suspended') THEN decision_reason END AS "decisionReason", created_at AS "createdAt" FROM sellers WHERE user_id = $1`, [me.id]),
       this.db.one(`SELECT coalesce((SELECT balance FROM accounts WHERE user_id = $1 AND kind = 'seller_inventory'), 0) AS inventory,
         coalesce(sum(coins) FILTER (WHERE created_at >= ${TODAY}), 0) AS "soldToday", coalesce(sum(coins), 0) AS "soldTotal", count(*)::int AS sales, coalesce(sum(price_paisa), 0) AS "salesPaisa",
-        (SELECT count(*)::int FROM withdrawals WHERE seller_id = $1 AND (status IN ('processing','approved') OR (status = 'pending' AND NOT large))) AS "openWithdrawals"
+        (SELECT count(*)::int FROM withdrawals WHERE seller_id = $1 AND status IN ('pending','approved','processing')) AS "openWithdrawals"
         FROM seller_transactions WHERE seller_id = $1 AND kind = 'sale' AND status <> 'reversed'`, [me.id]),
       this.db.one(OWED, [me.id]), moneySettings(this.db),
     ]);
-    return { seller: seller ?? null, tradingEnabled: settings.seller_trading_enabled, stats, owed };
+    return { seller: seller ?? null, tradingEnabled: settings.seller_trading_enabled, coinsPer1000Pkr: settings.seller_coins_per_1000_pkr, stats, owed };
   }
 
   /** After a rejection the same person may apply again. */
@@ -99,12 +100,12 @@ export class SellerController {
        FROM seller_transactions t LEFT JOIN users u ON u.id = t.buyer_id WHERE t.seller_id = $1 ORDER BY t.created_at DESC, t.id LIMIT $2 OFFSET $3`, [me.id, q.limit, (q.page - 1) * q.limit]), q.page);
   }
 
-  /** Requests to pay out. The customer's account is shown only after the seller accepts, and hidden again when finished. */
+  /** Requests to pay out. The seller accepts without the office, unless the office holds the request. The customer's account is shown only after the seller accepts, and hidden again when finished. */
   @Get('withdrawals') @UserOnly()
   payouts(@Me() me: UserCtx) {
     return this.db.query(
-      `SELECT w.id, u.public_id AS "userPublicId", u.username, w.usd_cents AS "usdCents", w.payout_method AS "payoutMethod", CASE WHEN w.status = 'processing' THEN w.payout_account END AS "payoutAccount", CASE WHEN w.status = 'processing' THEN w.payout_name END AS "payoutName",
-         w.status, w.large AND w.status IN ('pending','under_review') AS "waitingForOffice", w.status = 'approved' OR (w.status = 'pending' AND NOT w.large) AS "canAccept", w.paid_at AS "paidAt", w.paid_paisa AS "paidPaisa", w.payment_reference AS "paymentReference",
+      `SELECT w.id, u.public_id AS "userPublicId", u.username, w.usd_cents AS "usdCents", w.payout_paisa AS "payoutPaisa", w.payout_coins AS "payoutCoins", w.payout_method AS "payoutMethod", CASE WHEN w.status = 'processing' THEN w.payout_account END AS "payoutAccount", CASE WHEN w.status = 'processing' THEN w.payout_name END AS "payoutName",
+         w.status, w.status = 'under_review' AS "waitingForOffice", w.status IN ('pending','approved') AS "canAccept", w.paid_at AS "paidAt", w.paid_paisa AS "paidPaisa", w.payment_reference AS "paymentReference",
          w.seller_commission_cents AS "commissionCents", w.settlement_id IS NOT NULL AS settled, w.decision_reason AS "decisionReason", w.created_at AS "createdAt"
        FROM withdrawals w JOIN users u ON u.id = w.user_id WHERE w.seller_id = $1 ORDER BY w.created_at DESC LIMIT 100`, [me.id]);
   }
@@ -114,12 +115,23 @@ export class SellerController {
     if (w.seller_id !== me.id) throw notFound('Withdrawal');
     return w;
   }
+  /** Money: the seller now sends it. Coins: they leave the seller's stock at once and the withdrawal is finished. */
   @Post('withdrawals/:id/accept') @UserOnly() @HttpCode(200)
   accept(@Me() me: UserCtx, @Param('id', { schema: uuid }) id: string) {
     return this.db.tx(async (tx) => {
       const w = await this.payout(tx, me, id);
-      if (w.large && ['pending', 'under_review'].includes(w.status)) throw conflict('needs_approval', 'The office must approve this amount first.');
+      if (w.status === 'under_review') throw conflict('needs_approval', 'The office is checking this request first.');
       if (!['pending', 'approved'].includes(w.status)) throw conflict('wrong_status', 'This request can no longer be accepted.');
+      if (w.payout_coins !== null) {
+        if (!(await moneySettings(tx)).seller_trading_enabled) throw conflict('trading_off', 'Coin seller sales are not open yet.');
+        // The seller's own coins, not an exchange by the platform: the diamonds are settled in PKR like any other payout.
+        await post(tx, {
+          type: 'seller_sale', reference: `withdrawal:${id}:coins`, detail: { withdrawalId: id },
+          entries: [{ user: me.id, account: 'seller_inventory', amount: -w.payout_coins }, { user: w.user_id, account: 'purchased_coins', amount: w.payout_coins }],
+        });
+        await this.withdrawals.complete(tx, w, { user: me.id }, { reference: `COINS${id.replaceAll('-', '').toUpperCase()}`, paisa: w.payout_paisa, proof: null }, 'The seller sent coins');
+        return { status: 'completed' };
+      }
       await this.withdrawals.move(tx, w, 'processing', { user: me.id }, 'Accepted by the seller');
       await notify(tx, w.user_id, 'withdrawal', { en: ['Seller accepted', 'The seller will send your money.'], ur: ['سیلر نے قبول کر لیا', 'سیلر آپ کو رقم بھیجے گا۔'] }, { withdrawalId: id });
       return { status: 'processing' };
@@ -142,6 +154,7 @@ export class SellerController {
       const w = await this.payout(tx, me, id);
       if (w.status !== 'processing') throw conflict('wrong_status', 'Accept the request first.');
       if (w.paid_at) throw conflict('already_paid', 'You already reported this payment.');
+      this.withdrawals.checkAmount(w, b.paidPaisa);
       await this.withdrawals.checkProof(tx, b.proofFileId, { user: me.id });
       await tx.query('UPDATE withdrawals SET paid_at = now(), payment_reference = $2, paid_paisa = $3, proof_file_id = $4 WHERE id = $1', [id, b.paymentReference, b.paidPaisa, b.proofFileId ?? null]);
       await this.withdrawals.event(tx, id, 'processing', 'processing', { user: me.id }, `Seller reports payment ${b.paymentReference}`);

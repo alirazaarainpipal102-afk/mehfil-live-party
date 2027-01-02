@@ -35,11 +35,13 @@ class ProfileHeader extends StatelessWidget {
     ));
     return Column(children: [
       SizedBox(height: 196, child: Stack(alignment: Alignment.topCenter, children: [
-        ClipRRect(borderRadius: BorderRadius.circular(22), child: SizedBox(height: 138, width: double.infinity, child: Photo(u.cover, cacheWidth: 1000, missing: const _PlainCover()))),
+        // A banner from the store stands in front of the cover while it is worn.
+        if (u.wear('banner').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: ProfileBanner(u.wear('banner')))
+        else ClipRRect(borderRadius: BorderRadius.circular(22), child: SizedBox(height: 138, width: double.infinity, child: Photo(u.cover, cacheWidth: 1000, missing: const _PlainCover()))),
         Positioned(bottom: 0, child: FramedAvatar(u.photo, frame: u.frame, name: u.name, size: 92, ring: C.gold)),
       ])),
       const SizedBox(height: 8),
-      Text(u.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+      NameTag(url: u.wear('name_tag'), height: 60, child: MemberName(u.name, vip: u.vip, svip: u.svip, on: u.goldName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
       InkWell(
         onTap: () { unawaited(Clipboard.setData(ClipboardData(text: '${u.publicId}'))); toast(context, t.copied); },
         child: Padding(padding: const EdgeInsets.all(4), child: Text('@${u.username} · ID ${u.publicId}', textDirection: TextDirection.ltr, style: const TextStyle(color: C.muted, fontSize: 12.5))),
@@ -128,10 +130,10 @@ class MeTab extends ConsumerWidget {
       const SizedBox(height: 10),
       if (!connected) ...[
         if (u.familyId.isNotEmpty) row(Icons.diversity_3, t.myFamily, '/family/${u.familyId}') else row(Icons.diversity_3, t.families, '/families'),
-      row(Icons.redeem, t.rewards, '/rewards'), row(Icons.storefront_outlined, t.sellers, '/sellers'), row(Icons.mic_external_on_outlined, t.hostCenter, '/host'),
+      row(Icons.redeem, t.rewards, '/rewards'), if (!ref.watch(playBuildProvider)) row(Icons.storefront_outlined, t.sellers, '/sellers'), row(Icons.mic_external_on_outlined, t.hostCenter, '/host'),
       ],
-      if (connected) ...[row(Icons.workspace_premium_outlined, t.vipTitle, '/vip'), row(Icons.auto_awesome_mosaic_outlined, t.moments, '/moments?person=${u.uid}')],
-      if (connected) ...[row(Icons.group_outlined, t.friends, '/friends'), row(Icons.diversity_3, t.families, '/families'), row(Icons.support_agent, t.support, '/support'), row(Icons.flag_outlined, t.myReports, '/reports')],
+      if (connected) ...[row(Icons.workspace_premium_outlined, t.vipTitle, '/vip'), row(Icons.auto_awesome_mosaic_outlined, t.moments, '/moments?person=${u.uid}'), if (!ref.watch(playBuildProvider)) row(Icons.point_of_sale, t.sellerPanel, '/seller')],
+      if (connected) ...[row(Icons.group_outlined, t.friends, '/friends'), row(Icons.diversity_3, t.families, '/families'), row(Icons.mic_external_on_outlined, t.hostCenter, '/host'), row(Icons.support_agent, t.support, '/support'), row(Icons.flag_outlined, t.myReports, '/reports')],
       if (u.isStaff) row(Icons.admin_panel_settings_outlined, t.admin, '/admin', end: Pill(u.isAdmin ? 'ADMIN' : 'MOD', gold: true)), row(Icons.settings_outlined, t.settings, '/settings'),
     ]);
   }

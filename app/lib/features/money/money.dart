@@ -17,10 +17,13 @@ class MoneyApi {
   MoneyApi(this._api);
   final Api _api;
 
-  Future<({bool open, List<Doc> packages, List<Doc> methods})> rechargeOptions() async {
+  Future<({bool open, List<Doc> packages, List<Doc> methods, String? playAccount})> rechargeOptions() async {
     final m = (await _api.call('GET', '/v1/recharge/options'))! as Map;
-    return (open: m['enabled'] == true, packages: _docs(m['packages']), methods: _docs(m['methods'], 'key'));
+    return (open: m['enabled'] == true, packages: _docs(m['packages']), methods: _docs(m['methods'], 'key'), playAccount: (m['play'] as Map?)?['accountId'] as String?);
   }
+
+  /// True: the coins are there. False: Google still waits for the money.
+  Future<bool> claimPlay(String product, String token) async => ((await _api.call('POST', '/v1/recharge/play', {'productId': product, 'purchaseToken': token}))! as Map)['status'] == 'paid';
 
   Future<List<Doc>> orders() async => _docs(await _api.call('GET', '/v1/recharge/orders'));
   Future<Doc> order(String id) async => _doc(await _api.call('GET', '/v1/recharge/orders/$id'));
@@ -38,6 +41,21 @@ class MoneyApi {
   Future<void> withdraw(Json request) => _api.call('POST', '/v1/withdrawals', request);
   Future<void> cancelPayout(String id) => _api.call('POST', '/v1/withdrawals/$id/cancel');
   Future<void> confirmPayout(String id) => _api.call('POST', '/v1/withdrawals/$id/confirm');
+
+  /// [rate]: the coins a customer should get for PKR 1,000.
+  Future<({Doc? seller, Doc stats, int rate, bool open})> mySeller() async {
+    final m = _doc(await _api.call('GET', '/v1/seller'));
+    return (seller: m.data['seller'] == null ? null : _doc(m.data['seller'], 'code'), stats: _doc(m.data['stats']), rate: m.i('coinsPer1000Pkr'), open: m.b('tradingEnabled'));
+  }
+
+  Future<List<Doc>> sellerHistory() async => _docs(((await _api.call('GET', '/v1/seller/transactions?limit=50'))! as Map)['rows']);
+  Future<Doc> buyer(int publicId) async => _doc(await _api.call('GET', '/v1/seller/buyers/$publicId'), 'publicId');
+  Future<void> sell(Json sale) => _api.call('POST', '/v1/seller/sales', sale);
+  Future<List<Doc>> sellerPayouts() async => _docs(await _api.call('GET', '/v1/seller/withdrawals'));
+
+  /// [step]: accept, paid or decline.
+  Future<void> sellerPayout(String id, String step, [Json body = const {}]) => _api.call('POST', '/v1/seller/withdrawals/$id/$step', body);
+  Future<void> applySeller(String name, String contact) => _api.call('POST', '/v1/seller/apply', {'businessName': name, 'contact': contact});
 
   Future<List<Doc>> sellers() async => _docs(await _api.call('GET', '/v1/coin-sellers'), 'code');
   Future<List<Doc>> purchases() async => _docs(await _api.call('GET', '/v1/coin-sellers/purchases'));
@@ -62,7 +80,7 @@ String plainDigits(String v) => v.replaceAllMapped(RegExp('[٠-٩۰-۹]'), (m) {
 /// The letters and digits of a payment reference, as the server compares them.
 String bareReference(String v) => plainDigits(v).toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
 
-String methodName(BuildContext c, String key) => switch (key) { 'jazzcash' => 'JazzCash', 'easypaisa' => 'Easypaisa', 'bank_transfer' => c.t.bankTransfer, _ => key };
+String methodName(BuildContext c, String key) => switch (key) { 'jazzcash' => 'JazzCash', 'easypaisa' => 'Easypaisa', 'bank_transfer' => c.t.bankTransfer, 'google_play' => 'Google Play', 'coins' => c.t.coins, _ => key };
 
 /// One line of a receipt: a name and its value. [copy] adds a button for values that are typed elsewhere.
 class Line extends StatelessWidget {

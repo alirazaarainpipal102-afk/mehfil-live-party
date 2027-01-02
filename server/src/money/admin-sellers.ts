@@ -6,7 +6,7 @@ import { audit } from '../admin/audit.js';
 import { Db } from '../common/db.js';
 import { bad, conflict, forbidden, notFound } from '../common/errors.js';
 import { once, post } from '../ledger/ledger.js';
-import { explained, inPeriod, moneySettings, notify, officialPaisa, page, paged, paisa, paymentReference, period, reason, requestId, search, uuid } from './shared.js';
+import { explained, inPeriod, moneySettings, notify, page, paged, paisa, paymentReference, period, priceAt, reason, requestId, search, uuid } from './shared.js';
 import { OWED } from './sellers.js';
 import { addStock, type StockPayload } from './stock.js';
 
@@ -49,14 +49,14 @@ export class AdminSellersController {
        ORDER BY s.status = 'applied' DESC, s.created_at DESC, s.user_id LIMIT $4 OFFSET $5`, [s.status ?? null, s.q, `%${s.q.replace(/[\\%_]/g, '\\$&')}%`, s.limit, (s.page - 1) * s.limit]), s.page);
   }
 
-  /** Performance per seller, and whether the inventory in the ledger equals stock received minus stock sold. */
+  /** Performance per seller, and whether the inventory in the ledger equals stock received minus stock sold and coins given for withdrawals. */
   @Get('report') @Perm('sellers.read')
   report(@Query({ schema: reportQuery }) q: z.output<typeof reportQuery>) {
     const t = (what: string, where: string) => `coalesce(${what} FILTER (WHERE ${where} AND ${inPeriod('t.created_at', '$1', '$2')}), 0)`;
     return this.db.query(
-      `SELECT s.user_id AS id, s.seller_code AS code, s.business_name AS "businessName", s.status, x.*, coalesce(a.balance, 0) AS inventory, coalesce(a.balance, 0) = x."expectedInventory" AS reconciled,
+      `SELECT s.user_id AS id, s.seller_code AS code, s.business_name AS "businessName", s.status, x.*, coalesce(a.balance, 0) AS inventory, coalesce(a.balance, 0) = x."expectedInventory" - w.coins AS reconciled,
          (SELECT count(*)::int FROM seller_complaints c WHERE c.seller_id = s.user_id AND ${inPeriod('c.created_at', '$1', '$2')}) AS complaints,
-         w.paid AS "withdrawalsPaid", w.cents AS "withdrawalCents", w.hours AS "averageHours", w.owed AS "owedCents"
+         w.paid AS "withdrawalsPaid", w.cents AS "withdrawalCents", w.hours AS "averageHours", w.owed AS "owedCents", w.coins AS "coinsPaidOut"
        FROM sellers s LEFT JOIN accounts a ON a.user_id = s.user_id AND a.kind = 'seller_inventory'
        CROSS JOIN LATERAL (SELECT ${t('sum(t.coins)', `t.kind = 'stock_in'`)} AS "stockIn", ${t('sum(t.price_paisa)', `t.kind = 'stock_in'`)} AS "stockPaisa", ${t('sum(t.commission_coins)', `t.kind = 'stock_in'`)} AS "commissionCoins",
            ${t('sum(t.coins)', `t.kind = 'sale' AND t.status <> 'reversed'`)} AS "coinsSold", ${t('sum(t.price_paisa)', `t.kind = 'sale' AND t.status <> 'reversed'`)} AS "salesPaisa",
@@ -64,7 +64,7 @@ export class AdminSellersController {
            coalesce(sum(CASE WHEN t.kind = 'stock_in' THEN t.coins WHEN t.kind = 'stock_out' OR t.status <> 'reversed' THEN -t.coins ELSE 0 END), 0) AS "expectedInventory"
          FROM seller_transactions t WHERE t.seller_id = s.user_id) x
        CROSS JOIN LATERAL (SELECT count(*) FILTER (WHERE ${inPeriod('w.updated_at', '$1', '$2')})::int AS paid, coalesce(sum(usd_cents) FILTER (WHERE ${inPeriod('w.updated_at', '$1', '$2')}), 0) AS cents,
-           round((avg(extract(epoch FROM w.paid_at - w.created_at)) / 3600)::numeric, 1)::float8 AS hours, coalesce(sum(usd_cents + seller_commission_cents) FILTER (WHERE settlement_id IS NULL), 0) AS owed
+           round((avg(extract(epoch FROM w.paid_at - w.created_at)) / 3600)::numeric, 1)::float8 AS hours, coalesce(sum(usd_cents + seller_commission_cents) FILTER (WHERE settlement_id IS NULL), 0) AS owed, coalesce(sum(payout_coins), 0) AS coins
          FROM withdrawals w WHERE w.seller_id = s.user_id AND w.status = 'completed') w
        WHERE s.status IN ('approved','suspended') ORDER BY x."coinsSold" DESC, s.business_name LIMIT 1000`, [q.from ?? null, q.to ?? null]);
   }
@@ -137,7 +137,7 @@ export class AdminSellersController {
       this.db.query(`SELECT x.id, x.withdrawals, x.usd_cents AS "usdCents", x.commission_cents AS "commissionCents", x.paid_paisa AS "paidPaisa", x.payment_reference AS "paymentReference", x.note, a.name AS "adminName", x.created_at AS "createdAt" FROM seller_settlements x JOIN admin_accounts a ON a.id = x.admin_id WHERE x.seller_id = $1 ORDER BY x.created_at DESC LIMIT 50`, [id]),
       this.db.query(`SELECT w.id, u.public_id AS "userPublicId", u.username, w.usd_cents AS "usdCents", w.status, w.paid_at AS "paidAt", w.paid_paisa AS "paidPaisa", w.payment_reference AS "paymentReference", w.settlement_id IS NOT NULL AS settled, w.created_at AS "createdAt" FROM withdrawals w JOIN users u ON u.id = w.user_id WHERE w.seller_id = $1 ORDER BY w.created_at DESC LIMIT 50`, [id]),
     ]);
-    return { ...s, totals, owed, settlements, withdrawals };
+    return { ...s, totals, owed, settlements, withdrawals, wholesaleCoinsPer1000Pkr: (await moneySettings(this.db)).wholesale_coins_per_1000_pkr };
   }
 
   @Get(':id/transactions') @Perm('sellers.read')
@@ -194,11 +194,12 @@ export class AdminSellersController {
         return { status: 'posted' as const, transactionId };
       }
       if (s.status !== 'approved') throw conflict('seller_not_active', 'This seller is not active.');
-      if (b.pricePaisa * 2 < officialPaisa(b.paidCoins)) throw bad('price_too_low', 'This is less than half of the official price. Check the amount.');
+      const settings = await moneySettings(tx);
+      if (b.pricePaisa * 2 < priceAt(b.paidCoins, settings.wholesale_coins_per_1000_pkr)) throw bad('price_too_low', 'This is less than half of the wholesale price. Check the amount.');
       const commissionCoins = Math.floor((b.paidCoins * s.commission_bps) / 10_000);
       const p: StockPayload = { userId: id, account: 'seller_inventory', amount: b.paidCoins + commissionCoins, referenceTransaction: b.paymentReference, paidCoins: b.paidCoins, commissionCoins, pricePaisa: b.pricePaisa, reason: b.reason };
       const recent = (await tx.one(`SELECT coalesce(sum(coins), 0) AS n FROM seller_transactions WHERE admin_id = $1 AND kind = 'stock_in' AND approval_id IS NULL AND created_at > now() - interval '24 hours'`, [a.id]))!.n;
-      if (recent + p.amount >= (await moneySettings(tx)).dual_approval_threshold) {
+      if (recent + p.amount >= settings.dual_approval_threshold) {
         const r = (await tx.one(`INSERT INTO approval_requests (action, payload, reason, requested_by) VALUES ('seller_stock', $1, $2, $3) RETURNING id`, [p, b.reason, a.id]))!;
         await audit(tx, a, 'seller.stock_requested', { type: 'seller', id }, { ...p, approvalId: r.id }, b.reason);
         return { status: 'needs_approval' as const, approvalId: r.id as string };
@@ -218,6 +219,8 @@ export class AdminSellersController {
       const usd = rows.reduce((t, r) => t + r.usd_cents, 0), commission = rows.reduce((t, r) => t + r.seller_commission_cents, 0);
       if (!rows.length) throw conflict('nothing_owed', 'Nothing is owed to this seller.');
       if (usd + commission !== b.expectedCents) throw conflict('amount_changed', 'The amount owed has changed. Reload the page and check again.');
+      // The seller paid without waiting for the office, so two administrators look at a large one before the office pays.
+      if (rows.some((r) => r.large && !r.approved_by)) throw conflict('needs_approval', 'This settlement has a large withdrawal. Another administrator must open it and approve it first.');
       if (rows.some((r) => r.large && r.approved_by === a.id)) throw forbidden('own_request', 'You approved a large withdrawal in this settlement, so a different administrator must pay it.');
       const x = (await tx.one('INSERT INTO seller_settlements (seller_id, withdrawals, usd_cents, commission_cents, paid_paisa, payment_reference, note, admin_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id', [id, rows.length, usd, commission, b.paidPaisa, b.paymentReference, b.note, a.id]))!;
       await tx.query('UPDATE withdrawals SET settlement_id = $2 WHERE id = ANY($1)', [rows.map((r) => r.id), x.id]);

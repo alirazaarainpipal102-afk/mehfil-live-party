@@ -21,6 +21,7 @@ import 'help.dart';
 import 'membership.dart';
 import 'moments.dart';
 import 'money.dart';
+import 'partner.dart';
 import 'people.dart';
 import 'rooms.dart';
 
@@ -58,6 +59,7 @@ class Sample {
     gifts = SampleGifts(this);
     games = SampleGames(this);
     SampleEvents(this);
+    SamplePartner(this);
     SampleHelp(this);
     SampleMoments(this);
   }
@@ -137,11 +139,21 @@ class Sample {
     }
   }
 
-  /// What the app starts with when it is built without a server.
-  List<Override> overrides({bool signedIn = false}) => [
-    ...apiOverrides(Api('https://preview.invalid/api', SampleStore(signedIn: signedIn), client: MockClient(handle)), 'preview', googleToken: () async => 'preview', voice: PreviewVoice(), photo: (url) => MemoryImage(money.pictures[url.split('/').last] ?? _nothing)),
+  static ImageProvider _art(String url, double scale) => ExactAssetImage('assets/sample/${url.split('/').last}.webp', scale: scale);
+
+  /// To whichever room is open.
+  void tellRooms(Json event) {
+    for (final l in _links.toList()) {
+      if (l.ready && l.room != null) l.push(event);
+    }
+  }
+
+  /// What the app starts with when it is built without a server. [art] finds the artwork elsewhere than in the app, for recordings.
+  List<Override> overrides({bool signedIn = false, ImageProvider Function(String url, double scale) art = _art}) => [
+    ...apiOverrides(Api('https://preview.invalid/api', SampleStore(signedIn: signedIn), client: MockClient(handle)), 'preview', googleToken: () async => 'preview', voice: PreviewVoice(), photo: (url) => url.startsWith('/v1/artwork/') ? art(url, 1) : MemoryImage(money.pictures[url.split('/').last] ?? _nothing)),
     liveOpenProvider.overrideWithValue(open), mailOpenProvider.overrideWithValue(open),
-    artLoader.overrideWithValue((url, missing) => Image.asset('assets/sample/${url.split('/').last}.webp', fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => missing)),
+    artImage.overrideWithValue(art),
+    artLoader.overrideWithValue((url, missing) => Image(image: art(url, 1), fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => missing)),
   ];
 }
 
@@ -170,6 +182,9 @@ class SampleLink implements LiveLink {
   void send(String text) {
     room = (jsonDecode(text) as Map)['roomId'] as String?;
     ready = true;
+    if (room == null && _sample.lively) {
+      Timer(const Duration(seconds: 25), () => push({'type': 'global_banner', 'banner': {'id': 'banner1', 'body': 'Rose Week is on! Send roses and win the event badge.', 'bodyUr': 'گلاب ہفتہ جاری ہے! گلاب بھیجیں اور ایونٹ کا بیج جیتیں۔', 'eventId': 'e1'}}));
+    }
     room == null ? push({'type': 'ready'}) : _sample.rooms.watch(this, room!);
   }
 

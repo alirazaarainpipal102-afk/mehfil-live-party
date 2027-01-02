@@ -10,7 +10,7 @@ import { Reason } from '../../../rooms/fields';
 
 /** A move in words. Every part that the server stored stays visible. */
 function told({ t, ...rest }: Record<string, unknown>) {
-  const name: Record<string, string> = { roll: 'Rolled the dice', draw: 'Took one from the stock', pass: 'Passed', done: 'Finished the task', token: 'Moved a token', play: 'Played', choose: 'Chose', answer: 'Answered', left: 'Left the game', removed: 'Was removed' };
+  const name: Record<string, string> = { roll: 'Rolled the dice', draw: 'Took one from the stock', pass: 'Passed', done: 'Finished the task', token: 'Moved a token', play: 'Played', choose: 'Chose', answer: 'Answered', left: 'Left the game', removed: 'Was removed', see: 'Looked at the cards', chaal: 'Put play points in', pack: 'Packed', show: 'Asked for a show', side: 'Asked for a side show', accept: 'Accepted the side show', decline: 'Declined the side show' };
   const more = Object.entries(rest).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`).join(', ');
   return `${name[String(t)] ?? String(t)}${more && ` (${more})`}`;
 }
@@ -44,7 +44,7 @@ export default function Match() {
             {m.moves.map((v: any, i: number) => <tr key={v.id}><td className="n">{i + 1}</td><td dir="auto">{name(v.userId)}</td><td dir="auto">{told(v.move)}</td><td>{v.automatic ? 'Server' : 'Player'}</td><td className="n">{seconds(i ? m.moves[i - 1].at : m.startedAt, v.at)}</td></tr>)}
           </Table>
           {m.moves.length >= 3000 && <p className="muted">Only the first 3,000 moves are shown.</p>}
-          {open === 'stop' && <Modal title="Stop this match" onClose={() => setOpen(null)}><ActionForm submit="Stop for good" danger onCancel={() => setOpen(null)} onSubmit={(f) => act('stop', f, 'The match was stopped. Nobody gets points.')}><p className="muted">It closes for everybody at once and gives no points. This cannot be undone.</p><Reason /></ActionForm></Modal>}
+          {open === 'stop' && <Modal title="Stop this match" onClose={() => setOpen(null)}><ActionForm submit="Stop for good" danger onCancel={() => setOpen(null)} onSubmit={(f) => act('stop', f, 'The match was stopped. Nobody gets points; play points were given back.')}><p className="muted">It closes for everybody at once and gives no points. Play points of a running match go back to the players. This cannot be undone.</p><Reason /></ActionForm></Modal>}
           {open === 'void' && <Modal title="Void this result" onClose={() => setOpen(null)}><ActionForm submit="Void for good" danger onCancel={() => setOpen(null)} onSubmit={(f) => act('void', f, 'The result was voided.')}><p className="muted">Its points no longer count in the ranking or in a tournament that is still running. This cannot be undone.</p><Reason /></ActionForm></Modal>}
         </>
       );

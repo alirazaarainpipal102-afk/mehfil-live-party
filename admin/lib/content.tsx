@@ -4,11 +4,12 @@ import { api } from './api';
 import { Modal } from './ui';
 
 export interface Gift {
-  id: string; name: string; nameUr: string; category: string; priceCoins: number; imageUrl: string; animationUrl: string; animationMs: number;
+  id: string; code?: string; name: string; nameUr: string; category: string; priceCoins: number; imageUrl: string; animationUrl: string; animationMs: number;
   enabled: boolean; availableFrom: string | null; availableUntil: string | null; sortOrder: number; goldenGloryPosition: number | null;
 }
-export const Art = ({ url, name, wide }: { url: string; name: string; wide?: boolean }) =>
-  url ? <img className={`art ${wide ? 'wide' : ''}`} src={`/api${url}`} alt={name} loading="lazy" /> : <span className={`art none ${wide ? 'wide' : ''}`}>No art</span>;
+/** `inApp`: the app carries its own picture for this gift. */
+export const Art = ({ url, name, wide, inApp }: { url: string; name: string; wide?: boolean; inApp?: boolean }) =>
+  url ? <img className={`art ${wide ? 'wide' : ''}`} src={`/api${url}`} alt={name} loading="lazy" /> : <span className={`art none ${wide ? 'wide' : ''}`}>{inApp ? 'In the app' : 'No art'}</span>;
 
 /** Dates are typed and shown in Pakistan time, which has no summer time. */
 export const toField = (iso: string | null) => (iso ? new Date(Date.parse(iso) + 5 * 36e5).toISOString().slice(0, 16) : '');

@@ -1839,6 +1839,36 @@
     ]
    }
   },
+  "/v1/rooms/{id}/gifts": {
+   "get": {
+    "operationId": "RoomsController_gifts",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Rooms"
+    ]
+   }
+  },
   "/v1/rooms/{id}/banned": {
    "get": {
     "operationId": "RoomsController_banned",
@@ -3289,6 +3319,25 @@
     ]
    }
   },
+  "/v1/lucky": {
+   "get": {
+    "operationId": "LuckyController_view",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Gifts"
+    ]
+   }
+  },
   "/v1/store/{kind}": {
    "get": {
     "operationId": "StoreController_list",
@@ -3302,7 +3351,12 @@
        "enum": [
         "frames",
         "entrances",
-        "badges"
+        "badges",
+        "bubbles",
+        "banners",
+        "name_tags",
+        "mic_waves",
+        "backgrounds"
        ]
       }
      }
@@ -3335,7 +3389,12 @@
        "enum": [
         "frames",
         "entrances",
-        "badges"
+        "badges",
+        "bubbles",
+        "banners",
+        "name_tags",
+        "mic_waves",
+        "backgrounds"
        ]
       }
      },
@@ -3366,6 +3425,13 @@
          "requestId": {
           "type": "string",
           "pattern": "^[A-Za-z0-9-]{8,64}$"
+         },
+         "days": {
+          "nullable": true,
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
          }
         },
         "required": [
@@ -3616,6 +3682,11 @@
          "sendingEnabled": {
           "type": "boolean"
          },
+         "bannerMinCoins": {
+          "type": "integer",
+          "minimum": 100000,
+          "maximum": 1000000000000
+         },
          "reason": {
           "type": "string",
           "minLength": 5,
@@ -3625,6 +3696,69 @@
         "required": [
          "receiverShareBps",
          "sendingEnabled",
+         "reason"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: gifts"
+    ]
+   }
+  },
+  "/v1/admin/gifts/lucky": {
+   "put": {
+    "operationId": "AdminGiftsController_changeLucky",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "odds": {
+          "minItems": 1,
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "multiplier": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 1000
+            },
+            "weight": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 1000000
+            }
+           },
+           "required": [
+            "multiplier",
+            "weight"
+           ]
+          }
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "enabled",
+         "odds",
          "reason"
         ]
        }
@@ -3992,7 +4126,12 @@
        "enum": [
         "frames",
         "entrances",
-        "badges"
+        "badges",
+        "bubbles",
+        "banners",
+        "name_tags",
+        "mic_waves",
+        "backgrounds"
        ]
       }
      }
@@ -4018,7 +4157,12 @@
        "enum": [
         "frames",
         "entrances",
-        "badges"
+        "badges",
+        "bubbles",
+        "banners",
+        "name_tags",
+        "mic_waves",
+        "backgrounds"
        ]
       }
      }
@@ -4050,6 +4194,32 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 3650
+         },
+         "moreOffers": {
+          "default": [],
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "days": {
+             "nullable": true,
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 3650
+            },
+            "priceCoins": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 1000000000000
+            }
+           },
+           "required": [
+            "days",
+            "priceCoins"
+           ],
+           "additionalProperties": false
+          }
          },
          "eligibility": {
           "type": "string",
@@ -4112,7 +4282,12 @@
        "enum": [
         "frames",
         "entrances",
-        "badges"
+        "badges",
+        "bubbles",
+        "banners",
+        "name_tags",
+        "mic_waves",
+        "backgrounds"
        ]
       }
      },
@@ -4154,6 +4329,32 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 3650
+         },
+         "moreOffers": {
+          "default": [],
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "days": {
+             "nullable": true,
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 3650
+            },
+            "priceCoins": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 1000000000000
+            }
+           },
+           "required": [
+            "days",
+            "priceCoins"
+           ],
+           "additionalProperties": false
+          }
          },
          "eligibility": {
           "type": "string",
@@ -5157,6 +5358,15 @@
        "schema": {
         "type": "object",
         "properties": {
+         "period": {
+          "default": "month",
+          "type": "string",
+          "enum": [
+           "day",
+           "week",
+           "month"
+          ]
+         },
          "name": {
           "type": "string",
           "minLength": 2,
@@ -5207,6 +5417,65 @@
     },
     "responses": {
      "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: host pay rules"
+    ]
+   }
+  },
+  "/v1/admin/host-pay-rules/defaults": {
+   "put": {
+    "operationId": "HostPayRulesController_defaults",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "commissionBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+         },
+         "agencyTarget": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+         },
+         "targetMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 44640
+         },
+         "targetEarnings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "commissionBps",
+         "agencyTarget",
+         "targetMinutes",
+         "targetEarnings",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
       "description": ""
      }
     },
@@ -5720,6 +5989,115 @@
     ]
    }
   },
+  "/v1/me/agency/plan": {
+   "put": {
+    "operationId": "MyAgencyController_plan",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "minMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 44640
+         },
+         "minGiftEarnings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+         },
+         "shareBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9000
+         }
+        },
+        "required": [
+         "minMinutes",
+         "minGiftEarnings",
+         "shareBps"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Agency dashboard"
+    ]
+   }
+  },
+  "/v1/me/agency/hosts/{id}/targets": {
+   "put": {
+    "operationId": "MyAgencyController_targets",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "targetMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 44640
+         },
+         "targetEarnings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+         }
+        },
+        "required": [
+         "targetMinutes",
+         "targetEarnings"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Agency dashboard"
+    ]
+   }
+  },
   "/v1/me/agency/invitations": {
    "post": {
     "operationId": "MyAgencyController_invite",
@@ -5846,6 +6224,43 @@
     "parameters": [],
     "responses": {
      "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "VIP and SVIP"
+    ]
+   }
+  },
+  "/v1/memberships/hidden-entry": {
+   "put": {
+    "operationId": "MembershipsController_hide",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "on": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "on"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
       "description": ""
      }
     },
@@ -6034,6 +6449,12 @@
           "format": "uuid",
           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
          },
+         "bubbleId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
          "privileges": {
           "type": "object",
           "properties": {
@@ -6054,6 +6475,18 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 50
+           },
+           "invisibleEntry": {
+            "default": false,
+            "type": "boolean"
+           },
+           "kickProtection": {
+            "default": false,
+            "type": "boolean"
+           },
+           "globalEntryBanner": {
+            "default": false,
+            "type": "boolean"
            }
           },
           "additionalProperties": false
@@ -6094,6 +6527,119 @@
          "badgeId",
          "entranceId",
          "privileges",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: VIP and SVIP"
+    ]
+   }
+  },
+  "/v1/admin/memberships/grants": {
+   "post": {
+    "operationId": "AdminMembershipsController_give",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "publicId": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "track": {
+          "type": "string",
+          "enum": [
+           "vip",
+           "svip"
+          ]
+         },
+         "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+         },
+         "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         },
+         "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+         }
+        },
+        "required": [
+         "publicId",
+         "track",
+         "level",
+         "days",
+         "reason",
+         "requestId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: VIP and SVIP"
+    ]
+   }
+  },
+  "/v1/admin/memberships/grants/{id}/end": {
+   "post": {
+    "operationId": "AdminMembershipsController_end",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
          "reason"
         ],
         "additionalProperties": false
@@ -6207,7 +6753,11 @@
         "frame",
         "entrance",
         "badge",
-        "banner"
+        "banner",
+        "bubble",
+        "name_tag",
+        "mic_wave",
+        "background"
        ]
       }
      },
@@ -6746,6 +7296,97 @@
     },
     "tags": [
      "Admin: notifications"
+    ]
+   }
+  },
+  "/v1/admin/global-banners": {
+   "get": {
+    "operationId": "GlobalBannersController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: global banner"
+    ]
+   },
+   "post": {
+    "operationId": "GlobalBannersController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "body": {
+          "type": "string"
+         },
+         "bodyUr": {
+          "type": "string"
+         },
+         "eventId": {
+          "default": null,
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "minutes": {
+          "default": 10,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+         },
+         "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+         }
+        },
+        "required": [
+         "body",
+         "requestId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: global banner"
+    ]
+   }
+  },
+  "/v1/admin/global-banners/{id}/end": {
+   "post": {
+    "operationId": "GlobalBannersController_end",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: global banner"
     ]
    }
   },
@@ -8756,6 +9397,27 @@
            "seller_trading_enabled": {
             "type": "boolean"
            },
+           "paisa_per_usd": {
+            "type": "integer",
+            "minimum": 10000,
+            "maximum": 100000,
+            "multipleOf": 100
+           },
+           "official_coins_per_1000_pkr": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000000
+           },
+           "seller_coins_per_1000_pkr": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000000
+           },
+           "wholesale_coins_per_1000_pkr": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000000
+           },
            "official_withdrawal_hours": {
             "type": "integer",
             "minimum": 1,
@@ -8956,6 +9618,49 @@
         "required": [
          "method",
          "reference"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Recharge"
+    ]
+   }
+  },
+  "/v1/recharge/play": {
+   "post": {
+    "operationId": "PlayController_claim",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "productId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.]{0,146}$"
+         },
+         "purchaseToken": {
+          "type": "string",
+          "pattern": "^[\\w.:-]{10,2000}$"
+         }
+        },
+        "required": [
+         "productId",
+         "purchaseToken"
         ]
        }
       }
@@ -9318,6 +10023,20 @@
     ]
    }
   },
+  "/v1/admin/recharge/rates": {
+   "get": {
+    "operationId": "AdminRechargeController_rates",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: recharge"
+    ]
+   }
+  },
   "/v1/admin/recharge/packages": {
    "get": {
     "operationId": "AdminRechargeController_packages",
@@ -9385,6 +10104,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9999
+         },
+         "playProductId": {
+          "default": null,
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.]{0,146}$"
          }
         },
         "required": [
@@ -9472,6 +10197,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9999
+         },
+         "playProductId": {
+          "default": null,
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.]{0,146}$"
          }
         },
         "required": [
@@ -9644,16 +10375,18 @@
           "enum": [
            "jazzcash",
            "easypaisa",
-           "bank_transfer"
+           "bank_transfer",
+           "coins"
           ]
          },
          "payoutAccount": {
+          "default": "",
           "type": "string",
           "maxLength": 40
          },
          "payoutName": {
+          "default": "",
           "type": "string",
-          "minLength": 3,
           "maxLength": 80
          },
          "requestId": {
@@ -9665,8 +10398,6 @@
          "channel",
          "earnings",
          "payoutMethod",
-         "payoutAccount",
-         "payoutName",
          "requestId"
         ]
        }
@@ -11894,6 +12625,11 @@
            "request",
            "invite"
           ]
+         },
+         "logoUrl": {
+          "default": "",
+          "type": "string",
+          "pattern": "^(\\/v1\\/pictures\\/[0-9a-f-]{36})?$"
          }
         },
         "required": [
@@ -11932,9 +12668,12 @@
        "default": "week",
        "type": "string",
        "enum": [
+        "today",
+        "yesterday",
         "week",
         "last_week",
-        "month"
+        "month",
+        "last_month"
        ]
       }
      }
@@ -12040,6 +12779,10 @@
            "request",
            "invite"
           ]
+         },
+         "logoUrl": {
+          "type": "string",
+          "pattern": "^(\\/v1\\/pictures\\/[0-9a-f-]{36})?$"
          }
         },
         "additionalProperties": false
@@ -12384,6 +13127,164 @@
     ]
    }
   },
+  "/v1/families/{id}/room": {
+   "post": {
+    "operationId": "FamiliesController_openRoom",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "visibility": {
+          "default": "invite",
+          "type": "string",
+          "enum": [
+           "public",
+           "invite"
+          ]
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Families"
+    ]
+   }
+  },
+  "/v1/families/{id}/tasks": {
+   "get": {
+    "operationId": "FamiliesController_tasks",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Families"
+    ]
+   }
+  },
+  "/v1/families/{id}/check-in": {
+   "post": {
+    "operationId": "FamiliesController_checkIn",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Families"
+    ]
+   }
+  },
+  "/v1/families/{id}/tasks/{key}/collect": {
+   "post": {
+    "operationId": "FamiliesController_collect",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "key",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "checkin",
+        "checkin_week",
+        "chat",
+        "room",
+        "mic",
+        "mic_week",
+        "gifts_week"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Families"
+    ]
+   }
+  },
   "/v1/families/{id}/messages": {
    "get": {
     "operationId": "FamiliesController_messages",
@@ -12681,9 +13582,12 @@
        "default": "week",
        "type": "string",
        "enum": [
+        "today",
+        "yesterday",
         "week",
         "last_week",
-        "month"
+        "month",
+        "last_month"
        ]
       }
      }
@@ -12726,6 +13630,11 @@
           "minimum": 2,
           "maximum": 1000
          },
+         "placesPerLevel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+         },
          "strangerMessages": {
           "type": "integer",
           "minimum": 1,
@@ -12739,7 +13648,98 @@
         },
         "required": [
          "maxMembers",
+         "placesPerLevel",
          "strangerMessages",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: families"
+    ]
+   }
+  },
+  "/v1/admin/families/tasks": {
+   "get": {
+    "operationId": "AdminFamiliesController_taskList",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: families"
+    ]
+   },
+   "put": {
+    "operationId": "AdminFamiliesController_setTasks",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "tasks": {
+          "minItems": 1,
+          "maxItems": 7,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "key": {
+             "type": "string",
+             "enum": [
+              "checkin",
+              "checkin_week",
+              "chat",
+              "room",
+              "mic",
+              "mic_week",
+              "gifts_week"
+             ]
+            },
+            "goal": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 1000000
+            },
+            "points": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 10000
+            },
+            "enabled": {
+             "type": "boolean"
+            }
+           },
+           "required": [
+            "key",
+            "goal",
+            "points",
+            "enabled"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "tasks",
          "reason"
         ],
         "additionalProperties": false
@@ -12818,6 +13818,12 @@
            "open",
            "request",
            "invite"
+          ]
+         },
+         "logoUrl": {
+          "type": "string",
+          "enum": [
+           ""
           ]
          },
          "reason": {
@@ -12978,7 +13984,9 @@
         "hosts",
         "families",
         "agencies",
-        "players"
+        "players",
+        "lucky",
+        "golden_glory"
        ]
       }
      },
@@ -12990,9 +13998,12 @@
        "default": "week",
        "type": "string",
        "enum": [
+        "today",
+        "yesterday",
         "week",
         "last_week",
-        "month"
+        "month",
+        "last_month"
        ]
       }
      },
@@ -13092,7 +14103,9 @@
         "hosts",
         "families",
         "agencies",
-        "players"
+        "players",
+        "lucky",
+        "golden_glory"
        ]
       }
      },
@@ -13104,9 +14117,12 @@
        "default": "week",
        "type": "string",
        "enum": [
+        "today",
+        "yesterday",
         "week",
         "last_week",
-        "month"
+        "month",
+        "last_month"
        ]
       }
      },
@@ -13127,6 +14143,125 @@
     ],
     "responses": {
      "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: rankings"
+    ]
+   }
+  },
+  "/v1/admin/rankings/{board}/badges": {
+   "get": {
+    "operationId": "AdminRankingsController_badges",
+    "parameters": [
+     {
+      "name": "board",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "givers",
+        "receivers",
+        "rooms",
+        "hosts",
+        "families",
+        "agencies",
+        "players",
+        "lucky",
+        "golden_glory"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: rankings"
+    ]
+   }
+  },
+  "/v1/admin/rankings/badges": {
+   "put": {
+    "operationId": "AdminRankingsController_badgesOn",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "on": {
+          "type": "boolean"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "on",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: rankings"
+    ]
+   }
+  },
+  "/v1/admin/rankings/awards/{award}/revoke": {
+   "post": {
+    "operationId": "AdminRankingsController_revoke",
+    "parameters": [
+     {
+      "name": "award",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
       "description": ""
      }
     },
@@ -13223,7 +14358,9 @@
            "hosts",
            "families",
            "agencies",
-           "players"
+           "players",
+           "lucky",
+           "golden_glory"
           ]
          },
          "startsAt": {
@@ -13457,7 +14594,9 @@
            "hosts",
            "families",
            "agencies",
-           "players"
+           "players",
+           "lucky",
+           "golden_glory"
           ]
          },
          "startsAt": {
@@ -13786,7 +14925,8 @@
            "ludo",
            "trivia",
            "word",
-           "mini"
+           "mini",
+           "teenpatti"
           ]
          },
          "mode": {
@@ -13867,7 +15007,8 @@
            "ludo",
            "trivia",
            "word",
-           "mini"
+           "mini",
+           "teenpatti"
           ]
          },
          "mode": {
@@ -14057,7 +15198,13 @@
              "roll",
              "draw",
              "pass",
-             "done"
+             "done",
+             "see",
+             "pack",
+             "show",
+             "side",
+             "accept",
+             "decline"
             ]
            }
           },
@@ -14121,6 +15268,84 @@
           "required": [
            "t",
            "i"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "at"
+            ]
+           },
+           "i": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+           },
+           "to": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+           }
+          },
+          "required": [
+           "t",
+           "i"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "shoot"
+            ]
+           },
+           "x": {
+            "type": "integer",
+            "minimum": 170,
+            "maximum": 830
+           },
+           "a": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 1750
+           },
+           "p": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 100
+           }
+          },
+          "required": [
+           "t",
+           "x",
+           "a",
+           "p"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "t": {
+            "type": "string",
+            "enum": [
+             "chaal"
+            ]
+           },
+           "raise": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "t",
+           "raise"
           ],
           "additionalProperties": false
          },
@@ -14245,6 +15470,253 @@
     ]
    }
   },
+  "/v1/play": {
+   "get": {
+    "operationId": "ChanceController_home",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
+  "/v1/play/daily": {
+   "post": {
+    "operationId": "ChanceController_daily",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
+  "/v1/play/history": {
+   "get": {
+    "operationId": "ChanceController_history",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
+  "/v1/play/rounds/{game}": {
+   "get": {
+    "operationId": "ChanceController_round",
+    "parameters": [
+     {
+      "name": "game",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "lucky_wheel",
+        "dice",
+        "teen_haath",
+        "dawat",
+        "dawat_pro",
+        "sher_baaz",
+        "andar_bahar",
+        "saat",
+        "phal",
+        "gaari",
+        "ghora"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
+  "/v1/play/rounds/{game}/bets": {
+   "post": {
+    "operationId": "ChanceController_bet",
+    "parameters": [
+     {
+      "name": "game",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "lucky_wheel",
+        "dice",
+        "teen_haath",
+        "dawat",
+        "dawat_pro",
+        "sher_baaz",
+        "andar_bahar",
+        "saat",
+        "phal",
+        "gaari",
+        "ghora"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "number": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "spot": {
+          "type": "string",
+          "maxLength": 20
+         },
+         "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+         },
+         "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "number",
+         "spot",
+         "amount",
+         "requestId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
+  "/v1/play/line": {
+   "get": {
+    "operationId": "ChanceController_line",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   },
+   "post": {
+    "operationId": "ChanceController_spin",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+         },
+         "lines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+         },
+         "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "amount",
+         "lines",
+         "requestId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Play points"
+    ]
+   }
+  },
   "/v1/blind-box": {
    "get": {
     "operationId": "BlindBoxController_view",
@@ -14311,7 +15783,113 @@
         "ludo",
         "trivia",
         "word",
-        "mini"
+        "mini",
+        "teenpatti"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "config": {}
+        },
+        "required": [
+         "enabled",
+         "config"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/play": {
+   "get": {
+    "operationId": "AdminGamesController_play",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/play/daily": {
+   "put": {
+    "operationId": "AdminGamesController_setDaily",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "daily": {
+          "default": 5000,
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1000000
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: games"
+    ]
+   }
+  },
+  "/v1/admin/games/play/{game}": {
+   "put": {
+    "operationId": "AdminGamesController_configurePlay",
+    "parameters": [
+     {
+      "name": "game",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "lucky_wheel",
+        "dice",
+        "teen_haath",
+        "dawat",
+        "dawat_pro",
+        "sher_baaz",
+        "andar_bahar",
+        "saat",
+        "phal",
+        "gaari",
+        "ghora",
+        "dawat_line"
        ]
       }
      }
@@ -14598,7 +16176,8 @@
         "ludo",
         "trivia",
         "word",
-        "mini"
+        "mini",
+        "teenpatti"
        ]
       }
      },
