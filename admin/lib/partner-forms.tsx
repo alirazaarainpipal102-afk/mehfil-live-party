@@ -13,7 +13,6 @@ export const HostTargets = ({ minutes, earnings }: { minutes?: number; earnings?
 );
 export const readTargets = (f: FormData) => ({ targetMinutes: Math.round(Number(f.get('hours')) * 60), targetEarnings: Number(f.get('earnings')) });
 export interface Terms { commissionBps: number; monthlyTarget: number; targetRequired: boolean }
-/** Left empty on purpose when there are no terms yet: the panel never suggests a number. */
 export const AgencyTerms = ({ terms }: { terms?: Terms | null }) => (
   <>
     <label>Commission, % of its hosts’ gift earnings<input name="commission" type="number" min={0} max={50} step={0.01} required defaultValue={terms ? terms.commissionBps / 100 : ''} /></label>

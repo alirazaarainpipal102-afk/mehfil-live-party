@@ -20,6 +20,7 @@ import 'gifts.dart';
 import 'help.dart';
 import 'membership.dart';
 import 'money.dart';
+import 'partner.dart';
 import 'people.dart';
 import 'rooms.dart';
 
@@ -57,6 +58,7 @@ class Sample {
     gifts = SampleGifts(this);
     games = SampleGames(this);
     SampleEvents(this);
+    SamplePartner(this);
     SampleHelp(this);
   }
 

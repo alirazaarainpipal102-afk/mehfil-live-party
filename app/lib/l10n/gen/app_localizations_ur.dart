@@ -812,13 +812,13 @@ class LUr extends L {
   String get owner => 'سربراہ';
 
   @override
-  String get elder => 'ایڈمن';
+  String get elder => 'بزرگ';
 
   @override
-  String get makeElder => 'ایڈمن بنائیں';
+  String get makeElder => 'بزرگ بنائیں';
 
   @override
-  String get removeElder => 'ایڈمن سے ہٹائیں';
+  String get removeElder => 'بزرگی واپس لیں';
 
   @override
   String get chat => 'گپ شپ';
@@ -1699,13 +1699,13 @@ class LUr extends L {
   String get entrance => 'انٹری';
 
   @override
-  String get frames => 'اوتار فریمز';
+  String get frames => 'فریمز';
 
   @override
   String get badges => 'بیجز';
 
   @override
-  String get entrances => 'انٹری ایفیکٹس';
+  String get entrances => 'انٹریز';
 
   @override
   String get storeEmpty => 'ابھی یہاں کچھ فروخت کے لیے نہیں ہے۔';
@@ -1738,60 +1738,6 @@ class LUr extends L {
 
   @override
   String get itemPrize => 'انعام';
-
-  @override
-  String get bubbles => 'چیٹ ببلز';
-
-  @override
-  String get profileBanners => 'بینرز';
-
-  @override
-  String get nameTags => 'نیم ٹیگز';
-
-  @override
-  String get micWaves => 'مائیک ویوز';
-
-  @override
-  String get roomBackgrounds => 'روم بیک گراؤنڈز';
-
-  @override
-  String get bubble => 'ببل';
-
-  @override
-  String get storeNote => 'یہاں صرف سجاوٹ کی چیزیں ہیں۔ تحفے روم کے گفٹ دراز میں ہیں۔';
-
-  @override
-  String get from => 'شروع';
-
-  @override
-  String get tryOnText => 'سب کو سلام!';
-
-  @override
-  String get givesInvisible => 'بغیر اعلان کے روم میں آئیں';
-
-  @override
-  String get givesNoKick => 'کوئی آپ کو روم سے کِک نہیں کر سکتا';
-
-  @override
-  String get givesBanner => 'آپ کی آمد ہر روم میں دکھائی جاتی ہے';
-
-  @override
-  String get hiddenEntry => 'خفیہ انٹری';
-
-  @override
-  String get hiddenEntryNote =>
-      'آپ کے آنے پر کوئی پیغام یا اینیمیشن نہیں آئے گی۔ میزبان اور ماڈریٹرز آپ کو فہرست میں پھر بھی دیکھیں گے، اور مائیک پر ہوں تو سب دیکھیں گے۔';
-
-  @override
-  String get hiddenNow => 'خفیہ';
-
-  @override
-  String entryBanner(String name, String room) {
-    return '$name $room میں تشریف لے آئے';
-  }
-
-  @override
-  String get levelColorName => 'اس لیول کے رنگ میں نام';
 
   @override
   String get errorOwned => 'یہ پہلے سے آپ کے پاس ہے۔';
@@ -2017,7 +1963,7 @@ class LUr extends L {
   String get errorNotInFamily => 'آپ اس فیملی میں نہیں ہیں۔';
 
   @override
-  String get errorEldersOnly => 'یہ صرف سربراہ اور ایڈمن کر سکتے ہیں۔';
+  String get errorEldersOnly => 'یہ صرف سربراہ اور بزرگ کر سکتے ہیں۔';
 
   @override
   String get errorOwnerOnly => 'یہ صرف فیملی کا سربراہ کر سکتا ہے۔';
@@ -2137,11 +2083,11 @@ class LUr extends L {
   }
 
   @override
-  String get makeOwnerBody => 'آپ ایڈمن بن جائیں گے۔ صرف نیا سربراہ یہ آپ کو واپس دے سکتا ہے۔';
+  String get makeOwnerBody => 'آپ بزرگ بن جائیں گے۔ صرف نیا سربراہ یہ آپ کو واپس دے سکتا ہے۔';
 
   @override
   String get elderCan =>
-      'ایڈمن لوگوں کو قبول اور مدعو کر سکتے ہیں، ارکان کو ہٹا سکتے ہیں، پیغام حذف کر سکتے ہیں، اعلان لکھ سکتے ہیں اور فیملی روم سنبھالتے ہیں۔';
+      'بزرگ لوگوں کو قبول اور مدعو کر سکتے ہیں، ارکان کو ہٹا سکتے ہیں، پیغام حذف کر سکتے ہیں اور اعلان لکھ سکتے ہیں۔';
 
   @override
   String removeMemberTitle(String name) {
@@ -2389,7 +2335,7 @@ class LUr extends L {
   String get howTruth => 'سوال کا جواب دیں یا چھوٹا سا کام کریں۔ کوئی ہار جیت نہیں، صرف ہنسی مذاق۔';
 
   @override
-  String get gamesFree => 'گیمز میں آپ رینکنگ کے پوائنٹس جیتتے ہیں، کوائنز نہیں۔';
+  String get gamesFree => 'تمام گیمز مفت ہیں۔ جیتنے پر رینکنگ کے پوائنٹس ملتے ہیں، کوائنز نہیں۔';
 
   @override
   String get gamesClosed => 'گیمز ابھی بند ہیں۔';
@@ -2611,586 +2557,6 @@ class LUr extends L {
   String get errorFriendsOnly => 'آپ صرف اپنے دوستوں کو بلا سکتے ہیں۔';
 
   @override
-  String get dawat => 'گریڈی دعوت';
-
-  @override
-  String get dawatPro => 'گریڈی دعوت پرو';
-
-  @override
-  String get dawatLine => 'گریڈی دعوت لائن';
-
-  @override
-  String get howTeenPatti =>
-      'ہر کھلاڑی کو تین پتے۔ بلائنڈ کھیلیں یا پتے دیکھیں، کھیل میں رہیں یا پیک کریں۔ سب سے اچھے پتے پلے پوائنٹس کا پوٹ لے جاتے ہیں۔';
-
-  @override
-  String get howDawat => 'پہیہ کس کھانے پر رکے گا؟';
-
-  @override
-  String get howLine => 'ایک لائن پر تین ایک جیسے جیتتے ہیں۔';
-
-  @override
-  String get chanceGames => 'قسمت کے کھیل';
-
-  @override
-  String get playPoints => 'پلے پوائنٹس';
-
-  @override
-  String get playPointsNote =>
-      'پلے پوائنٹس مفت ہیں۔ یہ نہ خریدے جا سکتے ہیں، نہ بھیجے، نہ کوائنز میں بدلے، نہ نکالے جا سکتے ہیں۔';
-
-  @override
-  String takeDaily(String n) {
-    return 'آج کے $n لیں';
-  }
-
-  @override
-  String bringsPoints(String n) {
-    return 'ہر کھلاڑی میز پر $n پلے پوائنٹس لاتا ہے۔';
-  }
-
-  @override
-  String get boxChances0 => 'امکانات اور جیت';
-
-  @override
-  String get chanceFair =>
-      'سرور ہر نتیجہ بالکل انہی امکانات کے ساتھ نکالتا ہے، جب سب چن چکے ہوں۔ کوئی اسے بدل نہیں سکتا۔';
-
-  @override
-  String get chooseNow => 'ابھی چنیں';
-
-  @override
-  String get resultNow => 'نتیجہ';
-
-  @override
-  String get tapToPut => 'پلے پوائنٹس لگانے کے لیے کسی جگہ کو چھوئیں۔';
-
-  @override
-  String youPut(String n) {
-    return 'آپ نے $n لگائے';
-  }
-
-  @override
-  String youWon(String n) {
-    return 'آپ نے $n پلے پوائنٹس جیتے!';
-  }
-
-  @override
-  String get notThisTime => 'اس بار نہیں';
-
-  @override
-  String wonBy(String what) {
-    return '$what جیت گیا';
-  }
-
-  @override
-  String handLetter(String letter) {
-    return 'ہاتھ $letter';
-  }
-
-  @override
-  String get handTrail => 'ٹریل';
-
-  @override
-  String get handPure => 'پیور سیکوئنس';
-
-  @override
-  String get handSequence => 'سیکوئنس';
-
-  @override
-  String get handColor => 'کلر';
-
-  @override
-  String get handPair => 'جوڑی';
-
-  @override
-  String get handHigh => 'بڑا پتا';
-
-  @override
-  String handOf(int n, int total) {
-    return 'بازی $n از $total';
-  }
-
-  @override
-  String get pot => 'پوٹ';
-
-  @override
-  String get packed => 'پیک';
-
-  @override
-  String get seenCards => 'دیکھ چکے';
-
-  @override
-  String get blind => 'بلائنڈ';
-
-  @override
-  String get seeCards => 'پتے دیکھیں';
-
-  @override
-  String get pack => 'پیک';
-
-  @override
-  String get chaal => 'چال';
-
-  @override
-  String get raiseIt => 'بڑھائیں';
-
-  @override
-  String get showCards => 'شو';
-
-  @override
-  String get nextHandWait => 'آپ اس بازی سے باہر ہیں۔ اگلی جلد شروع ہوگی۔';
-
-  @override
-  String wonHand(String name, String n) {
-    return '$name نے $n جیتے';
-  }
-
-  @override
-  String endedWith(String n) {
-    return '$n پلے پوائنٹس';
-  }
-
-  @override
-  String linesOf(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n لائنیں', one: '1 لائن');
-    return '$_temp0';
-  }
-
-  @override
-  String get lineHow => 'ایک لائن پر تین ایک جیسے جیتتے ہیں۔';
-
-  @override
-  String spinFor(String n) {
-    return '$n میں گھمائیں';
-  }
-
-  @override
-  String threeOf(String dish) {
-    return 'تین $dish';
-  }
-
-  @override
-  String get dishSamosa => 'سموسہ';
-
-  @override
-  String get dishKarahi => 'کڑاہی';
-
-  @override
-  String get dishJalebi => 'جلیبی';
-
-  @override
-  String get dishKebab => 'کباب';
-
-  @override
-  String get dishChai => 'چائے';
-
-  @override
-  String get dishBiryani => 'بریانی';
-
-  @override
-  String get dishGulab => 'گلاب جامن';
-
-  @override
-  String get dishMango => 'آم';
-
-  @override
-  String get dishPakora => 'پکوڑا';
-
-  @override
-  String get dishBarfi => 'برفی';
-
-  @override
-  String get dishNaan => 'نان';
-
-  @override
-  String get dishKheer => 'کھیر';
-
-  @override
-  String get dishSajji => 'سجی';
-
-  @override
-  String get dishSweet => 'میٹھا';
-
-  @override
-  String get dishSavoury => 'نمکین';
-
-  @override
-  String get errorFewPoints => 'آپ کے پاس اتنے پلے پوائنٹس نہیں ہیں۔';
-
-  @override
-  String get errorRoundOver => 'یہ راؤنڈ ختم ہو گیا۔ اگلے میں چنیں۔';
-
-  @override
-  String get errorRoundLimit => 'ایک راؤنڈ میں ایک شخص اتنے پوائنٹس نہیں لگا سکتا۔';
-
-  @override
-  String get teenPatti => 'تین پتی';
-
-  @override
-  String get diceGame => 'پاسے';
-
-  @override
-  String get howWheel => 'پہیہ کس رنگ پر رکے گا؟';
-
-  @override
-  String get howDice => 'تین پاسے: چھوٹا، بڑا، طاق یا جفت؟';
-
-  @override
-  String get colorRed => 'لال';
-
-  @override
-  String get colorBlue => 'نیلا';
-
-  @override
-  String get colorGreen => 'ہرا';
-
-  @override
-  String get colorGold => 'سنہرا';
-
-  @override
-  String get diceSmall => 'چھوٹا';
-
-  @override
-  String get diceBig => 'بڑا';
-
-  @override
-  String get diceOdd => 'طاق';
-
-  @override
-  String get diceEven => 'جفت';
-
-  @override
-  String get diceTriple => 'تینوں ایک جیسے';
-
-  @override
-  String get tripleNote =>
-      '4 سے 10 چھوٹا ہے، 11 سے 17 بڑا۔ جب تینوں پاسے ایک جیسے ہوں تو صرف ”تینوں ایک جیسے“ جیتتا ہے۔';
-
-  @override
-  String get sherBaaz => 'شیر یا باز';
-
-  @override
-  String get andarBahar => 'اندر باہر';
-
-  @override
-  String get saatGame => 'سات اوپر نیچے';
-
-  @override
-  String get phalChakkar => 'پھل چکر';
-
-  @override
-  String get gaariRace => 'گاڑی ریس';
-
-  @override
-  String get ghoraRace => 'گھوڑا ریس';
-
-  @override
-  String get sher => 'شیر';
-
-  @override
-  String get baaz => 'باز';
-
-  @override
-  String get barabar => 'برابر';
-
-  @override
-  String get andar => 'اندر';
-
-  @override
-  String get bahar => 'باہر';
-
-  @override
-  String get under7 => '7 سے نیچے';
-
-  @override
-  String get exactly7 => '7';
-
-  @override
-  String get over7 => '7 سے اوپر';
-
-  @override
-  String carNo(int n) {
-    return 'گاڑی $n';
-  }
-
-  @override
-  String horseNo(int n) {
-    return 'گھوڑا $n';
-  }
-
-  @override
-  String get howSher => 'دونوں کو ایک ایک پتہ۔ بڑا پتہ جیتتا ہے۔';
-
-  @override
-  String get howAndar => 'ویسا ہی پتہ کس طرف آئے گا؟';
-
-  @override
-  String get howSaat => 'دو پاسے: 7 سے نیچے، اوپر، یا پورے 7؟';
-
-  @override
-  String get howPhal => 'پہیہ کس پھل پر رکے گا؟';
-
-  @override
-  String get howGaari => 'چھ گاڑیاں۔ پہلے کون سی آئے گی؟';
-
-  @override
-  String get howGhora => 'آٹھ گھوڑے۔ پہلے کون سا آئے گا؟';
-
-  @override
-  String get fruitBanana => 'کیلا';
-
-  @override
-  String get fruitApple => 'سیب';
-
-  @override
-  String get fruitGrapes => 'انگور';
-
-  @override
-  String get fruitOrange => 'مالٹا';
-
-  @override
-  String get fruitWatermelon => 'تربوز';
-
-  @override
-  String get fruitGuava => 'امرود';
-
-  @override
-  String get fruitPomegranate => 'انار';
-
-  @override
-  String get carrom => 'کیرم';
-
-  @override
-  String get snakes => 'سانپ سیڑھی';
-
-  @override
-  String get tictac => 'ٹک ٹیک ٹو';
-
-  @override
-  String get four => 'چار کی لائن';
-
-  @override
-  String get rps => 'پتھر کاغذ قینچی';
-
-  @override
-  String get memoryGame => 'یاد کے کارڈ';
-
-  @override
-  String get numbersGame => 'نمبر پکڑو';
-
-  @override
-  String get tambola => 'تمبولا';
-
-  @override
-  String get draughts => 'ڈرافٹس';
-
-  @override
-  String get shatranj => 'شطرنج';
-
-  @override
-  String get howCarrom => 'نشانہ لینے کے لیے بورڈ پر انگلی گھمائیں۔ اپنی نو گوٹیاں پہلے ڈالیں۔';
-
-  @override
-  String get howSnakes => 'سیڑھی اوپر لے جاتی ہے، سانپ نیچے۔ 100 پر جیت۔';
-
-  @override
-  String get howTictac => 'ایک لائن میں تین۔ دو راؤنڈ جیتنے والا جیتا۔';
-
-  @override
-  String get howFour => 'ایک لائن میں اپنی چار گوٹیاں جیتتی ہیں۔';
-
-  @override
-  String get howRps => 'پتھر، کاغذ یا قینچی۔ تین راؤنڈ پر جیت۔';
-
-  @override
-  String get howMemory => 'جوڑے ڈھونڈیں۔ جوڑا ملے تو باری پھر آپ کی۔';
-
-  @override
-  String get howNumbers => '1 سے 100 تک ایک نمبر چھپا ہے۔ اسے پکڑیں۔';
-
-  @override
-  String get howTambola => 'سب کے پاس ٹکٹ ہے۔ باری باری نمبر نکالیں؛ نشان سرور لگاتا ہے۔';
-
-  @override
-  String get howDraughts => 'دوسرے کی گوٹی پھلانگیں۔ مارنا لازمی ہے۔';
-
-  @override
-  String get howShatranj => 'تمام اصولوں والی شطرنج۔ آخری خانے پر پیادہ وزیر بنتا ہے۔';
-
-  @override
-  String ladderUp(String name, int n) {
-    return '$name سیڑھی سے $n پر پہنچے';
-  }
-
-  @override
-  String snakeDown(String name, int n) {
-    return 'سانپ $name کو $n پر لے آیا';
-  }
-
-  @override
-  String movedTo(String name, int n) {
-    return '$name اب $n پر ہیں';
-  }
-
-  @override
-  String get roundTie => 'یہ راؤنڈ برابر رہا';
-
-  @override
-  String roundWon(String name) {
-    return '$name نے راؤنڈ جیتا';
-  }
-
-  @override
-  String roundNo(int n) {
-    return 'راؤنڈ $n';
-  }
-
-  @override
-  String get stone => 'پتھر';
-
-  @override
-  String get paper => 'کاغذ';
-
-  @override
-  String get scissors => 'قینچی';
-
-  @override
-  String otherChosen(String name) {
-    return '$name چن چکے ہیں';
-  }
-
-  @override
-  String get hiddenBetween => 'نمبر ان دونوں کے درمیان ہے۔';
-
-  @override
-  String numberFound(String name, int n) {
-    return '$name نے پکڑ لیا: $n';
-  }
-
-  @override
-  String numberHigher(int n) {
-    return '$n سے بڑا';
-  }
-
-  @override
-  String numberLower(int n) {
-    return '$n سے چھوٹا';
-  }
-
-  @override
-  String sayNumber(int n) {
-    return '$n بولیں';
-  }
-
-  @override
-  String numbersCalled(int n) {
-    return 'نکلے ہوئے نمبر: 90 میں سے $n';
-  }
-
-  @override
-  String get callNumber => 'نمبر نکالیں';
-
-  @override
-  String get prizeFive => 'پہلے پانچ نمبر';
-
-  @override
-  String get prizeTop => 'اوپر کی لائن';
-
-  @override
-  String get prizeMiddle => 'درمیان کی لائن';
-
-  @override
-  String get prizeBottom => 'نیچے کی لائن';
-
-  @override
-  String get prizeFull => 'فل ہاؤس';
-
-  @override
-  String get check => 'شہ! بادشاہ کو بچائیں۔';
-
-  @override
-  String get youAre => 'آپ';
-
-  @override
-  String get youAreWhite => 'آپ کی گوٹیاں سفید ہیں';
-
-  @override
-  String get youAreBlack => 'آپ کی گوٹیاں کالی ہیں';
-
-  @override
-  String get coinInWay => 'راستے میں گوٹی ہے۔ اسٹرائیکر ہٹائیں۔';
-
-  @override
-  String get shoot => 'ماریں';
-
-  @override
-  String get teenHaath => 'تین ہاتھ';
-
-  @override
-  String get howTeenHaath => 'تین ہاتھ۔ چنیں کہ کون سا جیتے گا۔';
-
-  @override
-  String get modeSimple => 'سمپل';
-
-  @override
-  String get modePro => 'پرو';
-
-  @override
-  String get modePlus => 'پلس';
-
-  @override
-  String get pattiSimpleHow => 'کافی ٹیبل، چھوٹا بوٹ';
-
-  @override
-  String get pattiProHow => 'کرسیوں والی میز، درمیانہ بوٹ';
-
-  @override
-  String get pattiPlusHow => 'کیک والی شاہی میز، بڑا بوٹ';
-
-  @override
-  String bootIs(String n) {
-    return 'بوٹ $n';
-  }
-
-  @override
-  String fewPointsFor(String n) {
-    return 'اس میز کے لیے $n پلے پوائنٹس چاہییں۔ نئے مفت پوائنٹس روز ملتے ہیں۔';
-  }
-
-  @override
-  String get blindBet => 'بلائنڈ';
-
-  @override
-  String get sideShow => 'سائیڈ شو';
-
-  @override
-  String sideAsked(String name) {
-    return '$name آپ سے سائیڈ شو مانگ رہے ہیں';
-  }
-
-  @override
-  String sideWaits(String a, String b) {
-    return '$a نے $b سے سائیڈ شو مانگا';
-  }
-
-  @override
-  String get sideYes => 'قبول';
-
-  @override
-  String get sideNo => 'انکار';
-
-  @override
-  String sideCards(String name) {
-    return 'سائیڈ شو میں $name کے پتے';
-  }
-
-  @override
-  String winsPot(String name) {
-    return '$name جیت گئے!';
-  }
-
-  @override
   String get discover => 'دریافت';
 
   @override
@@ -3273,123 +2639,196 @@ class LUr extends L {
   String get receivedHere => 'اس روم میں ملے';
 
   @override
-  String get familyLogo => 'فیملی کا لوگو';
+  String get rank => 'درجہ';
 
   @override
-  String familyLevel(int n) {
-    return 'لیول $n';
+  String get total => 'کل';
+
+  @override
+  String get today => 'آج';
+
+  @override
+  String get thisWeek => 'اس ہفتے';
+
+  @override
+  String get lastMonth => 'پچھلا مہینہ';
+
+  @override
+  String get change => 'بدلیں';
+
+  @override
+  String get stSuspended => 'معطل';
+
+  @override
+  String get stHeld => 'روکی گئی';
+
+  @override
+  String get stPaid => 'ادا ہو گئی';
+
+  @override
+  String get hostSuspended => 'آپ کا میزبان اکاؤنٹ معطل ہے۔';
+
+  @override
+  String get agencySuspended => 'یہ ایجنسی معطل ہے۔';
+
+  @override
+  String agencyInvites(String name) {
+    return '$name نے آپ کو شامل ہونے کی دعوت دی ہے';
   }
 
   @override
-  String familyLevelNext(String points, String next) {
-    return '$next میں سے $points پوائنٹس';
+  String agencyAsked(String name) {
+    return 'آپ نے $name میں شامل ہونے کی درخواست دی ہے';
   }
 
   @override
-  String familyLevelTop(String points) {
-    return '$points پوائنٹس، سب سے اونچا لیول';
+  String get inviteNeedsHost => 'پہلے میزبان بننے کی درخواست دیں۔ منظوری کے بعد آپ دعوت قبول کر سکتے ہیں۔';
+
+  @override
+  String get paySoFar => 'اب تک کی تنخواہ اور بونس';
+
+  @override
+  String get payOfMonth => 'اس مہینے کی تنخواہ اور بونس';
+
+  @override
+  String get dailyTarget => 'روزانہ کا ہدف';
+
+  @override
+  String get weeklyTarget => 'ہفتے کا ہدف';
+
+  @override
+  String get nextBonus => 'اگلا بونس';
+
+  @override
+  String get allReached => 'سب اہداف پورے ہو گئے۔ شاباش!';
+
+  @override
+  String get workNote =>
+      'مائیک کا وقت مائیک چھوڑنے پر شامل ہوتا ہے۔ تنخواہ اور بونس مہینہ ختم ہونے پر جانچ کے بعد آپ کے ہیروں میں آتے ہیں۔';
+
+  @override
+  String get monthPay => 'تنخواہ اور بونس';
+
+  @override
+  String bonusDays(int days, int weeks) {
+    return 'اہداف کا بونس ($days دن، $weeks ہفتے)';
   }
 
   @override
-  String get familyLevelNote =>
-      'مکمل ٹاسک سے فیملی کو پوائنٹس ملتے ہیں۔ اونچے لیول پر بہتر بیج اور زیادہ ارکان کی جگہ ملتی ہے۔ پوائنٹس کوائنز نہیں ہیں۔';
+  String get agencyBonus => 'ایجنسی کی طرف سے بونس';
 
   @override
-  String get familyRoom => 'فیملی روم';
+  String get myTarget => 'میرا ہدف';
 
   @override
-  String familyRoomOnline(int n) {
-    return 'اس وقت روم میں $n لوگ';
+  String get agencyTarget => 'میری ایجنسی کا ہدف';
+
+  @override
+  String planForHost(String n) {
+    return 'مہینے میں یہ پورا کریں تو ایجنسی آپ کے گفٹس کے کمیشن کا $n آپ کو دیتی ہے۔';
   }
 
   @override
-  String get familyRoomQuiet => 'روم میں ابھی کوئی نہیں۔ کوئی بھی رکن اسے کھول سکتا ہے۔';
-
-  @override
-  String get familyRoomNone => 'سربراہ نے ابھی فیملی روم نہیں بنایا۔';
-
-  @override
-  String get familyRoomMake => 'فیملی روم بنائیں';
-
-  @override
-  String get familyRoomMakeBody => 'یہ آپ کے اپنے روم کے علاوہ ہے۔ فیملی کے ایڈمن اس کے موڈریٹر ہوں گے۔';
-
-  @override
-  String get familyRoomMembers => 'صرف ارکان';
-
-  @override
-  String get familyRoomAll => 'سب لوگ';
-
-  @override
-  String get familyTasks => 'فیملی ٹاسک';
-
-  @override
-  String get familyCheckIn => 'حاضری لگائیں';
-
-  @override
-  String get familyCheckedIn => 'آج کی حاضری لگ گئی';
-
-  @override
-  String collectPoints(int n) {
-    return '$n لیں';
+  String planShare(String n) {
+    return 'جو میزبان یہ پورا کرے اسے اپنے گفٹس کے کمیشن کا $n ملتا ہے';
   }
 
   @override
-  String get collectedDone => 'لے لیے';
+  String get planNoShare => 'ایجنسی کی طرف سے الگ بونس نہیں۔';
 
   @override
-  String collectedToast(int n) {
-    return 'آپ کی فیملی کو $n پوائنٹس ملے';
+  String get salaryLevels => 'تنخواہ کے درجے';
+
+  @override
+  String get everyDay => 'روز کا حساب';
+
+  @override
+  String get myAgency => 'میری ایجنسی';
+
+  @override
+  String get noAgency => 'آپ کسی ایجنسی میں نہیں۔ آپ اس کے بغیر بھی کام کر سکتے ہیں۔';
+
+  @override
+  String get joinAgency => 'شامل ہوں';
+
+  @override
+  String get leaveAgencyTitle => 'یہ ایجنسی چھوڑ دیں؟';
+
+  @override
+  String get leaveAgencyBody => 'واپسی کے لیے ایجنسی کی منظوری دوبارہ چاہیے ہوگی۔';
+
+  @override
+  String get whatHostsEarn => 'میزبان کیا کما سکتے ہیں';
+
+  @override
+  String get targetHours => 'مہینے میں مائیک کے گھنٹے (0 = کوئی نہیں)';
+
+  @override
+  String get targetDiamonds => 'مہینے میں گفٹس کے ہیرے (0 = کوئی نہیں)';
+
+  @override
+  String shareLabel(String n) {
+    return 'میزبان کا بونس: اس کے گفٹس کے کمیشن کا $n';
   }
 
   @override
-  String familyLevelUp(int n) {
-    return 'آپ کی فیملی اب لیول $n پر ہے!';
+  String get agencyContact => 'واٹس ایپ نمبر یا ای میل';
+
+  @override
+  String get givenToHosts => 'آپ کے میزبانوں کا بونس';
+
+  @override
+  String get yourShare => 'آپ کا حصہ';
+
+  @override
+  String get agencyMonthTarget => 'ایجنسی کا ماہانہ ہدف';
+
+  @override
+  String get targetRequired => 'کمیشن صرف ان مہینوں کا ملتا ہے جن میں ہدف پورا ہو۔';
+
+  @override
+  String get inviteHost => 'میزبان کو بلائیں';
+
+  @override
+  String get targetForHosts => 'میرے میزبانوں کا ہدف';
+
+  @override
+  String get noPlan => 'آپ نے اپنے میزبانوں کا ہدف مقرر نہیں کیا۔';
+
+  @override
+  String planFrom(String month, String plan) {
+    return '$month سے: $plan';
   }
 
   @override
-  String familyTaskCheckin(int n) {
-    return '$n ارکان حاضری لگائیں';
+  String get planNote =>
+      'بونس آپ کے کمیشن سے جاتا ہے، میزبان کے ہیروں سے کبھی نہیں۔ تبدیلی اگلے مہینے سے شروع ہوتی ہے، اس مہینے کی شرطیں وہی رہتی ہیں۔';
+
+  @override
+  String planSaved(String month) {
+    return 'محفوظ ہو گیا۔ یہ $month سے لاگو ہے۔';
   }
 
   @override
-  String familyTaskCheckinWeek(int n) {
-    return 'مل کر $n حاضریاں';
+  String get commissionRecords => 'کمیشن کی ادائیگیاں';
+
+  @override
+  String get wantsToJoin => 'آپ کی ایجنسی میں شامل ہونا چاہتے ہیں';
+
+  @override
+  String get notHostYet => 'شامل ہونا چاہتے ہیں۔ محفل لائیو کی منظوری کے بعد آپ قبول کر سکتے ہیں۔';
+
+  @override
+  String get hasLeft => 'چھوڑ گئے';
+
+  @override
+  String get setTarget => 'ہدف مقرر کریں';
+
+  @override
+  String targetOf(String name) {
+    return 'ہدف: $name';
   }
 
   @override
-  String familyTaskChat(int n) {
-    return '$n ارکان فیملی چیٹ میں لکھیں';
-  }
-
-  @override
-  String familyTaskRoom(int n) {
-    return '$n ارکان فیملی روم میں آئیں';
-  }
-
-  @override
-  String familyTaskMic(int n) {
-    return 'مائیک پر $n منٹ';
-  }
-
-  @override
-  String familyTaskGifts(int n) {
-    return 'ارکان $n گفٹ بھیجیں';
-  }
-
-  @override
-  String get tasksEnd =>
-      'نیا دن رات بارہ بجے اور نیا ہفتہ پیر کو شروع ہوتا ہے (پاکستانی وقت)۔ پوائنٹس اس سے پہلے لے لیں۔';
-
-  @override
-  String get errorCheckedIn => 'آپ آج حاضری لگا چکے ہیں۔';
-
-  @override
-  String get errorTaskOpen => 'یہ ٹاسک ابھی مکمل نہیں ہوا۔';
-
-  @override
-  String get errorTaskCollected => 'یہ پوائنٹس پہلے ہی لیے جا چکے ہیں۔';
-
-  @override
-  String get errorFamilyRoom => 'اس فیملی کا روم پہلے سے موجود ہے۔';
+  String get targetNote => 'میزبان کو یہ ہدف اور اپنی کارکردگی نظر آتی ہے۔ تنخواہ محفل لائیو کے اصولوں سے طے ہوتی ہے۔';
 }

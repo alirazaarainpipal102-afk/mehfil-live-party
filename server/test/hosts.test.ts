@@ -62,18 +62,32 @@ before(async () => {
 });
 after(() => t.close());
 
-test('nothing is assumed: no pay rule, commission or target exists until someone sets one', async () => {
-  assert.deepEqual(ok(await as(agent, 'GET', '/host-pay-rules')).rules, []);
-  assert.equal((await t.db.one('SELECT count(*) AS n FROM agency_terms'))!.n, 0);
+test('starting rules, commission and targets exist, can be changed, and always ask for gifts', async () => {
+  const d = ok(await as(agent, 'GET', '/host-pay-rules'));
+  assert.deepEqual(d.rules.map((r: any) => [r.period, r.name]), [['day', 'Daily 1'], ['day', 'Daily 2'], ['week', 'Weekly 1'], ['week', 'Weekly 2'], ['month', 'Starter'], ['month', 'Bronze'], ['month', 'Silver'], ['month', 'Gold'], ['month', 'Diamond']]);
+  for (const r of d.rules) assert.ok(r.minMinutes > 0 && r.rewardEarnings <= r.minGiftEarnings / 5, r.name);
+  assert.deepEqual(d.defaults, { commissionBps: 1000, agencyTarget: 20_000_000, targetMinutes: 2400, targetEarnings: 10_000_000 });
+
   const u = await person();
   ok(await me(u, 'POST', '/agency/apply', { name: 'No Numbers', contact: 'whatsapp', adult: true }));
   const { id } = (await t.db.one('SELECT id FROM agencies WHERE owner_id = $1', [u.userId]))!;
-  assert.equal(code(await as(agent, 'POST', `/agencies/${id}/decision`, { action: 'approve', reason })), 'terms_required');
   ok(await as(agent, 'POST', `/agencies/${id}/decision`, { action: 'reject', reason: 'not enough detail' }));
   assert.equal(ok(await me(u, 'GET', '/agency')).agency.reason, 'not enough detail');
   // A rejected person may apply again, with the same name.
   ok(await me(u, 'POST', '/agency/apply', { name: 'No Numbers', contact: 'whatsapp', adult: true }));
   assert.equal(code(await me(u, 'POST', '/agency/apply', { name: 'Second One', contact: 'whatsapp', adult: true })), 'already_applied');
+  const changed = { ...d.defaults, commissionBps: 1200, targetMinutes: 1800 };
+  assert.equal((await as(finance, 'PUT', '/host-pay-rules/defaults', { ...changed, reason })).status, 403);
+  ok(await as(agent, 'PUT', '/host-pay-rules/defaults', { ...changed, reason }));
+  ok(await as(agent, 'POST', `/agencies/${id}/decision`, { action: 'approve', reason }));
+  const s = ok(await me(u, 'GET', '/agency')).report.stats;
+  assert.deepEqual([s.commissionBps, s.monthlyTarget, s.targetRequired], [1200, 20_000_000, false]);
+  const h = await person();
+  ok(await me(h, 'POST', '/host/apply', { about: 'I sing ghazals', adult: true }));
+  ok(await as(agent, 'POST', `/hosts/${h.userId}/decision`, { action: 'approve', reason }));
+  assert.deepEqual([ok(await me(h, 'GET', '/host')).host].map((x: any) => [x.targetMinutes, x.targetEarnings]), [[1800, 10_000_000]]);
+  // The other tests make their own rules.
+  await t.owner.query('DELETE FROM compensation_rules');
 });
 
 test('only the right roles manage hosts and only finance pays', async () => {
@@ -130,6 +144,16 @@ test('joining an agency needs both sides', async () => {
   ok(await me(b.owner, 'DELETE', `/agency/hosts/${h.userId}`));
   assert.equal(ok(await me(h, 'GET', '/host')).agency, null);
   assert.equal(code(await me(fan, 'POST', '/agency/invitations', { publicId: h.publicId })), 'no_agency');
+  // Somebody who is not a host yet can be invited, and can accept once approved.
+  const fresh = await person();
+  assert.equal(code(await me(a.owner, 'POST', '/agency/invitations', { publicId: a.owner.publicId })), 'yourself');
+  ok(await me(a.owner, 'POST', '/agency/invitations', { publicId: fresh.publicId }));
+  const open = ok(await me(fresh, 'GET', '/host')).requests[0];
+  assert.equal(code(await me(fresh, 'POST', `/host/requests/${open.id}`, { accept: true })), 'not_a_host');
+  ok(await me(fresh, 'POST', '/host/apply', { about: 'I sing ghazals', agencyCode: a.code, adult: true }));
+  ok(await as(agent, 'POST', `/hosts/${fresh.userId}/decision`, { action: 'approve', reason }));
+  ok(await me(fresh, 'POST', `/host/requests/${open.id}`, { accept: true }));
+  ok(await me(a.owner, 'DELETE', `/agency/hosts/${fresh.userId}`));
   // Two agencies accept the same host at the same moment: only one gets them.
   for (const x of [a, b]) ok(await me(h, 'POST', '/host/join', { agencyCode: x.code }));
   const ids = await Promise.all([a, b].map(async (x) => ok(await me(x.owner, 'GET', '/agency')).requests[0].id));
@@ -226,6 +250,74 @@ test('a month is prepared and paid once, with the numbers in force at that time'
   assert.deepEqual(ok(await me(silver, 'GET', '/host')).rules.map((r: any) => r.name), ['Silver']);
 });
 
+test('daily and weekly bonuses: every day and every finished week once, in the month its Sunday is in', async () => {
+  const day = (from: string, n: number) => new Date(Date.parse(`${from}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+  const first = `${LAST}-01`, monday = day(first, -((new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7)); // of the week the month begins in
+  await oldRule({ name: 'Day', period: 'day', minMinutes: 60, minGiftEarnings: 100, rewardEarnings: 7 });
+  await oldRule({ name: 'Better day', period: 'day', minMinutes: 120, minGiftEarnings: 100, rewardEarnings: 11 });
+  await oldRule({ name: 'Week', period: 'week', minMinutes: 180, minGiftEarnings: 300, rewardEarnings: 1000 });
+  assert.equal((await rule({ period: 'day', minMinutes: 1441 })).status, 400);
+  const h = await host(), work = async (d: string, m: number, g: number) => { await minutes(h, d, m); if (g) await gift(h, g, `${d}T20:00:00+05:00`); };
+  const w2 = day(monday, 7); // the first full week after it
+  await work(w2, 60, 100); await work(day(w2, 1), 130, 200); await work(day(w2, 2), 59, 500); await work(day(w2, 3), 300, 0);
+  // The week that runs into this month: its days belong to last month, its weekly bonus does not.
+  const end = day(`${THIS}-01`, -1), endMonday = day(end, -((new Date(`${end}T00:00:00Z`).getUTCDay() + 6) % 7)), whole = day(endMonday, 6) === end;
+  await work(end, 200, 400);
+  const s = ok(await me(h, 'GET', `/host?month=${LAST}`)).report.stats;
+  assert.deepEqual([s.daysMet, s.weeksMet, s.bonus], [3, whole ? 2 : 1, 7 + 11 + 11 + (whole ? 2000 : 1000)]);
+  assert.equal(s.reward, s.salary + s.bonus);
+  ok(await as(agent, 'POST', `/payroll/${LAST}/prepare`, { reason }));
+  const l = line(await payroll(), h.userId);
+  assert.deepEqual([l.amount, l.bonus, l.daysMet, l.weeksMet, l.agencyBonus], [s.reward, s.bonus, 3, s.weeksMet, 0]);
+  if (!whole) assert.equal(ok(await me(h, 'GET', '/host')).report.stats.weeksMet, 1, 'the straddling week counts in this month');
+
+  // Today and this week, for the host.
+  const now = new Date(), start = new Date(now.getTime() - 60_000).toISOString();
+  await onMic(h, start, now.toISOString()); await gift(h, 50, now.toISOString());
+  const live = ok(await me(h, 'GET', '/host')).report.now;
+  assert.ok(live.day.giftEarnings >= 50 && live.week.giftEarnings >= live.day.giftEarnings && live.week.minutes >= 1, JSON.stringify(live));
+  await t.owner.query(`DELETE FROM compensation_rules WHERE period <> 'month'`);
+});
+
+test('an agency sets a target and shares its commission with the hosts who reach it', async () => {
+  const a = await agency({ commissionBps: 1000 }), good = await host({ agencyId: a.id }), low = await host({ agencyId: a.id }), manager = await person(), outside = await host();
+  ok(await as(agent, 'PUT', `/hosts/${manager.userId}/agency`, { agencyId: a.id, role: 'manager', reason }));
+  await minutes(good, `${LAST}-05`, 100); await gift(good, 10_009, mid); await minutes(low, `${LAST}-05`, 99); await gift(low, 50_000, mid);
+  const plan = { minMinutes: 100, minGiftEarnings: 5000, shareBps: 2500 };
+  assert.equal(code(await me(manager, 'PUT', '/agency/plan', plan)), 'owner_only');
+  assert.equal((await me(a.owner, 'PUT', '/agency/plan', { ...plan, shareBps: 9001 })).status, 400, 'never the whole commission');
+  assert.equal(ok(await me(a.owner, 'PUT', '/agency/plan', plan)).from, THIS);
+  assert.equal(ok(await me(good, 'GET', '/host')).plan.shareBps, 2500);
+  // A change waits for the next month; hosts keep what they were promised.
+  assert.equal(ok(await me(a.owner, 'PUT', '/agency/plan', { ...plan, shareBps: 0 })).from, nextMonth(THIS));
+  const seen = ok(await me(a.owner, 'GET', '/agency'));
+  assert.deepEqual([seen.plan.shareBps, seen.nextPlan.shareBps], [2500, 0]);
+
+  await t.owner.query(`UPDATE agency_host_plans SET effective_from = '2026-01-01' WHERE agency_id = $1 AND share_bps > 0`, [a.id]);
+  ok(await as(agent, 'POST', `/payroll/${LAST}/prepare`, { reason }));
+  const p = await payroll();
+  assert.equal(line(p, a.id).amount, Math.floor(60_009 / 10) - 250, 'taken from the commission');
+  assert.equal(line(p, a.id).agencyBonus, 250);
+  assert.equal(line(p, good.userId).agencyBonus, 250);
+  assert.equal(line(p, low.userId)?.agencyBonus ?? 0, 0, 'one minute short');
+  const view = ok(await me(a.owner, 'GET', `/agency?month=${LAST}`)).report;
+  assert.deepEqual([view.stats.commission, view.stats.hostBonus, view.stats.net], [6000, 250, 5750]);
+  assert.equal(view.members.find((m: any) => m.userId === good.userId).bonus, 250);
+  assert.ok(view.members.find((m: any) => m.userId === good.userId).now.week);
+  const less = ok(await me(manager, 'GET', `/agency?month=${LAST}`)).report;
+  assert.deepEqual([less.stats.hostBonus, less.stats.net, less.members[0].bonus], [null, null, null]);
+
+  // A host's own target, by the owner or a manager, and only inside the agency.
+  const target = { targetMinutes: 900, targetEarnings: 77 };
+  ok(await me(manager, 'PUT', `/agency/hosts/${good.userId}/targets`, target));
+  assert.equal(ok(await me(good, 'GET', '/host')).host.targetEarnings, 77);
+  assert.equal((await me(a.owner, 'PUT', `/agency/hosts/${outside.userId}/targets`, target)).status, 404);
+  assert.equal((await me(good, 'PUT', `/agency/hosts/${low.userId}/targets`, target)).status, 403);
+  // A required target that is missed pays no commission, so there is nothing to share.
+  await t.owner.query('UPDATE agency_terms SET monthly_target = 1000000, target_required = true WHERE agency_id = $1', [a.id]);
+  assert.equal(ok(await me(good, 'GET', `/host?month=${LAST}`)).report.stats.agencyBonus, 0);
+});
+
 test('a large month needs two administrators', async () => {
   const h = await host();
   await oldRule({ name: 'Star', minGiftEarnings: 1_000_000, rewardEarnings: 10_000_000 });
@@ -240,7 +332,7 @@ test('a large month needs two administrators', async () => {
   assert.equal(code(await pay(boss2)), 'prepare_again');
   ok(await as(agent, 'POST', `/hosts/${h.userId}/decision`, { action: 'reactivate', reason }));
   const before = await earnings(h);
-  assert.equal(ok(await pay(boss2)).total, 10_000_000);
+  assert.equal(ok(await pay(boss2)).total, p.totals.ready);
   assert.equal(await earnings(h), before + 10_000_000);
 });
 

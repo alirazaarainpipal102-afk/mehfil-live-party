@@ -9,7 +9,7 @@ import { hours, monthName, MonthSelect, thisMonth } from '../../../lib/work';
 
 export default function Hosts() {
   const can = useCan(), [text, setText] = useState(''), [q, setQ] = useState(''), [status, setStatus] = useState(''), [month, setMonth] = useState(thisMonth), [page, setPage] = useState(1);
-  const [adding, setAdding] = useState(false), [done, setDone] = useState('');
+  const [adding, setAdding] = useState(false), [done, setDone] = useState(''), start = useLoad('/host-pay-rules');
   useEffect(() => { const t = setTimeout(() => { setQ(text.trim()); setPage(1); }, 300); return () => clearTimeout(t); }, [text]);
   const state = useLoad(`/hosts?${new URLSearchParams({ q, month, page: String(page), ...(status && { status }) })}`);
   return (
@@ -26,7 +26,7 @@ export default function Hosts() {
       <Loaded state={state}>{(d) => (
         <>
           <p className="muted">{num(d.counts.approved)} approved, {num(d.counts.applied)} waiting for a decision. Rank compares gift earnings in {monthName(d.month)}.</p>
-          <Table head={['Rank', 'Host', 'Status', 'Agency', 'Time on mic', 'Gift earnings', 'Reward by the rules']} empty={q || status ? 'Nobody matches this search.' : 'There are no hosts yet.'}>
+          <Table head={['Rank', 'Host', 'Status', 'Agency', 'Time on mic', 'Gift earnings', 'Salary and bonus']} empty={q || status ? 'Nobody matches this search.' : 'There are no hosts yet.'}>
             {d.hosts.map((h: any) => (
               <tr key={h.userId}><td>{h.rank ?? '—'}</td><td><Link href={`/hosts/${h.userId}`}>{h.displayName}</Link><br /><span className="muted">@{h.username} · {h.publicId}</span></td>
                 <td><Status value={h.status} />{h.status === 'applied' && <><br /><span className="muted">{when(h.appliedAt)}</span></>}</td><td>{h.agencyId ? <Link href={`/agencies/${h.agencyId}`}>{h.agencyName}</Link> : '—'}</td>
@@ -45,7 +45,7 @@ export default function Hosts() {
         <ActionForm submit="Add host" onCancel={() => setAdding(false)} onSubmit={async (f) => {
           await api('POST', '/hosts', { publicId: Number(f.get('publicId')), ...readTargets(f), reason: f.get('reason') as string });
           setAdding(false); setDone('Host added.'); void state.reload();
-        }}><label>User ID number<input name="publicId" type="number" min={1} required /></label><HostTargets /><Reason /></ActionForm>
+        }}><label>User ID number<input name="publicId" type="number" min={1} required /></label><HostTargets minutes={start.data?.defaults.targetMinutes} earnings={start.data?.defaults.targetEarnings} key={start.data ? 'ready' : 'wait'} /><Reason /></ActionForm>
       </Modal>}
     </>
   );

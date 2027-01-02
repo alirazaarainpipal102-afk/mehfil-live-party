@@ -38,6 +38,8 @@ String? inboxTarget(Doc n) {
     'withdrawal' => '/withdraw',
     'membership' => '/vip',
     'golden_glory' => '/bag',
+    // News for the owner of an agency opens the agency panel, everything else the host page.
+    'partner' => const {'agency_request', 'agency_new_host', 'agency_left', 'agency_approved', 'agency_rejected', 'agency_suspended', 'agency_owner', 'agency_terms', 'agency_paid'}.contains(data.s('code')) ? '/host?tab=agency' : '/host',
     _ => null,
   };
 }
