@@ -341,11 +341,11 @@ test('lucky gifts pay the receiver as usual and give the sender points, never co
   assert.equal((await wallet(a)).purchasedCoins, 100_000_000 - 99_000);
   assert.deepEqual([(await wallet(b)).eligibleEarnings, (await wallet(b)).purchasedCoins, (await wallet(a)).eligibleEarnings], [49_500, 0, 0]);
 
-  // 500 points a gift, so the first badge opens at once, and a reversal takes both back.
-  const big = await send(a, b, lucky);
-  assert.ok(big.body.lucky.unlocked.some((m: any) => m.name === 'Lucky Star' && m.assetUrl), 'the badge has artwork');
+  // 500 points a gift, so the first badge is open now (a great draw above may have opened it already), and a reversal takes both back.
+  const big = await send(a, b, lucky), unlocked = [...l.unlocked, ...big.body.lucky.unlocked];
+  assert.ok(unlocked.some((m: any) => m.name === 'Lucky Star' && m.assetUrl), 'the badge has artwork');
   const bag = async () => (await by(a, 'GET', '/me/bag')).body.filter((i: any) => i.source === 'game');
-  assert.equal((await bag()).length, big.body.lucky.unlocked.length);
+  assert.equal((await bag()).length, unlocked.length);
   assert.equal((await send(a, b, clover)).body.lucky.unlocked.length, 0, 'each reward once');
   const points = (await by(a, 'GET', '/lucky')).body.points;
   assert.equal((await as(finance, 'POST', `/gifts/transactions/${big.body.id}/reverse`, { reason: 'sent by mistake', requestId: rid() })).body.status, 'reversed');
