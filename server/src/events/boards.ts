@@ -26,7 +26,7 @@ const DEF: Record<Board, { key: string; join: string; from: string; id: string; 
   },
   families: {
     key: 's.family_id', join: 'JOIN family_stints s ON s.user_id = g.sender_id AND g.created_at >= s.from_at AND g.created_at < s.until_at', from: 'families f', id: 'f.id', listed: `f.status = 'active'`,
-    row: `f.id, f.name::text AS name, f.tag AS code, '' AS "photoUrl", (SELECT count(*)::int FROM family_members m WHERE m.family_id = f.id) AS members`, winner: 'f.owner_id', mine: 'SELECT family_id AS id FROM family_members WHERE user_id = $1',
+    row: `f.id, f.name::text AS name, f.tag AS code, f.logo_url AS "photoUrl", (SELECT count(*)::int FROM family_members m WHERE m.family_id = f.id) AS members`, winner: 'f.owner_id', mine: 'SELECT family_id AS id FROM family_members WHERE user_id = $1',
   },
   agencies: {
     key: 'm.agency_id',

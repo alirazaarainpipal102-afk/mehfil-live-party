@@ -10,7 +10,7 @@ import { Limiter } from '../common/limiter.js';
 import { GIFT } from '../content/gifts.js';
 
 const PATH = '/v1/pictures/';
-/** What a profile or room stores: empty, or the path of a picture. Outside addresses are never accepted. */
+/** What a profile, room or family stores: empty, or the path of a picture. Outside addresses are never accepted. */
 export const picturePath = z.string().regex(/^(\/v1\/pictures\/[0-9a-f-]{36})?$/, 'must be an uploaded picture');
 const uuid = z.uuid();
 
@@ -19,6 +19,13 @@ export async function mustOwn(sql: Sql, userId: string, ...paths: (string | unde
   for (const p of paths) {
     if (p && !(await sql.one('SELECT 1 FROM pictures WHERE id = $1 AND user_id = $2', [p.slice(PATH.length), userId]))) throw bad('attachment_missing', 'The picture is missing. Please add it again.');
   }
+}
+
+/** A new owner gets their own copy of the logo, so it does not go when the earlier owner leaves. */
+export async function handOverLogo(tx: Sql, familyId: string, to: string) {
+  await tx.query(
+    `WITH c AS (INSERT INTO pictures (user_id, mime, bytes) SELECT $2, p.mime, p.bytes FROM families f JOIN pictures p ON '${PATH}' || p.id = f.logo_url WHERE f.id = $1 RETURNING id)
+     UPDATE families SET logo_url = coalesce((SELECT '${PATH}' || id FROM c), '') WHERE id = $1 AND logo_url <> ''`, [familyId, to]);
 }
 
 /** Phones write into a photo where it was taken. These pictures are public, so everything but the picture itself is left out. Null when it is not a JPEG or PNG. */
@@ -71,7 +78,7 @@ function orientation(app: Buffer): number | null {
 export class PicturesController {
   constructor(@Inject(Db) private readonly db: Db, @Inject(Limiter) private readonly limiter: Limiter) {}
 
-  /** The picture itself as the body, JPEG or PNG, at most 3 MB. Then store its `url` in your profile or your room. */
+  /** The picture itself as the body, JPEG or PNG, at most 3 MB. Then store its `url` in your profile, your room or your family. */
   @Post('me/pictures') @UserOnly() @ApiBearerAuth() @ApiConsumes('image/jpeg', 'image/png') @ApiBody({ schema: { type: 'string', format: 'binary' } })
   async upload(@Me() me: UserCtx, @Body() body: unknown) {
     await this.limiter.hit(`picture:${me.id}`, 20, 3600);
@@ -81,7 +88,8 @@ export class PicturesController {
     await this.db.query(
       `DELETE FROM pictures x WHERE x.user_id = $1 AND x.created_at < now() - interval '1 day'
          AND NOT EXISTS (SELECT 1 FROM profiles p WHERE p.user_id = $1 AND '${PATH}' || x.id IN (p.photo_url, p.cover_url))
-         AND NOT EXISTS (SELECT 1 FROM rooms r WHERE r.status <> 'closed' AND '${PATH}' || x.id IN (r.cover_url, r.background_url))`, [me.id]);
+         AND NOT EXISTS (SELECT 1 FROM rooms r WHERE r.status <> 'closed' AND '${PATH}' || x.id IN (r.cover_url, r.background_url))
+         AND NOT EXISTS (SELECT 1 FROM families f WHERE f.status <> 'closed' AND '${PATH}' || x.id = f.logo_url)`, [me.id]);
     const id = (await this.db.one('INSERT INTO pictures (user_id, mime, bytes) VALUES ($1,$2,$3) RETURNING id', [me.id, p.mime, p.bytes]))!.id as string;
     return { id, url: `${PATH}${id}` };
   }
@@ -102,7 +110,7 @@ export class PicturesController {
        JOIN gifts g ON g.id = t.gift_id ORDER BY g.price_coins DESC, g.id LIMIT 200`, [id]);
   }
 
-  /** Takes away the photo and cover of a person when they break the rules. */
+  /** Takes away the photo and cover of a person, and the pictures of their room and family, when they break the rules. */
   @Delete('admin/users/:id/pictures') @Perm('users.moderate') @HttpCode(204)
   async clear(@Admin() a: AdminCtx, @Param('id', { schema: uuid }) id: string) {
     await this.db.tx(async (tx) => {
@@ -110,6 +118,7 @@ export class PicturesController {
       if (!p) throw notFound('User');
       await tx.query('DELETE FROM pictures WHERE user_id = $1', [id]);
       await tx.query(`UPDATE rooms SET cover_url = CASE WHEN cover_url LIKE '${PATH}%' THEN '' ELSE cover_url END, background_url = CASE WHEN background_url LIKE '${PATH}%' THEN '' ELSE background_url END WHERE owner_id = $1`, [id]);
+      await tx.query(`UPDATE families SET logo_url = '' WHERE owner_id = $1`, [id]);
       await audit(tx, a, 'user.pictures_removed', { type: 'user', id }, {});
     });
   }

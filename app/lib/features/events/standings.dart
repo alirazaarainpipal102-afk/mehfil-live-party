@@ -96,7 +96,7 @@ class StandingPhoto extends ConsumerWidget {
   final Color? ring;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (board == 'families') return Crest(x.s('code'), size: size);
+    if (board == 'families') return Crest(x.s('code'), logo: x.s('photoUrl'), size: size);
     if (board == 'agencies') {
       return Container(
         width: size, height: size, alignment: Alignment.center,

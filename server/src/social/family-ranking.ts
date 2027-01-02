@@ -3,7 +3,7 @@ import type { Sql } from '../common/db.js';
 import { PERSON } from '../rooms/snapshot.js';
 
 /** SQL columns of a family. Needs families f, and the owner as u and p. */
-export const FAMILY = `f.id, f.public_id AS "publicId", f.name, f.tag, f.notice, f.join_mode AS "joinMode", f.status, f.created_at AS "createdAt", ${PERSON} AS owner,
+export const FAMILY = `f.id, f.public_id AS "publicId", f.name, f.tag, f.notice, f.logo_url AS "logoUrl", family_level(f.points) AS level, f.join_mode AS "joinMode", f.status, f.created_at AS "createdAt", ${PERSON} AS owner,
   (SELECT count(*)::int FROM family_members m WHERE m.family_id = f.id) AS members`;
 export const FAMILY_FROM = 'families f JOIN users u ON u.id = f.owner_id JOIN profiles p ON p.user_id = u.id';
 
@@ -12,7 +12,8 @@ export const PERIODS = ['week', 'last_week', 'month'] as const;
 export type Period = (typeof PERIODS)[number];
 export const period = z.object({ period: z.enum(PERIODS).default('week') });
 
-const start = (unit: string, back = '') => `((date_trunc('${unit}', now() AT TIME ZONE 'Asia/Karachi')${back}) AT TIME ZONE 'Asia/Karachi')`;
+/** SQL: when the present day, week or month began. */
+export const start = (unit: string, back = '') => `((date_trunc('${unit}', now() AT TIME ZONE 'Asia/Karachi')${back}) AT TIME ZONE 'Asia/Karachi')`;
 export const RANGE: Record<Period, [string, string]> = {
   week: [start('week'), start('week', ` + interval '1 week'`)], last_week: [start('week', ` - interval '1 week'`), start('week')], month: [start('month'), start('month', ` + interval '1 month'`)],
 };

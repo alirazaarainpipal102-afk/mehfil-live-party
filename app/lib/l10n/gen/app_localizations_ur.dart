@@ -812,13 +812,13 @@ class LUr extends L {
   String get owner => 'سربراہ';
 
   @override
-  String get elder => 'بزرگ';
+  String get elder => 'ایڈمن';
 
   @override
-  String get makeElder => 'بزرگ بنائیں';
+  String get makeElder => 'ایڈمن بنائیں';
 
   @override
-  String get removeElder => 'بزرگی واپس لیں';
+  String get removeElder => 'ایڈمن سے ہٹائیں';
 
   @override
   String get chat => 'گپ شپ';
@@ -1963,7 +1963,7 @@ class LUr extends L {
   String get errorNotInFamily => 'آپ اس فیملی میں نہیں ہیں۔';
 
   @override
-  String get errorEldersOnly => 'یہ صرف سربراہ اور بزرگ کر سکتے ہیں۔';
+  String get errorEldersOnly => 'یہ صرف سربراہ اور ایڈمن کر سکتے ہیں۔';
 
   @override
   String get errorOwnerOnly => 'یہ صرف فیملی کا سربراہ کر سکتا ہے۔';
@@ -2083,11 +2083,11 @@ class LUr extends L {
   }
 
   @override
-  String get makeOwnerBody => 'آپ بزرگ بن جائیں گے۔ صرف نیا سربراہ یہ آپ کو واپس دے سکتا ہے۔';
+  String get makeOwnerBody => 'آپ ایڈمن بن جائیں گے۔ صرف نیا سربراہ یہ آپ کو واپس دے سکتا ہے۔';
 
   @override
   String get elderCan =>
-      'بزرگ لوگوں کو قبول اور مدعو کر سکتے ہیں، ارکان کو ہٹا سکتے ہیں، پیغام حذف کر سکتے ہیں اور اعلان لکھ سکتے ہیں۔';
+      'ایڈمن لوگوں کو قبول اور مدعو کر سکتے ہیں، ارکان کو ہٹا سکتے ہیں، پیغام حذف کر سکتے ہیں، اعلان لکھ سکتے ہیں اور فیملی روم سنبھالتے ہیں۔';
 
   @override
   String removeMemberTitle(String name) {
@@ -3217,4 +3217,125 @@ class LUr extends L {
 
   @override
   String get receivedHere => 'اس روم میں ملے';
+
+  @override
+  String get familyLogo => 'فیملی کا لوگو';
+
+  @override
+  String familyLevel(int n) {
+    return 'لیول $n';
+  }
+
+  @override
+  String familyLevelNext(String points, String next) {
+    return '$next میں سے $points پوائنٹس';
+  }
+
+  @override
+  String familyLevelTop(String points) {
+    return '$points پوائنٹس، سب سے اونچا لیول';
+  }
+
+  @override
+  String get familyLevelNote =>
+      'مکمل ٹاسک سے فیملی کو پوائنٹس ملتے ہیں۔ اونچے لیول پر بہتر بیج اور زیادہ ارکان کی جگہ ملتی ہے۔ پوائنٹس کوائنز نہیں ہیں۔';
+
+  @override
+  String get familyRoom => 'فیملی روم';
+
+  @override
+  String familyRoomOnline(int n) {
+    return 'اس وقت روم میں $n لوگ';
+  }
+
+  @override
+  String get familyRoomQuiet => 'روم میں ابھی کوئی نہیں۔ کوئی بھی رکن اسے کھول سکتا ہے۔';
+
+  @override
+  String get familyRoomNone => 'سربراہ نے ابھی فیملی روم نہیں بنایا۔';
+
+  @override
+  String get familyRoomMake => 'فیملی روم بنائیں';
+
+  @override
+  String get familyRoomMakeBody => 'یہ آپ کے اپنے روم کے علاوہ ہے۔ فیملی کے ایڈمن اس کے موڈریٹر ہوں گے۔';
+
+  @override
+  String get familyRoomMembers => 'صرف ارکان';
+
+  @override
+  String get familyRoomAll => 'سب لوگ';
+
+  @override
+  String get familyTasks => 'فیملی ٹاسک';
+
+  @override
+  String get familyCheckIn => 'حاضری لگائیں';
+
+  @override
+  String get familyCheckedIn => 'آج کی حاضری لگ گئی';
+
+  @override
+  String collectPoints(int n) {
+    return '$n لیں';
+  }
+
+  @override
+  String get collectedDone => 'لے لیے';
+
+  @override
+  String collectedToast(int n) {
+    return 'آپ کی فیملی کو $n پوائنٹس ملے';
+  }
+
+  @override
+  String familyLevelUp(int n) {
+    return 'آپ کی فیملی اب لیول $n پر ہے!';
+  }
+
+  @override
+  String familyTaskCheckin(int n) {
+    return '$n ارکان حاضری لگائیں';
+  }
+
+  @override
+  String familyTaskCheckinWeek(int n) {
+    return 'مل کر $n حاضریاں';
+  }
+
+  @override
+  String familyTaskChat(int n) {
+    return '$n ارکان فیملی چیٹ میں لکھیں';
+  }
+
+  @override
+  String familyTaskRoom(int n) {
+    return '$n ارکان فیملی روم میں آئیں';
+  }
+
+  @override
+  String familyTaskMic(int n) {
+    return 'مائیک پر $n منٹ';
+  }
+
+  @override
+  String familyTaskGifts(int n) {
+    return 'ارکان $n گفٹ بھیجیں';
+  }
+
+  @override
+  String get tasksEnd =>
+      'نیا دن رات بارہ بجے اور نیا ہفتہ پیر کو شروع ہوتا ہے (پاکستانی وقت)۔ پوائنٹس اس سے پہلے لے لیں۔';
+
+  @override
+  String get errorCheckedIn => 'آپ آج حاضری لگا چکے ہیں۔';
+
+  @override
+  String get errorTaskOpen => 'یہ ٹاسک ابھی مکمل نہیں ہوا۔';
+
+  @override
+  String get errorTaskCollected => 'یہ پوائنٹس پہلے ہی لیے جا چکے ہیں۔';
+
+  @override
+  String get errorFamilyRoom => 'اس فیملی کا روم پہلے سے موجود ہے۔';
 }

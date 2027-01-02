@@ -1628,25 +1628,25 @@ abstract class L {
   /// No description provided for @owner.
   ///
   /// In en, this message translates to:
-  /// **'Owner'**
+  /// **'Leader'**
   String get owner;
 
   /// No description provided for @elder.
   ///
   /// In en, this message translates to:
-  /// **'Elder'**
+  /// **'Admin'**
   String get elder;
 
   /// No description provided for @makeElder.
   ///
   /// In en, this message translates to:
-  /// **'Make elder'**
+  /// **'Make admin'**
   String get makeElder;
 
   /// No description provided for @removeElder.
   ///
   /// In en, this message translates to:
-  /// **'Remove elder'**
+  /// **'Remove admin'**
   String get removeElder;
 
   /// No description provided for @chat.
@@ -3806,7 +3806,7 @@ abstract class L {
   /// No description provided for @errorHandOver.
   ///
   /// In en, this message translates to:
-  /// **'Make somebody else the owner first, or close the family.'**
+  /// **'Make somebody else the leader first, or close the family.'**
   String get errorHandOver;
 
   /// No description provided for @errorNotInFamily.
@@ -3818,13 +3818,13 @@ abstract class L {
   /// No description provided for @errorEldersOnly.
   ///
   /// In en, this message translates to:
-  /// **'Only the owner and elders can do this.'**
+  /// **'Only the leader and admins can do this.'**
   String get errorEldersOnly;
 
   /// No description provided for @errorOwnerOnly.
   ///
   /// In en, this message translates to:
-  /// **'Only the family owner can do this.'**
+  /// **'Only the family leader can do this.'**
   String get errorOwnerOnly;
 
   /// No description provided for @errorNotOnPerson.
@@ -4022,25 +4022,25 @@ abstract class L {
   /// No description provided for @makeOwner.
   ///
   /// In en, this message translates to:
-  /// **'Make owner'**
+  /// **'Make leader'**
   String get makeOwner;
 
   /// No description provided for @makeOwnerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Make {name} the owner?'**
+  /// **'Make {name} the leader?'**
   String makeOwnerTitle(String name);
 
   /// No description provided for @makeOwnerBody.
   ///
   /// In en, this message translates to:
-  /// **'You become an elder. Only the new owner can give it back.'**
+  /// **'You become an admin. Only the new leader can give it back.'**
   String get makeOwnerBody;
 
   /// No description provided for @elderCan.
   ///
   /// In en, this message translates to:
-  /// **'Elders accept and invite people, remove members, delete messages and write the notice.'**
+  /// **'Admins accept and invite people, remove members, delete messages, write the notice and look after the family room.'**
   String get elderCan;
 
   /// No description provided for @removeMemberTitle.
@@ -6034,6 +6034,192 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Received in this room'**
   String get receivedHere;
+
+  /// No description provided for @familyLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Family logo'**
+  String get familyLogo;
+
+  /// No description provided for @familyLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {n}'**
+  String familyLevel(int n);
+
+  /// No description provided for @familyLevelNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} of {next} points'**
+  String familyLevelNext(String points, String next);
+
+  /// No description provided for @familyLevelTop.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points, the highest level'**
+  String familyLevelTop(String points);
+
+  /// No description provided for @familyLevelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished tasks give the family points. A higher level brings a better badge and room for more members. Points are not coins.'**
+  String get familyLevelNote;
+
+  /// No description provided for @familyRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Family room'**
+  String get familyRoom;
+
+  /// No description provided for @familyRoomOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} in the room now'**
+  String familyRoomOnline(int n);
+
+  /// No description provided for @familyRoomQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is in the room. Any member can open it.'**
+  String get familyRoomQuiet;
+
+  /// No description provided for @familyRoomNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The leader has not made a family room yet.'**
+  String get familyRoomNone;
+
+  /// No description provided for @familyRoomMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the family room'**
+  String get familyRoomMake;
+
+  /// No description provided for @familyRoomMakeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It comes on top of your own room. Admins of the family are its moderators.'**
+  String get familyRoomMakeBody;
+
+  /// No description provided for @familyRoomMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members only'**
+  String get familyRoomMembers;
+
+  /// No description provided for @familyRoomAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody'**
+  String get familyRoomAll;
+
+  /// No description provided for @familyTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Family tasks'**
+  String get familyTasks;
+
+  /// No description provided for @familyCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get familyCheckIn;
+
+  /// No description provided for @familyCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in today'**
+  String get familyCheckedIn;
+
+  /// No description provided for @collectPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {n}'**
+  String collectPoints(int n);
+
+  /// No description provided for @collectedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get collectedDone;
+
+  /// No description provided for @collectedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} points for your family'**
+  String collectedToast(int n);
+
+  /// No description provided for @familyLevelUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family is now level {n}!'**
+  String familyLevelUp(int n);
+
+  /// No description provided for @familyTaskCheckin.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} members check in'**
+  String familyTaskCheckin(int n);
+
+  /// No description provided for @familyTaskCheckinWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} check-ins together'**
+  String familyTaskCheckinWeek(int n);
+
+  /// No description provided for @familyTaskChat.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} members write in the family chat'**
+  String familyTaskChat(int n);
+
+  /// No description provided for @familyTaskRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} members visit the family room'**
+  String familyTaskRoom(int n);
+
+  /// No description provided for @familyTaskMic.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} minutes on the microphone'**
+  String familyTaskMic(int n);
+
+  /// No description provided for @familyTaskGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} gifts sent by members'**
+  String familyTaskGifts(int n);
+
+  /// No description provided for @tasksEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'A new day starts at midnight and a new week on Monday, Pakistan time. Collect points before then.'**
+  String get tasksEnd;
+
+  /// No description provided for @errorCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You already checked in today.'**
+  String get errorCheckedIn;
+
+  /// No description provided for @errorTaskOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This task is not finished yet.'**
+  String get errorTaskOpen;
+
+  /// No description provided for @errorTaskCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody already collected these points.'**
+  String get errorTaskCollected;
+
+  /// No description provided for @errorFamilyRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'This family already has a room.'**
+  String get errorFamilyRoom;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {
