@@ -234,7 +234,7 @@ class PersonScreen extends ConsumerWidget {
       body: Refreshed(
         value: value, reload: () => ref.refresh(personProvider(id).future).then<void>((_) {}, onError: (_) {}),
         builder: (d) => ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-          ProfileHeader(User(Doc(id, {...p!.d.data, ...d.data, 'displayName': p.name, 'familyTag': family?.s('tag')}))), BadgeRow(id), Center(child: GloryRow(id)), const SizedBox(height: 16),
+          ProfileHeader(User(Doc(id, {...p!.d.data, ...d.data, 'vipLevel': p.vip, 'svipLevel': p.svip, 'displayName': p.name, 'familyTag': family?.s('tag')}))), BadgeRow(id), Center(child: GloryRow(id)), const SizedBox(height: 16),
           if (!mine && d.b('iBlocked')) ...[
             Text(t.youBlocked, textAlign: TextAlign.center, style: const TextStyle(color: C.muted)), const SizedBox(height: 10),
             BusyButton(label: t.unblock, outlined: true, onPressed: () => set('block', false, t.done)),

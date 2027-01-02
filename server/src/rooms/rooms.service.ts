@@ -37,6 +37,10 @@ const AWAY = `interval '60 seconds'`;
 const ADMIN = 4, OWNER = 3, MODERATOR = 2, MEMBER = 1;
 /** SQL: who I am in the room, NULL for a stranger. Needs rooms r, my room_members row as m, and my id as $1. */
 const MY_ROLE = `CASE WHEN r.owner_id = $1 THEN 'owner' WHEN m.role = 'moderator' THEN 'moderator' WHEN m.invited THEN 'invited' END`;
+/** SQL: the person came in without being announced. Needs users u and profiles p. */
+const HIDDEN = `(p.hidden_entry AND ${HAS('u.id', 'invisibleEntry')})`;
+/** Coming in again within this time is not shown in every room a second time. */
+const ENTRY_BANNER_SECONDS = 600;
 /** Short, so a removed speaker's voice pass runs out soon. */
 const VOICE_SECONDS = 900;
 
@@ -234,12 +238,12 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
       await this.limiter.hit(`roompw:${roomId}:${userId}`, 10, 600);
       if (await verifyPassword(password, before.password_hash)) checked = before.password_hash;
     }
-    let out: Outgoing[] = [];
+    let out: Outgoing[] = [], banner: { type: string; [k: string]: unknown } | null = null;
     try {
       await this.db.tx(async (tx) => {
-        out = [];
+        [out, banner] = [[], null];
         const u = (await tx.one(
-          `SELECT u.rooms_blocked_until > now() AS blocked, ${PERSON} AS person,
+          `SELECT u.rooms_blocked_until > now() AS blocked, ${PERSON} AS person, ${HIDDEN} AS hidden, ${HAS('u.id', 'globalEntryBanner')} AS everywhere,
              (SELECT ${ITEM('entrance_effects', 'i.entrance_effect_id')} FROM inventory i WHERE i.user_id = u.id AND i.equipped AND i.entrance_effect_id IS NOT NULL AND i.revoked_at IS NULL AND (i.expires_at IS NULL OR i.expires_at > now())) AS entrance
            FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = $1 FOR NO KEY UPDATE OF u`, [userId]))!;
         if (u.blocked) throw forbidden('rooms_restricted', 'Your account may not use rooms right now.');
@@ -253,12 +257,16 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
         if (old) { await this.exit({ tx, room: rows.find((r) => r.id === old)!, out }, userId, 'elsewhere'); out.push({ roomId: old, refresh: true }); }
         await tx.query('INSERT INTO room_visits (room_id, user_id) VALUES ($1, $2)', [roomId, userId]);
         if (room.status === 'idle') await tx.query(`UPDATE rooms SET status = 'live', live_since = now() WHERE id = $1`, [roomId]);
-        out.push({ roomId, event: { type: 'joined', person: u.person, entrance: u.entrance } }, { roomId, refresh: true });
+        if (!u.hidden) out.push({ roomId, event: { type: 'joined', person: u.person, entrance: u.entrance } });
+        out.push({ roomId, refresh: true });
+        banner = u.everywhere && !u.hidden && room.visibility === 'public' ? { type: 'entry_banner', person: u.person, room: { id: roomId, publicId: room.public_id, title: room.title } } : null;
       });
     } catch (e) {
       if (isDuplicate(e, 'room_visits_one_open')) throw conflict('try_again', 'Please try again.');
       throw e;
     }
+    // Redis remembers the last one; without Redis nobody would receive it anyway.
+    if (banner && await this.limiter.redis.set(`entry_banner:${userId}`, 1, 'EX', ENTRY_BANNER_SECONDS, 'NX').catch(() => null)) out.push({ everywhere: true, event: banner });
     await this.live.publish(out);
     return this.view(roomId, userId);
   }
@@ -287,10 +295,13 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
   }
   async people(roomId: string, userId: string) {
     await this.mustBePresent(this.db, roomId, userId);
+    const room = (await this.db.one('SELECT id, owner_id FROM rooms WHERE id = $1', [roomId]))!, manager = (await this.rank(this.db, room, userId)) >= MODERATOR;
     return this.db.query(
-      `SELECT ${PERSON} AS person, coalesce(m.role, 'member') AS role, coalesce(m.chat_muted_until > now(), false) AS "chatMuted" FROM room_visits v JOIN users u ON u.id = v.user_id JOIN profiles p ON p.user_id = u.id
+      `SELECT ${PERSON} AS person, coalesce(m.role, 'member') AS role, ${HIDDEN} AS hidden, coalesce(m.chat_muted_until > now(), false) AS "chatMuted" FROM room_visits v JOIN users u ON u.id = v.user_id JOIN profiles p ON p.user_id = u.id
        LEFT JOIN room_members m ON m.room_id = v.room_id AND m.user_id = v.user_id
-       WHERE v.room_id = $1 AND v.left_at IS NULL ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, ${HAS('u.id', 'listFirst')} DESC, v.joined_at LIMIT 200`, [roomId]);
+       WHERE v.room_id = $1 AND v.left_at IS NULL
+         AND ($2 OR u.id = $3 OR m.role IN ('owner', 'moderator') OR NOT ${HIDDEN} OR EXISTS (SELECT 1 FROM microphone_seats s WHERE s.room_id = v.room_id AND s.user_id = u.id))
+       ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, ${HAS('u.id', 'listFirst')} DESC, v.joined_at LIMIT 200`, [roomId, manager, userId]);
   }
   async banned(roomId: string, userId: string) {
     const room = await this.db.one(`SELECT id, owner_id FROM rooms WHERE id = $1 AND status <> 'closed'`, [roomId]);
@@ -451,6 +462,9 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
       await this.mustOutrank(c, rank, userId ?? '', target);
       const known = await tx.one(`SELECT 1 FROM users WHERE id = $1 AND status <> 'deleted'`, [target]);
       if (!known) throw notFound('User');
+      if ((action === 'kick' && rank < ADMIN || action === 'ban' && rank < OWNER) && (await tx.one(`SELECT ${HAS('$1', 'kickProtection')} AS yes`, [target]))!.yes) {
+        throw forbidden('kick_protected', action === 'kick' ? 'This SVIP member cannot be kicked. The room owner can ban them.' : 'Only the room owner can ban this SVIP member.');
+      }
       const member = (set: string) => tx.query(`INSERT INTO room_members (room_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [roomId, target])
         .then(() => tx.query(`UPDATE room_members SET ${set} WHERE room_id = $1 AND user_id = $2`, [roomId, target]));
       switch (action) {

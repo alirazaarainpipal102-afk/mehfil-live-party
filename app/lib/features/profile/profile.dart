@@ -35,11 +35,13 @@ class ProfileHeader extends StatelessWidget {
     ));
     return Column(children: [
       SizedBox(height: 196, child: Stack(alignment: Alignment.topCenter, children: [
-        ClipRRect(borderRadius: BorderRadius.circular(22), child: SizedBox(height: 138, width: double.infinity, child: Photo(u.cover, cacheWidth: 1000, missing: const _PlainCover()))),
+        // A banner from the store stands in front of the cover while it is worn.
+        if (u.wear('banner').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: ProfileBanner(u.wear('banner')))
+        else ClipRRect(borderRadius: BorderRadius.circular(22), child: SizedBox(height: 138, width: double.infinity, child: Photo(u.cover, cacheWidth: 1000, missing: const _PlainCover()))),
         Positioned(bottom: 0, child: FramedAvatar(u.photo, frame: u.frame, name: u.name, size: 92, ring: C.gold)),
       ])),
       const SizedBox(height: 8),
-      Text(u.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+      NameTag(url: u.wear('name_tag'), height: 60, child: MemberName(u.name, vip: u.vip, svip: u.svip, on: u.goldName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
       InkWell(
         onTap: () { unawaited(Clipboard.setData(ClipboardData(text: '${u.publicId}'))); toast(context, t.copied); },
         child: Padding(padding: const EdgeInsets.all(4), child: Text('@${u.username} · ID ${u.publicId}', textDirection: TextDirection.ltr, style: const TextStyle(color: C.muted, fontSize: 12.5))),

@@ -176,8 +176,8 @@ void main() {
     expect((await get('/v1/me/wallet'))['purchasedCoins'], before - 20000, reason: 'an order never adds coins');
     await expectLater(api.call('POST', '/v1/withdrawals', {'channel': 'official', 'earnings': 999000000}), throwsA(isA<Object>()));
 
-    await api.call('POST', '/v1/memberships/vip/3/buy', {'priceCoins': 8000000, 'requestId': 'q3'});
-    expect([(await get('/v1/me'))['vipLevel'], (await get('/v1/me'))['frameUrl']], [3, '/v1/artwork/frame_vip_3']);
+    await api.call('POST', '/v1/memberships/vip/3/buy', {'priceCoins': 2000000, 'requestId': 'q3'});
+    expect([(await get('/v1/me'))['vipLevel'], (await get('/v1/me'))['frameUrl'], (await get('/v1/me'))['wear']], [3, '/v1/artwork/own_frame_vip_3', {'bubble': '/v1/artwork/own_bubble_vip_3'}]);
     expect((await api.call('POST', '/v1/families/f1/join'))! as Map, {'joined': true});
     expect((await get('/v1/me'))['familyTag'], 'LHR');
     // The fifth person to check in finishes the task, and its points are taken once.

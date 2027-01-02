@@ -33,6 +33,10 @@ extension type User(Doc d) {
   int get svip => d.i('svipLevel');
   String get frame => d.s('frameUrl');
   String get cover => d.s('coverUrl');
+  bool get goldName => d.b('goldName');
+
+  /// The path of what the person wears of a kind (bubble, name_tag, mic_wave, banner), empty for none.
+  String wear(String kind) => '${d.m('wear')[kind] ?? ''}';
   bool get isHost => d.b('isHost');
   bool get isSeller => d.b('isSeller');
   bool get isAdmin => d.s('role') == 'admin';

@@ -1696,13 +1696,13 @@ class LEn extends L {
   String get entrance => 'Entrance';
 
   @override
-  String get frames => 'Frames';
+  String get frames => 'Avatar frames';
 
   @override
   String get badges => 'Badges';
 
   @override
-  String get entrances => 'Entrances';
+  String get entrances => 'Entry effects';
 
   @override
   String get storeEmpty => 'Nothing is for sale here yet.';
@@ -1735,6 +1735,60 @@ class LEn extends L {
 
   @override
   String get itemPrize => 'Prize';
+
+  @override
+  String get bubbles => 'Chat bubbles';
+
+  @override
+  String get profileBanners => 'Banners';
+
+  @override
+  String get nameTags => 'Name tags';
+
+  @override
+  String get micWaves => 'Mic waves';
+
+  @override
+  String get roomBackgrounds => 'Room backgrounds';
+
+  @override
+  String get bubble => 'Bubble';
+
+  @override
+  String get storeNote => 'Decorations only. Gifts are in the gift drawer of a room.';
+
+  @override
+  String get from => 'From';
+
+  @override
+  String get tryOnText => 'Salam everyone!';
+
+  @override
+  String get givesInvisible => 'Come into rooms without being announced';
+
+  @override
+  String get givesNoKick => 'Nobody can kick you from a room';
+
+  @override
+  String get givesBanner => 'Your arrival is shown in every room';
+
+  @override
+  String get hiddenEntry => 'Invisible entry';
+
+  @override
+  String get hiddenEntryNote =>
+      'You come in without a message or animation. The host and moderators still see you in the list, and everybody does while you are on a mic.';
+
+  @override
+  String get hiddenNow => 'Invisible';
+
+  @override
+  String entryBanner(String name, String room) {
+    return '$name has come into $room';
+  }
+
+  @override
+  String get levelColorName => 'Name in the colour of this level';
 
   @override
   String get errorOwned => 'You already own this.';

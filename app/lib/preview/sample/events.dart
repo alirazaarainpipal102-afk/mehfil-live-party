@@ -14,7 +14,7 @@ class SampleEvents {
         return {
           ...e, 'categories': [if (board == 'givers') {'key': 'flowers', 'name': 'Flowers', 'nameUr': 'پھول'}], 'items': open ? _items(board) : <Json>[], 'mine': open ? _mine(board) : null,
           'rewards': [if (board != null) ...[
-            {'from': 1, 'to': 1, 'kind': 'frames', 'itemId': 'x', 'days': 30, 'name': 'Royal Rose Frame', 'assetUrl': '/v1/artwork/frame_vip_10'}, {'from': 2, 'to': 10, 'kind': 'badges', 'itemId': 'y', 'days': null, 'name': 'Top Ten', 'assetUrl': '/v1/artwork/badge_vip_7'},
+            {'from': 1, 'to': 1, 'kind': 'frames', 'itemId': 'x', 'days': 30, 'name': 'Royal Rose Frame', 'assetUrl': '/v1/artwork/own_frame_vip_10'}, {'from': 2, 'to': 10, 'kind': 'badges', 'itemId': 'y', 'days': null, 'name': 'Top Ten', 'assetUrl': '/v1/artwork/badge_vip_7'},
           ]],
         };
       });
@@ -37,7 +37,7 @@ class SampleEvents {
       'agencies' => const [('a1', 'Star Agency', 'A1001', 14), ('a2', 'Moon Talent', 'A1002', 9), ('a3', 'Lahore Voices', 'A1003', 5)],
       _ => [for (final p in s.people.all.values.toList()..sort((a, b) => (b['level'] as int).compareTo(a['level'] as int))) if (p['id'] != meId) (p['id'], p['name'], p['publicId'], null)],
     };
-    return [for (final (i, (id, name, code, members)) in rows.indexed) {'id': id, 'place': i + 1, 'score': _score(i), 'name': name, 'code': '$code', 'photoUrl': '', 'members': members}];
+    return [for (final (i, (id, name, code, members)) in rows.indexed) {'id': id, 'place': i + 1, 'score': _score(i), 'name': name, 'code': '$code', 'photoUrl': '', 'members': members, if (s.people.all[id] case final p?) ...{'vip': p['vip'], 'svip': p['svip'], 'frameUrl': p['frameUrl']}}];
   }
 
   Json? _mine(String board) => const {'rooms', 'families', 'agencies', 'hosts'}.contains(board) ? null : {'id': meId, 'place': 73, 'score': 20000};

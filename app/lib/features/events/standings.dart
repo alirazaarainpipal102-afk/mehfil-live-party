@@ -10,6 +10,7 @@ import '../../core/widgets.dart';
 import '../help/help_widgets.dart';
 import '../home/home.dart' show openRoom;
 import '../live/live_api.dart';
+import '../membership/look.dart' show FramedAvatar;
 import '../people/chats.dart' show Crest;
 import 'events_api.dart';
 
@@ -104,7 +105,7 @@ class StandingPhoto extends ConsumerWidget {
       );
     }
     final url = x.s('photoUrl');
-    return Avatar(url.startsWith('/') ? ref.watch(eventsApi).picture(url) : url, name: x.s('name'), size: size, ring: ring);
+    return FramedAvatar(url.startsWith('/') ? ref.watch(eventsApi).picture(url) : url, frame: x.s('frameUrl'), name: x.s('name'), size: size, ring: ring);
   }
 }
 
@@ -148,6 +149,7 @@ class Podium extends ConsumerWidget {
             child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
               Flexible(child: FittedBox(child: Text('${i + 1}', style: TextStyle(fontSize: i == 0 ? 30 : 22, height: 1.1, fontWeight: FontWeight.w700, color: _metals[i][1])))),
               Text(three[i].s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: three[i].id == mine ? C.gold : Colors.white)),
+              if (three[i].i('vip') > 0 || three[i].i('svip') > 0) FittedBox(child: MemberTags(vip: three[i].i('vip'), svip: three[i].i('svip'))),
               Score(board, three[i].i('score'), size: 12.5),
             ]),
           ),
@@ -174,6 +176,7 @@ class PlaceRow extends ConsumerWidget {
           const SizedBox(width: 8), StandingPhoto(board, x, size: 42, ring: m == null ? null : _metals[place - 1][1]), const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(x.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)), Text(sized, maxLines: 1, style: const TextStyle(fontSize: 12, color: C.muted)),
+            if (x.i('vip') > 0 || x.i('svip') > 0) Padding(padding: const EdgeInsets.only(top: 3), child: MemberTags(vip: x.i('vip'), svip: x.i('svip'))),
           ])),
           const SizedBox(width: 6), Score(board, x.i('score')),
         ])),

@@ -3302,7 +3302,12 @@
        "enum": [
         "frames",
         "entrances",
-        "badges"
+        "badges",
+        "bubbles",
+        "banners",
+        "name_tags",
+        "mic_waves",
+        "backgrounds"
        ]
       }
      }
@@ -3335,7 +3340,12 @@
        "enum": [
         "frames",
         "entrances",
-        "badges"
+        "badges",
+        "bubbles",
+        "banners",
+        "name_tags",
+        "mic_waves",
+        "backgrounds"
        ]
       }
      },
@@ -3366,6 +3376,13 @@
          "requestId": {
           "type": "string",
           "pattern": "^[A-Za-z0-9-]{8,64}$"
+         },
+         "days": {
+          "nullable": true,
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
          }
         },
         "required": [
@@ -3992,7 +4009,12 @@
        "enum": [
         "frames",
         "entrances",
-        "badges"
+        "badges",
+        "bubbles",
+        "banners",
+        "name_tags",
+        "mic_waves",
+        "backgrounds"
        ]
       }
      }
@@ -4018,7 +4040,12 @@
        "enum": [
         "frames",
         "entrances",
-        "badges"
+        "badges",
+        "bubbles",
+        "banners",
+        "name_tags",
+        "mic_waves",
+        "backgrounds"
        ]
       }
      }
@@ -4050,6 +4077,32 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 3650
+         },
+         "moreOffers": {
+          "default": [],
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "days": {
+             "nullable": true,
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 3650
+            },
+            "priceCoins": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 1000000000000
+            }
+           },
+           "required": [
+            "days",
+            "priceCoins"
+           ],
+           "additionalProperties": false
+          }
          },
          "eligibility": {
           "type": "string",
@@ -4112,7 +4165,12 @@
        "enum": [
         "frames",
         "entrances",
-        "badges"
+        "badges",
+        "bubbles",
+        "banners",
+        "name_tags",
+        "mic_waves",
+        "backgrounds"
        ]
       }
      },
@@ -4154,6 +4212,32 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 3650
+         },
+         "moreOffers": {
+          "default": [],
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "days": {
+             "nullable": true,
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 3650
+            },
+            "priceCoins": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 1000000000000
+            }
+           },
+           "required": [
+            "days",
+            "priceCoins"
+           ],
+           "additionalProperties": false
+          }
          },
          "eligibility": {
           "type": "string",
@@ -5859,6 +5943,43 @@
     ]
    }
   },
+  "/v1/memberships/hidden-entry": {
+   "put": {
+    "operationId": "MembershipsController_hide",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "on": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "on"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "VIP and SVIP"
+    ]
+   }
+  },
   "/v1/memberships/{track}/{level}/buy": {
    "post": {
     "operationId": "MembershipsController_buy",
@@ -6034,6 +6155,12 @@
           "format": "uuid",
           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
          },
+         "bubbleId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
          "privileges": {
           "type": "object",
           "properties": {
@@ -6054,6 +6181,18 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 50
+           },
+           "invisibleEntry": {
+            "default": false,
+            "type": "boolean"
+           },
+           "kickProtection": {
+            "default": false,
+            "type": "boolean"
+           },
+           "globalEntryBanner": {
+            "default": false,
+            "type": "boolean"
            }
           },
           "additionalProperties": false
@@ -6094,6 +6233,119 @@
          "badgeId",
          "entranceId",
          "privileges",
+         "reason"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: VIP and SVIP"
+    ]
+   }
+  },
+  "/v1/admin/memberships/grants": {
+   "post": {
+    "operationId": "AdminMembershipsController_give",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "publicId": {
+          "type": "integer",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 9007199254740991
+         },
+         "track": {
+          "type": "string",
+          "enum": [
+           "vip",
+           "svip"
+          ]
+         },
+         "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+         },
+         "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         },
+         "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{8,64}$"
+         }
+        },
+        "required": [
+         "publicId",
+         "track",
+         "level",
+         "days",
+         "reason",
+         "requestId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: VIP and SVIP"
+    ]
+   }
+  },
+  "/v1/admin/memberships/grants/{id}/end": {
+   "post": {
+    "operationId": "AdminMembershipsController_end",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+         }
+        },
+        "required": [
          "reason"
         ],
         "additionalProperties": false
@@ -6207,7 +6459,11 @@
         "frame",
         "entrance",
         "badge",
-        "banner"
+        "banner",
+        "bubble",
+        "name_tag",
+        "mic_wave",
+        "background"
        ]
       }
      },

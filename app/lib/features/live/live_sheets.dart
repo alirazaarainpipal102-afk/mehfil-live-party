@@ -42,7 +42,7 @@ class LivePersonSheet extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         FramedAvatar(person.photo, frame: person.frame, name: person.name, size: 84, ring: C.gold), const SizedBox(height: 10),
-        Text(person.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+        NameTag(url: person.wear('name_tag'), height: 56, child: MemberName(person.name, vip: person.vip, svip: person.svip, on: person.goldName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
         Text('ID ${person.publicId}', style: const TextStyle(color: C.muted, fontSize: 12)),
         if (id == r.hostId || moderator) Padding(padding: const EdgeInsets.only(top: 6), child: Pill(id == r.hostId ? t.host : t.moderator, gold: true)),
         if (person.vip > 0 || person.svip > 0) Padding(padding: const EdgeInsets.only(top: 6), child: LevelBadges(level: person.level, vip: person.vip, svip: person.svip)),
@@ -111,8 +111,8 @@ class PeopleSheet extends ConsumerWidget {
     item: (c, m, _) {
       final p = Person.of(m['person']), role = m['role'];
       return ListTile(
-        leading: FramedAvatar(p.photo, frame: p.frame, name: p.name), title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: p.goldName ? const TextStyle(color: C.gold) : null), subtitle: Align(alignment: AlignmentDirectional.centerStart, child: LevelBadges(level: p.level, vip: p.vip, svip: p.svip)),
-        trailing: role == 'member' ? null : Pill(role == 'owner' ? c.t.host : c.t.moderator, gold: true), onTap: () => onTap(p),
+        leading: FramedAvatar(p.photo, frame: p.frame, name: p.name), title: MemberName(p.name, vip: p.vip, svip: p.svip, on: p.goldName), subtitle: Align(alignment: AlignmentDirectional.centerStart, child: LevelBadges(level: p.level, vip: p.vip, svip: p.svip)),
+        trailing: m['hidden'] == true ? Pill(c.t.hiddenNow, icon: Icons.visibility_off_outlined) : role == 'member' ? null : Pill(role == 'owner' ? c.t.host : c.t.moderator, gold: true), onTap: () => onTap(p),
       );
     },
   );

@@ -1699,13 +1699,13 @@ class LUr extends L {
   String get entrance => 'انٹری';
 
   @override
-  String get frames => 'فریمز';
+  String get frames => 'اوتار فریمز';
 
   @override
   String get badges => 'بیجز';
 
   @override
-  String get entrances => 'انٹریز';
+  String get entrances => 'انٹری ایفیکٹس';
 
   @override
   String get storeEmpty => 'ابھی یہاں کچھ فروخت کے لیے نہیں ہے۔';
@@ -1738,6 +1738,60 @@ class LUr extends L {
 
   @override
   String get itemPrize => 'انعام';
+
+  @override
+  String get bubbles => 'چیٹ ببلز';
+
+  @override
+  String get profileBanners => 'بینرز';
+
+  @override
+  String get nameTags => 'نیم ٹیگز';
+
+  @override
+  String get micWaves => 'مائیک ویوز';
+
+  @override
+  String get roomBackgrounds => 'روم بیک گراؤنڈز';
+
+  @override
+  String get bubble => 'ببل';
+
+  @override
+  String get storeNote => 'یہاں صرف سجاوٹ کی چیزیں ہیں۔ تحفے روم کے گفٹ دراز میں ہیں۔';
+
+  @override
+  String get from => 'شروع';
+
+  @override
+  String get tryOnText => 'سب کو سلام!';
+
+  @override
+  String get givesInvisible => 'بغیر اعلان کے روم میں آئیں';
+
+  @override
+  String get givesNoKick => 'کوئی آپ کو روم سے کِک نہیں کر سکتا';
+
+  @override
+  String get givesBanner => 'آپ کی آمد ہر روم میں دکھائی جاتی ہے';
+
+  @override
+  String get hiddenEntry => 'خفیہ انٹری';
+
+  @override
+  String get hiddenEntryNote =>
+      'آپ کے آنے پر کوئی پیغام یا اینیمیشن نہیں آئے گی۔ میزبان اور ماڈریٹرز آپ کو فہرست میں پھر بھی دیکھیں گے، اور مائیک پر ہوں تو سب دیکھیں گے۔';
+
+  @override
+  String get hiddenNow => 'خفیہ';
+
+  @override
+  String entryBanner(String name, String room) {
+    return '$name $room میں تشریف لے آئے';
+  }
+
+  @override
+  String get levelColorName => 'اس لیول کے رنگ میں نام';
 
   @override
   String get errorOwned => 'یہ پہلے سے آپ کے پاس ہے۔';

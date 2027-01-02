@@ -59,7 +59,7 @@ class SampleRooms {
   }
 
   Json _view(_Room r) => {
-    ...r.data, 'owner': s.people.all[r.owner], 'online': r.inside.length + (r.data['extra'] as int), 'seatCount': r.seats.length, 'seats': [for (final x in r.seats) {...x, 'gifts': x['user'] == null ? 0 : r.got[(x['user'] as Map)['id']] ?? 0}], 'moderators': [...r.moderators], 'micRequests': r.asks, 'myRole': _role(r, meId),
+    ...r.data, 'backgroundUrl': (s.people.all[r.owner]!['wear'] as Map?)?['background'] ?? r.data['backgroundUrl'], 'owner': s.people.all[r.owner], 'online': r.inside.length + (r.data['extra'] as int), 'seatCount': r.seats.length, 'seats': [for (final x in r.seats) {...x, 'gifts': x['user'] == null ? 0 : r.got[(x['user'] as Map)['id']] ?? 0}], 'moderators': [...r.moderators], 'micRequests': r.asks, 'myRole': _role(r, meId),
   }..remove('password')..remove('extra')..remove('ownerId');
   String? _role(_Room r, String id) => r.owner == id ? 'owner' : r.moderators.contains(id) ? 'moderator' : null;
   _Room _find(String id) => _rooms[id] ?? (throw missing);
@@ -241,7 +241,7 @@ class SampleRooms {
   void watch(SampleLink l, String id) {
     final r = _find(id);
     l..push({'type': 'room', 'room': _view(r)})..push({'type': 'messages', 'messages': r.lines});
-    s.tell({'type': 'joined', 'person': s.people.me, 'entrance': s.membership.entrance}, room: id);
+    if (!s.membership.hidden) s.tell({'type': 'joined', 'person': s.people.me, 'entrance': s.membership.entrance}, room: id);
     _life?.cancel();
     if (!s.lively) return;
     _life = Timer.periodic(const Duration(seconds: 7), (t) => _beat(r, t.tick));
@@ -252,12 +252,15 @@ class SampleRooms {
   void _come(_Room r, String id) {
     if (r.inside.contains(id) || r.banned.contains(id)) return;
     r.inside.add(id);
-    final p = s.people.all[id]!, svip = p['svip'] as int;
-    s.tell({'type': 'joined', 'person': p, 'entrance': svip > 0 ? {'id': id, 'name': 'SVIP $svip', 'assetUrl': '/v1/artwork/entrance_svip_$svip', 'animated': true, 'animationMs': 3400} : null}, room: r.id);
+    final p = s.people.all[id]!, svip = p['svip'] as int, vip = p['vip'] as int, level = svip > 0 ? 'svip_$svip' : 'vip_$vip';
+    s.tell({'type': 'joined', 'person': p, 'entrance': svip + vip > 0 ? {'id': id, 'name': level, 'assetUrl': '/v1/artwork/own_entrance_$level', 'animated': true, 'animationMs': svip > 0 ? 3744 : 2496} : null}, room: r.id);
     _changed(r);
   }
 
   void _beat(_Room r, int n) {
+    // Now and then a high SVIP comes into another room, which every room hears of.
+    final star = s.people.all.values.where((p) => (p['svip'] as int) >= 8 && p['id'] != meId && !r.inside.contains(p['id'])).firstOrNull, other = _rooms.values.where((x) => x != r).firstOrNull;
+    if (n % 9 == 4 && star != null && other != null) s.tell({'type': 'entry_banner', 'person': star, 'room': {'id': other.id, 'publicId': other.data['publicId'], 'title': other.data['title']}}, room: r.id);
     final others = [for (final id in r.inside) if (id != meId && !r.silent.contains(id)) id];
     if (others.isEmpty) return;
     final from = others[s.random.nextInt(others.length)];

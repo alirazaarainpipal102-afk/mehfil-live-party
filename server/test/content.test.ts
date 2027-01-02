@@ -261,6 +261,47 @@ test('store: eligibility, buying, renewing and wearing', async () => {
   await healthy();
 });
 
+test('store: every kind of decoration, for 7 or 30 days or for ever, one of each kind worn', async () => {
+  const u = await newUser(t);
+  await fund(u, 5_000_000);
+  const base = { name: 'Rose Bubble', assetUrl: '', priceCoins: 1000, durationDays: 7, moreOffers: [{ days: 30, priceCoins: 3000 }, { days: null, priceCoins: 12_000 }], eligibility: 'all', minLevel: 0, active: true };
+  const buy = (kind: string, id: string, priceCoins: number, days?: number | null, requestId = rid()) => by(u, 'POST', `/store/${kind}/${id}/buy`, { priceCoins, requestId, ...(days === undefined ? {} : { days }) });
+  for (const kind of ['frames', 'entrances', 'bubbles', 'banners', 'name_tags', 'mic_waves', 'backgrounds']) {
+    const shop = ((await by(u, 'GET', `/store/${kind}`)).body as any[]).filter((d) => d.offers.length > 1);
+    assert.ok(shop.length >= 10, `${kind}: ${shop.length}`);
+    for (const d of shop.slice(0, 10)) assert.deepEqual([d.offers.map((o: any) => o.days), d.offers[0].priceCoins < d.offers[1].priceCoins && d.offers[1].priceCoins < d.offers[2].priceCoins], [[7, 30, null], true], d.name);
+  }
+  assert.equal((await by(u, 'GET', '/store/gifts')).status, 400, 'gifts are not in the store');
+  for (const bad of [{ moreOffers: [{ days: 7, priceCoins: 5 }] }, { moreOffers: [{ days: 30, priceCoins: 0 }] }, { priceCoins: null }]) assert.equal((await as(content, 'POST', '/decor/bubbles', { ...base, ...bad })).status, 400, JSON.stringify(bad));
+  const id = (await as(content, 'POST', '/decor/bubbles', base)).body.id as string, wave = (await as(content, 'POST', '/decor/mic_waves', { ...base, name: 'Test Wave' })).body.id as string;
+  assert.equal((await buy('banners', id, 1000)).status, 404, 'a bubble is not sold as a banner');
+  assert.equal((await buy('bubbles', id, 1000, 30)).body.error.code, 'price_changed');
+  assert.equal((await buy('bubbles', id, 3000, 90)).body.error.code, 'offer_gone');
+  const before = (await wallet(u)).purchasedCoins as number, r = rid();
+  const same = await Promise.all([buy('bubbles', id, 3000, 30, r), buy('bubbles', id, 3000, 30, r)]);
+  assert.equal(same[0].body.inventoryId, same[1].body.inventoryId);
+  const week = await buy('bubbles', id, 1000, 7);
+  assert.equal(week.body.inventoryId, same[0].body.inventoryId);
+  assert.ok(Math.abs(Date.parse(week.body.expiresAt) - Date.now() - 37 * 864e5) < 60_000, 'time adds up');
+  assert.equal((await buy('bubbles', id, 12_000, null)).body.expiresAt, null);
+  assert.equal((await buy('bubbles', id, 1000)).body.error.code, 'already_owned');
+  assert.equal((await wallet(u)).purchasedCoins, before - 16_000);
+  assert.equal((await buy('mic_waves', wave, 1000)).status, 200);
+  const other = ((await by(u, 'GET', '/store/bubbles')).body as any[]).find((d) => d.name === 'Candy Bubble');
+  assert.equal((await buy('bubbles', other.id, other.priceCoins)).status, 200);
+  const bag = (await by(u, 'GET', '/me/bag')).body as any[];
+  assert.deepEqual(bag.map((i) => [i.kind, i.name]).sort(), [['bubbles', 'Candy Bubble'], ['bubbles', 'Rose Bubble'], ['mic_waves', 'Test Wave']]);
+  for (const i of bag) assert.equal((await by(u, 'POST', `/me/bag/${i.id}`, { equipped: true })).status, 204);
+  const worn = ((await by(u, 'GET', '/me/bag')).body as any[]).filter((i) => i.equipped);
+  assert.deepEqual(worn.map((i) => i.kind).sort(), ['bubbles', 'mic_waves'], 'one bubble at a time, beside the wave');
+  const candy = bag.find((i) => i.name === 'Candy Bubble').id;
+  await by(u, 'POST', `/me/bag/${candy}`, { equipped: true });
+  assert.equal((await by(u, 'GET', '/me')).body.wear.bubble, other.assetUrl);
+  await by(u, 'POST', `/me/bag/${candy}`, { equipped: false });
+  assert.equal((await by(u, 'GET', '/me')).body.wear.bubble, undefined);
+  await healthy();
+});
+
 test('banners show by place, date and priority', async () => {
   const u = await newUser(t), imageUrl = (await upload(content, gif(1, 9))).body.url;
   const base = { placement: 'home', title: 'Eid', imageUrl, destination: '/wallet', priority: 1, active: true, startsAt: null, endsAt: null };

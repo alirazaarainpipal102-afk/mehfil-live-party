@@ -59,7 +59,7 @@ class SampleGames {
   final _history = <Json>[];
 
   static const _box = <Json>[
-    {'id': 'b1', 'name': 'Moon Frame', 'weight': 2, 'days': 30, 'kind': 'frames', 'itemId': 'x', 'itemName': 'Moon Frame', 'assetUrl': '/v1/artwork/frame_vip_3'}, {'id': 'b2', 'name': 'Lucky Badge', 'weight': 248, 'days': 3, 'kind': 'badges', 'itemId': 'y', 'itemName': 'Lucky Badge', 'assetUrl': '/v1/artwork/badge_vip_4'},
+    {'id': 'b1', 'name': 'Moon Frame', 'weight': 2, 'days': 30, 'kind': 'frames', 'itemId': 'x', 'itemName': 'Moon Frame', 'assetUrl': '/v1/artwork/own_frame_vip_3'}, {'id': 'b2', 'name': 'Lucky Badge', 'weight': 248, 'days': 3, 'kind': 'badges', 'itemId': 'y', 'itemName': 'Lucky Badge', 'assetUrl': '/v1/artwork/badge_vip_4'},
     {'id': 'b3', 'name': 'کل پھر کوشش کریں', 'weight': 750, 'days': null, 'kind': null, 'itemId': null, 'itemName': '', 'assetUrl': ''},
   ];
   static const List<_Question> _trivia = [

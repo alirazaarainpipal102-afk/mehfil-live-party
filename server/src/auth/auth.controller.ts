@@ -6,7 +6,7 @@ import { ClientInfo, Me, Public, UserOnly, type Client, type UserCtx } from '../
 import { Db, isDuplicate } from '../common/db.js';
 import { conflict, notFound } from '../common/errors.js';
 import { Wallets } from '../ledger/wallets.js';
-import { FRAME, LEVEL } from '../membership/levels.js';
+import { FRAME, HAS, LEVEL, WEAR } from '../membership/levels.js';
 import { Rooms } from '../rooms/rooms.service.js';
 import { AuthService } from './auth.service.js';
 
@@ -58,7 +58,7 @@ export class MeController {
     return this.db.one(
       `SELECT u.id, u.public_id AS "publicId", u.username, u.phone, u.verified_at IS NOT NULL AS verified, u.created_at AS "createdAt",
          p.display_name AS "displayName", p.bio, p.photo_url AS "photoUrl", p.cover_url AS "coverUrl", p.country, p.gender, p.birth_date AS "birthDate", p.language, p.level, p.experience,
-         ${LEVEL('vip', 'u.id')} AS "vipLevel", ${LEVEL('svip', 'u.id')} AS "svipLevel", ${FRAME('u.id')} AS "frameUrl",
+         ${LEVEL('vip', 'u.id')} AS "vipLevel", ${LEVEL('svip', 'u.id')} AS "svipLevel", ${FRAME('u.id')} AS "frameUrl", ${WEAR('u.id')} AS wear, ${HAS('u.id', 'goldName')} AS "goldName",
          (SELECT count(*)::int FROM follows f WHERE f.followed_id = u.id) AS followers, (SELECT count(*)::int FROM follows f WHERE f.follower_id = u.id) AS following,
          (SELECT f.tag FROM family_members m JOIN families f ON f.id = m.family_id WHERE m.user_id = u.id AND f.status = 'active') AS "familyTag"
        FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.id = $1`, [me.id]);

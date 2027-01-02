@@ -15,15 +15,16 @@ class SamplePeople {
   }
   final Sample s;
 
-  static Json _p(int i, String id, String name, int level, {int vip = 0, int svip = 0, String frame = ''}) =>
-      {'id': id, 'publicId': 10000000 + i, 'name': name, 'photoUrl': '', 'level': level, 'vip': vip, 'svip': svip, 'goldName': vip >= 3 || svip > 0, 'frameUrl': frame.isEmpty ? '' : '/v1/artwork/$frame'};
+  static Json _p(int i, String id, String name, int level, {int vip = 0, int svip = 0, String frame = '', List<String> wears = const []}) =>
+      {'id': id, 'publicId': 10000000 + i, 'name': name, 'photoUrl': '', 'level': level, 'vip': vip, 'svip': svip, 'goldName': vip > 0 || svip > 0, 'frameUrl': frame.isEmpty ? '' : '/v1/artwork/$frame',
+       'wear': <String, dynamic>{if (vip > 0 || svip > 0) 'bubble': '/v1/artwork/own_bubble_${svip > 0 ? 'svip_$svip' : 'vip_$vip'}', for (final w in wears) w.substring(0, w.lastIndexOf('_')): '/v1/artwork/$w'}};
 
   /// Everybody, by id. The maps are shared, so a change shows everywhere.
   final all = <String, Json>{
     for (final p in [
-      _p(0, meId, 'Mehfil Guest', 4), _p(1, 'ayesha', 'Ayesha Noor', 32, svip: 5, frame: 'frame_svip_5'), _p(2, 'bilal', 'Bilal Khan', 19, vip: 5, frame: 'frame_vip_5'), _p(3, 'sana', 'Sana Malik', 41, svip: 10, frame: 'frame_svip_10'),
-      _p(4, 'hamza', 'Hamza Ali', 16, vip: 3, frame: 'frame_vip_3'), _p(5, 'zoya', 'Zoya Shah', 25, vip: 8, frame: 'frame_vip_8'), _p(6, 'usman', 'Usman Raza', 9), _p(7, 'mahnoor', 'ماہ نور', 28, vip: 10, frame: 'frame_vip_10'),
-      _p(8, 'fahad', 'Fahad Iqbal', 12, vip: 1, frame: 'frame_vip_1'), _p(9, 'hira', 'Hira Javed', 14), _p(10, 'danish', 'Danish Shaikh', 7), _p(11, 'areeba', 'Areeba Tariq', 22, svip: 1, frame: 'frame_svip_1'),
+      _p(0, meId, 'Mehfil Guest', 4), _p(1, 'ayesha', 'Ayesha Noor', 32, svip: 5, frame: 'own_frame_svip_5', wears: ['mic_wave_hearts', 'name_tag_blossom', 'banner_blossom']), _p(2, 'bilal', 'Bilal Khan', 19, vip: 5, frame: 'own_frame_vip_5', wears: ['mic_wave_equalizer', 'name_tag_cricket', 'banner_cricket']), _p(3, 'sana', 'Sana Malik', 41, svip: 10, frame: 'own_frame_svip_10', wears: ['mic_wave_fire', 'name_tag_lantern', 'banner_lantern', 'background_palace']),
+      _p(4, 'hamza', 'Hamza Ali', 16, vip: 3, frame: 'own_frame_vip_3'), _p(5, 'zoya', 'Zoya Shah', 25, vip: 8, frame: 'own_frame_vip_8', wears: ['mic_wave_petals', 'bubble_candy', 'background_rosegarden']), _p(6, 'usman', 'Usman Raza', 9), _p(7, 'mahnoor', 'ماہ نور', 28, vip: 10, frame: 'own_frame_vip_10'),
+      _p(8, 'fahad', 'Fahad Iqbal', 12, vip: 1, frame: 'own_frame_vip_1'), _p(9, 'hira', 'Hira Javed', 14), _p(10, 'danish', 'Danish Shaikh', 7), _p(11, 'areeba', 'Areeba Tariq', 22, svip: 1, frame: 'own_frame_svip_1'),
     ]) p['id'] as String: p,
   };
   Json get me => all[meId]!;
@@ -44,7 +45,7 @@ class SamplePeople {
       ..on('POST', '/v1/auth/refresh', session)
       ..on('POST', '/v1/auth/logout', (_) => null)
       ..on('GET', '/v1/me', (_) => {
-        ..._mine, 'id': meId, 'publicId': me['publicId'], 'displayName': me['name'], 'photoUrl': me['photoUrl'], 'level': me['level'], 'vipLevel': me['vip'], 'svipLevel': me['svip'], 'frameUrl': me['frameUrl'],
+        ..._mine, 'id': meId, 'publicId': me['publicId'], 'displayName': me['name'], 'photoUrl': me['photoUrl'], 'level': me['level'], 'vipLevel': me['vip'], 'svipLevel': me['svip'], 'frameUrl': me['frameUrl'], 'wear': me['wear'],
         'followers': _followers.length, 'following': _following.length, 'familyTag': _clans[_myFamily]?['tag'],
       })
       ..on('PATCH', '/v1/me', (a) {

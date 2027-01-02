@@ -11,10 +11,10 @@ import 'package:mehfil_live_party/app.dart';
 import 'package:mehfil_live_party/core/api.dart';
 import 'package:mehfil_live_party/core/models.dart';
 import 'package:mehfil_live_party/core/providers.dart';
-import 'package:mehfil_live_party/core/theme.dart';
 import 'package:mehfil_live_party/core/widgets.dart';
 import 'package:mehfil_live_party/features/help/inbox.dart';
 import 'package:mehfil_live_party/features/live/live_api.dart';
+import 'package:mehfil_live_party/features/membership/look.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_test.dart' show MemoryStore, error, json, session;
@@ -32,7 +32,8 @@ Json level(int n, String state, int price, {int? regular, Json? privileges, List
 /// Adds VIP, SVIP, the store and the bag to the fake server.
 class MemberServer extends MoneyServer {
   MemberServer({super.owner, super.count, super.rule});
-  Json? mine;
+  Json? mine, royal;
+  bool hidden = false;
   /// Whether the server has moving emblems.
   bool moving = false;
   List<String> _emblems(String t) => [for (var n = 1; n <= 10; n++) moving ? 'emblem_${t}_$n' : ''];
@@ -45,14 +46,18 @@ class MemberServer extends MoneyServer {
       buys.add('$call ${r.body}');
       return answers.isEmpty ? json({}) : answers.removeAt(0);
     }
+    if (call == 'PUT /memberships/hidden-entry') {
+      hidden = (jsonDecode(r.body) as Map)['on'] == true;
+      return http.Response('', 204);
+    }
     if (call.startsWith('POST /me/bag/')) {
       final id = call.split('/').last, on = (jsonDecode(r.body) as Map)['equipped'];
       bag = [for (final i in bag) i['id'] == id ? {...i, 'equipped': on} : i];
       return http.Response('', 204);
     }
     return switch (call) {
-      'GET /memberships' => json({'coinsSpent': 12000, 'vip': {'mine': mine, 'levels': vip, 'emblems': _emblems('vip')}, 'svip': {'mine': null, 'levels': svip, 'emblems': _emblems('svip')}}),
-      'GET /store/frames' => json(shop), 'GET /store/entrances' || 'GET /store/badges' => json(<Json>[]),
+      'GET /memberships' => json({'coinsSpent': 12000, 'hiddenEntry': hidden, 'vip': {'mine': mine, 'levels': vip, 'emblems': _emblems('vip')}, 'svip': {'mine': royal, 'levels': svip, 'emblems': _emblems('svip')}}),
+      'GET /store/frames' => json(shop), _ when call.startsWith('GET /store/') => json(<Json>[]),
       'GET /me/bag' => json(bag),
       _ => super.handle(r),
     };
@@ -125,7 +130,10 @@ void main() {
     s.answers.addAll([http.Response('', 502), json({}), error(409, 'price_changed'), json({})]);
     await start(t, s, open: '/vip');
     expect(find.text('You have no VIP level'), findsOneWidget);
-    expect(find.text('Frame: Moon Frame'), findsOneWidget);
+    await tap(t, find.text('Frame'));
+    expect(find.text('Moon Frame'), findsOneWidget, reason: 'a touch shows it large');
+    await t.tapAt(const Offset(170, 20));
+    await settle(t);
     expect(find.text('3 more moderators in your own room'), findsOneWidget);
     Future<void> join() async {
       await tap(t, find.text('Join').first);
@@ -185,17 +193,46 @@ void main() {
   });
 
   testWidgets('store: buying, an item for members only, and one already owned', (t) async {
-    Json sale(String id, String name, {int? days, String who = 'all', int min = 0, bool eligible = true}) => {...item(id, name), 'priceCoins': 5000, 'durationDays': days, 'eligibility': who, 'minLevel': min, 'eligible': eligible};
+    Json sale(String id, String name, {int? days, String who = 'all', int min = 0, bool eligible = true}) => {...item(id, name), 'priceCoins': 5000, 'durationDays': days, 'offers': [{'days': days, 'priceCoins': 5000}, if (days != null) {'days': 30, 'priceCoins': 15000}, if (days != null) {'days': null, 'priceCoins': 60000}], 'eligibility': who, 'minLevel': min, 'eligible': eligible};
     final s = MemberServer()
       ..shop = [sale('a', 'Rose Frame', days: 7), sale('b', 'Royal Frame', who: 'vip', min: 3, eligible: false), sale('xo1', 'Old Frame')]
       ..bag = [owned('o1', 'frames', 'Old Frame', until: null)];
     await start(t, s, open: '/store');
     expect(find.text('Needs VIP 3'), findsOneWidget);
     expect(find.text('In your bag'), findsOneWidget);
-    expect(t.widgetList<BusyButton>(find.byType(BusyButton)).map((b) => b.onPressed != null), [true, false], reason: 'the second is for members only');
-    await tap(t, find.text('Buy').first);
-    await tap(t, find.text('Buy').last);
-    expect(s.buys.single, startsWith('POST /store/frames/a/buy {"priceCoins":5000'));
+    bool mayBuy() => t.widget<BusyButton>(find.byType(BusyButton)).onPressed != null;
+    await tap(t, find.text('Royal Frame'));
+    expect(mayBuy(), false, reason: 'for members only');
+    await t.tapAt(const Offset(170, 20));
+    await settle(t);
+    await tap(t, find.text('Rose Frame'));
+    expect(mayBuy(), true);
+    expect(find.textContaining('5,000'), findsOneWidget, reason: 'the shortest time is chosen first');
+    await tap(t, find.text('Permanent').last);
+    expect(find.textContaining('60,000'), findsOneWidget);
+    s.answers.addAll([http.Response('', 502), json({}), json({})]);
+    await tap(t, find.text('Buy'));
+    await tap(t, find.text('Buy'));
+    expect(find.text('Buy'), findsNothing, reason: 'closed once it is bought');
+    final sent = [for (final b in s.buys) jsonDecode(b.split(' ').sublist(2).join(' ')) as Map];
+    expect(s.buys.first, startsWith('POST /store/frames/a/buy '));
+    expect([for (final b in sent) (b['priceCoins'], b['days'])], [(60000, null), (60000, null)]);
+    expect(sent[0]['requestId'], sent[1]['requestId'], reason: 'a lost answer never charges twice');
+    await close(t);
+  });
+
+  testWidgets('an SVIP with invisible entry turns it on and off', (t) async {
+    final s = MemberServer()
+      ..royal = {'level': 5, 'name': 'SVIP 5', 'endsAt': '2027-03-05T05:00:00Z', 'privileges': {'invisibleEntry': true}}
+      ..svip = [level(5, 'renew', 900000, track: 'SVIP', items: true, privileges: {'invisibleEntry': true, 'kickProtection': true})];
+    await start(t, s, open: '/vip');
+    expect(find.byType(Switch), findsNothing);
+    await tap(t, find.text('SVIP'));
+    await tap(t, find.byType(Switch));
+    expect([s.hidden, t.widget<Switch>(find.byType(Switch)).value], [true, true]);
+    await tap(t, find.byType(Switch));
+    expect(s.hidden, false);
+    await t.scrollUntilVisible(find.text('Nobody can kick you from a room'), 100, scrollable: find.byType(Scrollable).first);
     await close(t);
   });
 
@@ -213,7 +250,7 @@ void main() {
   });
 
   testWidgets('in a room: levels, gold name, frame and entrance', (t) async {
-    final star = {...person('u5', 'Hina'), 'vip': 4, 'svip': 2, 'goldName': true, 'frameUrl': '/v1/media/f'}, s = MemberServer()..taken[1] = star;
+    final star = {...person('u5', 'Hina'), 'vip': 4, 'svip': 2, 'goldName': true, 'frameUrl': '/v1/media/f', 'wear': {'bubble': '/v1/media/b'}}, s = MemberServer()..taken[1] = star;
     await start(t, s, open: '/room/r1');
     link
       ..push({'type': 'room', 'room': s.room})
@@ -222,16 +259,25 @@ void main() {
     expect(find.text('VIP 4'), findsOneWidget);
     expect(find.text('SVIP 2'), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is CachedNetworkImage && w.imageUrl == 'https://x/api/v1/media/f'), findsOneWidget, reason: 'the frame on the microphone');
-    expect(t.widgetList<Text>(find.text('Hina')).any((w) => w.style?.color == C.gold), true);
+    expect(t.widgetList<MemberName>(find.byType(MemberName)).where((n) => n.name == 'Hina').map((n) => (n.on, n.svip)).toSet(), {(true, 2)}, reason: 'in the colours of SVIP 2');
+    expect(find.byWidgetPredicate((w) => w is WornBubble && w.url == '/v1/media/b'), findsOneWidget, reason: 'the bubble Hina wears');
+    link
+      ..push({'type': 'entry_banner', 'person': star, 'room': {'id': 'r1', 'publicId': 1, 'title': 'Here'}})
+      ..push({'type': 'entry_banner', 'person': star, 'room': {'id': 'r2', 'publicId': 2, 'title': 'Royal Night'}});
+    await settle(t);
+    expect(find.text('Hina has come into Royal Night'), findsOneWidget);
+    expect(find.text('Hina has come into Here'), findsNothing, reason: 'this room has seen it');
+    await t.pump(const Duration(seconds: 4));
+    await settle(t);
     link.push({'type': 'joined', 'person': star, 'entrance': {...item('e', 'Royal doors', url: '/v1/media/e'), 'animationMs': 1000}});
     await t.pump(const Duration(milliseconds: 100));
     await t.pump(const Duration(milliseconds: 300));
-    expect(find.text('Hina joined'), findsNWidgets(2), reason: 'in the chat and over the room');
+    expect(find.text('Hina joined'), findsOneWidget, reason: 'in the chat; over the room the entry banner says it');
     await t.pump(const Duration(seconds: 1));
     await settle(t);
     link.push({'type': 'joined', 'person': star, 'entrance': item('e', 'No picture yet')});
     await settle(t);
-    expect(find.text('Hina joined'), findsNWidgets(2), reason: 'two lines in the chat, nothing over the room');
+    expect(find.text('Hina joined'), findsNWidgets(2), reason: 'two lines in the chat');
     await close(t);
   });
 

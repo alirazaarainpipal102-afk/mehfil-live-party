@@ -14,8 +14,9 @@ import { recentMessages, roomState } from './snapshot.js';
 /**
  * `refresh` sends the room's current state to everyone in it. `event` goes to the whole room, or only to one person in it.
  * An event of type `left` also ends the connection. With `users` it goes to those people wherever they are in the app.
+ * With `everywhere` it goes to everybody who is in a room, whichever room that is.
  */
-export type Outgoing = { roomId: string; refresh: true } | { roomId: string; userId?: string; event: Event } | { users: string[]; event: Event };
+export type Outgoing = { roomId: string; refresh: true } | { roomId: string; userId?: string; event: Event } | { users: string[]; event: Event } | { everywhere: true; event: Event };
 interface Event { type: string; [k: string]: unknown }
 /** roomId: a room, or `me:` and the person's id for a personal connection. */
 interface Client { ws: WebSocket; userId: string; sessionId: string; roomId: string; alive: boolean }
@@ -27,7 +28,7 @@ const personal = (userId: string) => `me:${userId}`, isRoom = (key: string) => !
 
 /**
  * Live connection of phones to their room, at /v1/live. The first message is {"token", "roomId"}; after that only the server
- * speaks: `room` (full state), `messages`, `message`, `message_deleted`, `emoji`, `gift`, `joined`, `game_table`, `left`. Actions go through the HTTP API.
+ * speaks: `room` (full state), `messages`, `message`, `message_deleted`, `emoji`, `gift`, `joined`, `entry_banner`, `game_table`, `left`. Actions go through the HTTP API.
  * Without a roomId it is the person's own connection, for private and family chat: `ready`, `chat`, `chat_deleted`, `chat_read`, `people`, `family`, `game`.
  * Close codes: 4401 sign in again, 4403 join the room first, 4400 bad first message.
  * Events travel through Redis, so several copies of the server can run side by side.
@@ -128,6 +129,11 @@ export class Live implements OnApplicationBootstrap, OnApplicationShutdown {
     if ('users' in o) {
       const text = JSON.stringify(o.event);
       for (const id of o.users) for (const c of this.rooms.get(personal(id)) ?? []) this.send(c, text);
+      return;
+    }
+    if ('everywhere' in o) {
+      const text = JSON.stringify(o.event);
+      for (const [key, clients] of this.rooms) if (isRoom(key)) for (const c of [...clients]) this.send(c, text);
       return;
     }
     const set = this.rooms.get(o.roomId);

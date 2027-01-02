@@ -157,6 +157,10 @@ class LiveRoom extends Notifier<LiveState> {
         _add(ChatLine.of(Map<String, dynamic>.from(e['message'] as Map)));
       case 'message_deleted':
         state = state.copy(lines: [for (final l in state.lines) if (l.id != e['id']) l]);
+      case 'entry_banner':
+        // A high SVIP came into some room. This one has heard of it already.
+        final room = Map<String, dynamic>.from(e['room'] as Map);
+        if (room['id'] != arg.id) _entries.add(Person(Doc(Person.of(e['person']).id, {...Person.of(e['person']).d.data, 'enteredRoom': '${room['title']}'})));
       case 'joined':
         final person = Person.of(e['person']), entrance = e['entrance'] is Map ? Doc('', Map<String, dynamic>.from(e['entrance'] as Map)) : null;
         if (entrance != null && entrance.s('assetUrl').isNotEmpty) {

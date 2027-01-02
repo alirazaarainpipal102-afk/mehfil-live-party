@@ -17,6 +17,7 @@ import 'live_api.dart';
 import 'live_room.dart';
 import 'live_seats.dart';
 import 'live_sheets.dart';
+import '../membership/look.dart' show MemberName, WornBubble;
 
 class LiveRoomScreen extends ConsumerStatefulWidget {
   const LiveRoomScreen({super.key, required this.id, this.password});
@@ -91,7 +92,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: const LinearGradient(colors: [Color(0xFF35166F), Color(0xFF170A2E), C.ink], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-          image: picture.isEmpty ? null : DecorationImage(image: ref.watch(photos)(picture), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .55), BlendMode.darken), onError: (_, _) {}),
+          image: picture.isEmpty ? null : DecorationImage(image: ref.watch(photos)(picture), fit: BoxFit.cover, colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .38), BlendMode.darken), onError: (_, _) {}),
         ),
         child: Scaffold(
           backgroundColor: Colors.transparent,
@@ -237,21 +238,31 @@ class _Chat extends StatelessWidget {
         key: ValueKey(l.id), alignment: AlignmentDirectional.centerStart,
         child: GestureDetector(
           onTap: () => onPerson(l.from), onLongPress: () => onHold(l),
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 3), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: _bubble(l.from),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                LevelBadges(level: l.from.level, vip: l.from.vip, svip: l.from.svip), const SizedBox(width: 6),
-                Flexible(child: Text(l.from.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: l.from.goldName ? C.gold : C.violet, fontWeight: FontWeight.w600))),
+          child: _Said(from: l.from, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // A long name goes under the badges.
+              Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                LevelBadges(level: l.from.level, vip: l.from.vip, svip: l.from.svip),
+                MemberName(l.from.name, vip: l.from.vip, svip: l.from.svip, on: l.from.goldName, style: const TextStyle(fontSize: 12, color: C.violet, fontWeight: FontWeight.w600)),
               ]),
               const SizedBox(height: 2),
               UserText(l.body, style: const TextStyle(fontSize: 13.5)),
-            ]),
-          ),
+            ])),
         ),
       );
     },
+  );
+}
+
+/// What somebody said, in the bubble they wear.
+class _Said extends StatelessWidget {
+  const _Said({required this.from, required this.child});
+  final Person from;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => WornBubble(
+    url: from.wear('bubble'),
+    plain: Container(margin: const EdgeInsets.symmetric(vertical: 3), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: _bubble(from), child: child),
+    child: child,
   );
 }
 

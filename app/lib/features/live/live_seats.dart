@@ -54,7 +54,7 @@ class LiveSeat extends StatelessWidget {
         behavior: HitTestBehavior.opaque, onTap: onTap,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(width: box, height: box, child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-            if (talking) SpeakingWave(size: size, color: wave),
+            if (talking) p!.wear('mic_wave').isEmpty ? SpeakingWave(size: size, color: wave) : WornWave(url: p.wear('mic_wave'), size: size, child: const SizedBox.shrink()),
             if (p == null)
               Container(
                 width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .08), border: Border.all(color: host ? C.gold.withValues(alpha: .7) : Colors.white24)),
@@ -68,7 +68,9 @@ class LiveSeat extends StatelessWidget {
           Row(mainAxisSize: MainAxisSize.min, children: [
             if (host) const Padding(padding: EdgeInsetsDirectional.only(end: 3), child: Icon(Icons.star_rounded, size: 13, color: C.gold)),
             if (p != null && (p.svip > 0 || p.vip > 0)) Padding(padding: const EdgeInsetsDirectional.only(end: 2), child: LevelEmblem(p.svip > 0 ? 'svip' : 'vip', p.svip > 0 ? p.svip : p.vip, size: 16)),
-            Flexible(child: Text(p == null ? (host ? context.t.hostSeat : '${seat.index}') : seat.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, height: 1.3, color: p == null ? C.muted : p.goldName ? C.gold : Colors.white))),
+            Flexible(child: p == null
+              ? Text(host ? context.t.hostSeat : '${seat.index}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, height: 1.3, color: C.muted))
+              : MemberName(seat.name, vip: p.vip, svip: p.svip, on: p.goldName, style: const TextStyle(fontSize: 11.5, height: 1.3, color: Colors.white))),
           ]),
           SizedBox(height: 19, child: p == null ? null : Tooltip(message: context.t.receivedHere, child: Container(
             margin: const EdgeInsets.only(top: 2), padding: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: Colors.black.withValues(alpha: .35), borderRadius: BorderRadius.circular(10)),
@@ -182,9 +184,9 @@ class _EntryBannerState extends State<EntryBanner> with SingleTickerProviderStat
         borderRadius: BorderRadius.circular(30), border: Border.all(color: member ? C.cream : C.violet, width: member ? 1.2 : .6), boxShadow: member ? [BoxShadow(color: (high ? const Color(0xFFFF4F8B) : C.gold).withValues(alpha: .5), blurRadius: 16)] : null,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        FramedAvatar(p.photo, frame: '', name: p.name, size: 30), const SizedBox(width: 6),
+        FramedAvatar(p.photo, frame: p.frame, name: p.name, size: 30), const SizedBox(width: 6),
         if (member) ...[LevelEmblem(high ? 'svip' : 'vip', high ? p.svip : p.vip, size: 28), const SizedBox(width: 4)],
-        Flexible(child: Text(context.t.entered(p.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, shadows: [Shadow(blurRadius: 4)]))),
+        Flexible(child: Text(p.d.s('enteredRoom').isEmpty ? context.t.entered(p.name) : context.t.entryBanner(p.name, p.d.s('enteredRoom')), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, shadows: [Shadow(blurRadius: 4)]))),
       ]),
     );
     return IgnorePointer(child: LayoutBuilder(builder: (context, box) => AnimatedBuilder(
