@@ -564,6 +564,9 @@ class LEn extends L {
   String get shareMoment => 'Share a moment…';
 
   @override
+  String get deleteMoment => 'Delete this moment?';
+
+  @override
   String get noMoments => 'No moments yet.';
 
   @override

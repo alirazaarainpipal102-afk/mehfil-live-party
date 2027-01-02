@@ -39,6 +39,13 @@ class ReportedMessage extends Reported {
   final int id;
 }
 
+/// A moment, or a comment under one.
+class ReportedMoment extends Reported {
+  const ReportedMoment(this.id, {this.comment = false});
+  final int id;
+  final bool comment;
+}
+
 /// The server's kinds of report are fewer than the reasons shown, so the reason also goes into the text.
 Json reportBody(Reported what, String reason, String details, List<String> pictures) => {
   'kind': switch (what) {
@@ -47,7 +54,7 @@ Json reportBody(Reported what, String reason, String details, List<String> pictu
     ReportedPlayer() when reason == 'cheating' => 'cheating',
     _ when reason == 'abuse' => 'harassment',
     _ when reason == 'fraud' => 'fraud',
-    ReportedPerson() || ReportedPlayer() => 'user',
+    ReportedPerson() || ReportedPlayer() || ReportedMoment() => 'user',
     ReportedMessage() => 'chat',
   },
   ...switch (what) {
@@ -56,6 +63,7 @@ Json reportBody(Reported what, String reason, String details, List<String> pictu
     ReportedRoom(:final id) => {'roomId': id},
     ReportedFamily(:final id) => {'familyId': id},
     ReportedMessage(:final id) => {'messageId': id},
+    ReportedMoment(:final id, :final comment) => {comment ? 'commentId' : 'momentId': id},
   },
   'details': 'Reason: $reason${details.isEmpty ? '' : '\n$details'}',
   if (pictures.isNotEmpty) 'attachmentIds': pictures,

@@ -110,6 +110,7 @@ class SamplePeople {
   }
 
   String _friendship(String id) => _friends.contains(id) ? 'friends' : _received.contains(id) ? 'received' : _sent.contains(id) ? 'sent' : 'none';
+  bool followsOrMe(String id) => id == meId || _following.contains(id);
   Set<String> get friends => _friends;
 
   // ---- Private chat
@@ -132,6 +133,7 @@ class SamplePeople {
       ..on('GET', '/v1/chats/:id', (a) => {'person': person(a['id']), 'gone': false, 'iBlocked': _blocked.contains(a['id']), 'messagesLeft': null, 'picturesAllowed': true, 'messages': a.query['before'] != null ? <Json>[] : _talks[a['id']] ?? <Json>[]})
       ..on('POST', '/v1/chats/:id/messages', (a) {
         final id = a['id'], line = _line(meId, '${a.body['body'] ?? ''}', 0, picture: a.body['pictureId'] as String?)..['read'] = false;
+        if (a.body['voiceId'] != null) line.addAll({'kind': 'voice', 'voiceId': a.body['voiceId'], 'voiceSeconds': a.body['voiceSeconds']});
         (_talks[id] ??= []).add(line);
         if (s.lively) unawaited(Future.delayed(const Duration(seconds: 3), () => _answer(id)));
         return line;

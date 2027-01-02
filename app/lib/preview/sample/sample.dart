@@ -19,6 +19,7 @@ import 'games.dart';
 import 'gifts.dart';
 import 'help.dart';
 import 'membership.dart';
+import 'moments.dart';
 import 'money.dart';
 import 'partner.dart';
 import 'people.dart';
@@ -60,6 +61,7 @@ class Sample {
     SampleEvents(this);
     SamplePartner(this);
     SampleHelp(this);
+    SampleMoments(this);
   }
 
   /// Other people chat, come and send gifts by themselves. Off in tests.
@@ -112,7 +114,7 @@ class Sample {
   Future<http.Response> handle(http.Request r) async {
     http.Response json(Object? v, int status) => http.Response.bytes(utf8.encode(jsonEncode(v)), status, headers: {'content-type': 'application/json'});
     http.Response refuse(Refuse e) => json({'error': {'code': e.code, 'message': e.message}}, e.status);
-    final path = r.url.path.replaceFirst(RegExp('^/api'), '').split('/'), picture = r.headers['content-type'] == 'image/jpeg';
+    final path = r.url.path.replaceFirst(RegExp('^/api'), '').split('/'), picture = const {'image/jpeg', 'audio/mp4'}.contains(r.headers['content-type']);
     final hit = _find(r.method, path);
     if (hit == null) return refuse(const Refuse(503, 'unavailable', 'This needs the live server. You are viewing a preview.'));
     try {

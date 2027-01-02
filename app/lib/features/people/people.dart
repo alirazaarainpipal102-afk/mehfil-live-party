@@ -17,8 +17,11 @@ import 'people_api.dart';
 
 /// A long list that loads more at the end, and loads again when [version] changes.
 class PagedList extends StatefulWidget {
-  const PagedList({super.key, required this.load, required this.item, required this.empty, this.version, this.header = const [], this.padding = const EdgeInsets.fromLTRB(8, 8, 8, 90), this.onRefresh});
-  final Future<List<Json>> Function(int offset) load;
+  const PagedList({super.key, this.load, this.after, required this.item, required this.empty, this.version, this.header = const [], this.padding = const EdgeInsets.fromLTRB(8, 8, 8, 90), this.onRefresh});
+  final Future<List<Json>> Function(int offset)? load;
+
+  /// In place of [load], for lists read on from the last row instead of by number.
+  final Future<List<Json>> Function(Json? last)? after;
   final Widget Function(BuildContext, Json) item;
   final String empty;
   final Object? version;
@@ -50,7 +53,7 @@ class _PagedListState extends State<PagedList> {
     final turn = ++_turn, old = next ? _rows.value! : const <Json>[];
     if (_rows.hasError) setState(() => _rows = const AsyncLoading());
     try {
-      final rows = await widget.load(old.length);
+      final rows = await (widget.after?.call(old.lastOrNull) ?? widget.load!(old.length));
       if (!mounted || turn != _turn) return;
       setState(() {
         _rows = AsyncData([...old, ...rows]);
@@ -255,6 +258,7 @@ class PersonScreen extends ConsumerWidget {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t.catFamily, style: const TextStyle(fontSize: 12, color: C.muted)), Text(family.s('name'), style: const TextStyle(fontWeight: FontWeight.w600))])), const Icon(Icons.chevron_right, color: C.muted),
           ])),
           GiftWall(id),
+          Panel(margin: const EdgeInsets.only(top: 16), onTap: () => context.push('/moments?person=$id'), child: Row(children: [const Icon(Icons.auto_awesome_mosaic, color: C.gold), const SizedBox(width: 12), Expanded(child: Text(t.moments, style: const TextStyle(fontWeight: FontWeight.w600))), const Icon(Icons.chevron_right, color: C.muted)])),
         ]),
       ),
     );

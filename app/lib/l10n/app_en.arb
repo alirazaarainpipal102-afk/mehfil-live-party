@@ -279,6 +279,7 @@
  "nReviewed": "Your application was reviewed",
  "post": "Post",
  "shareMoment": "Share a moment…",
+ "deleteMoment": "Delete this moment?",
  "noMoments": "No moments yet.",
  "noComments": "No comments yet.",
  "addComment": "Add a comment",

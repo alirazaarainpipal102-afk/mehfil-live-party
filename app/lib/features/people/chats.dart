@@ -15,6 +15,7 @@ import '../help/reports.dart';
 import '../live/live_api.dart';
 import 'people.dart';
 import 'people_api.dart';
+import 'voice_note.dart';
 
 /// The Messages tab: my family's chat, then private chats, newest first.
 class ChatsTab extends ConsumerWidget {
@@ -38,7 +39,7 @@ class ChatsTab extends ConsumerWidget {
       ],
       item: (c, m) {
         final p = Person.of(m['person']), last = Doc('', Map<String, dynamic>.from(m['last'] as Map)), n = m['unread'] as int;
-        final text = last.s('body').isNotEmpty ? last.s('body').replaceAll('\n', ' ') : t.photo;
+        final text = last.s('body').isNotEmpty ? last.s('body').replaceAll('\n', ' ') : last.s('kind') == 'voice' ? '🎤 ${t.voiceMessage}' : t.photo;
         return ListTile(
           leading: Avatar(p.photo, name: p.name, size: 48), title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: n > 0 ? FontWeight.w700 : FontWeight.w500)),
           subtitle: Row(children: [
@@ -140,7 +141,13 @@ class _TalkViewState extends ConsumerState<TalkView> with WidgetsBindingObserver
   late final StreamSubscription<Json> _live;
 
   /// The message being sent. Trying the same message again uses the same id, so it is never stored twice.
-  ({String body, String? picture, String id})? _draft;
+  ({String body, String? file, String id})? _draft;
+
+  /// Since when a voice note is being recorded.
+  DateTime? _since;
+  Timer? _clock;
+  bool _preparing = false;
+  int get _recorded => DateTime.now().difference(_since!).inSeconds;
 
   PeopleApi get _api => ref.read(peopleApi);
 
@@ -154,6 +161,7 @@ class _TalkViewState extends ConsumerState<TalkView> with WidgetsBindingObserver
 
   @override
   void dispose() {
+    _clock?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_live.cancel());
     _text.dispose();
@@ -237,18 +245,18 @@ class _TalkViewState extends ConsumerState<TalkView> with WidgetsBindingObserver
     }
   }
 
-  Future<void> _send({String? picture}) async {
-    final body = picture == null ? _text.text.trim() : '';
-    if ((body.isEmpty && picture == null) || _sending) return;
-    if (_draft?.body != body || _draft?.picture != picture) _draft = (body: body, picture: picture, id: newUuid());
+  Future<void> _send({String? picture, String? voice, int? seconds}) async {
+    final body = picture == null && voice == null ? _text.text.trim() : '', file = picture ?? voice;
+    if ((body.isEmpty && file == null) || _sending) return;
+    if (_draft?.body != body || _draft?.file != file) _draft = (body: body, file: file, id: newUuid());
     final mail = ref.read(mailbox.notifier);
     setState(() => _sending = true);
     final ok = await run(context, () async {
-      final m = await _api.say(widget.talk, requestId: _draft!.id, body: body, picture: picture);
+      final m = await _api.say(widget.talk, requestId: _draft!.id, body: body, picture: picture, voice: voice, seconds: seconds);
       mail.changed(chats: true);
       if (!mounted) return;
       _draft = null;
-      if (picture == null) _text.clear();
+      if (file == null) _text.clear();
       _add(m);
     }, top: true);
     if (!mounted) return;
@@ -264,6 +272,33 @@ class _TalkViewState extends ConsumerState<TalkView> with WidgetsBindingObserver
       if (bytes != null) id = await ref.read(helpApi).upload(bytes!);
     }, top: true);
     if (ok && id != null && mounted) await _send(picture: id);
+  }
+
+  /// Starts recording, or stops and sends it. [cancel] throws it away.
+  Future<void> _voice({bool cancel = false}) async {
+    final since = _since, recorder = ref.read(noteRecorder);
+    if (since == null) {
+      if (_sending || _preparing) return;
+      _preparing = true;
+      var may = false;
+      final ok = await run(context, () async => may = await recorder.start(), top: true);
+      _preparing = false;
+      if (!mounted || !ok) return;
+      if (!may) return toast(context, context.t.micNeeded, top: true);
+      _since = DateTime.now();
+      _clock = Timer.periodic(const Duration(seconds: 1), (_) => _recorded >= maxNote ? unawaited(_voice()) : setState(() {}));
+      return setState(() {});
+    }
+    final seconds = _recorded;
+    _clock?.cancel();
+    setState(() => _since = null);
+    Uint8List? sound;
+    String? id;
+    final ok = await run(context, () async {
+      sound = await recorder.stop();
+      if (!cancel && seconds > 0 && sound != null) id = await _api.uploadVoice(sound!);
+    }, top: true);
+    if (ok && id != null && mounted) await _send(voice: id, seconds: seconds.clamp(1, maxNote));
   }
 
   Future<void> _options(Doc m) async {
@@ -307,9 +342,11 @@ class _TalkViewState extends ConsumerState<TalkView> with WidgetsBindingObserver
       else if (_lines.hasValue) ...[
         if (left != null) Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: Text(t.chatLeft(left), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: C.muted))),
         Padding(padding: const EdgeInsets.fromLTRB(6, 6, 6, 10), child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          if (widget.talk.family || _about.b('picturesAllowed')) IconButton(tooltip: t.sendPicture, onPressed: _sending ? null : _picture, icon: const Icon(Icons.photo_outlined, color: C.violet)) else const SizedBox(width: 6),
-          Expanded(child: TextField(controller: _text, minLines: 1, maxLines: 5, maxLength: 1000, textCapitalization: TextCapitalization.sentences, decoration: InputDecoration(hintText: t.typeMessage, counterText: ''))),
-          _sending ? const Padding(padding: EdgeInsets.all(14), child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))) : IconButton(tooltip: t.send, onPressed: _send, icon: const Icon(Icons.send, color: C.gold)),
+          if (_since != null) const SizedBox.shrink() else if (widget.talk.family || _about.b('picturesAllowed')) IconButton(tooltip: t.sendPicture, onPressed: _sending ? null : _picture, icon: const Icon(Icons.photo_outlined, color: C.violet)) else const SizedBox(width: 6),
+          if (_since != null) Expanded(child: Row(children: [IconButton(tooltip: t.cancel, onPressed: () => _voice(cancel: true), icon: const Icon(Icons.delete_outline, color: C.danger)), Expanded(child: Text(t.recording(_recorded), style: const TextStyle(color: C.danger)))]))
+          else Expanded(child: TextField(controller: _text, minLines: 1, maxLines: 5, maxLength: 1000, textCapitalization: TextCapitalization.sentences, decoration: InputDecoration(hintText: t.typeMessage, counterText: ''))),
+          if (!_sending && (widget.talk.family || _about.b('picturesAllowed'))) IconButton(tooltip: t.voiceMessage, onPressed: _voice, icon: Icon(_since == null ? Icons.mic_none : Icons.send, color: _since == null ? C.violet : C.gold)),
+          if (_since == null) _sending ? const Padding(padding: EdgeInsets.all(14), child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))) : IconButton(tooltip: t.send, onPressed: _send, icon: const Icon(Icons.send, color: C.gold)),
         ])),
       ],
     ]);
@@ -325,6 +362,7 @@ class _TalkViewState extends ConsumerState<TalkView> with WidgetsBindingObserver
         child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 6), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           if (widget.talk.family && !mine) Text(from.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.gold, fontWeight: FontWeight.w600)),
           if (picture.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Attachment(picture)),
+          if (m.s('voiceId').isNotEmpty) VoiceBubble(m.s('voiceId'), seconds: m.i('voiceSeconds')),
           if (body.isNotEmpty) UserText(body),
           const SizedBox(height: 2),
           Row(mainAxisSize: MainAxisSize.min, children: [Text(when(time(m, 'createdAt')), style: const TextStyle(fontSize: 10.5, color: Colors.white70)), if (mine && !widget.talk.family) ...[const SizedBox(width: 4), Ticks(read: m.b('read'))]]),

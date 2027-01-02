@@ -28,6 +28,7 @@ import 'features/home/rankings.dart';
 import 'features/partner/host_work.dart';
 import 'features/people/chats.dart';
 import 'features/people/families.dart';
+import 'features/people/moments.dart';
 import 'features/people/people.dart';
 import 'features/profile/profile.dart';
 import 'features/profile/settings.dart';
@@ -46,8 +47,8 @@ import 'features/wallet/withdraw.dart';
 import 'l10n/gen/app_localizations.dart';
 
 /// Screens that work with server/ today. The others open again as their modules move there.
-const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/rankings', '/events', '/games', '/games/history', '/blind-box', '/host'};
-const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/', '/event/', '/game/', '/play/', '/patti/'];
+const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/rankings', '/events', '/games', '/games/history', '/blind-box', '/host', '/moments'};
+const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/', '/event/', '/game/', '/play/', '/patti/', '/moment/'];
 
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
@@ -101,6 +102,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/patti/:mode', builder: (_, s) => PattiLobbyScreen(mode: s.pathParameters['mode']!, roomId: s.uri.queryParameters['room'])),
       GoRoute(path: '/play/:game', builder: (_, s) => ChanceScreen(game: s.pathParameters['game']!)),
       GoRoute(path: '/game/:id', builder: (_, s) => ref.read(connectedProvider) ? TableScreen(id: s.pathParameters['id']!) : GameScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/moments', builder: (_, s) => MomentsScreen(person: s.uri.queryParameters['person'] ?? '')),
+      GoRoute(path: '/moment/:id', builder: (_, s) => MomentScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
     ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,11 +61,12 @@ class PeopleApi {
     return (about: Doc(talk.id, about), messages: [for (final m in _list(talk.family ? answer : about['messages'])) Doc('${m['id']}', m)]);
   }
 
-  Future<Doc> say(Talk talk, {required String requestId, String body = '', String? picture}) async {
-    final m = _map(await _api.call('POST', '${talk.path}/messages', {if (body.isNotEmpty) 'body': body, 'pictureId': ?picture, 'requestId': requestId}));
+  Future<Doc> say(Talk talk, {required String requestId, String body = '', String? picture, String? voice, int? seconds}) async {
+    final m = _map(await _api.call('POST', '${talk.path}/messages', {if (body.isNotEmpty) 'body': body, 'pictureId': ?picture, 'voiceId': ?voice, 'voiceSeconds': ?seconds, 'requestId': requestId}));
     return Doc('${m['id']}', m);
   }
 
+  Future<String> uploadVoice(Uint8List sound) => _api.upload('/v1/me/voice-notes', sound, type: 'audio/mp4');
   Future<void> read(Talk talk, int upTo) => _api.call('POST', '${talk.path}/read', {'upTo': upTo});
   Future<void> unsay(Talk talk, String message) => _api.call('DELETE', '${talk.path}/messages/$message');
 

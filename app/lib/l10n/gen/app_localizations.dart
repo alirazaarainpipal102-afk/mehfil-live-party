@@ -1145,6 +1145,12 @@ abstract class L {
   /// **'Share a moment…'**
   String get shareMoment;
 
+  /// No description provided for @deleteMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this moment?'**
+  String get deleteMoment;
+
   /// No description provided for @noMoments.
   ///
   /// In en, this message translates to:

@@ -11,6 +11,7 @@ import 'package:mehfil_live_party/core/providers.dart';
 import 'package:mehfil_live_party/core/widgets.dart' show BusyButton;
 import 'package:mehfil_live_party/features/home/home.dart' show CreateRoomButton;
 import 'package:mehfil_live_party/features/live/live_api.dart';
+import 'package:mehfil_live_party/features/people/voice_note.dart';
 import 'package:mehfil_live_party/preview/sample/sample.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,7 +32,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'lang': lang});
     final prefs = await SharedPreferences.getInstance();
     sample = Sample(lively: false);
-    box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), ...sample.overrides(signedIn: signedIn)]);
+    box = ProviderContainer(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs), noteRecorder.overrideWithValue(_Recorder()), ...sample.overrides(signedIn: signedIn)]);
     addTearDown(box.dispose);
     await t.pumpWidget(UncontrolledProviderScope(container: box, child: const MehfilApp()));
     await settle(t);
@@ -45,7 +46,7 @@ void main() {
 
   const pages = [
     '/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/family/f1', '/rankings', '/events', '/event/e1', '/event/e3',
-    '/games', '/patti/simple', '/patti/pro', '/patti/plus', '/play/lucky_wheel', '/play/dice', '/play/teen_haath', '/play/dawat', '/play/dawat_pro', '/play/sher_baaz', '/play/andar_bahar', '/play/saat', '/play/phal', '/play/gaari', '/play/ghora', '/play/dawat_line', '/games/history', '/blind-box', '/host', '/host?tab=agency', '/user/ayesha', '/user/sana', '/chat/ayesha', '/room/r1', '/room/r3',
+    '/games', '/patti/simple', '/patti/pro', '/patti/plus', '/play/lucky_wheel', '/play/dice', '/play/teen_haath', '/play/dawat', '/play/dawat_pro', '/play/sher_baaz', '/play/andar_bahar', '/play/saat', '/play/phal', '/play/gaari', '/play/ghora', '/play/dawat_line', '/games/history', '/blind-box', '/host', '/host?tab=agency', '/user/ayesha', '/moments', '/moments?person=ayesha', '/user/sana', '/chat/ayesha', '/room/r1', '/room/r3',
   ];
   for (final lang in ['en', 'ur']) {
     testWidgets('every page opens on the sample server ($lang)', (t) async {
@@ -133,6 +134,52 @@ void main() {
     await t.tap(find.byType(CreateRoomButton));
     await settle(t);
     expect(find.text('Host and 8'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('moments: like, comment, and post my own', (t) async {
+    await start(t);
+    unawaited(box.read(routerProvider).push('/moments'));
+    await settle(t);
+    await t.tap(find.byIcon(Icons.favorite_border).first);
+    await settle(t);
+    expect(find.text('97'), findsOneWidget);
+    await t.tap(find.byIcon(Icons.mode_comment_outlined).first);
+    await settle(t);
+    await t.enterText(find.byType(TextField), 'Bohat khoob');
+    await t.tap(find.byIcon(Icons.send));
+    await settle(t);
+    expect(find.text('Bohat khoob'), findsOneWidget);
+    Navigator.of(t.element(find.byIcon(Icons.send))).pop();
+    await settle(t);
+    expect(find.text('3'), findsOneWidget, reason: 'the count follows');
+    await t.tap(find.byIcon(Icons.edit));
+    await settle(t);
+    await t.enterText(find.byType(TextField), 'Mera pehla moment');
+    await t.tap(find.text('Post').last);
+    await settle(t);
+    expect(find.text('Mera pehla moment'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await close(t);
+  });
+
+  testWidgets('a voice note is recorded, thrown away, and sent', (t) async {
+    await start(t);
+    unawaited(box.read(routerProvider).push('/chat/ayesha'));
+    await settle(t);
+    await t.tap(find.byIcon(Icons.mic_none));
+    await t.pump(const Duration(milliseconds: 50));
+    expect(find.byIcon(Icons.photo_outlined), findsNothing);
+    await t.tap(find.byIcon(Icons.delete_outline));
+    await settle(t);
+    expect(find.byType(VoiceBubble), findsNothing);
+    await t.tap(find.byIcon(Icons.mic_none));
+    await t.pump(const Duration(milliseconds: 50));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1100)));
+    await t.tap(find.byIcon(Icons.send));
+    await settle(t);
+    expect(find.byType(VoiceBubble), findsOneWidget);
+    expect(t.takeException(), isNull);
     await close(t);
   });
 
@@ -226,6 +273,13 @@ void _tables() {
       expect(((await api.call('GET', '/v1/games/history'))! as List).length, 1);
     });
   }
+}
+
+class _Recorder extends NoteRecorder {
+  @override
+  Future<bool> start() async => true;
+  @override
+  Future<Uint8List?> stop() async => Uint8List(200);
 }
 
 class _Client extends http.BaseClient {
