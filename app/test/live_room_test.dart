@@ -64,11 +64,13 @@ class RoomServer {
   http.Response? joinAnswer;
   final calls = <String>[];
   final taken = <int, Json>{};
+  int roomCoins = 0;
+  final coinsOf = <int, int>{};
   final requests = <Json>[];
   Json get room => {
-    'id': 'r1', 'publicId': 500001, 'title': 'شام کی محفل', 'category': 'poetry', 'visibility': 'public', 'coverUrl': '', 'backgroundUrl': '', 'announcement': 'Khush aamdeed', 'seatCount': count, 'seatPermission': rule,
+    'id': 'r1', 'publicId': 500001, 'title': 'شام کی محفل', 'category': 'poetry', 'visibility': 'public', 'coverUrl': '', 'backgroundUrl': '', 'announcement': 'Khush aamdeed', 'seatCount': count, 'seatPermission': rule, 'giftCoins': roomCoins,
     'status': 'live', 'owner': owner ?? ali, 'online': 2, 'moderators': <String>[], 'micRequests': requests,
-    'seats': [for (var i = 1; i <= count; i++) {'position': i, 'locked': i == 4, 'muted': false, 'mutedByModerator': false, 'user': taken[i]}],
+    'seats': [for (var i = 1; i <= count; i++) {'position': i, 'locked': i == 4, 'muted': false, 'mutedByModerator': false, 'giftCoins': coinsOf[i] ?? 0, 'user': taken[i]}],
   };
   Future<http.Response> handle(http.Request r) async {
     final call = '${r.method} ${r.url.path.replaceFirst('/api/v1', '')}';

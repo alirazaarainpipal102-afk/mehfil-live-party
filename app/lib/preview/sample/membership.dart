@@ -131,6 +131,16 @@ class SampleMembership {
     if (source != 'purchase') _wear(_bag.last, true);
   }
 
+  /// A decoration won with a gift. True when it is new. Badges are worn at once.
+  bool gift(String id, String name, String asset, int? days, {String kind = 'badges'}) {
+    if (_bag.any((b) => b['itemId'] == id)) return false;
+    _bag.add({
+      'id': 'b${s.nextId()}', 'kind': kind, 'itemId': id, 'name': name, 'assetUrl': asset, 'animated': false, 'animationMs': null, 'source': 'game', 'acquiredAt': s.now,
+      'expiresAt': days == null ? null : s.ahead(Duration(days: days)), 'expired': false, 'equipped': kind == 'badges',
+    });
+    return true;
+  }
+
   void _wear(Json item, bool on) {
     if (on && item['kind'] != 'badges') {
       for (final b in _bag) {

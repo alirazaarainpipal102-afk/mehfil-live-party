@@ -21,7 +21,7 @@ export class DashboardController {
   async stats(@Admin() a: AdminCtx, @Query({ schema: range }) r: z.output<typeof range>) {
     const args = [r.from, r.to];
     const money = a.permissions.includes('dashboard.finance');
-    const [now, period, daily, finance, financePeriod, financeDaily] = await Promise.all([
+    const [now, period, daily, finance, financePeriod, financeDaily, total] = await Promise.all([
       this.db.one(`SELECT
         (SELECT count(*)::int FROM users WHERE status <> 'deleted') AS "registeredUsers",
         (SELECT count(*)::int FROM users u WHERE u.last_seen_at > now() - interval '5 minutes') AS "onlineUsers",
@@ -64,7 +64,14 @@ export class DashboardController {
           (SELECT coalesce(sum(total_coins), 0) FROM gift_transactions g
             WHERE g.status = 'completed' AND g.created_at >= d::timestamp AT TIME ZONE 'Asia/Karachi' AND g.created_at < (d + interval '1 day')::timestamp AT TIME ZONE 'Asia/Karachi') AS "giftCoins"
         FROM generate_series($1::date::timestamp, $2::date::timestamp, interval '1 day') d ORDER BY 1`, args) : null,
+      money ? this.db.one(`SELECT
+        (SELECT coalesce(sum(price_paisa), 0) FROM recharge_orders WHERE status = 'paid') AS "rechargePaisa",
+        (SELECT count(*)::int FROM recharge_orders WHERE status = 'paid') AS "recharges",
+        (SELECT coalesce(sum(quantity), 0) FROM gift_transactions WHERE status = 'completed') AS "giftsSent",
+        (SELECT coalesce(sum(total_coins), 0) FROM gift_transactions WHERE status = 'completed') AS "giftCoins",
+        (SELECT count(*)::int FROM withdrawals WHERE status = 'completed') AS "completedWithdrawals",
+        (SELECT coalesce(sum(usd_cents), 0) FROM withdrawals WHERE status = 'completed') AS "withdrawnUsdCents"`) : null,
     ]);
-    return { generatedAt: new Date(), range: r, now, period, daily, finance: finance && { now: finance, period: financePeriod, daily: financeDaily } };
+    return { generatedAt: new Date(), range: r, now, period, daily, finance: finance && { now: finance, period: financePeriod, daily: financeDaily, total } };
   }
 }

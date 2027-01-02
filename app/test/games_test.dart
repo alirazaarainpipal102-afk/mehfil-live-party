@@ -63,7 +63,7 @@ class GameServer extends EventServer {
         : const [('samosa', 500, .194), ('karahi', 1500, .0648), ('jalebi', 500, .194), ('kebab', 1000, .0972), ('chai', 500, .194), ('biryani', 2500, .0389), ('gulab', 500, .194), ('mango', 4500, .0216)])
       {'id': id, 'pay': pay, 'chance': chance},
   ];
-  int points = 5000, roundNumber = 29000, roundLeft = 15000, roundWon = 0;
+  int playPoints = 5000, roundNumber = 29000, roundLeft = 15000, roundWon = 0;
   bool gotToday = true, roundOpen = true;
   final put = <String, int>{};
   String drawn = 'mango';
@@ -79,7 +79,7 @@ class GameServer extends EventServer {
   Json round(String g) => more[g] == null ? _first(g) : {..._first(g), 'spots': [for (final (id, pay, c) in more[g]!.spots) {'id': id, 'pay': pay, 'chance': c}], 'past': more[g]!.past, 'result': roundOpen ? null : more[g]!.result};
   Json _first(String g) => {
     'game': g, 'number': roundNumber, 'phase': roundOpen ? 'open' : 'result', 'remainingMs': roundLeft, 'seconds': 20, 'minBet': 10, 'maxRound': 5000, 'spots': g == 'lucky_wheel' ? [for (final (id, n, c) in const [('red', 200, 10), ('blue', 400, 5), ('green', 500, 4), ('gold', 1000, 2)]) {'id': id, 'pay': n, 'chance': c / 21}] : g == 'dice' ? [for (final id in ['small', 'big', 'odd', 'even']) {'id': id, 'pay': 195, 'chance': 105 / 216}, {'id': 'triple', 'pay': 3400, 'chance': 1 / 36}] : g == 'teen_haath' ? [for (final s in ['a', 'b', 'c']) {'id': s, 'pay': 290, 'chance': 1 / 3}] : dawatSpots(g == 'dawat_pro'),
-    'totals': {...put, 'chai': 1200, 'a': 300}, 'mine': put, 'balance': points, 'past': g == 'lucky_wheel' ? ['red', 'gold'] : g == 'dice' ? ['small', 'triple'] : g == 'teen_haath' ? ['a', 'c', 'c'] : ['samosa', 'mango', 'chai'], 'won': roundOpen ? null : roundWon,
+    'totals': {...put, 'chai': 1200, 'a': 300}, 'mine': put, 'balance': playPoints, 'past': g == 'lucky_wheel' ? ['red', 'gold'] : g == 'dice' ? ['small', 'triple'] : g == 'teen_haath' ? ['a', 'c', 'c'] : ['samosa', 'mango', 'chai'], 'won': roundOpen ? null : roundWon,
     'result': roundOpen ? null : g == 'lucky_wheel' ? {'win': ['green'], 'show': {'slot': 4}} : g == 'dice' ? {'win': ['big', 'odd'], 'show': {'dice': [6, 4, 3], 'total': 13}} : g == 'teen_haath' ? {'win': ['b'], 'show': {'hands': [['As', 'Td', '4c'], ['9h', '9s', '2d'], ['Kc', '7c', '3h']], 'names': ['high', 'pair', 'high']}} : {'win': [drawn], 'show': {'dish': drawn}},
   };
   /// Real states of the ten newer table games, as `server/` sends them.
@@ -119,14 +119,14 @@ class GameServer extends EventServer {
         {'id': 'g9', 'game': 'mini', 'mode': 'cards', 'finishedAt': '2026-12-27T15:00:00Z', 'place': 3, 'points': 8, 'score': 40, 'voided': true, 'players': 3},
       ]),
       'POST /games/tables' || 'POST /games/quick' => () { game = body['game'] as String; mode = body['mode'] as String; language = body['language'] as String; roomId = body['roomId'] as String? ?? ''; tableStatus = 'waiting'; results = const []; auto = call.endsWith('quick'); return now(); }(),
-      'GET /play' => json({'balance': points, 'daily': {'amount': 5000, 'taken': gotToday, 'nextAt': '2026-12-30T19:00:00Z'}, 'games': [for (final g in ['lucky_wheel', 'dice', 'teen_haath', 'dawat', 'dawat_pro', ...more.keys, 'dawat_line']) if (!closed) {'game': g, 'seconds': 20, 'minBet': 10, 'maxRound': 5000}]}),
-      'POST /play/daily' => () { gotToday = true; points += 5000; return json({}); }(),
+      'GET /play' => json({'balance': playPoints, 'daily': {'amount': 5000, 'taken': gotToday, 'nextAt': '2026-12-30T19:00:00Z'}, 'games': [for (final g in ['lucky_wheel', 'dice', 'teen_haath', 'dawat', 'dawat_pro', ...more.keys, 'dawat_line']) if (!closed) {'game': g, 'seconds': 20, 'minBet': 10, 'maxRound': 5000}]}),
+      'POST /play/daily' => () { gotToday = true; playPoints += 5000; return json({}); }(),
       final x when more.keys.any((g) => x == 'GET /play/rounds/$g') => json(round(r.url.pathSegments.last)),
-      final x when more.keys.any((g) => x == 'POST /play/rounds/$g/bets') => () { final a = body['amount'] as int; put.update(body['spot'] as String, (n) => n + a, ifAbsent: () => a); points -= a; return json(round(r.url.pathSegments[r.url.pathSegments.length - 2])); }(),
+      final x when more.keys.any((g) => x == 'POST /play/rounds/$g/bets') => () { final a = body['amount'] as int; put.update(body['spot'] as String, (n) => n + a, ifAbsent: () => a); playPoints -= a; return json(round(r.url.pathSegments[r.url.pathSegments.length - 2])); }(),
       'GET /play/rounds/lucky_wheel' || 'GET /play/rounds/dice' || 'GET /play/rounds/teen_haath' || 'GET /play/rounds/dawat' || 'GET /play/rounds/dawat_pro' => json(round(r.url.pathSegments.last)),
-      'POST /play/rounds/lucky_wheel/bets' || 'POST /play/rounds/dice/bets' || 'POST /play/rounds/teen_haath/bets' || 'POST /play/rounds/dawat/bets' || 'POST /play/rounds/dawat_pro/bets' => () { final a = body['amount'] as int; put.update(body['spot'] as String, (n) => n + a, ifAbsent: () => a); points -= a; return json(round(r.url.pathSegments[r.url.pathSegments.length - 2])); }(),
-      'GET /play/line' => json({'minBet': 10, 'maxRound': 5000, 'balance': points, 'lines': [[3, 4, 5], [0, 1, 2], [6, 7, 8], [0, 4, 8], [6, 4, 2]], 'pays': [for (final (id, pay, c) in const [('chai', 800, .027), ('samosa', 1200, .0156), ('jalebi', 2500, .008), ('mango', 5500, .0034), ('biryani', 17000, .001)]) {'id': id, 'pay': pay, 'chance': c}]}),
-      'POST /play/line' => () { final a = body['amount'] as int, n = body['lines'] as int; points += a * 55 - a * n; return json({'grid': ['chai', 'jalebi', 'samosa', 'mango', 'mango', 'mango', 'chai', 'samosa', 'biryani'], 'wins': [{'line': 0, 'dish': 'mango', 'times': 55}], 'won': a * 55, 'balance': points}); }(),
+      'POST /play/rounds/lucky_wheel/bets' || 'POST /play/rounds/dice/bets' || 'POST /play/rounds/teen_haath/bets' || 'POST /play/rounds/dawat/bets' || 'POST /play/rounds/dawat_pro/bets' => () { final a = body['amount'] as int; put.update(body['spot'] as String, (n) => n + a, ifAbsent: () => a); playPoints -= a; return json(round(r.url.pathSegments[r.url.pathSegments.length - 2])); }(),
+      'GET /play/line' => json({'minBet': 10, 'maxRound': 5000, 'balance': playPoints, 'lines': [[3, 4, 5], [0, 1, 2], [6, 7, 8], [0, 4, 8], [6, 4, 2]], 'pays': [for (final (id, pay, c) in const [('chai', 800, .027), ('samosa', 1200, .0156), ('jalebi', 2500, .008), ('mango', 5500, .0034), ('biryani', 17000, .001)]) {'id': id, 'pay': pay, 'chance': c}]}),
+      'POST /play/line' => () { final a = body['amount'] as int, n = body['lines'] as int; playPoints += a * 55 - a * n; return json({'grid': ['chai', 'jalebi', 'samosa', 'mango', 'mango', 'mango', 'chai', 'samosa', 'biryani'], 'wins': [{'line': 0, 'dish': 'mango', 'times': 55}], 'won': a * 55, 'balance': playPoints}); }(),
       'GET /games/tables/g1' => json(table),
       'POST /games/tables/g1/join' => () { sitting = true; return now(); }(),
       'POST /games/tables/g1/start' => () { tableStatus = 'playing'; state = trivia(); return now(); }(),
@@ -351,7 +351,7 @@ void main() {
   });
 
   testWidgets('Greedy Dawat: today’s free points, quick taps, the result, the chances', (t) async {
-    final s = GameServer()..gotToday = false..points = 100;
+    final s = GameServer()..gotToday = false..playPoints = 100;
     await start(t, s, open: '/games');
     await t.scrollUntilVisible(find.text('Greedy Dawat'), 100, scrollable: find.byType(Scrollable).first);
     await tap(t, find.text('Greedy Dawat'));
@@ -370,7 +370,7 @@ void main() {
     expect(bets[0]['requestId'], isNot(bets[1]['requestId']));
     expect(bets[0]['requestId'], matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')), reason: 'the server only takes a UUID');
     expect(find.text('You put in 200'), findsOneWidget);
-    s..roundOpen = false..roundLeft = 9000..roundWon = 9000..points = s.points + 9000;
+    s..roundOpen = false..roundLeft = 9000..roundWon = 9000..playPoints = s.playPoints + 9000;
     await t.pump(const Duration(seconds: 5));
     await settle(t);
     expect(find.text('You won 9,000 play points!'), findsNothing, reason: 'the wheel still turns');

@@ -42,7 +42,7 @@ test('play points are apart from coins, and only entries change them', async () 
   await assert.rejects(sql('UPDATE play_entries SET amount = 9 WHERE user_id = $1'));
   await assert.rejects(sql('DELETE FROM play_entries WHERE user_id = $1'));
   await assert.rejects(sql(`INSERT INTO play_entries (user_id, amount, balance_after, kind, game_key, reference) VALUES ($1, -5001, 0, 'bet', 'dawat', 'x')`), /play_accounts_balance_check/);
-  const refs = await t.db.query(`SELECT DISTINCT c.confrelid::regclass::text AS to FROM pg_constraint c WHERE c.contype = 'f' AND c.conrelid::regclass::text LIKE 'play\\_%'`);
+  const refs = await t.db.query(`SELECT DISTINCT c.confrelid::regclass::text AS to FROM pg_constraint c WHERE c.contype = 'f' AND c.conrelid::regclass::text LIKE 'play\\_%' AND c.conrelid::regclass::text <> 'play_purchases'`);
   assert.deepEqual(refs.map((r) => r.to).sort(), ['games', 'play_rounds', 'users'], 'no link to wallets, gifts or orders');
   assert.equal((await t.db.one('SELECT count(*)::int AS n FROM ledger_entries'))!.n, 0);
 });

@@ -46,7 +46,7 @@ class LivePersonSheet extends ConsumerWidget {
         Text('ID ${person.publicId}', style: const TextStyle(color: C.muted, fontSize: 12)),
         if (id == r.hostId || moderator) Padding(padding: const EdgeInsets.only(top: 6), child: Pill(id == r.hostId ? t.host : t.moderator, gold: true)),
         if (person.vip > 0 || person.svip > 0) Padding(padding: const EdgeInsets.only(top: 6), child: LevelBadges(level: person.level, vip: person.vip, svip: person.svip)),
-        if (seat != null) Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [Text(t.receivedHere, style: const TextStyle(fontSize: 12, color: C.muted)), Amount(seat.gifts, size: 13)])),
+        if (seat != null) Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [Text(t.seatReceived, style: const TextStyle(fontSize: 12, color: C.muted)), Amount(seat.gifts, size: 13)])),
         BadgeRow(id), GloryRow(id), const SizedBox(height: 16),
         if (id != my) Padding(padding: const EdgeInsets.only(bottom: 10), child: FilledButton.icon(
           onPressed: () { final nav = Navigator.of(context); nav.pop(); unawaited(sheet<void>(nav.context, LiveGifts(roomId: r.id, people: {id: person}, to: id))); },

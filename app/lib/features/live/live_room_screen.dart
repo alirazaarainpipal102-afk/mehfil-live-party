@@ -10,7 +10,7 @@ import '../../core/theme.dart';
 import '../../core/voice.dart';
 import '../../core/widgets.dart';
 import '../games/games_api.dart' show playName;
-import '../room/gifts.dart' show GiftOverlay;
+import '../room/gifts.dart' show GiftBanners, GiftOverlay;
 import '../help/reports.dart';
 import 'gifts.dart';
 import 'live_api.dart';
@@ -18,6 +18,7 @@ import 'live_room.dart';
 import 'live_seats.dart';
 import 'live_sheets.dart';
 import '../membership/look.dart' show MemberName, WornBubble;
+import 'lucky.dart';
 
 class LiveRoomScreen extends ConsumerStatefulWidget {
   const LiveRoomScreen({super.key, required this.id, this.password});
@@ -42,6 +43,14 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
     if (!await confirm(context, context.t.leaveRoomTitle, yes: context.t.leave) || !mounted) return;
     unawaited(_ctl.leave());
     _back();
+  }
+
+  /// To the room a banner tells about. Only open rooms are named there.
+  Future<void> _visit(String id, String title) async {
+    if (!await confirm(context, context.t.goToRoom(title), yes: context.t.confirm) || !mounted) return;
+    unawaited(_ctl.leave());
+    ref.invalidate(liveRoomsProvider);
+    context.pushReplacement('/room/$id');
   }
 
   Future<void> _act(Json action, {String? done}) => run(context, () => _ctl.seat(action), done: done);
@@ -98,30 +107,31 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
           backgroundColor: Colors.transparent,
           body: SafeArea(child: Stack(children: [Column(children: [
             _header(room, st, manager),
+            _earning(room),
             if (!st.online) _Notice(t.liveReconnecting, icon: Icons.wifi_off) else if (st.voiceOff) _Notice(t.voiceOff, icon: Icons.volume_off, onTap: _ctl.retryVoice) else _VoiceNotice(onRetry: _ctl.retryVoice),
             if (room.announcement.isNotEmpty)
               Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 0), child: Row(children: [
                 const Icon(Icons.campaign, size: 16, color: C.gold), const SizedBox(width: 6),
                 Expanded(child: UserText(room.announcement, maxLines: 2, style: const TextStyle(fontSize: 12.5, color: C.cream))),
               ])),
-            Expanded(flex: 6, child: LiveSeats(seats: st.seats, emoji: st.emoji, onTap: (s) => _seatTap(s, st, manager))),
+            Expanded(flex: 6, child: LiveSeats(seats: st.seats, emoji: st.emoji, onTap: (s) => _seatTap(s, st, manager), gifts: _ctl.gifts)),
             Expanded(flex: 4, child: Stack(children: [
               _Chat(lines: st.lines, onPerson: _person, onHold: (l) => _lineMenu(l, manager), onGame: (g) => context.push('/game/${g.id}')),
               // Beside the chat, because the bar below is full on a small phone.
               PositionedDirectional(end: 12, bottom: 6, child: Column(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
-                _side(Icons.emoji_emotions_outlined, t.emoji, () => sheet<void>(context, EmojiSheet(send: (e) => run(context, () => ref.read(roomsApi).emoji(widget.id, e))))),
-                _side(Icons.casino, t.games, () => context.push('/games?room=${widget.id}')),
+                _side(t.emoji, const Icon(Icons.emoji_emotions_outlined, color: C.gold), () => sheet<void>(context, EmojiSheet(send: (e) => run(context, () => ref.read(roomsApi).emoji(widget.id, e))))),
+                _side(t.luckyPlay, const GiftArt('lucky_clover', size: 28), () => unawaited(sheet<void>(context, LuckySheet(onSend: () { Navigator.pop(context); _gift(ref.read(_room), tab: 'lucky'); }), tall: true))),
+                _side(t.games, const Icon(Icons.casino, color: C.gold), () => context.push('/games?room=${widget.id}')),
               ])),
               Positioned(left: 0, right: 0, top: 0, child: EntryBanner(people: _ctl.entries)),
             ])),
             _bar(room, st, mine, manager),
-          ]), Positioned.fill(child: GiftOverlay(events: _ctl.gifts))])),
+          ]), Positioned.fill(child: GiftOverlay(events: _ctl.gifts)), Positioned(top: 58, left: 10, right: 10, child: GiftBanners(events: _ctl.banners, here: widget.id, onRoom: _visit))])),
         ),
       ),
     );
   }
 
-  Widget _side(IconData icon, String tip, VoidCallback f) => IconButton(tooltip: tip, onPressed: f, icon: Icon(icon, color: C.gold), style: IconButton.styleFrom(backgroundColor: C.card, side: const BorderSide(color: C.line), minimumSize: const Size(44, 44)));
 
   Future<void> _lineMenu(ChatLine l, bool manager) async {
     final t = context.t, mine = l.from.id == ref.read(myUid);
@@ -135,10 +145,27 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
     if (op == 'report' && mounted) await openReport(context, ReportedMessage(l.id));
   }
 
-  void _gift(LiveState st) {
+  Widget _side(String tip, Widget icon, VoidCallback f) => IconButton(tooltip: tip, onPressed: f, icon: icon, style: IconButton.styleFrom(backgroundColor: C.card, side: const BorderSide(color: C.line), minimumSize: const Size(44, 44)));
+
+  /// The coin value of all gifts sent in this room.
+  Widget _earning(Room room) => Align(alignment: AlignmentDirectional.centerStart, child: Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 12, 0),
+    child: Semantics(button: true, child: InkWell(
+      borderRadius: BorderRadius.circular(20), onTap: () => sheet<void>(context, RoomGiftsSheet(roomId: widget.id), tall: true),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(color: Colors.black.withValues(alpha: .32), borderRadius: BorderRadius.circular(20), border: Border.all(color: C.gold.withValues(alpha: .5))),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(context.t.roomEarning, style: const TextStyle(fontSize: 12, color: C.cream)), const SizedBox(width: 8), Amount(room.d.i('giftCoins'), size: 13), const Icon(Icons.chevron_right, size: 16, color: C.gold),
+        ]),
+      ),
+    )),
+  ));
+
+  void _gift(LiveState st, {String tab = 'hot'}) {
     final my = ref.read(myUid), people = {for (final s in st.seats) if (!s.empty && s.uid != my) s.uid: Person(Doc(s.uid, {'name': s.name, 'photoUrl': s.photo}))};
     if (people.isEmpty) return toast(context, context.t.giftNobody);
-    unawaited(sheet<void>(context, LiveGifts(roomId: widget.id, people: people)));
+    unawaited(sheet<void>(context, LiveGifts(roomId: widget.id, people: people, tab: tab)));
   }
 
   Widget _header(Room room, LiveState st, bool manager) => Padding(
@@ -232,7 +259,7 @@ class _Chat extends StatelessWidget {
         return Align(key: ValueKey(l.id), alignment: AlignmentDirectional.centerStart, child: ActionChip(avatar: const Icon(Icons.casino, size: 16, color: C.gold), label: Text(c.t.gameOpened(l.from.name, playName(c, g.s('game'), g.s('mode'))), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)), onPressed: () => onGame(g)));
       }
       if (l.gift case final g?) {
-        return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text(c.t.giftSent(l.from.name, g.s(c.urdu ? 'giftNameUr' : 'giftName'), g.i('count'), g.l('toNames').join('، ')), style: const TextStyle(fontSize: 12.5, color: C.gold)));
+        return Padding(key: ValueKey(l.id), padding: const EdgeInsets.symmetric(vertical: 3), child: Text(giftText(c, g), style: const TextStyle(fontSize: 12.5, color: C.gold)));
       }
       return Align(
         key: ValueKey(l.id), alignment: AlignmentDirectional.centerStart,

@@ -23,6 +23,7 @@ import { DashboardController } from './admin/dashboard.js';
 import { FinanceController } from './admin/finance.js';
 import { AdminContentController, AdminGiftsController, AdminGoldenGloryController } from './admin/content.js';
 import { Gifts, GiftsController, GoldenGlory } from './content/gifts.js';
+import { Lucky, LuckyController } from './content/lucky.js';
 import { Media, MediaController } from './content/media.js';
 import { StoreController } from './content/store.js';
 import { AdminAgenciesController, AdminHostsController, HostPayRulesController } from './admin/hosts.js';
@@ -62,6 +63,8 @@ import { AdminGamesController } from './admin/games.js';
 import { BlindBox, BlindBoxController } from './games/blind-box.js';
 import { Games, GamesController } from './games/games.js';
 import { Play, ChanceController } from './games/play.js';
+import { RankingBadges } from './events/ranking-badges.js';
+import { GlobalBannersController } from './notifications/global-banners.js';
 import { Events, EventsController, RankingsController } from './events/events.js';
 
 @Controller('health')
@@ -82,17 +85,17 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [HealthController, AuthController, MeController, AdminAuthController, AdminsController, AdminUsersController, DashboardController, FinanceController, RoomsController, AdminRoomsController,
-        MediaController, GiftsController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController,
+        MediaController, GiftsController, LuckyController, StoreController, AdminGiftsController, AdminGoldenGloryController, AdminContentController,
         AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController,
         MembershipsController, AdminMembershipsController, AdminBagsController,
-        InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, PicturesController, VoiceNotesController, MomentsController, AdminMomentsController, SupportController, AdminSupportController,
+        InboxController, CampaignsController, GlobalBannersController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, PicturesController, VoiceNotesController, MomentsController, AdminMomentsController, SupportController, AdminSupportController,
         FilesController, AdminFilesController, MoneySettingsController, RechargeController, PlayController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController,
         PeopleController, ChatsController, FamiliesController, AdminFamiliesController,
         RankingsController, EventsController, AdminRankingsController, AdminEventsController,
         GamesController, ChanceController, BlindBoxController, AdminGamesController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, PlayPurchases, MoneyJobs, Memberships, MembershipJobs, People, Chats, Families, Events, Games, Play, BlindBox,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Lucky, Hosts, NotificationWorker, Withdrawals, PlayPurchases, MoneyJobs, Memberships, MembershipJobs, People, Chats, Families, RankingBadges, Events, Games, Play, BlindBox,
         o.push ? { provide: PushSender, useValue: o.push } : { provide: PushSender, useClass: FcmSender },
         o.play ? { provide: PlayStore, useValue: o.play } : { provide: PlayStore, useClass: GooglePlay },
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,

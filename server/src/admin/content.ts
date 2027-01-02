@@ -6,6 +6,7 @@ import { Admin, Perm, type AdminCtx } from '../common/access.js';
 import { Db, type Sql } from '../common/db.js';
 import { conflict, notFound } from '../common/errors.js';
 import { GIFT, Gifts, GoldenGlory, requestId } from '../content/gifts.js';
+import { Lucky } from '../content/lucky.js';
 import { checkMedia, mediaPath } from '../content/media.js';
 import { DECOR, ofKind, OFFERS, PLACEMENTS, storeKind, type StoreKind } from '../content/store.js';
 import { once } from '../ledger/ledger.js';
@@ -22,7 +23,10 @@ const gift = z.object({
   imageUrl: mediaPath, animationUrl: mediaPath, animationMs, enabled: z.boolean(), availableFrom: time, availableUntil: time, sortOrder: z.number().int().min(0).max(100_000),
 }).refine((g) => !g.availableFrom || !g.availableUntil || new Date(g.availableFrom) < new Date(g.availableUntil), 'the end must be after the start');
 type GiftInput = z.output<typeof gift>;
-const settings = z.object({ receiverShareBps: z.number().int().min(0).max(10_000), sendingEnabled: z.boolean(), reason: z.string().trim().min(5).max(500) });
+const settings = z.object({ receiverShareBps: z.number().int().min(0).max(10_000), sendingEnabled: z.boolean(), bannerMinCoins: z.number().int().min(100_000).max(1e12).optional(), reason: z.string().trim().min(5).max(500) });
+const lucky = z.object({
+  enabled: z.boolean(), odds: z.array(z.object({ multiplier: z.number().int().min(1).max(1000), weight: z.number().int().min(1).max(1_000_000) })).min(1).max(12), reason: z.string().trim().min(5).max(500),
+}).refine((l) => new Set(l.odds.map((o) => o.multiplier)).size === l.odds.length, 'each multiplier may appear once');
 const page = { page: z.coerce.number().int().min(1).max(10_000).default(1) };
 const PAGE = 25;
 const transactions = z.object({ q: z.string().trim().max(60).default(''), view: z.enum(['all', 'golden_glory', 'duplicates', 'reversed']).default('all'), ...page });
@@ -54,27 +58,39 @@ const like = (q: string) => `%${q.replace(/[\\%_]/g, '\\$&')}%`;
 @ApiTags('Admin: gifts')
 @Controller('v1/admin/gifts')
 export class AdminGiftsController {
-  constructor(@Inject(Db) private readonly db: Db, @Inject(Gifts) private readonly gifts: Gifts) {}
+  constructor(@Inject(Db) private readonly db: Db, @Inject(Gifts) private readonly gifts: Gifts, @Inject(Lucky) private readonly lucky: Lucky) {}
 
   @Get() @Perm('content.read')
   async list() {
-    const [categories, gifts, settings] = await Promise.all([
+    const [categories, gifts, settings, odds, milestones] = await Promise.all([
       this.db.query('SELECT key, name FROM gift_categories ORDER BY sort_order'),
       this.db.query(`SELECT ${GIFT}, g.enabled, g.available_from AS "availableFrom", g.available_until AS "availableUntil", g.sort_order AS "sortOrder" FROM gifts g JOIN gift_categories c ON c.key = g.category ORDER BY c.sort_order, g.sort_order, g.price_coins, g.id`),
-      this.gifts.settings(),
+      this.gifts.settings(), this.lucky.odds(this.db), this.lucky.milestones(this.db),
     ]);
-    return { categories, gifts, settings };
+    return { categories, gifts, settings, lucky: { enabled: settings.luckyEnabled, odds, milestones } };
   }
 
   /** Share of a gift's price that becomes the receiver's Eligible Earnings, and whether gifts are open. Applies to later gifts only. */
   @Put('settings') @Perm('settings.manage', { confirm: true }) @HttpCode(204)
   async change(@Admin() a: AdminCtx, @Body({ schema: settings }) b: z.output<typeof settings>) {
     await this.db.tx(async (tx) => {
-      await tx.query(`SELECT 1 FROM app_settings WHERE key IN ('gift_receiver_share_bps', 'gifts_enabled') ORDER BY key FOR UPDATE`);
-      const before = await this.gifts.settings(tx), after = { receiverShareBps: b.receiverShareBps, sendingEnabled: b.sendingEnabled };
-      await tx.query(`UPDATE app_settings SET value = CASE key WHEN 'gifts_enabled' THEN to_jsonb($1::boolean) ELSE to_jsonb($2::int) END, updated_by = $3, updated_at = now() WHERE key IN ('gift_receiver_share_bps', 'gifts_enabled')`, [b.sendingEnabled, b.receiverShareBps, a.id]);
+      await tx.query(`SELECT 1 FROM app_settings WHERE key IN ('gift_banner_min_coins', 'gift_receiver_share_bps', 'gifts_enabled') ORDER BY key FOR UPDATE`);
+      const { luckyEnabled: _, ...before } = await this.gifts.settings(tx), after = { receiverShareBps: b.receiverShareBps, sendingEnabled: b.sendingEnabled, bannerMinCoins: b.bannerMinCoins ?? before.bannerMinCoins };
+      await tx.query(`UPDATE app_settings SET value = CASE key WHEN 'gifts_enabled' THEN to_jsonb($1::boolean) WHEN 'gift_banner_min_coins' THEN to_jsonb($4::bigint) ELSE to_jsonb($2::int) END, updated_by = $3, updated_at = now() WHERE key IN ('gift_banner_min_coins', 'gift_receiver_share_bps', 'gifts_enabled')`, [b.sendingEnabled, b.receiverShareBps, a.id, after.bannerMinCoins]);
       await checkEconomy(tx);
       await audit(tx, a, 'gift.settings_changed', { type: 'settings', id: 'gifts' }, { before, after }, b.reason);
+    });
+  }
+
+  /** Whether lucky gifts can be sent, and the chances. People see the new chances at once; prizes stay points. */
+  @Put('lucky') @Perm('settings.manage', { confirm: true }) @HttpCode(204)
+  async changeLucky(@Admin() a: AdminCtx, @Body({ schema: lucky }) b: z.output<typeof lucky>) {
+    await this.db.tx(async (tx) => {
+      const s = await tx.one(`SELECT value::text::boolean AS enabled FROM app_settings WHERE key = 'lucky_gifts_enabled' FOR UPDATE`), before = { enabled: s!.enabled, odds: await this.lucky.odds(tx) };
+      await tx.query(`UPDATE app_settings SET value = to_jsonb($1::boolean), updated_by = $2, updated_at = now() WHERE key = 'lucky_gifts_enabled'`, [b.enabled, a.id]);
+      await tx.query('DELETE FROM lucky_odds');
+      await tx.query('INSERT INTO lucky_odds SELECT * FROM unnest($1::int[], $2::int[])', [b.odds.map((o) => o.multiplier), b.odds.map((o) => o.weight)]);
+      await audit(tx, a, 'gift.lucky_changed', { type: 'settings', id: 'lucky_gifts' }, { before, after: { enabled: b.enabled, odds: b.odds } }, b.reason);
     });
   }
 

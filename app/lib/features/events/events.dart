@@ -107,7 +107,7 @@ class EventScreen extends ConsumerWidget {
   }
 
   static String _rule(BuildContext c, String board) => switch (board) {
-    'givers' => c.t.ruleGivers, 'receivers' => c.t.ruleReceivers, 'rooms' => c.t.ruleRooms, 'hosts' => c.t.ruleHosts, 'families' => c.t.ruleFamilies, 'players' => c.t.rulePlayers, _ => c.t.ruleAgencies,
+    'givers' => c.t.ruleGivers, 'receivers' => c.t.ruleReceivers, 'rooms' => c.t.ruleRooms, 'hosts' => c.t.ruleHosts, 'families' => c.t.ruleFamilies, 'players' => c.t.rulePlayers, 'lucky' => c.t.ruleLucky, 'golden_glory' => c.t.ruleGlory, _ => c.t.ruleAgencies,
   };
 }
 

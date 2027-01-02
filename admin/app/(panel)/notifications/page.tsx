@@ -68,6 +68,34 @@ function Compose({ onClose, onDone }: { onClose: () => void; onDone: (m: string)
   );
 }
 
+/** One line across the top of the app, for everybody who has it open. */
+function GlobalBanner() {
+  const state = useLoad('/global-banners'), [requestId, setRequestId] = useState(''), [end, setEnd] = useState<any>(null), [done, setDone] = useState('');
+  const finish = (m: string) => { setRequestId(''); setEnd(null); setDone(m); void state.reload(); };
+  return (
+    <section>
+      <div className="top"><h2>Global banner</h2><button className="primary" onClick={() => { setDone(''); setRequestId(crypto.randomUUID()); }}>Send global banner</button></div>
+      <p className="muted">Shows across the top of the app at once, to everybody who has it open, in a room or not. A new banner takes the place of the last one.</p>
+      {done && <p className="notice good" role="status">{done}</p>}
+      <Loaded state={state}>{(d) => (<>
+        <Table head={['Text', 'Opens', 'Sent', 'Until', 'Status', 'By', '']} empty="No global banner so far.">
+          {d.banners.map((b: any) => <tr key={b.id}><td>{b.body}{b.bodyUr && <div dir="rtl" lang="ur" className="muted">{b.bodyUr}</div>}</td><td>{b.event ?? 'Nothing'}</td><td>{when(b.createdAt)}</td><td>{when(b.endedAt ?? b.until)}</td><td><Status value={b.showing ? 'running' : 'ended'} /></td><td>{b.createdBy}</td>
+            <td>{b.showing && <button onClick={() => { setDone(''); setEnd(b); }}>Take down</button>}</td></tr>)}
+        </Table>
+        {requestId && <Modal title="Send global banner" onClose={() => setRequestId('')}><ActionForm submit="Send to everybody" onCancel={() => setRequestId('')} onSubmit={async (f) => {
+          await api('POST', '/global-banners', { body: f.get('body') as string, bodyUr: f.get('bodyUr') as string, eventId: (f.get('eventId') as string) || null, minutes: Number(f.get('minutes')), requestId }); finish('The banner is on every open app.');
+        }}>
+          <label>Text<input name="body" required minLength={3} maxLength={140} /></label>
+          <label>Text in Urdu (optional)<input name="bodyUr" dir="rtl" lang="ur" maxLength={140} /></label>
+          <label>Opens when tapped<select name="eventId"><option value="">Nothing</option>{d.events.map((e: any) => <option key={e.id} value={e.id}>Event: {e.title}</option>)}</select></label>
+          <label>Also for people who open the app within<select name="minutes" defaultValue="10"><option value="1">1 minute</option><option value="10">10 minutes</option><option value="60">1 hour</option><option value="360">6 hours</option><option value="1440">1 day</option></select></label>
+        </ActionForm></Modal>}
+      </>)}</Loaded>
+      {end && <Modal title="Take down the banner" onClose={() => setEnd(null)}><ActionForm submit="Take down" danger onCancel={() => setEnd(null)} onSubmit={async () => { await api('POST', `/global-banners/${end.id}/end`, {}); finish('The banner was taken down.'); }}><p>{end.body}</p></ActionForm></Modal>}
+    </section>
+  );
+}
+
 export default function Notifications() {
   const [page, setPage] = useState(1), state = useLoad(`/notifications?page=${page}`), [writing, setWriting] = useState(false), [cancel, setCancel] = useState<any>(null), [done, setDone] = useState('');
   const finish = (m: string) => { setWriting(false); setCancel(null); setDone(m); void state.reload(); };
@@ -84,6 +112,7 @@ export default function Notifications() {
           <Pager page={page} total={d.total} one="notification" many="notifications" set={setPage} />
         </>
       )}</Loaded>
+      <GlobalBanner />
       {writing && <Compose onClose={() => setWriting(false)} onDone={finish} />}
       {cancel && <Modal title={`Cancel: ${cancel.title}`} onClose={() => setCancel(null)}><ActionForm submit="Cancel notification" danger onCancel={() => setCancel(null)} onSubmit={async (f) => { await api('POST', `/notifications/${cancel.id}/cancel`, { reason: f.get('reason') as string }); finish('Cancelled.'); }}><label>Reason<textarea name="reason" required minLength={5} maxLength={500} rows={2} /></label></ActionForm></Modal>}
     </>

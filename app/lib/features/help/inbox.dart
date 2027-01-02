@@ -33,6 +33,7 @@ String? inboxTarget(Doc n) {
     'friend_request' => '/friends?tab=requests',
     'message' when data.s('userId').isNotEmpty => '/chat/${data.s('userId')}',
     'family' || 'family_request' || 'family_invite' when data.s('familyId').isNotEmpty => '/family/${data.s('familyId')}',
+    'event' when data.s('ranking').isNotEmpty => '/rankings?board=${data.s('ranking')}${data.s('period').isEmpty ? '' : '&period=${data.s('period')}'}',
     'event' => data.s('eventId').isEmpty ? '/events' : '/event/${data.s('eventId')}',
     'recharge' when data.s('orderId').isNotEmpty => '/recharge/${data.s('orderId')}',
     'recharge' => '/wallet',

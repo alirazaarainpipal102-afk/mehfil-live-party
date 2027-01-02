@@ -37,7 +37,7 @@ class MemberServer extends MoneyServer {
   /// Whether the server has moving emblems.
   bool moving = false;
   List<String> _emblems(String t) => [for (var n = 1; n <= 10; n++) moving ? 'emblem_${t}_$n' : ''];
-  List<Json> vip = [], svip = [], shop = [], bag = [];
+  List<Json> vip = [], svip = [], shop = [];
   final buys = <String>[];
   @override
   Future<http.Response> handle(http.Request r) async {

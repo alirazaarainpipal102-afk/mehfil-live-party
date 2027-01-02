@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '../../../../lib/api';
-import { BOARDS, BoardTable, ofGames } from '../../../../lib/boards';
+import { BOARDS, BoardTable, ofGames, ofPoints } from '../../../../lib/boards';
 import { Art } from '../../../../lib/content';
 import { num, when, words } from '../../../../lib/format';
 import { GAMES } from '../../../../lib/games';
@@ -32,7 +32,7 @@ export default function EventPage() {
               <dt>Repeats</dt><dd>{e.repeats ? 'Yes' : 'No'}{e.previousId && <> · <Link href={`/events/${e.previousId}`}>previous</Link></>}{e.nextId && <> · <Link href={`/events/${e.nextId}`}>next</Link></>}</dd>
               <dt>Made by</dt><dd>{e.createdBy ?? '—'}</dd><dt>Urdu title</dt><dd dir="auto">{e.titleUr || '—'}</dd><dt>Description</dt><dd dir="auto" style={{ whiteSpace: 'pre-line' }}>{e.description || '—'}</dd>{e.descriptionUr && <><dt>In Urdu</dt><dd dir="auto" style={{ whiteSpace: 'pre-line' }}>{e.descriptionUr}</dd></>}</dl></div>
             <div className="card"><h2>Competition</h2>{e.bannerUrl && <Art url={e.bannerUrl} name="Banner" wide />}<dl><dt>Who competes</dt><dd>{e.board ? BOARDS[e.board] : 'Nobody, only an announcement'}</dd>{e.board && <><dt>{games ? 'Games' : 'Gifts'} that count</dt><dd>{counts}</dd>
-              {e.rules.minAccountDays > 0 && <><dt>Account age</dt><dd>At least {lasts(e.rules.minAccountDays)}</dd></>}<dt>Needed for a reward</dt><dd>{e.rules.minScore ? `${num(e.rules.minScore)} ${games ? 'points' : 'coins of gifts'}` : games ? 'Any points' : 'Any gift'}</dd></>}</dl></div>
+              {e.rules.minAccountDays > 0 && <><dt>Account age</dt><dd>At least {lasts(e.rules.minAccountDays)}</dd></>}<dt>Needed for a reward</dt><dd>{e.rules.minScore ? `${num(e.rules.minScore)} ${ofPoints(e.board) ? 'points' : 'coins of gifts'}` : games ? 'Any points' : 'Any gift'}</dd></>}</dl></div>
           </div>
           {e.board && <>
             <h2>Rewards</h2>

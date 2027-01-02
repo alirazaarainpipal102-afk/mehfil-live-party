@@ -566,19 +566,19 @@ abstract class L {
   /// No description provided for @topGifters.
   ///
   /// In en, this message translates to:
-  /// **'Top gifters'**
+  /// **'Top Rich'**
   String get topGifters;
 
   /// No description provided for @topHosts.
   ///
   /// In en, this message translates to:
-  /// **'Top hosts'**
+  /// **'Top Hosts'**
   String get topHosts;
 
   /// No description provided for @topRooms.
   ///
   /// In en, this message translates to:
-  /// **'Top rooms'**
+  /// **'Top Rooms'**
   String get topRooms;
 
   /// No description provided for @daily.
@@ -4214,7 +4214,7 @@ abstract class L {
   /// No description provided for @topReceivers.
   ///
   /// In en, this message translates to:
-  /// **'Top receivers'**
+  /// **'Top Charm'**
   String get topReceivers;
 
   /// No description provided for @agencies.
@@ -6880,6 +6880,306 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Takes {from} to {to} days'**
   String officialDays(int from, int to);
+
+  /// No description provided for @luckyPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky play'**
+  String get luckyPlay;
+
+  /// No description provided for @luckyMine.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} lucky points'**
+  String luckyMine(String points);
+
+  /// No description provided for @luckyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String luckyPoints(String points);
+
+  /// No description provided for @luckyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} more points to unlock {name}'**
+  String luckyNext(String points, String name);
+
+  /// No description provided for @luckySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a lucky gift'**
+  String get luckySend;
+
+  /// No description provided for @luckyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky gifts are closed at the moment.'**
+  String get luckyClosed;
+
+  /// No description provided for @luckyFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free box of the day'**
+  String get luckyFree;
+
+  /// No description provided for @luckyChances.
+  ///
+  /// In en, this message translates to:
+  /// **'Chance of each result, for every lucky gift'**
+  String get luckyChances;
+
+  /// No description provided for @luckyRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Each lucky gift gives you its price ÷ 1,000, times the number drawn, in lucky points. Points are not coins. They cannot be spent, sent or withdrawn. They only unlock the rewards below.'**
+  String get luckyRule;
+
+  /// No description provided for @luckyRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get luckyRewards;
+
+  /// No description provided for @luckyWinners.
+  ///
+  /// In en, this message translates to:
+  /// **'Big draws this week'**
+  String get luckyWinners;
+
+  /// No description provided for @luckyWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You got {points} lucky points'**
+  String luckyWon(String points);
+
+  /// No description provided for @luckyUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked: {name}. It is in your bag.'**
+  String luckyUnlocked(String name);
+
+  /// No description provided for @roomEarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Room earning'**
+  String get roomEarning;
+
+  /// No description provided for @roomToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get roomToday;
+
+  /// No description provided for @roomAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get roomAllTime;
+
+  /// No description provided for @roomEarningNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The coins spent on gifts in this room. It is a total to look at, not a balance. A new day starts at midnight, Pakistan time.'**
+  String get roomEarningNote;
+
+  /// No description provided for @roomTopSenders.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent the most today'**
+  String get roomTopSenders;
+
+  /// No description provided for @roomTopReceivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Received the most today'**
+  String get roomTopReceivers;
+
+  /// No description provided for @roomNoGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'No gifts yet today.'**
+  String get roomNoGifts;
+
+  /// No description provided for @seatReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts received here today'**
+  String get seatReceived;
+
+  /// No description provided for @tabHot.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot'**
+  String get tabHot;
+
+  /// No description provided for @tabStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get tabStandard;
+
+  /// No description provided for @tabPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get tabPremium;
+
+  /// No description provided for @tabLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky'**
+  String get tabLucky;
+
+  /// No description provided for @tabPrime.
+  ///
+  /// In en, this message translates to:
+  /// **'Prime Set'**
+  String get tabPrime;
+
+  /// No description provided for @backpack.
+  ///
+  /// In en, this message translates to:
+  /// **'Backpack'**
+  String get backpack;
+
+  /// No description provided for @allOnMic.
+  ///
+  /// In en, this message translates to:
+  /// **'All on mic'**
+  String get allOnMic;
+
+  /// No description provided for @comboTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo ×{n}'**
+  String comboTimes(int n);
+
+  /// No description provided for @comboAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo'**
+  String get comboAgain;
+
+  /// No description provided for @primeBadgeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending a Prime gift gives you the Prime badge for 30 days.'**
+  String get primeBadgeNote;
+
+  /// No description provided for @primeBadgeWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You now wear the Prime badge'**
+  String get primeBadgeWon;
+
+  /// No description provided for @gloryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These gifts are announced in every room.'**
+  String get gloryNote;
+
+  /// No description provided for @bannerIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {room}'**
+  String bannerIn(String room);
+
+  /// No description provided for @goToRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the room {room}?'**
+  String goToRoom(String room);
+
+  /// No description provided for @bagPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your frames, entrances and badges. Tap one to wear it or take it off.'**
+  String get bagPlay;
+
+  /// No description provided for @topLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Lucky'**
+  String get topLucky;
+
+  /// No description provided for @noteLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the lucky points from lucky gifts. A new day starts at midnight, Pakistan time.'**
+  String get noteLucky;
+
+  /// No description provided for @ruleLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Send lucky gifts. The lucky points you get count.'**
+  String get ruleLucky;
+
+  /// No description provided for @noteGlory.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked by the coins spent on Golden Glory gifts. A new week starts on Monday, Pakistan time.'**
+  String get noteGlory;
+
+  /// No description provided for @ruleGlory.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Golden Glory gifts. Every coin you spend on them counts.'**
+  String get ruleGlory;
+
+  /// No description provided for @luckyDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s lucky ranking'**
+  String get luckyDaily;
+
+  /// No description provided for @gloryRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden Glory ranking'**
+  String get gloryRanking;
+
+  /// No description provided for @topFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Family'**
+  String get topFamily;
+
+  /// No description provided for @topAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Agency'**
+  String get topAgency;
+
+  /// No description provided for @rankDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get rankDaily;
+
+  /// No description provided for @rankWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get rankWeekly;
+
+  /// No description provided for @rankMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get rankMonthly;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @rankBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{The first three wear a badge for a day. Rankings give fame, not coins.} other{The first three wear a badge for {days} days. Rankings give fame, not coins.}}'**
+  String rankBadges(int days);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

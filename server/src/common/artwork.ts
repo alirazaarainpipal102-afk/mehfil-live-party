@@ -69,11 +69,7 @@ export async function addArtwork(c: pg.Client): Promise<number> {
   let added = 0;
   for (const p of PIECES) {
     if (have.has(p.key)) continue;
-    const data = await readFile(`${DIR}${p.key}.webp`), sha = createHash('sha256').update(data).digest('hex'), moves = !p.still;
-    await c.query(
-      `INSERT INTO media_assets (sha256, content_type, animated, bytes, data) VALUES ($1, 'image/webp', $2, $3, $4) ON CONFLICT (sha256) DO NOTHING`,
-      [sha, moves, data.length, data]);
-    const media = (await c.query('SELECT id FROM media_assets WHERE sha256 = $1', [sha])).rows[0].id as string;
+    const moves = !p.still, media = await addPicture(c, p.key, moves);
     if (p.table) {
       const row: Record<string, unknown> = { name: p.name, asset_url: `/v1/media/${media}`, animated: moves, eligibility: p.level?.track ?? 'all', min_level: p.level?.n ?? 0 };
       if (p.ms) row.animation_ms = p.ms;
@@ -89,8 +85,39 @@ export async function addArtwork(c: pg.Client): Promise<number> {
              SELECT 1 FROM ${p.table} d JOIN builtin_artwork b ON d.asset_url = '/v1/media/' || b.media_id WHERE d.id = l.${column} AND b.key NOT LIKE 'own\\_%'))`, [n, id]);
       }
     }
-    await c.query('INSERT INTO builtin_artwork (key, media_id) VALUES ($1, $2)', [p.key, media]);
+    added++;
+  }
+  return added + await addLucky(c, have) + await addRankingBadges(c, have);
+}
+
+/** The badges and frames that lucky points open, and the badges the server gives itself. */
+async function addLucky(c: pg.Client, have: Set<string>) {
+  let added = 0;
+  for (const [key, table, name] of [['badge_lucky_star', 'badges', 'Lucky Star'], ['badge_lucky_legend', 'badges', 'Lucky Legend'], ['badge_lucky_champion', 'badges', 'Lucky Champion'], ['badge_prime', 'badges', 'Prime'], ['frame_lucky_clover', 'frames', 'Lucky Clover Frame'], ['frame_lucky_legend', 'frames', 'Lucky Legend Frame']] as const) {
+    if (have.has(key)) continue;
+    const media = await addPicture(c, key, false), column = table === 'frames' ? 'frame_id' : 'badge_id';
+    await c.query(`UPDATE ${table} SET asset_url = $1 WHERE name = $2 AND asset_url = '' AND id IN (SELECT ${column} FROM lucky_milestones${table === 'badges' ? ' UNION SELECT badge_id FROM builtin_badges' : ''})`, [`/v1/media/${media}`, name]);
     added++;
   }
   return added;
+}
+
+/** Gold, silver and bronze for every ranking, and for the winners of events. */
+async function addRankingBadges(c: pg.Client, have: Set<string>) {
+  let added = 0;
+  for (const r of (await c.query('SELECT board, place, badge_id FROM ranking_badges ORDER BY board, place')).rows) {
+    const key = `badge_top_${r.board}_${r.place}`;
+    if (have.has(key)) continue;
+    await c.query(`UPDATE badges SET asset_url = $1 WHERE id = $2 AND asset_url = ''`, [`/v1/media/${await addPicture(c, key, false)}`, r.badge_id]);
+    added++;
+  }
+  return added;
+}
+
+async function addPicture(c: pg.Client, key: string, moves: boolean) {
+  const data = await readFile(`${DIR}${key}.webp`), sha = createHash('sha256').update(data).digest('hex');
+  await c.query(`INSERT INTO media_assets (sha256, content_type, animated, bytes, data) VALUES ($1, 'image/webp', $2, $3, $4) ON CONFLICT (sha256) DO NOTHING`, [sha, moves, data.length, data]);
+  const media = (await c.query('SELECT id FROM media_assets WHERE sha256 = $1', [sha])).rows[0].id as string;
+  await c.query('INSERT INTO builtin_artwork (key, media_id) VALUES ($1, $2)', [key, media]);
+  return media;
 }

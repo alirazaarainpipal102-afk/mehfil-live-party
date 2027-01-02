@@ -2,6 +2,7 @@ import { Controller, Get, HttpCode, Inject, Injectable, Post } from '@nestjs/com
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { randomInt, randomUUID } from 'node:crypto';
 import { Me, UserOnly, type UserCtx } from '../common/access.js';
+import { choose } from '../common/chance.js';
 import { Db, type Row, type Sql } from '../common/db.js';
 import { conflict } from '../common/errors.js';
 import { DECOR, lockBag, type DecorKind } from '../content/store.js';
@@ -11,10 +12,6 @@ const KIND = `CASE WHEN r.frame_id IS NOT NULL THEN 'frames' WHEN r.entrance_eff
 /** SQL columns of a possible result. Needs blind_box_rewards r. */
 export const RESULT = `r.id, r.name, r.weight, r.days, ${KIND} AS kind, coalesce(r.frame_id, r.entrance_effect_id, r.badge_id) AS "itemId"`;
 const TODAY = `(now() AT TIME ZONE 'Asia/Karachi')::date`;
-export const choose = <T extends { weight: number }>(list: T[], rng: (n: number) => number) => {
-  let n = rng(list.reduce((sum, r) => sum + r.weight, 0));
-  return list.find((r) => (n -= r.weight) < 0)!;
-};
 
 /** The Lucky Blind Box: free, once a day, only decorations, and everybody sees the exact chances. It has no price and never gives coins. */
 @Injectable()

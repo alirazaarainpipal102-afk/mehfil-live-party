@@ -9,10 +9,14 @@ List<Doc> _docs(Object? v) => [for (final x in v as List? ?? const []) _doc(x)];
 
 /// People, rooms, families or agencies in order, and my own place on the same list.
 class Standing {
-  Standing(Json m) : board = m['board'] as String? ?? '', items = _docs(m['items']), mine = m['mine'] == null ? null : _doc(m['mine']);
+  Standing(Json m) : board = m['board'] as String? ?? '', items = _docs(m['items']), mine = m['mine'] == null ? null : _doc(m['mine']), badges = _docs((m['badges'] as Map?)?['items']), badgeDays = (m['badges'] as Map?)?['days'] as int? ?? 0;
   final String board;
   final List<Doc> items;
   final Doc? mine;
+
+  /// Worn by the first three for [badgeDays] days when the time is over. Rankings give no coins.
+  final List<Doc> badges;
+  final int badgeDays;
 }
 
 class Event {

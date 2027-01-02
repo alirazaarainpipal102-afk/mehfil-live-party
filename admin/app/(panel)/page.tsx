@@ -37,6 +37,10 @@ export default function Dashboard() {
               ['Purchased Coins', f.now.purchasedCoins], ['Eligible Earnings', f.now.eligibleEarnings], ['Pending Earnings', f.now.pendingEarnings], ['Reserved for withdrawal', f.now.reservedForWithdrawal],
               ['Open withdrawals', f.now.pendingWithdrawals], ['Open recharges', f.now.pendingRecharges],
             ]} /></>}
+            {f && <><h2>Since the beginning</h2><Tiles items={[
+              ['Total recharge', pkr(f.total.rechargePaisa)], ['Paid recharges', f.total.recharges], ['Total gifts', f.total.giftsSent], ['Coins spent on gifts', f.total.giftCoins],
+              ['Total withdrawn', usd(f.total.withdrawnUsdCents)], ['Withdrawals paid', f.total.completedWithdrawals],
+            ]} /></>}
             <div className="top"><h2>In this period</h2><button onClick={() => downloadCsv(`mehfil-${from}-to-${to}`, rows)}>Download report (CSV)</button></div>
             <Tiles items={[
               ['New users', d.period.newUsers], ['Active users', d.period.activeUsers], ['Gifts sent', d.period.giftsSent], ['People who received gifts', d.period.giftReceivers],

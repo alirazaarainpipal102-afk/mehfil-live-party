@@ -5,7 +5,7 @@ import 'people.dart' show meId;
 import 'sample.dart';
 
 class _Room {
-  _Room(this.data, int seats) : seats = [for (var i = 1; i <= seats; i++) {'position': i, 'locked': false, 'muted': false, 'mutedByModerator': false, 'user': null, 'gifts': 0}];
+  _Room(this.data, int seats) : seats = [for (var i = 1; i <= seats; i++) {'position': i, 'locked': false, 'muted': false, 'mutedByModerator': false, 'user': null}];
 
   /// Everything of the room that is not counted from the lists below.
   final Json data;
@@ -59,9 +59,11 @@ class SampleRooms {
   }
 
   Json _view(_Room r) => {
-    ...r.data, 'backgroundUrl': (s.people.all[r.owner]!['wear'] as Map?)?['background'] ?? r.data['backgroundUrl'], 'owner': s.people.all[r.owner], 'online': r.inside.length + (r.data['extra'] as int), 'seatCount': r.seats.length, 'seats': [for (final x in r.seats) {...x, 'gifts': x['user'] == null ? 0 : r.got[(x['user'] as Map)['id']] ?? 0}], 'moderators': [...r.moderators], 'micRequests': r.asks, 'myRole': _role(r, meId),
+    ...r.data, 'backgroundUrl': (s.people.all[r.owner]!['wear'] as Map?)?['background'] ?? r.data['backgroundUrl'], 'owner': s.people.all[r.owner], 'online': r.inside.length + (r.data['extra'] as int), 'seatCount': r.seats.length, 'giftCoins': s.gifts.worth(r.id), 'seats': [for (final x in r.seats) {...x, 'giftCoins': x['user'] == null ? 0 : (r.got[(x['user'] as Map)['id']] ?? 0) + s.gifts.received(r.id, '${(x['user'] as Map)['id']}')}], 'moderators': [...r.moderators], 'micRequests': r.asks, 'myRole': _role(r, meId),
   }..remove('password')..remove('extra')..remove('ownerId');
   String? _role(_Room r, String id) => r.owner == id ? 'owner' : r.moderators.contains(id) ? 'moderator' : null;
+  /// How a banner names a room. Rooms that are not open are not named.
+  Json? place(String id) => _find(id).data['visibility'] == 'public' ? {'id': id, 'publicId': _find(id).data['publicId'], 'title': _find(id).data['title']} : null;
   _Room _find(String id) => _rooms[id] ?? (throw missing);
   void _changed(_Room r) => s.tell({'type': 'room', 'room': _view(r)}, room: r.id);
 
@@ -76,13 +78,6 @@ class SampleRooms {
   Json? brief(String id) {
     final r = _rooms[id];
     return r == null ? null : {'id': id, 'publicId': r.data['publicId'], 'title': r.data['title'], 'visibility': r.data['visibility'], 'status': r.data['status'], 'online': r.inside.length + (r.data['extra'] as int)};
-  }
-
-  void received(String room, String person, int coins) {
-    final r = _rooms[room];
-    if (r == null) return;
-    r.got.update(person, (n) => n + coins, ifAbsent: () => coins);
-    _changed(r);
   }
 
   /// Public ids and titles of people sitting in [room], for gifts.
@@ -128,7 +123,7 @@ class SampleRooms {
         if (r.owner != meId && (_role(r, meId) == null || change.keys.any((k) => !const {'announcement', 'coverUrl', 'backgroundUrl'}.contains(k)))) throw const Refuse(403, 'owner_only', 'Only the room owner can do this.');
         if (change.remove('seatCount') case final int n when n != r.seats.length) {
           if (r.seats.skip(n).any((x) => x['user'] != null)) throw const Refuse(409, 'seats_busy', 'Clear the last microphones first.');
-          r.seats = [...r.seats.take(n), for (var i = r.seats.length + 1; i <= n; i++) {'position': i, 'locked': false, 'muted': false, 'mutedByModerator': false, 'user': null, 'gifts': 0}];
+          r.seats = [...r.seats.take(n), for (var i = r.seats.length + 1; i <= n; i++) {'position': i, 'locked': false, 'muted': false, 'mutedByModerator': false, 'user': null}];
         }
         r.data.addAll(change);
         _changed(r);
@@ -264,6 +259,8 @@ class SampleRooms {
     final others = [for (final id in r.inside) if (id != meId && !r.silent.contains(id)) id];
     if (others.isEmpty) return;
     final from = others[s.random.nextInt(others.length)];
+    // A great gift in another room, for the banner across the top.
+    if (n % 12 == 11) return s.gifts.announce(r.id == 'r2' ? 'r1' : 'r2', 'bilal', 'sana', s.gifts.golden());
     if (n % 5 == 2) return _come(r, s.people.all.keys.elementAt(1 + s.random.nextInt(s.people.all.length - 1)));
     if (n % 5 == 4) {
       final seated = [for (final x in r.seats) if (x['user'] != null && (x['user'] as Map)['id'] != from) (x['user'] as Map)['id'] as String];

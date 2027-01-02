@@ -11,7 +11,7 @@ import { notify } from '../notifications/notify.js';
 import { IN_FAMILY } from './family-room.js';
 import { Live, type Outgoing } from './live.js';
 import { mustOwn } from '../social/pictures.js';
-import { MESSAGE, PERSON, ROOM, ROOM_FROM, roomState } from './snapshot.js';
+import { MESSAGE, PERSON, ROOM, ROOM_FROM, roomGifts, roomState } from './snapshot.js';
 
 export const CATEGORIES = ['music', 'game', 'poetry', 'friendship', 'funny', 'family'] as const;
 /** What moderators may change; the rest is for the owner. */
@@ -302,6 +302,10 @@ export class Rooms implements OnApplicationBootstrap, OnApplicationShutdown {
        WHERE v.room_id = $1 AND v.left_at IS NULL
          AND ($2 OR u.id = $3 OR m.role IN ('owner', 'moderator') OR NOT ${HIDDEN} OR EXISTS (SELECT 1 FROM microphone_seats s WHERE s.room_id = v.room_id AND s.user_id = u.id))
        ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, ${HAS('u.id', 'listFirst')} DESC, v.joined_at LIMIT 200`, [roomId, manager, userId]);
+  }
+  async gifts(roomId: string, userId: string) {
+    await this.mustBePresent(this.db, roomId, userId);
+    return roomGifts(this.db, roomId);
   }
   async banned(roomId: string, userId: string) {
     const room = await this.db.one(`SELECT id, owner_id FROM rooms WHERE id = $1 AND status <> 'closed'`, [roomId]);

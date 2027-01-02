@@ -249,13 +249,13 @@ class LEn extends L {
   String get rankings => 'Rankings';
 
   @override
-  String get topGifters => 'Top gifters';
+  String get topGifters => 'Top Rich';
 
   @override
-  String get topHosts => 'Top hosts';
+  String get topHosts => 'Top Hosts';
 
   @override
-  String get topRooms => 'Top rooms';
+  String get topRooms => 'Top Rooms';
 
   @override
   String get daily => 'Today';
@@ -2182,7 +2182,7 @@ class LEn extends L {
   String get noRankYet => 'Not ranked this week yet';
 
   @override
-  String get topReceivers => 'Top receivers';
+  String get topReceivers => 'Top Charm';
 
   @override
   String get agencies => 'Agencies';
@@ -3701,5 +3701,182 @@ class LEn extends L {
   @override
   String officialDays(int from, int to) {
     return 'Takes $from to $to days';
+  }
+
+  @override
+  String get luckyPlay => 'Lucky play';
+
+  @override
+  String luckyMine(String points) {
+    return '$points lucky points';
+  }
+
+  @override
+  String luckyPoints(String points) {
+    return '$points points';
+  }
+
+  @override
+  String luckyNext(String points, String name) {
+    return '$points more points to unlock $name';
+  }
+
+  @override
+  String get luckySend => 'Send a lucky gift';
+
+  @override
+  String get luckyClosed => 'Lucky gifts are closed at the moment.';
+
+  @override
+  String get luckyFree => 'Free box of the day';
+
+  @override
+  String get luckyChances => 'Chance of each result, for every lucky gift';
+
+  @override
+  String get luckyRule =>
+      'Each lucky gift gives you its price ÷ 1,000, times the number drawn, in lucky points. Points are not coins. They cannot be spent, sent or withdrawn. They only unlock the rewards below.';
+
+  @override
+  String get luckyRewards => 'Rewards';
+
+  @override
+  String get luckyWinners => 'Big draws this week';
+
+  @override
+  String luckyWon(String points) {
+    return 'You got $points lucky points';
+  }
+
+  @override
+  String luckyUnlocked(String name) {
+    return 'Unlocked: $name. It is in your bag.';
+  }
+
+  @override
+  String get roomEarning => 'Room earning';
+
+  @override
+  String get roomToday => 'Today';
+
+  @override
+  String get roomAllTime => 'All time';
+
+  @override
+  String get roomEarningNote =>
+      'The coins spent on gifts in this room. It is a total to look at, not a balance. A new day starts at midnight, Pakistan time.';
+
+  @override
+  String get roomTopSenders => 'Sent the most today';
+
+  @override
+  String get roomTopReceivers => 'Received the most today';
+
+  @override
+  String get roomNoGifts => 'No gifts yet today.';
+
+  @override
+  String get seatReceived => 'Gifts received here today';
+
+  @override
+  String get tabHot => 'Hot';
+
+  @override
+  String get tabStandard => 'Standard';
+
+  @override
+  String get tabPremium => 'Premium';
+
+  @override
+  String get tabLucky => 'Lucky';
+
+  @override
+  String get tabPrime => 'Prime Set';
+
+  @override
+  String get backpack => 'Backpack';
+
+  @override
+  String get allOnMic => 'All on mic';
+
+  @override
+  String comboTimes(int n) {
+    return 'Combo ×$n';
+  }
+
+  @override
+  String get comboAgain => 'Combo';
+
+  @override
+  String get primeBadgeNote => 'Sending a Prime gift gives you the Prime badge for 30 days.';
+
+  @override
+  String get primeBadgeWon => 'You now wear the Prime badge';
+
+  @override
+  String get gloryNote => 'These gifts are announced in every room.';
+
+  @override
+  String bannerIn(String room) {
+    return 'in $room';
+  }
+
+  @override
+  String goToRoom(String room) {
+    return 'Go to the room $room?';
+  }
+
+  @override
+  String get bagPlay => 'Your frames, entrances and badges. Tap one to wear it or take it off.';
+
+  @override
+  String get topLucky => 'Top Lucky';
+
+  @override
+  String get noteLucky => 'Ranked by the lucky points from lucky gifts. A new day starts at midnight, Pakistan time.';
+
+  @override
+  String get ruleLucky => 'Send lucky gifts. The lucky points you get count.';
+
+  @override
+  String get noteGlory =>
+      'Ranked by the coins spent on Golden Glory gifts. A new week starts on Monday, Pakistan time.';
+
+  @override
+  String get ruleGlory => 'Send Golden Glory gifts. Every coin you spend on them counts.';
+
+  @override
+  String get luckyDaily => 'Today\'s lucky ranking';
+
+  @override
+  String get gloryRanking => 'Golden Glory ranking';
+
+  @override
+  String get topFamily => 'Top Family';
+
+  @override
+  String get topAgency => 'Top Agency';
+
+  @override
+  String get rankDaily => 'Daily';
+
+  @override
+  String get rankWeekly => 'Weekly';
+
+  @override
+  String get rankMonthly => 'Monthly';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String rankBadges(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'The first three wear a badge for $days days. Rankings give fame, not coins.',
+      one: 'The first three wear a badge for a day. Rankings give fame, not coins.',
+    );
+    return '$_temp0';
   }
 }

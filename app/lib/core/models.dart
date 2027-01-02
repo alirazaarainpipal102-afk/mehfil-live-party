@@ -80,7 +80,7 @@ extension type Seat(Doc d) {
   String get photo => d.s('photo');
   String get frame => d.s('frameUrl');
   /// Coins of the gifts this person got in the room since it opened.
-  int get gifts => d.i('gifts');
+  int get gifts => d.i('giftCoins');
   int get agoraUid => d.i('publicId');
   bool get muted => d.b('muted') || d.b('hostMuted');
   bool get hostMuted => d.b('hostMuted');

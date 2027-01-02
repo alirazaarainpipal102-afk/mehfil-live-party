@@ -10,11 +10,15 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../membership/look.dart';
+import '../room/gifts.dart' show SeatGift;
 import 'live_api.dart';
 
 /// The host's seat in the middle, and the others in rows of four below it.
 class LiveSeats extends ConsumerWidget {
-  const LiveSeats({super.key, required this.seats, required this.emoji, required this.onTap});
+  const LiveSeats({super.key, required this.seats, required this.emoji, required this.onTap, this.gifts});
+
+  /// Small gifts play on the seat of whoever got them.
+  final Stream<Doc>? gifts;
   final List<Seat> seats;
   final Map<String, String> emoji;
   final void Function(Seat) onTap;
@@ -23,7 +27,7 @@ class LiveSeats extends ConsumerWidget {
     valueListenable: ref.read(voiceProvider).speaking,
     builder: (_, speaking, _) {
       if (seats.isEmpty) return const SizedBox.shrink();
-      Widget tile(Seat s, {bool host = false}) => LiveSeat(s, host: host, small: seats.length > 9, emoji: emoji[s.uid], talking: !s.empty && !s.muted && speaking.contains(s.agoraUid), onTap: () => onTap(s));
+      Widget tile(Seat s, {bool host = false}) => LiveSeat(s, host: host, small: seats.length > 9, emoji: emoji[s.uid], talking: !s.empty && !s.muted && speaking.contains(s.agoraUid), onTap: () => onTap(s), gifts: gifts);
       final others = seats.sublist(1);
       return ListView(padding: const EdgeInsets.fromLTRB(8, 8, 8, 0), children: [
         Center(child: SizedBox(width: 130, child: tile(seats.first, host: true))),
@@ -36,7 +40,8 @@ class LiveSeats extends ConsumerWidget {
 
 /// One microphone: who sits there, whether they speak, and what they received in this room.
 class LiveSeat extends StatelessWidget {
-  const LiveSeat(this.seat, {super.key, required this.talking, required this.onTap, this.host = false, this.small = false, this.emoji});
+  const LiveSeat(this.seat, {super.key, required this.talking, required this.onTap, this.host = false, this.small = false, this.emoji, this.gifts});
+  final Stream<Doc>? gifts;
   final Seat seat;
   final bool talking, host;
 
@@ -63,6 +68,7 @@ class LiveSeat extends StatelessWidget {
             else
               FramedAvatar(seat.photo, frame: seat.frame, name: seat.name, size: size, ring: host ? C.gold : null),
             if (p != null && seat.muted) PositionedDirectional(bottom: box * .1, end: box * .08, child: const CircleAvatar(radius: 9, backgroundColor: C.danger, child: Icon(Icons.mic_off, size: 11, color: Colors.white))),
+            if (p != null && gifts != null) Positioned.fill(child: SeatGift(key: ValueKey(seat.uid), events: gifts!, uid: seat.uid)),
             if (emoji case final e?) _Face(e, key: ValueKey(e), size: size * .86),
           ])),
           Row(mainAxisSize: MainAxisSize.min, children: [
@@ -72,7 +78,7 @@ class LiveSeat extends StatelessWidget {
               ? Text(host ? context.t.hostSeat : '${seat.index}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, height: 1.3, color: C.muted))
               : MemberName(seat.name, vip: p.vip, svip: p.svip, on: p.goldName, style: const TextStyle(fontSize: 11.5, height: 1.3, color: Colors.white))),
           ]),
-          SizedBox(height: 19, child: p == null ? null : Tooltip(message: context.t.receivedHere, child: Container(
+          SizedBox(height: 19, child: p == null ? null : Tooltip(message: context.t.seatReceived, child: Container(
             margin: const EdgeInsets.only(top: 2), padding: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: Colors.black.withValues(alpha: .35), borderRadius: BorderRadius.circular(10)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [const CoinIcon(size: 11), const SizedBox(width: 3), Text(compact(seat.gifts), style: const TextStyle(fontSize: 10.5, height: 1.4, fontWeight: FontWeight.w600, color: C.cream))]),
           ))),

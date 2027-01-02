@@ -147,6 +147,16 @@ await dialog.getByText('are fixed').waitFor();
 assert.equal(await dialog.getByLabel('Price in coins').count(), 0);
 await click('Cancel', dialog);
 await shot('admin-gifts');
+await click('Lucky settings');
+await dialog.getByText('0.05%').waitFor();
+await dialog.getByLabel('Weight 1').fill('6900');
+await click('Add a result', dialog);
+await dialog.getByLabel('Multiplier 7').fill('20');
+await dialog.getByLabel('Weight 7').fill('100');
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await shot('admin-lucky-gifts');
+await click('Save lucky gifts', dialog);
+await page.getByText('Lucky gifts saved.').waitFor();
 
 const phoneApi = async (method, path, token, data) => {
   const r = await fetch(`http://127.0.0.1:4100/v1${path}`, { method, headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: data && JSON.stringify(data) });
@@ -157,6 +167,8 @@ const phoneApi = async (method, path, token, data) => {
 const db = (sql) => execFileSync('psql', ['-q', '-v', 'ON_ERROR_STOP=1', process.env.DATABASE_URL, '-c', sql]);
 const signIn = async (phone) => { await phoneApi('POST', '/auth/otp/request', '', { phone }); return phoneApi('POST', '/auth/otp/verify', '', { phone, code: '731902', deviceId: `e2e-${phone}` }); };
 const sana = await signIn(process.env.SANA_PHONE), friend = await signIn(process.env.FRIEND_PHONE);
+const chances = await phoneApi('GET', '/lucky', sana.accessToken);
+assert.deepEqual([chances.total, chances.odds.find((o) => o.multiplier === 20).weight, chances.odds[0].weight], [10_000, 100, 6900]);
 const attar = (await phoneApi('GET', '/gifts', sana.accessToken)).gifts.find((g) => g.name === 'Attar');
 await phoneApi('POST', '/gifts/send', sana.accessToken, { giftId: attar.id, priceCoins: 30000, receiverId: friend.userId, quantity: 2, requestId: crypto.randomUUID() });
 await page.getByRole('link', { name: 'Gift transactions' }).click();
@@ -373,6 +385,27 @@ await page.getByRole('link', { name: 'Rankings', exact: true }).click();
 await page.getByRole('row', { name: /1 Test Sana.*30,000/ }).waitFor();
 await click('Agencies');
 await page.getByText('No gifts count here in this time.').waitFor();
+await click('Gift senders');
+await page.getByText('No badges yet.').waitFor();
+// Yesterday ended for everybody: the same gift one day earlier. The server gives the badges once a minute.
+db(`SET session_replication_role = replica; UPDATE app_settings SET value = to_jsonb(now() - interval '3 days') WHERE key = 'ranking_badges_since'; UPDATE gift_transactions SET created_at = created_at - interval '1 day'`);
+for (let i = 0; i < 40 && !await page.getByRole('cell', { name: 'Gold Top Rich' }).count(); i++) { await page.waitForTimeout(2000); await click('Gift receivers'); await click('Gift senders'); await page.waitForTimeout(400); }
+db(`SET session_replication_role = replica; UPDATE gift_transactions SET created_at = created_at + interval '1 day'`);
+await page.getByRole('row', { name: /Day.*Test Sana.*30,000.*Gold Top Rich/ }).waitFor();
+await shot('admin-ranking-badges');
+assert.ok((await phoneApi('GET', '/me/bag', sana.accessToken)).some((i) => i.name === 'Gold Top Rich' && i.equipped));
+await click('Take back', page.getByRole('row', { name: /Day.*Gold Top Rich/ }));
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Take back', dialog);
+await page.getByText('The badge was taken back.').waitFor();
+await click('Stop giving badges');
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Stop', dialog);
+await page.getByText('Rankings give no badges now.').waitFor();
+await click('Give badges again');
+await dialog.getByLabel('Reason').fill('End-to-end test');
+await click('Start', dialog);
+await page.getByText('Rankings give badges again.').waitFor();
 await page.getByRole('link', { name: 'Store', exact: true }).first().click();
 await click('Badges');
 await click('New badge');
@@ -381,7 +414,7 @@ await dialog.getByLabel('Who can have it').selectOption('event');
 await click('Save', dialog);
 await page.getByText('Saved: Rose Champion.').waitFor();
 await page.getByRole('link', { name: 'Events', exact: true }).click();
-await page.getByText('No events yet.').waitFor();
+await page.getByText('Lucky Champion of the day').waitFor(); // there from the start
 await click('New event');
 await dialog.getByLabel('Title', { exact: true }).fill('Gift Night');
 await dialog.getByLabel('Title in Urdu').fill('تحفوں کی رات');
@@ -389,15 +422,16 @@ const pakistan = (minutes) => new Date(Math.ceil(Date.now() / 60_000) * 60_000 +
 await dialog.getByLabel('Starts').fill(pakistan(-3)); // started moments ago: allowed, so that it runs at once
 await dialog.getByLabel('Ends').fill(pakistan(60));
 await dialog.getByLabel('Coins needed for a reward').fill('1000');
-await click('Add reward', dialog);
-await dialog.getByLabel('Item').selectOption({ label: 'Badge: Rose Champion' });
-await dialog.getByLabel('Days (empty: permanent)').fill('30');
+const first = dialog.getByRole('group', { name: 'Reward 1' });
+assert.equal(await first.getByLabel('Item').evaluate((s) => s.selectedOptions[0].textContent), 'Badge: Event Champion', 'winners get the event badges unless something else is chosen');
+await first.getByLabel('Item').selectOption({ label: 'Badge: Rose Champion' });
+await first.getByLabel('Days (empty: permanent)').fill('30');
 await shot('admin-event-form');
 await click('Save as draft', dialog);
 await page.getByRole('heading', { name: 'Gift Night' }).waitFor();
 await page.getByText('draft', { exact: true }).waitFor();
 const eventPage = new URL(page.url()).pathname, eventId = eventPage.split('/').at(-1);
-assert.equal((await phoneApi('GET', '/events', sana.accessToken)).running.length, 0, 'a draft is not public');
+assert.equal((await phoneApi('GET', '/events', sana.accessToken)).running.map((e) => e.board).join(), 'lucky', 'a draft is not public');
 await click('Publish');
 await click('Publish event', dialog);
 await page.getByText('Published. People can see it in the app.').waitFor();
@@ -489,8 +523,7 @@ await dialog.getByLabel('Trivia').check();
 await dialog.getByLabel('Starts').fill(pakistan(-3));
 await dialog.getByLabel('Ends').fill(pakistan(60));
 await dialog.getByLabel('Points needed for a reward').fill('10');
-await click('Add reward', dialog);
-await dialog.getByLabel('Item').selectOption({ label: 'Badge: Rose Champion' });
+await dialog.getByRole('group', { name: 'Reward 1' }).getByLabel('Item').selectOption({ label: 'Badge: Rose Champion' });
 await click('Save as draft', dialog);
 await page.getByRole('heading', { name: 'Trivia Cup' }).waitFor();
 const cupPage = new URL(page.url()).pathname;
@@ -607,6 +640,16 @@ await page.waitForTimeout(5500); // the server sends every 5 seconds
 await click('Refresh');
 await page.getByRole('row', { name: /Welcome/ }).getByText('sent', { exact: true }).waitFor();
 await shot('admin-notifications');
+await click('Send global banner');
+await dialog.getByLabel('Text', { exact: true }).fill('Eid Mubarak from Mehfil Live!');
+await dialog.getByLabel('Text in Urdu').fill('محفل لائیو کی طرف سے عید مبارک!');
+await click('Send to everybody', dialog);
+await page.getByText('The banner is on every open app.').waitFor();
+await page.getByRole('row', { name: /Eid Mubarak/ }).getByText('running', { exact: true }).waitFor();
+await shot('admin-global-banner');
+await click('Take down');
+await click('Take down', dialog);
+await page.getByText('The banner was taken down.').waitFor();
 
 // A second administrator with a smaller role, after the first confirmation has expired.
 await page.getByRole('link', { name: 'Administrators' }).click();
@@ -620,6 +663,8 @@ await click('Create', dialog);
 assert.match(await page.getByRole('textbox', { name: 'One-time link' }).inputValue(), /\/setup#/);
 await click('Done');
 await page.getByRole('link', { name: 'Activity log' }).click();
+await page.getByText('Global banner sent').first().waitFor();
+await click('Older'); // more than fifty actions since then
 await page.getByText('Wallet adjusted').first().waitFor();
 await click('Sign-ins');
 await page.getByText('signed in').first().waitFor();

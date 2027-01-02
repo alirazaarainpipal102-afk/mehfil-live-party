@@ -12,6 +12,7 @@ import 'package:mehfil_live_party/core/widgets.dart' show BusyButton;
 import 'package:mehfil_live_party/features/home/home.dart' show CreateRoomButton;
 import 'package:mehfil_live_party/features/live/live_api.dart';
 import 'package:mehfil_live_party/features/people/voice_note.dart';
+import 'package:mehfil_live_party/core/services.dart' show newRequestId;
 import 'package:mehfil_live_party/preview/sample/sample.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -45,7 +46,7 @@ void main() {
   }
 
   const pages = [
-    '/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/seller', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/family/f1', '/rankings', '/events', '/event/e1', '/event/e3',
+    '/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/seller', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/family/f1', '/rankings', '/rankings?board=lucky&period=today', '/rankings?board=golden_glory', '/events', '/event/e0', '/event/e1', '/event/e3',
     '/games', '/patti/simple', '/patti/pro', '/patti/plus', '/play/lucky_wheel', '/play/dice', '/play/teen_haath', '/play/dawat', '/play/dawat_pro', '/play/sher_baaz', '/play/andar_bahar', '/play/saat', '/play/phal', '/play/gaari', '/play/ghora', '/play/dawat_line', '/games/history', '/blind-box', '/host', '/host?tab=agency', '/user/ayesha', '/moments', '/moments?person=ayesha', '/user/sana', '/chat/ayesha', '/room/r1', '/room/r3',
   ];
   for (final lang in ['en', 'ur']) {
@@ -220,8 +221,15 @@ void main() {
       await api.call('POST', '/v1/gifts/send', {'giftId': 'g-rose', 'receiverId': 'bilal', 'roomId': id, 'quantity': 10, 'priceCoins': 2000, 'requestId': 'q1'});
     }
     expect((await get('/v1/me/wallet'))['purchasedCoins'], before - 20000);
+    final shelf = await get('/v1/gifts'), tabs = {for (final g in shelf['gifts'] as List) (g as Map)['tab']};
+    expect((tabs.length, (shelf['hot'] as List).length, (shelf['gifts'] as List).length), (5, 12, 68));
+    Future<Map<dynamic, dynamic>> send(String code, int price, int n) async => (await api.call('POST', '/v1/gifts/send', {'giftId': 'g-$code', 'receiverId': 'bilal', 'roomId': id, 'quantity': n, 'priceCoins': price, 'requestId': newRequestId()}))! as Map;
+    final lucky = await send('lucky_clover', 1000, 10), again = await send('lucky_clover', 1000, 10);
+    expect([lucky['combo'], again['combo'], ((lucky['lucky'] as Map)['points'] as int) >= 10], [1, 2, true]);
+    expect(((await join())['seats'] as List).where((x) => (x as Map)['giftCoins'] == 40000), hasLength(1));
+    expect((await get('/v1/rooms/$id/gifts'))['today'], 40000);
     await api.call('POST', '/v1/recharge/orders', {'packageId': 'p0', 'requestId': 'q2'});
-    expect((await get('/v1/me/wallet'))['purchasedCoins'], before - 20000, reason: 'an order never adds coins');
+    expect((await get('/v1/me/wallet'))['purchasedCoins'], before - 40000, reason: 'an order never adds coins');
     await expectLater(api.call('POST', '/v1/withdrawals', {'channel': 'official', 'earnings': 999000000}), throwsA(isA<Object>()));
 
     Future<int> stock() async => ((await get('/v1/seller'))['stats'] as Map)['inventory'] as int;
