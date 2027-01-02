@@ -37,6 +37,7 @@ String? inboxTarget(Doc n) {
     'recharge' when data.s('orderId').isNotEmpty => '/recharge/${data.s('orderId')}',
     'recharge' => '/wallet',
     'withdrawal' => '/withdraw',
+    'seller' => '/seller',
     'membership' => '/vip',
     'golden_glory' => '/bag',
     // News for the owner of an agency opens the agency panel, everything else the host page.

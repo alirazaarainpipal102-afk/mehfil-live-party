@@ -36,7 +36,9 @@ import 'features/live/live_room_screen.dart';
 import 'features/membership/levels.dart';
 import 'features/membership/store.dart';
 import 'features/money/payouts.dart';
+import 'features/money/play_store.dart';
 import 'features/money/recharge.dart';
+import 'features/money/seller_panel.dart';
 import 'features/money/sellers.dart';
 import 'features/room/room_screen.dart';
 import 'features/social/chat.dart';
@@ -47,7 +49,7 @@ import 'features/wallet/withdraw.dart';
 import 'l10n/gen/app_localizations.dart';
 
 /// Screens that work with server/ today. The others open again as their modules move there.
-const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/rankings', '/events', '/games', '/games/history', '/blind-box', '/host', '/moments'};
+const _onServer = {'/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/seller', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/rankings', '/events', '/games', '/games/history', '/blind-box', '/host', '/moments'};
 const _onServerPrefixes = ['/room/', '/support/', '/recharge/', '/user/', '/chat/', '/family/', '/event/', '/game/', '/play/', '/patti/', '/moment/'];
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -61,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final open = s.matchedLocation == '/login' || s.matchedLocation == '/splash';
       if (uid.value == null) return s.matchedLocation == '/login' ? null : '/login';
       if (ref.read(connectedProvider) && !_onServer.contains(s.matchedLocation) && !_onServerPrefixes.any(s.matchedLocation.startsWith)) return '/';
+      if (ref.read(playBuildProvider) && const {'/sellers', '/seller', '/trades'}.contains(s.matchedLocation)) return '/wallet';
       return open ? '/' : null;
     },
     routes: [
@@ -80,9 +83,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/support/:id', builder: (_, s) => TicketScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/wallet', builder: (_, _) => ref.read(connectedProvider) ? const ApiWalletScreen() : const WalletScreen()),
       GoRoute(path: '/sellers', builder: (_, _) => ref.read(connectedProvider) ? const CoinSellersScreen() : const SellersScreen()),
+      GoRoute(path: '/seller', builder: (_, _) => const SellerPanelScreen()),
       GoRoute(path: '/trades', builder: (_, _) => const TradesScreen()),
       GoRoute(path: '/withdraw', builder: (_, _) => ref.read(connectedProvider) ? const PayoutsScreen() : const WithdrawScreen()),
-      GoRoute(path: '/recharge', builder: (_, _) => const RechargeScreen()),
+      GoRoute(path: '/recharge', builder: (_, _) => ref.read(playBuildProvider) ? const PlayRechargeScreen() : const RechargeScreen()),
       GoRoute(path: '/recharge/:id', builder: (_, s) => OrderScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/vip', builder: (_, _) => const LevelsScreen()),
       GoRoute(path: '/store', builder: (_, _) => const StoreScreen()),

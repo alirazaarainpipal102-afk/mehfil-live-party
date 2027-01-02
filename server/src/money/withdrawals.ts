@@ -11,6 +11,8 @@ import { once, post } from '../ledger/ledger.js';
 import { EXPORT_LIMIT, explained, exportable, inPeriod, lockUser, moneySettings, notify, page, paged, paisa, paymentReference, period, reason, requestId, search, uuid } from './shared.js';
 
 export const OPEN = ['pending', 'under_review', 'approved', 'processing'];
+/** A seller request still open after this many hours is shown to the office as late. */
+const SELLER_HOURS = 24;
 type By = { admin?: string; user?: string };
 
 function validIban(v: string) {
@@ -21,10 +23,13 @@ function validIban(v: string) {
 const requestBody = z.object({
   channel: z.enum(['official', 'seller']), sellerCode: z.string().trim().toUpperCase().max(20).optional(),
   earnings: z.number().int().min(1).max(1e13),
-  payoutMethod: z.enum(['jazzcash', 'easypaisa', 'bank_transfer']), payoutAccount: z.string().max(40).transform((v) => v.replace(/[\s-]/g, '').toUpperCase()), payoutName: z.string().trim().min(3).max(80),
+  /** `coins`: a seller sends coins to the person's own wallet, so no account is needed. */
+  payoutMethod: z.enum(['jazzcash', 'easypaisa', 'bank_transfer', 'coins']), payoutAccount: z.string().max(40).default('').transform((v) => v.replace(/[\s-]/g, '').toUpperCase()), payoutName: z.string().trim().max(80).default(''),
   requestId,
 }).refine((b) => (b.channel === 'seller') === !!b.sellerCode, { path: ['sellerCode'], error: 'choose a seller for the seller channel only' })
-  .refine((b) => (b.payoutMethod === 'bank_transfer' ? validIban(b.payoutAccount) : /^03\d{9}$/.test(b.payoutAccount)), { path: ['payoutAccount'], error: 'use a mobile account number such as 03001234567, or a Pakistani IBAN for a bank' });
+  .refine((b) => b.payoutMethod !== 'coins' || b.channel === 'seller', { path: ['payoutMethod'], error: 'only a seller can pay in coins' })
+  .refine((b) => b.payoutMethod === 'coins' || b.payoutName.length >= 3, { path: ['payoutName'], error: 'is too short' })
+  .refine((b) => b.payoutMethod === 'coins' || (b.payoutMethod === 'bank_transfer' ? validIban(b.payoutAccount) : /^03\d{9}$/.test(b.payoutAccount)), { path: ['payoutAccount'], error: 'use a mobile account number such as 03001234567, or a Pakistani IBAN for a bank' });
 
 /** Moves withdrawals between states. Every change is one database transaction with its ledger entry and its history line. */
 @Injectable()
@@ -65,8 +70,17 @@ export class Withdrawals {
       `UPDATE withdrawals w SET status = 'completed', settle_transaction_id = $2, payment_reference = $3, paid_paisa = $4, proof_file_id = $5, paid_at = coalesce(paid_at, now()),
          seller_commission_cents = coalesce((SELECT w.usd_cents * payout_commission_bps / 10000 FROM sellers s WHERE s.user_id = w.seller_id), 0) WHERE id = $1`, [w.id, settle, paid.reference, paid.paisa, paid.proof]);
     await this.event(tx, w.id, w.status, 'completed', by, note);
-    await notify(tx, w.user_id, 'withdrawal', { en: ['Withdrawal completed', `Payment reference: ${paid.reference}`], ur: ['رقم بھیج دی گئی', `ادائیگی کا حوالہ: ${paid.reference}`] }, { withdrawalId: w.id });
+    const n = w.payout_coins?.toLocaleString('en');
+    await notify(tx, w.user_id, 'withdrawal', n ? { en: ['Withdrawal completed', `The seller sent ${n} coins to your wallet.`], ur: ['کوائنز مل گئے', `سیلر نے ${n} کوائنز آپ کے والٹ میں بھیج دیے۔`] }
+      : { en: ['Withdrawal completed', `Payment reference: ${paid.reference}`], ur: ['رقم بھیج دی گئی', `ادائیگی کا حوالہ: ${paid.reference}`] }, { withdrawalId: w.id });
     return settle;
+  }
+  tellSeller(tx: Sql, sellerId: string, id: string) {
+    return notify(tx, sellerId, 'seller', { en: ['New withdrawal request', 'A customer asked you to pay out a withdrawal.'], ur: ['رقم نکالنے کی نئی درخواست', 'ایک کسٹمر نے آپ سے رقم مانگی ہے۔'] }, { withdrawalId: id });
+  }
+  /** The person gets exactly the PKR amount promised when they asked. */
+  checkAmount(w: Row, paisa: number) {
+    if (w.payout_paisa !== null && paisa !== w.payout_paisa) throw conflict('wrong_amount', `Exactly PKR ${(w.payout_paisa / 100).toLocaleString('en')} must be sent for this withdrawal.`);
   }
   /** The proof must be a payout picture from the same administrator or seller. */
   async checkProof(tx: Sql, id: string | undefined, by: By) {
@@ -74,7 +88,7 @@ export class Withdrawals {
   }
 }
 
-const MINE = `SELECT w.id, w.channel, s.seller_code AS "sellerCode", s.business_name AS "sellerName", s.contact AS "sellerContact", w.earnings, w.usd_cents AS "usdCents", w.payout_method AS "payoutMethod", w.payout_account AS "payoutAccount", w.payout_name AS "payoutName",
+const MINE = `SELECT w.id, w.channel, s.seller_code AS "sellerCode", s.business_name AS "sellerName", s.contact AS "sellerContact", w.earnings, w.usd_cents AS "usdCents", w.payout_paisa AS "payoutPaisa", w.payout_coins AS "payoutCoins", w.payout_method AS "payoutMethod", w.payout_account AS "payoutAccount", w.payout_name AS "payoutName",
     w.status, w.payment_reference AS "paymentReference", w.paid_paisa AS "paidPaisa", w.paid_at AS "paidAt", w.proof_file_id AS "proofFileId", w.decision_reason AS "decisionReason", w.due_at AS "dueAt", w.created_at AS "createdAt",
     w.channel = 'seller' AND w.status = 'processing' AND w.paid_at IS NOT NULL AS "confirmReceipt", w.status IN ('pending','under_review') AS "canCancel"
   FROM withdrawals w LEFT JOIN sellers s ON s.user_id = w.seller_id WHERE w.user_id = $1`;
@@ -88,7 +102,9 @@ export class WithdrawalsController {
   async options(@Me() me: UserCtx) {
     const s = await moneySettings(this.db);
     return {
-      enabled: s.withdrawals_enabled, earningsPerUsd: s.earnings_per_usd, minimumEarnings: s.min_withdrawal_earnings, officialHours: s.official_withdrawal_hours,
+      enabled: s.withdrawals_enabled, earningsPerUsd: s.earnings_per_usd, paisaPerUsd: s.paisa_per_usd, minimumEarnings: s.min_withdrawal_earnings, officialHours: s.official_withdrawal_hours,
+      /** What a seller gives for PKR 1,000 when somebody takes coins; null while that is closed. */
+      coinsPer1000Pkr: s.seller_trading_enabled ? s.seller_coins_per_1000_pkr : null,
       sellers: s.withdrawals_enabled ? await this.db.query(`SELECT seller_code AS code, business_name AS name, contact FROM sellers WHERE status = 'approved' AND can_pay_withdrawals AND user_id <> $1 ORDER BY business_name LIMIT 200`, [me.id]) : [],
     };
   }
@@ -113,6 +129,8 @@ export class WithdrawalsController {
       // Whole cents only, so nothing is lost to rounding.
       if ((b.earnings * 100) % s.earnings_per_usd !== 0) throw bad('not_whole_cents', `Use a multiple of ${(s.earnings_per_usd / 100).toLocaleString('en')} earnings.`);
       const cents = (b.earnings * 100) / s.earnings_per_usd;
+      const promised = (cents * s.paisa_per_usd) / 100, inCoins = b.payoutMethod === 'coins', coins = inCoins ? Math.floor((promised * s.seller_coins_per_1000_pkr) / 100_000) : null;
+      if (inCoins && !s.seller_trading_enabled) throw conflict('trading_off', 'Coin sellers are not open yet.');
       let sellerId: string | null = null;
       if (b.channel === 'seller') {
         sellerId = (await tx.one(`SELECT user_id FROM sellers WHERE seller_code = $1 AND status = 'approved' AND can_pay_withdrawals FOR SHARE`, [b.sellerCode]))?.user_id ?? null;
@@ -128,11 +146,12 @@ export class WithdrawalsController {
         entries: [{ user: me.id, account: 'eligible_earnings', amount: -b.earnings }, { user: me.id, account: 'reserved_withdrawal', amount: b.earnings }],
       });
       await tx.query(
-        `INSERT INTO withdrawals (id, user_id, channel, seller_id, earnings, earnings_per_usd, usd_cents, payout_method, payout_account, payout_name, reserve_transaction_id, large, due_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, now() + make_interval(hours => $13))`,
-        [id, me.id, b.channel, sellerId, b.earnings, s.earnings_per_usd, cents, b.payoutMethod, b.payoutAccount, b.payoutName, reserve, recent + cents >= s.withdrawal_dual_approval_cents, s.official_withdrawal_hours]);
+        `INSERT INTO withdrawals (id, user_id, channel, seller_id, earnings, earnings_per_usd, usd_cents, payout_method, payout_account, payout_name, reserve_transaction_id, large, due_at, paisa_per_usd, payout_paisa, payout_coins)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, now() + make_interval(hours => $13), $14, $15, $16)`,
+        [id, me.id, b.channel, sellerId, b.earnings, s.earnings_per_usd, cents, b.payoutMethod, ...(inCoins ? [String((await tx.one('SELECT public_id AS id FROM users WHERE id = $1', [me.id]))!.id), 'Mehfil wallet'] : [b.payoutAccount, b.payoutName]), reserve,
+          recent + cents >= s.withdrawal_dual_approval_cents, sellerId ? SELLER_HOURS : s.official_withdrawal_hours, s.paisa_per_usd, promised, coins]);
       await this.service.event(tx, id, null, 'pending', { user: me.id });
-      if (sellerId) await notify(tx, sellerId, 'seller', { en: ['New withdrawal request', 'A customer asked you to pay out a withdrawal.'], ur: ['رقم نکالنے کی نئی درخواست', 'ایک کسٹمر نے آپ سے رقم مانگی ہے۔'] }, { withdrawalId: id });
+      if (sellerId) await this.service.tellSeller(tx, sellerId, id);
       return { id };
     })));
     return this.one(me, id);
@@ -180,7 +199,7 @@ export class AdminWithdrawalsController {
 
   private find(s: ListQuery, limit: number, offset: number) {
     return this.db.query(
-      `SELECT w.id, w.user_id AS "userId", u.public_id AS "userPublicId", u.username, w.channel, s.seller_code AS "sellerCode", w.earnings, w.usd_cents AS "usdCents", w.payout_method AS "payoutMethod", w.payout_account AS "payoutAccount", w.payout_name AS "payoutName",
+      `SELECT w.id, w.user_id AS "userId", u.public_id AS "userPublicId", u.username, w.channel, s.seller_code AS "sellerCode", w.earnings, w.usd_cents AS "usdCents", w.payout_paisa AS "payoutPaisa", w.payout_coins AS "payoutCoins", w.payout_method AS "payoutMethod", w.payout_account AS "payoutAccount", w.payout_name AS "payoutName",
          w.status, w.large, w.paid_at AS "paidAt", w.paid_paisa AS "paidPaisa", w.payment_reference AS "paymentReference", w.decision_reason AS "decisionReason", w.created_at AS "createdAt", w.due_at AS "dueAt",
          w.status = ANY($8) AND w.due_at < now() AS overdue, count(*) OVER ()::int AS total
        FROM withdrawals w JOIN users u ON u.id = w.user_id LEFT JOIN sellers s ON s.user_id = w.seller_id
@@ -203,7 +222,7 @@ export class AdminWithdrawalsController {
   @Get(':id') @Perm('withdrawals.read')
   async detail(@Param('id', { schema: uuid }) id: string) {
     const w = await this.db.one(
-      `SELECT w.id, w.user_id AS "userId", u.public_id AS "userPublicId", u.username, w.channel, s.seller_code AS "sellerCode", s.business_name AS "sellerName", w.seller_id AS "sellerId", w.earnings, w.earnings_per_usd AS "earningsPerUsd", w.usd_cents AS "usdCents",
+      `SELECT w.id, w.user_id AS "userId", u.public_id AS "userPublicId", u.username, w.channel, s.seller_code AS "sellerCode", s.business_name AS "sellerName", w.seller_id AS "sellerId", w.earnings, w.earnings_per_usd AS "earningsPerUsd", w.usd_cents AS "usdCents", w.paisa_per_usd AS "paisaPerUsd", w.payout_paisa AS "payoutPaisa", w.payout_coins AS "payoutCoins",
          w.payout_method AS "payoutMethod", w.payout_account AS "payoutAccount", w.payout_name AS "payoutName", w.status, w.large, a.name AS "approvedBy", w.approved_by AS "approvedById", w.payment_reference AS "paymentReference",
          w.paid_paisa AS "paidPaisa", w.paid_at AS "paidAt", w.proof_file_id AS "proofFileId", w.decision_reason AS "decisionReason", w.due_at AS "dueAt", w.created_at AS "createdAt", w.reserve_transaction_id AS "reserveTransactionId", w.settle_transaction_id AS "settleTransactionId"
        FROM withdrawals w JOIN users u ON u.id = w.user_id LEFT JOIN sellers s ON s.user_id = w.seller_id LEFT JOIN admin_accounts a ON a.id = w.approved_by WHERE w.id = $1`, [id]);
@@ -223,13 +242,20 @@ export class AdminWithdrawalsController {
   }
 
   /**
-   * Official channel: review, approve, process, complete. Seller channel: approve (large amounts only), then
-   * the seller pays, then the user or an administrator completes. Reject is possible until completion.
+   * Official channel: review, approve, process, complete. Seller channel: the seller
+   * accepts and pays without the office, then the user or an administrator completes; `review` holds the request until
+   * it is approved. A large one can be approved after completion, which its settlement needs. Reject is possible until completion.
    */
   @Post(':id/action') @Perm('withdrawals.review', { confirm: true }) @HttpCode(200)
   act(@Admin() a: AdminCtx, @Param('id', { schema: uuid }) id: string, @Body({ schema: actionBody }) b: z.output<typeof actionBody>) {
     return explained(this.db.tx(async (tx) => {
       const w = await this.service.lock(tx, id), by = { admin: a.id };
+      if (b.action === 'approve' && w.status === 'completed' && w.channel === 'seller' && w.large && !w.approved_by) {
+        await tx.query('UPDATE withdrawals SET approved_by = $2 WHERE id = $1', [id, a.id]);
+        await this.service.event(tx, id, 'completed', 'completed', by, b.note ?? 'Approved for settlement');
+        await audit(tx, a, 'withdrawal.approved', { type: 'user', id: w.user_id }, { withdrawalId: id, usdCents: w.usd_cents, forSettlement: true }, b.note);
+        return { status: 'completed' };
+      }
       if (!FROM[b.action].includes(w.status)) throw conflict('wrong_status', `This withdrawal is ${w.status.replace('_', ' ')}.`);
       const log = (action: string, detail: object, why?: string) => audit(tx, a, `withdrawal.${action}`, { type: 'user', id: w.user_id }, { withdrawalId: id, earnings: w.earnings, usdCents: w.usd_cents, ...detail }, why);
       switch (b.action) {
@@ -243,6 +269,7 @@ export class AdminWithdrawalsController {
           const paid = seller ? { reference: w.payment_reference as string, paisa: w.paid_paisa as number, proof: w.proof_file_id as string | null }
             : { reference: b.paymentReference, paisa: b.paidPaisa, proof: b.proofFileId ?? null };
           if (!paid.reference || !paid.paisa) throw bad('payment_required', 'Enter the payment reference and the amount sent.');
+          this.service.checkAmount(w, paid.paisa);
           if (!seller) await this.service.checkProof(tx, b.proofFileId, by);
           await this.service.complete(tx, w, by, { reference: paid.reference, paisa: paid.paisa, proof: paid.proof }, b.note);
           await log('completed', { paymentReference: paid.reference, paidPaisa: paid.paisa }, b.note);
@@ -254,6 +281,7 @@ export class AdminWithdrawalsController {
       }
       const to = { review: 'under_review', approve: 'approved', process: 'processing' }[b.action];
       await this.service.move(tx, w, to, by, b.note);
+      if (to === 'approved' && w.seller_id) await this.service.tellSeller(tx, w.seller_id, id);
       await log(to, {}, b.note);
       return { status: to };
     }));

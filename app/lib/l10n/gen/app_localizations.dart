@@ -1145,12 +1145,6 @@ abstract class L {
   /// **'Share a moment…'**
   String get shareMoment;
 
-  /// No description provided for @deleteMoment.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete this moment?'**
-  String get deleteMoment;
-
   /// No description provided for @noMoments.
   ///
   /// In en, this message translates to:
@@ -2510,19 +2504,19 @@ abstract class L {
   /// No description provided for @purchasedCoins.
   ///
   /// In en, this message translates to:
-  /// **'Purchased Coins'**
+  /// **'Coins'**
   String get purchasedCoins;
 
   /// No description provided for @eligibleEarnings.
   ///
   /// In en, this message translates to:
-  /// **'Eligible Earnings'**
+  /// **'Diamonds'**
   String get eligibleEarnings;
 
   /// No description provided for @pendingEarnings.
   ///
   /// In en, this message translates to:
-  /// **'Pending Earnings'**
+  /// **'Pending diamonds'**
   String get pendingEarnings;
 
   /// No description provided for @reservedWithdrawal.
@@ -2540,7 +2534,7 @@ abstract class L {
   /// No description provided for @earningsNote.
   ///
   /// In en, this message translates to:
-  /// **'Earned from approved activity. Kept apart from coins.'**
+  /// **'Earned from gifts and approved activity. Only diamonds can be withdrawn.'**
   String get earningsNote;
 
   /// No description provided for @loadMore.
@@ -3602,7 +3596,7 @@ abstract class L {
   /// No description provided for @payoutsClosed.
   ///
   /// In en, this message translates to:
-  /// **'Withdrawals are not open yet. Your earnings stay safe in your wallet.'**
+  /// **'Withdrawals are not open yet. Your diamonds stay safe in your wallet.'**
   String get payoutsClosed;
 
   /// No description provided for @amountUsd.
@@ -4859,509 +4853,209 @@ abstract class L {
   /// **'You can invite only your friends.'**
   String get errorFriendsOnly;
 
-  /// No description provided for @discover.
+  /// No description provided for @playAdded.
   ///
   /// In en, this message translates to:
-  /// **'Discover'**
-  String get discover;
+  /// **'The coins are in your wallet.'**
+  String get playAdded;
 
-  /// No description provided for @profileTab.
+  /// No description provided for @playPending.
   ///
   /// In en, this message translates to:
-  /// **'Profile'**
-  String get profileTab;
+  /// **'Google Play is still waiting for your payment. The coins come as soon as it arrives.'**
+  String get playPending;
 
-  /// No description provided for @hot.
+  /// No description provided for @playNote.
   ///
   /// In en, this message translates to:
-  /// **'Hot'**
-  String get hot;
+  /// **'You pay through Google Play. If Google returns your money, the coins are taken back.'**
+  String get playNote;
 
-  /// No description provided for @newRooms.
+  /// No description provided for @errorPlay.
   ///
   /// In en, this message translates to:
-  /// **'New'**
-  String get newRooms;
+  /// **'Google Play could not be reached. A payment you made is safe and is checked again by itself.'**
+  String get errorPlay;
 
-  /// No description provided for @chatRooms.
+  /// No description provided for @errorPurchase.
   ///
   /// In en, this message translates to:
-  /// **'Chat'**
-  String get chatRooms;
+  /// **'Google Play does not confirm this purchase.'**
+  String get errorPurchase;
 
-  /// No description provided for @seeAll.
+  /// No description provided for @errorOtherAccount.
   ///
   /// In en, this message translates to:
-  /// **'See all'**
-  String get seeAll;
+  /// **'This purchase belongs to another account. Sign in with that account to get the coins.'**
+  String get errorOtherAccount;
 
-  /// No description provided for @topThisWeek.
+  /// No description provided for @sellerPanel.
   ///
   /// In en, this message translates to:
-  /// **'Top gifters this week'**
-  String get topThisWeek;
+  /// **'Seller Panel'**
+  String get sellerPanel;
 
-  /// No description provided for @bannerRooms.
+  /// No description provided for @sellerStock.
   ///
   /// In en, this message translates to:
-  /// **'Your voice, your mehfil'**
-  String get bannerRooms;
+  /// **'Coins in my seller wallet'**
+  String get sellerStock;
 
-  /// No description provided for @bannerRoomsBody.
+  /// No description provided for @sellerSoldToday.
   ///
   /// In en, this message translates to:
-  /// **'Open your own room and invite friends'**
-  String get bannerRoomsBody;
+  /// **'Sold today'**
+  String get sellerSoldToday;
 
-  /// No description provided for @bannerVip.
+  /// No description provided for @sellerSoldTotal.
   ///
   /// In en, this message translates to:
-  /// **'Be royal'**
-  String get bannerVip;
+  /// **'Sold in total'**
+  String get sellerSoldTotal;
 
-  /// No description provided for @bannerVipBody.
+  /// No description provided for @sellerRate.
   ///
   /// In en, this message translates to:
-  /// **'Frames, emblems and grand entrances'**
-  String get bannerVipBody;
+  /// **'Selling rate'**
+  String get sellerRate;
 
-  /// No description provided for @bannerRank.
+  /// No description provided for @sellerSend.
   ///
   /// In en, this message translates to:
-  /// **'Reach the top'**
-  String get bannerRank;
+  /// **'Send coins'**
+  String get sellerSend;
 
-  /// No description provided for @bannerRankBody.
+  /// No description provided for @sellerBuyerId.
   ///
   /// In en, this message translates to:
-  /// **'New rankings every Monday'**
-  String get bannerRankBody;
+  /// **'Customer\'s ID'**
+  String get sellerBuyerId;
 
-  /// No description provided for @hostSeat.
+  /// No description provided for @sellerSendWarning.
   ///
   /// In en, this message translates to:
-  /// **'Host'**
-  String get hostSeat;
+  /// **'Take the money first and check the name. A sale cannot be undone.'**
+  String get sellerSendWarning;
 
-  /// No description provided for @micsAndHost.
+  /// No description provided for @sellerSent.
   ///
   /// In en, this message translates to:
-  /// **'Host and {n}'**
-  String micsAndHost(String n);
+  /// **'Coins sent.'**
+  String get sellerSent;
 
-  /// No description provided for @emoji.
+  /// No description provided for @sellerStockShort.
   ///
   /// In en, this message translates to:
-  /// **'Emoji'**
-  String get emoji;
+  /// **'You do not have that many coins in stock.'**
+  String get sellerStockShort;
 
-  /// No description provided for @entered.
+  /// No description provided for @sellerStockIn.
   ///
   /// In en, this message translates to:
-  /// **'{name} entered the room'**
-  String entered(String name);
+  /// **'Stock from the office'**
+  String get sellerStockIn;
 
-  /// No description provided for @roomCover.
+  /// No description provided for @sellerStockOut.
   ///
   /// In en, this message translates to:
-  /// **'Room cover'**
-  String get roomCover;
+  /// **'Stock taken back'**
+  String get sellerStockOut;
 
-  /// No description provided for @roomBackground.
+  /// No description provided for @sellerWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Room background'**
-  String get roomBackground;
+  /// **'Your application is being checked.'**
+  String get sellerWaiting;
 
-  /// No description provided for @choosePhoto.
+  /// No description provided for @sellerSuspended.
   ///
   /// In en, this message translates to:
-  /// **'Choose a photo'**
-  String get choosePhoto;
+  /// **'Your seller account is stopped.'**
+  String get sellerSuspended;
 
-  /// No description provided for @roomManage.
+  /// No description provided for @sellerAbout.
   ///
   /// In en, this message translates to:
-  /// **'Manage room'**
-  String get roomManage;
+  /// **'Sellers buy coins from us at a lower rate and sell them to customers. We check every application.'**
+  String get sellerAbout;
 
-  /// No description provided for @profileCover.
+  /// No description provided for @sellerBusiness.
   ///
   /// In en, this message translates to:
-  /// **'Cover photo'**
-  String get profileCover;
+  /// **'Business name'**
+  String get sellerBusiness;
 
-  /// No description provided for @giftWall.
+  /// No description provided for @withdrawHow.
   ///
   /// In en, this message translates to:
-  /// **'Gift wall'**
-  String get giftWall;
+  /// **'Choose how to withdraw'**
+  String get withdrawHow;
 
-  /// No description provided for @giftWallEmpty.
+  /// No description provided for @officialWithdraw.
   ///
   /// In en, this message translates to:
-  /// **'No gifts yet'**
-  String get giftWallEmpty;
+  /// **'Official withdrawal'**
+  String get officialWithdraw;
 
-  /// No description provided for @myRoom.
+  /// No description provided for @officialNote.
   ///
   /// In en, this message translates to:
-  /// **'My room'**
-  String get myRoom;
+  /// **'Our team checks the request, then sends the money.'**
+  String get officialNote;
 
-  /// No description provided for @receivedHere.
+  /// No description provided for @sellerWithdraw.
   ///
   /// In en, this message translates to:
-  /// **'Received in this room'**
-  String get receivedHere;
+  /// **'Coin seller withdrawal'**
+  String get sellerWithdraw;
 
-  /// No description provided for @rank.
+  /// No description provided for @sellerFast.
   ///
   /// In en, this message translates to:
-  /// **'Rank'**
-  String get rank;
+  /// **'Fast: paid as soon as the seller accepts'**
+  String get sellerFast;
 
-  /// No description provided for @total.
+  /// No description provided for @sellerPayouts.
   ///
   /// In en, this message translates to:
-  /// **'Total'**
-  String get total;
+  /// **'Customer withdrawals'**
+  String get sellerPayouts;
 
-  /// No description provided for @today.
+  /// No description provided for @sellerPaid.
   ///
   /// In en, this message translates to:
-  /// **'Today'**
-  String get today;
+  /// **'I have paid'**
+  String get sellerPaid;
 
-  /// No description provided for @thisWeek.
+  /// No description provided for @sellerWaitCustomer.
   ///
   /// In en, this message translates to:
-  /// **'This week'**
-  String get thisWeek;
+  /// **'Waiting for the customer'**
+  String get sellerWaitCustomer;
 
-  /// No description provided for @lastMonth.
+  /// No description provided for @sellerAcceptCoins.
   ///
   /// In en, this message translates to:
-  /// **'Last month'**
-  String get lastMonth;
+  /// **'These coins leave your stock and reach the customer at once. The office pays you back in PKR.'**
+  String get sellerAcceptCoins;
 
-  /// No description provided for @change.
+  /// No description provided for @sellerAcceptMoney.
   ///
   /// In en, this message translates to:
-  /// **'Change'**
-  String get change;
+  /// **'You send this amount from your own money. The office pays you back after the customer confirms.'**
+  String get sellerAcceptMoney;
 
-  /// No description provided for @stSuspended.
+  /// No description provided for @coinsPayout.
   ///
   /// In en, this message translates to:
-  /// **'Suspended'**
-  String get stSuspended;
+  /// **'You get {n} coins in your wallet as soon as the seller accepts.'**
+  String coinsPayout(String n);
 
-  /// No description provided for @stHeld.
+  /// No description provided for @officialDays.
   ///
   /// In en, this message translates to:
-  /// **'On hold'**
-  String get stHeld;
-
-  /// No description provided for @stPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Paid'**
-  String get stPaid;
-
-  /// No description provided for @hostSuspended.
-  ///
-  /// In en, this message translates to:
-  /// **'Your host account is suspended.'**
-  String get hostSuspended;
-
-  /// No description provided for @agencySuspended.
-  ///
-  /// In en, this message translates to:
-  /// **'This agency is suspended.'**
-  String get agencySuspended;
-
-  /// No description provided for @agencyInvites.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} invites you to join'**
-  String agencyInvites(String name);
-
-  /// No description provided for @agencyAsked.
-  ///
-  /// In en, this message translates to:
-  /// **'You asked to join {name}'**
-  String agencyAsked(String name);
-
-  /// No description provided for @inviteNeedsHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply as a host first. You can accept when you are approved.'**
-  String get inviteNeedsHost;
-
-  /// No description provided for @paySoFar.
-  ///
-  /// In en, this message translates to:
-  /// **'Salary and bonus so far'**
-  String get paySoFar;
-
-  /// No description provided for @payOfMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Salary and bonus of the month'**
-  String get payOfMonth;
-
-  /// No description provided for @dailyTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily target'**
-  String get dailyTarget;
-
-  /// No description provided for @weeklyTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly target'**
-  String get weeklyTarget;
-
-  /// No description provided for @nextBonus.
-  ///
-  /// In en, this message translates to:
-  /// **'Next bonus'**
-  String get nextBonus;
-
-  /// No description provided for @allReached.
-  ///
-  /// In en, this message translates to:
-  /// **'All targets reached. Well done!'**
-  String get allReached;
-
-  /// No description provided for @workNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Mic time is added when you leave the mic. Salary and bonus are checked after the month ends and then added to your diamonds.'**
-  String get workNote;
-
-  /// No description provided for @monthPay.
-  ///
-  /// In en, this message translates to:
-  /// **'Salary and bonus'**
-  String get monthPay;
-
-  /// No description provided for @bonusDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Target bonus ({days} days, {weeks} weeks)'**
-  String bonusDays(int days, int weeks);
-
-  /// No description provided for @agencyBonus.
-  ///
-  /// In en, this message translates to:
-  /// **'Bonus from the agency'**
-  String get agencyBonus;
-
-  /// No description provided for @myTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'My target'**
-  String get myTarget;
-
-  /// No description provided for @agencyTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Target of my agency'**
-  String get agencyTarget;
-
-  /// No description provided for @planForHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Reach it in the month and your agency gives you {n} of its commission on your gifts.'**
-  String planForHost(String n);
-
-  /// No description provided for @planShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Hosts who reach it get {n} of the commission on their gifts'**
-  String planShare(String n);
-
-  /// No description provided for @planNoShare.
-  ///
-  /// In en, this message translates to:
-  /// **'No extra bonus from the agency.'**
-  String get planNoShare;
-
-  /// No description provided for @salaryLevels.
-  ///
-  /// In en, this message translates to:
-  /// **'Salary levels'**
-  String get salaryLevels;
-
-  /// No description provided for @everyDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Day by day'**
-  String get everyDay;
-
-  /// No description provided for @myAgency.
-  ///
-  /// In en, this message translates to:
-  /// **'My agency'**
-  String get myAgency;
-
-  /// No description provided for @noAgency.
-  ///
-  /// In en, this message translates to:
-  /// **'You are not in an agency. You can work without one.'**
-  String get noAgency;
-
-  /// No description provided for @joinAgency.
-  ///
-  /// In en, this message translates to:
-  /// **'Join'**
-  String get joinAgency;
-
-  /// No description provided for @leaveAgencyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave this agency?'**
-  String get leaveAgencyTitle;
-
-  /// No description provided for @leaveAgencyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'To return, the agency must accept you again.'**
-  String get leaveAgencyBody;
-
-  /// No description provided for @whatHostsEarn.
-  ///
-  /// In en, this message translates to:
-  /// **'What hosts can earn'**
-  String get whatHostsEarn;
-
-  /// No description provided for @targetHours.
-  ///
-  /// In en, this message translates to:
-  /// **'Hours on the mic in a month (0 for none)'**
-  String get targetHours;
-
-  /// No description provided for @targetDiamonds.
-  ///
-  /// In en, this message translates to:
-  /// **'Diamonds from gifts in a month (0 for none)'**
-  String get targetDiamonds;
-
-  /// No description provided for @shareLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Bonus for the host: {n} of the commission on their gifts'**
-  String shareLabel(String n);
-
-  /// No description provided for @agencyContact.
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp number or email'**
-  String get agencyContact;
-
-  /// No description provided for @givenToHosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Bonus to your hosts'**
-  String get givenToHosts;
-
-  /// No description provided for @yourShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Your share'**
-  String get yourShare;
-
-  /// No description provided for @agencyMonthTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Agency target of the month'**
-  String get agencyMonthTarget;
-
-  /// No description provided for @targetRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission is paid only in months that reach the target.'**
-  String get targetRequired;
-
-  /// No description provided for @inviteHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Invite a host'**
-  String get inviteHost;
-
-  /// No description provided for @targetForHosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Target for my hosts'**
-  String get targetForHosts;
-
-  /// No description provided for @noPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'You have not set a target for your hosts.'**
-  String get noPlan;
-
-  /// No description provided for @planFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'From {month}: {plan}'**
-  String planFrom(String month, String plan);
-
-  /// No description provided for @planNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The bonus comes out of your commission, never out of the host\'s diamonds. A change starts next month, so your hosts keep this month\'s terms.'**
-  String get planNote;
-
-  /// No description provided for @planSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved. It counts from {month}.'**
-  String planSaved(String month);
-
-  /// No description provided for @commissionRecords.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission payments'**
-  String get commissionRecords;
-
-  /// No description provided for @wantsToJoin.
-  ///
-  /// In en, this message translates to:
-  /// **'Wants to join your agency'**
-  String get wantsToJoin;
-
-  /// No description provided for @notHostYet.
-  ///
-  /// In en, this message translates to:
-  /// **'Wants to join. You can accept when Mehfil Live has approved them as a host.'**
-  String get notHostYet;
-
-  /// No description provided for @hasLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'Left'**
-  String get hasLeft;
-
-  /// No description provided for @setTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Set target'**
-  String get setTarget;
-
-  /// No description provided for @targetOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Target: {name}'**
-  String targetOf(String name);
-
-  /// No description provided for @targetNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The host sees this target and the progress. Salary follows the rules of Mehfil Live.'**
-  String get targetNote;
+  /// **'Takes {from} to {to} days'**
+  String officialDays(int from, int to);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

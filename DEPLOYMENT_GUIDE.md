@@ -26,7 +26,7 @@ Tested on a development machine only; not deployed anywhere yet. Needs Node 22, 
 The scripts read real environment variables; load the file with `set -a; . ./.env; set +a`.
 
 **Opening recharge, withdrawals and seller sales.** All three are closed after installation; read section 6 first.
-1. Money settings → Ways to pay: write the account number and title, and turn the method on. Google Play cannot be turned on; it needs its own integration.
+1. Money settings → Ways to pay: write the account number and title, and turn the method on. Google Play can be turned on once its key is set (API_SETUP.md, section 4).
 2. Money settings: open each part. Only a Super Admin can.
 3. For each payment: find it in your own statement, then type its reference and amount under Recharge. Coins are added at that moment.
 4. The panel never sends money. For withdrawals, refunds and seller settlements, transfer the money yourself and record the reference.
@@ -41,7 +41,9 @@ Seller commission has two parts: extra coins when a seller buys stock, and an ex
 None of these steps has been carried out yet. Steps 2 onward need the paid Blaze plan.
 
 ## 1. Get an APK without a computer
-GitHub → Actions → **Android build** → Run workflow. When it ends, open the run on the phone, signed in to GitHub, and download `mehfil-live-N.apk` at the bottom. That one file fits 32-bit and 64-bit phones and is called "Mehfil Test N" on the phone; each build installs next to earlier ones, so delete old ones when you like. The workflow installs and opens it on a virtual phone first. `mehfil-android-N` holds the files for Google Play, with the final app id.
+GitHub → Actions → **Android build** → Run workflow. When it ends, open the run on the phone, signed in to GitHub, and download `mehfil-live-N.apk` at the bottom. That one file fits 32-bit and 64-bit phones and is called "Mehfil Test N" on the phone; each build installs next to earlier ones, so delete old ones when you like. The workflow installs and opens it on a virtual phone first. `mehfil-android-N` holds the `.aab` for Google Play, with the final app id.
+
+The two versions differ: the APK sells coins through sellers, JazzCash, Easypaisa and bank transfer; the `.aab` is built with `PLAY_STORE=true`, sells coins only through Google Play and shows no sellers. Never upload the APK to Google Play.
 
 ## 2. Server settings
 Copy `functions/.env.example` to `functions/.env`, fill in `AGORA_APP_ID` and `BOOTSTRAP_ADMIN_EMAIL` (your Google sign-in address). Then:
@@ -87,7 +89,9 @@ Keep two offline copies. Add GitHub **secrets** `ANDROID_KEYSTORE_BASE64` (outpu
 - The USD/PKR rate is fixed by hand. If the rupee falls, the 280 figure loses money on dollar costs. Review it weekly.
 
 **Policy and law (get professional advice; this is not legal advice)**
-- Google Play's [payments policy](https://support.google.com/googleplay/android-developer/answer/9858738) requires Play billing for virtual currency sold inside a Play app. Coin sellers on WhatsApp and JazzCash checkout conflict with it. Google opened other billing methods in the US, UK and EEA from June 2026 and [plans the rest of the world by September 2027](https://propakistani.pk/2026/06/27/google-play-store-cuts-fees-and-allows-third-party-billing/); no date for Pakistan was found (checked 30 December 2026). Either use Play billing (not built) or distribute outside Play.
+- Google Play's [payments policy](https://support.google.com/googleplay/android-developer/answer/9858738) requires Play billing for virtual currency sold inside a Play app. Coin sellers on WhatsApp and JazzCash checkout conflict with it. Google opened other billing methods in the US, UK and EEA from June 2026 and [plans the rest of the world by September 2027](https://propakistani.pk/2026/06/27/google-play-store-cuts-fees-and-allows-third-party-billing/); no date for Pakistan was found (checked 30 December 2026). So the app has two versions with the same accounts and wallet (section 1): Google Play billing in the Play version, the other ways in the APK given out by link. The Play version must not mention the APK or the sellers.
+- Google Play's [gambling policy](https://support.google.com/googleplay/android-developer/answer/9877032) (checked 30 December 2026) forbids letting people stake money, or items bought with money, for a prize of real value. Coins can reach a withdrawal through gifts, so no game may cost coins or pay coins in the Play version. Games give points only, and the blind box is free.
+- Google's fee is [15% of the first $1 million a year](https://support.google.com/googleplay/android-developer/answer/112622), and more above it. A gift's receiver can withdraw about PKR 70 of each PKR 300 at the 50% starting share. Google can also return a buyer's money after the coins were given away; the missing coins are then owed by the buyer, but the receiver keeps the earnings. Check the giver before paying a large withdrawal.
 - Buying, holding and cashing out value may fall under State Bank of Pakistan payment rules, anti-money-laundering checks and tax. Keep payments, trading and withdrawals off until a lawyer and your merchant provider agree in writing.
 - The lucky wheel is free and nothing can be staked in games. Keep it so: paid chances with cashable prizes are gambling.
 - Publish a privacy policy, terms and an account-deletion page, use an adults-only setting for hosts, and license all music.

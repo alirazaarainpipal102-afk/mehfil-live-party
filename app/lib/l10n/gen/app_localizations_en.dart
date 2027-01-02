@@ -564,9 +564,6 @@ class LEn extends L {
   String get shareMoment => 'Share a moment…';
 
   @override
-  String get deleteMoment => 'Delete this moment?';
-
-  @override
   String get noMoments => 'No moments yet.';
 
   @override
@@ -1279,13 +1276,13 @@ class LEn extends L {
   String get noSignIn => 'Sign-in is not set up on this server yet.';
 
   @override
-  String get purchasedCoins => 'Purchased Coins';
+  String get purchasedCoins => 'Coins';
 
   @override
-  String get eligibleEarnings => 'Eligible Earnings';
+  String get eligibleEarnings => 'Diamonds';
 
   @override
-  String get pendingEarnings => 'Pending Earnings';
+  String get pendingEarnings => 'Pending diamonds';
 
   @override
   String get reservedWithdrawal => 'Reserved for withdrawal';
@@ -1294,7 +1291,7 @@ class LEn extends L {
   String get coinsNote => 'For gifts and purchases in the app. They cannot be withdrawn.';
 
   @override
-  String get earningsNote => 'Earned from approved activity. Kept apart from coins.';
+  String get earningsNote => 'Earned from gifts and approved activity. Only diamonds can be withdrawn.';
 
   @override
   String get loadMore => 'Show more';
@@ -1850,7 +1847,7 @@ class LEn extends L {
       'This order has expired. Please make a new one. If you already paid, ask support for help.';
 
   @override
-  String get payoutsClosed => 'Withdrawals are not open yet. Your earnings stay safe in your wallet.';
+  String get payoutsClosed => 'Withdrawals are not open yet. Your diamonds stay safe in your wallet.';
 
   @override
   String get amountUsd => 'Amount in US dollars';
@@ -2562,278 +2559,113 @@ class LEn extends L {
   String get errorFriendsOnly => 'You can invite only your friends.';
 
   @override
-  String get discover => 'Discover';
+  String get playAdded => 'The coins are in your wallet.';
 
   @override
-  String get profileTab => 'Profile';
+  String get playPending => 'Google Play is still waiting for your payment. The coins come as soon as it arrives.';
 
   @override
-  String get hot => 'Hot';
+  String get playNote => 'You pay through Google Play. If Google returns your money, the coins are taken back.';
 
   @override
-  String get newRooms => 'New';
+  String get errorPlay =>
+      'Google Play could not be reached. A payment you made is safe and is checked again by itself.';
 
   @override
-  String get chatRooms => 'Chat';
+  String get errorPurchase => 'Google Play does not confirm this purchase.';
 
   @override
-  String get seeAll => 'See all';
+  String get errorOtherAccount =>
+      'This purchase belongs to another account. Sign in with that account to get the coins.';
 
   @override
-  String get topThisWeek => 'Top gifters this week';
+  String get sellerPanel => 'Seller Panel';
 
   @override
-  String get bannerRooms => 'Your voice, your mehfil';
+  String get sellerStock => 'Coins in my seller wallet';
 
   @override
-  String get bannerRoomsBody => 'Open your own room and invite friends';
+  String get sellerSoldToday => 'Sold today';
 
   @override
-  String get bannerVip => 'Be royal';
+  String get sellerSoldTotal => 'Sold in total';
 
   @override
-  String get bannerVipBody => 'Frames, emblems and grand entrances';
+  String get sellerRate => 'Selling rate';
 
   @override
-  String get bannerRank => 'Reach the top';
+  String get sellerSend => 'Send coins';
 
   @override
-  String get bannerRankBody => 'New rankings every Monday';
+  String get sellerBuyerId => 'Customer\'s ID';
 
   @override
-  String get hostSeat => 'Host';
+  String get sellerSendWarning => 'Take the money first and check the name. A sale cannot be undone.';
 
   @override
-  String micsAndHost(String n) {
-    return 'Host and $n';
+  String get sellerSent => 'Coins sent.';
+
+  @override
+  String get sellerStockShort => 'You do not have that many coins in stock.';
+
+  @override
+  String get sellerStockIn => 'Stock from the office';
+
+  @override
+  String get sellerStockOut => 'Stock taken back';
+
+  @override
+  String get sellerWaiting => 'Your application is being checked.';
+
+  @override
+  String get sellerSuspended => 'Your seller account is stopped.';
+
+  @override
+  String get sellerAbout =>
+      'Sellers buy coins from us at a lower rate and sell them to customers. We check every application.';
+
+  @override
+  String get sellerBusiness => 'Business name';
+
+  @override
+  String get withdrawHow => 'Choose how to withdraw';
+
+  @override
+  String get officialWithdraw => 'Official withdrawal';
+
+  @override
+  String get officialNote => 'Our team checks the request, then sends the money.';
+
+  @override
+  String get sellerWithdraw => 'Coin seller withdrawal';
+
+  @override
+  String get sellerFast => 'Fast: paid as soon as the seller accepts';
+
+  @override
+  String get sellerPayouts => 'Customer withdrawals';
+
+  @override
+  String get sellerPaid => 'I have paid';
+
+  @override
+  String get sellerWaitCustomer => 'Waiting for the customer';
+
+  @override
+  String get sellerAcceptCoins =>
+      'These coins leave your stock and reach the customer at once. The office pays you back in PKR.';
+
+  @override
+  String get sellerAcceptMoney =>
+      'You send this amount from your own money. The office pays you back after the customer confirms.';
+
+  @override
+  String coinsPayout(String n) {
+    return 'You get $n coins in your wallet as soon as the seller accepts.';
   }
 
   @override
-  String get emoji => 'Emoji';
-
-  @override
-  String entered(String name) {
-    return '$name entered the room';
+  String officialDays(int from, int to) {
+    return 'Takes $from to $to days';
   }
-
-  @override
-  String get roomCover => 'Room cover';
-
-  @override
-  String get roomBackground => 'Room background';
-
-  @override
-  String get choosePhoto => 'Choose a photo';
-
-  @override
-  String get roomManage => 'Manage room';
-
-  @override
-  String get profileCover => 'Cover photo';
-
-  @override
-  String get giftWall => 'Gift wall';
-
-  @override
-  String get giftWallEmpty => 'No gifts yet';
-
-  @override
-  String get myRoom => 'My room';
-
-  @override
-  String get receivedHere => 'Received in this room';
-
-  @override
-  String get rank => 'Rank';
-
-  @override
-  String get total => 'Total';
-
-  @override
-  String get today => 'Today';
-
-  @override
-  String get thisWeek => 'This week';
-
-  @override
-  String get lastMonth => 'Last month';
-
-  @override
-  String get change => 'Change';
-
-  @override
-  String get stSuspended => 'Suspended';
-
-  @override
-  String get stHeld => 'On hold';
-
-  @override
-  String get stPaid => 'Paid';
-
-  @override
-  String get hostSuspended => 'Your host account is suspended.';
-
-  @override
-  String get agencySuspended => 'This agency is suspended.';
-
-  @override
-  String agencyInvites(String name) {
-    return '$name invites you to join';
-  }
-
-  @override
-  String agencyAsked(String name) {
-    return 'You asked to join $name';
-  }
-
-  @override
-  String get inviteNeedsHost => 'Apply as a host first. You can accept when you are approved.';
-
-  @override
-  String get paySoFar => 'Salary and bonus so far';
-
-  @override
-  String get payOfMonth => 'Salary and bonus of the month';
-
-  @override
-  String get dailyTarget => 'Daily target';
-
-  @override
-  String get weeklyTarget => 'Weekly target';
-
-  @override
-  String get nextBonus => 'Next bonus';
-
-  @override
-  String get allReached => 'All targets reached. Well done!';
-
-  @override
-  String get workNote =>
-      'Mic time is added when you leave the mic. Salary and bonus are checked after the month ends and then added to your diamonds.';
-
-  @override
-  String get monthPay => 'Salary and bonus';
-
-  @override
-  String bonusDays(int days, int weeks) {
-    return 'Target bonus ($days days, $weeks weeks)';
-  }
-
-  @override
-  String get agencyBonus => 'Bonus from the agency';
-
-  @override
-  String get myTarget => 'My target';
-
-  @override
-  String get agencyTarget => 'Target of my agency';
-
-  @override
-  String planForHost(String n) {
-    return 'Reach it in the month and your agency gives you $n of its commission on your gifts.';
-  }
-
-  @override
-  String planShare(String n) {
-    return 'Hosts who reach it get $n of the commission on their gifts';
-  }
-
-  @override
-  String get planNoShare => 'No extra bonus from the agency.';
-
-  @override
-  String get salaryLevels => 'Salary levels';
-
-  @override
-  String get everyDay => 'Day by day';
-
-  @override
-  String get myAgency => 'My agency';
-
-  @override
-  String get noAgency => 'You are not in an agency. You can work without one.';
-
-  @override
-  String get joinAgency => 'Join';
-
-  @override
-  String get leaveAgencyTitle => 'Leave this agency?';
-
-  @override
-  String get leaveAgencyBody => 'To return, the agency must accept you again.';
-
-  @override
-  String get whatHostsEarn => 'What hosts can earn';
-
-  @override
-  String get targetHours => 'Hours on the mic in a month (0 for none)';
-
-  @override
-  String get targetDiamonds => 'Diamonds from gifts in a month (0 for none)';
-
-  @override
-  String shareLabel(String n) {
-    return 'Bonus for the host: $n of the commission on their gifts';
-  }
-
-  @override
-  String get agencyContact => 'WhatsApp number or email';
-
-  @override
-  String get givenToHosts => 'Bonus to your hosts';
-
-  @override
-  String get yourShare => 'Your share';
-
-  @override
-  String get agencyMonthTarget => 'Agency target of the month';
-
-  @override
-  String get targetRequired => 'Commission is paid only in months that reach the target.';
-
-  @override
-  String get inviteHost => 'Invite a host';
-
-  @override
-  String get targetForHosts => 'Target for my hosts';
-
-  @override
-  String get noPlan => 'You have not set a target for your hosts.';
-
-  @override
-  String planFrom(String month, String plan) {
-    return 'From $month: $plan';
-  }
-
-  @override
-  String get planNote =>
-      'The bonus comes out of your commission, never out of the host\'s diamonds. A change starts next month, so your hosts keep this month\'s terms.';
-
-  @override
-  String planSaved(String month) {
-    return 'Saved. It counts from $month.';
-  }
-
-  @override
-  String get commissionRecords => 'Commission payments';
-
-  @override
-  String get wantsToJoin => 'Wants to join your agency';
-
-  @override
-  String get notHostYet => 'Wants to join. You can accept when Mehfil Live has approved them as a host.';
-
-  @override
-  String get hasLeft => 'Left';
-
-  @override
-  String get setTarget => 'Set target';
-
-  @override
-  String targetOf(String name) {
-    return 'Target: $name';
-  }
-
-  @override
-  String get targetNote => 'The host sees this target and the progress. Salary follows the rules of Mehfil Live.';
 }

@@ -565,9 +565,6 @@ class LUr extends L {
   String get shareMoment => 'کوئی لمحہ شیئر کریں…';
 
   @override
-  String get deleteMoment => 'یہ لمحہ حذف کریں؟';
-
-  @override
   String get noMoments => 'ابھی کوئی لمحہ نہیں۔';
 
   @override
@@ -583,7 +580,7 @@ class LUr extends L {
   String get coins => 'کوائنز';
 
   @override
-  String get diamonds => 'ہیرے';
+  String get diamonds => 'ڈائمنڈز';
 
   @override
   String get points => 'پوائنٹس';
@@ -1282,13 +1279,13 @@ class LUr extends L {
   String get noSignIn => 'اس سرور پر سائن اِن ابھی تیار نہیں۔';
 
   @override
-  String get purchasedCoins => 'خریدے ہوئے کوائنز';
+  String get purchasedCoins => 'کوائنز';
 
   @override
-  String get eligibleEarnings => 'قابلِ وصول کمائی';
+  String get eligibleEarnings => 'ڈائمنڈز';
 
   @override
-  String get pendingEarnings => 'زیرِ التوا کمائی';
+  String get pendingEarnings => 'زیرِ التوا ڈائمنڈز';
 
   @override
   String get reservedWithdrawal => 'نکالنے کے لیے محفوظ';
@@ -1297,7 +1294,7 @@ class LUr extends L {
   String get coinsNote => 'ایپ میں تحفوں اور خریداری کے لیے۔ یہ نکالے نہیں جا سکتے۔';
 
   @override
-  String get earningsNote => 'منظور شدہ سرگرمی کی کمائی۔ کوائنز سے الگ رکھی جاتی ہے۔';
+  String get earningsNote => 'تحفوں اور منظور شدہ سرگرمی سے ملتے ہیں۔ رقم صرف ڈائمنڈز سے نکلتی ہے۔';
 
   @override
   String get loadMore => 'مزید دکھائیں';
@@ -1852,7 +1849,7 @@ class LUr extends L {
   String get orderExpired => 'اس آرڈر کا وقت ختم ہو گیا۔ نیا آرڈر بنائیں۔ اگر رقم بھیج چکے ہیں تو سپورٹ سے رابطہ کریں۔';
 
   @override
-  String get payoutsClosed => 'رقم نکالنا ابھی شروع نہیں ہوا۔ آپ کی کمائی والٹ میں محفوظ ہے۔';
+  String get payoutsClosed => 'رقم نکالنا ابھی شروع نہیں ہوا۔ آپ کے ڈائمنڈز والٹ میں محفوظ ہیں۔';
 
   @override
   String get amountUsd => 'رقم امریکی ڈالر میں';
@@ -2560,278 +2557,109 @@ class LUr extends L {
   String get errorFriendsOnly => 'آپ صرف اپنے دوستوں کو بلا سکتے ہیں۔';
 
   @override
-  String get discover => 'دریافت';
+  String get playAdded => 'کوائنز آپ کے والٹ میں آ گئے ہیں۔';
 
   @override
-  String get profileTab => 'پروفائل';
+  String get playPending => 'گوگل پلے ابھی آپ کی ادائیگی کا انتظار کر رہا ہے۔ رقم پہنچتے ہی کوائنز مل جائیں گے۔';
 
   @override
-  String get hot => 'مقبول';
+  String get playNote => 'ادائیگی گوگل پلے کے ذریعے ہوتی ہے۔ اگر گوگل رقم واپس کرے تو کوائنز بھی واپس لے لیے جاتے ہیں۔';
 
   @override
-  String get newRooms => 'نئے';
+  String get errorPlay => 'گوگل پلے سے رابطہ نہیں ہو سکا۔ آپ کی ادائیگی محفوظ ہے اور خود دوبارہ چیک ہو جائے گی۔';
 
   @override
-  String get chatRooms => 'گپ شپ';
+  String get errorPurchase => 'گوگل پلے اس خریداری کی تصدیق نہیں کرتا۔';
 
   @override
-  String get seeAll => 'سب دیکھیں';
+  String get errorOtherAccount => 'یہ خریداری کسی اور اکاؤنٹ کی ہے۔ کوائنز لینے کے لیے اسی اکاؤنٹ سے سائن اِن کریں۔';
 
   @override
-  String get topThisWeek => 'اس ہفتے سب سے زیادہ تحفے دینے والے';
+  String get sellerPanel => 'سیلر پینل';
 
   @override
-  String get bannerRooms => 'آپ کی آواز، آپ کی محفل';
+  String get sellerStock => 'میرے سیلر والٹ میں کوائنز';
 
   @override
-  String get bannerRoomsBody => 'اپنا روم کھولیں اور دوستوں کو بلائیں';
+  String get sellerSoldToday => 'آج کی فروخت';
 
   @override
-  String get bannerVip => 'شاہی انداز اپنائیں';
+  String get sellerSoldTotal => 'کل فروخت';
 
   @override
-  String get bannerVipBody => 'فریم، نشان اور شاندار انٹری';
+  String get sellerRate => 'فروخت کا ریٹ';
 
   @override
-  String get bannerRank => 'سب سے اوپر آئیں';
+  String get sellerSend => 'کوائنز بھیجیں';
 
   @override
-  String get bannerRankBody => 'ہر پیر نئی درجہ بندی';
+  String get sellerBuyerId => 'کسٹمر کی آئی ڈی';
 
   @override
-  String get hostSeat => 'میزبان';
+  String get sellerSendWarning => 'پہلے رقم وصول کریں اور نام چیک کریں۔ بھیجے ہوئے کوائنز واپس نہیں ہو سکتے۔';
 
   @override
-  String micsAndHost(String n) {
-    return 'میزبان اور $n';
+  String get sellerSent => 'کوائنز بھیج دیے گئے۔';
+
+  @override
+  String get sellerStockShort => 'آپ کے سٹاک میں اتنے کوائنز نہیں ہیں۔';
+
+  @override
+  String get sellerStockIn => 'دفتر سے ملا سٹاک';
+
+  @override
+  String get sellerStockOut => 'سٹاک واپس لیا گیا';
+
+  @override
+  String get sellerWaiting => 'آپ کی درخواست دیکھی جا رہی ہے۔';
+
+  @override
+  String get sellerSuspended => 'آپ کا سیلر اکاؤنٹ روک دیا گیا ہے۔';
+
+  @override
+  String get sellerAbout => 'سیلر ہم سے کم ریٹ پر کوائنز خرید کر کسٹمرز کو بیچتے ہیں۔ ہر درخواست ہم خود دیکھتے ہیں۔';
+
+  @override
+  String get sellerBusiness => 'کاروبار کا نام';
+
+  @override
+  String get withdrawHow => 'نکالنے کا طریقہ چنیں';
+
+  @override
+  String get officialWithdraw => 'آفیشل ودڈرا';
+
+  @override
+  String get officialNote => 'ہماری ٹیم درخواست دیکھ کر رقم بھیجتی ہے۔';
+
+  @override
+  String get sellerWithdraw => 'کوائن سیلر سے ودڈرا';
+
+  @override
+  String get sellerFast => 'فوری: سیلر کے قبول کرتے ہی';
+
+  @override
+  String get sellerPayouts => 'کسٹمرز کے ودڈرا';
+
+  @override
+  String get sellerPaid => 'میں نے رقم بھیج دی';
+
+  @override
+  String get sellerWaitCustomer => 'کسٹمر کی تصدیق کا انتظار';
+
+  @override
+  String get sellerAcceptCoins =>
+      'یہ کوائنز فوراً آپ کے سٹاک سے کسٹمر کو چلے جائیں گے۔ دفتر آپ کو روپے میں ادائیگی کرے گا۔';
+
+  @override
+  String get sellerAcceptMoney => 'آپ یہ رقم اپنے پاس سے بھیجیں گے۔ کسٹمر کی تصدیق کے بعد دفتر آپ کو ادا کرے گا۔';
+
+  @override
+  String coinsPayout(String n) {
+    return 'سیلر کے قبول کرتے ہی $n کوائنز آپ کے والٹ میں آ جائیں گے۔';
   }
 
   @override
-  String get emoji => 'ایموجی';
-
-  @override
-  String entered(String name) {
-    return '$name روم میں آئے';
+  String officialDays(int from, int to) {
+    return '$from سے $to دن میں';
   }
-
-  @override
-  String get roomCover => 'روم کا کور';
-
-  @override
-  String get roomBackground => 'روم کا پس منظر';
-
-  @override
-  String get choosePhoto => 'تصویر چنیں';
-
-  @override
-  String get roomManage => 'روم کا انتظام';
-
-  @override
-  String get profileCover => 'کور تصویر';
-
-  @override
-  String get giftWall => 'تحفوں کی دیوار';
-
-  @override
-  String get giftWallEmpty => 'ابھی کوئی تحفہ نہیں';
-
-  @override
-  String get myRoom => 'میرا روم';
-
-  @override
-  String get receivedHere => 'اس روم میں ملے';
-
-  @override
-  String get rank => 'درجہ';
-
-  @override
-  String get total => 'کل';
-
-  @override
-  String get today => 'آج';
-
-  @override
-  String get thisWeek => 'اس ہفتے';
-
-  @override
-  String get lastMonth => 'پچھلا مہینہ';
-
-  @override
-  String get change => 'بدلیں';
-
-  @override
-  String get stSuspended => 'معطل';
-
-  @override
-  String get stHeld => 'روکی گئی';
-
-  @override
-  String get stPaid => 'ادا ہو گئی';
-
-  @override
-  String get hostSuspended => 'آپ کا میزبان اکاؤنٹ معطل ہے۔';
-
-  @override
-  String get agencySuspended => 'یہ ایجنسی معطل ہے۔';
-
-  @override
-  String agencyInvites(String name) {
-    return '$name نے آپ کو شامل ہونے کی دعوت دی ہے';
-  }
-
-  @override
-  String agencyAsked(String name) {
-    return 'آپ نے $name میں شامل ہونے کی درخواست دی ہے';
-  }
-
-  @override
-  String get inviteNeedsHost => 'پہلے میزبان بننے کی درخواست دیں۔ منظوری کے بعد آپ دعوت قبول کر سکتے ہیں۔';
-
-  @override
-  String get paySoFar => 'اب تک کی تنخواہ اور بونس';
-
-  @override
-  String get payOfMonth => 'اس مہینے کی تنخواہ اور بونس';
-
-  @override
-  String get dailyTarget => 'روزانہ کا ہدف';
-
-  @override
-  String get weeklyTarget => 'ہفتے کا ہدف';
-
-  @override
-  String get nextBonus => 'اگلا بونس';
-
-  @override
-  String get allReached => 'سب اہداف پورے ہو گئے۔ شاباش!';
-
-  @override
-  String get workNote =>
-      'مائیک کا وقت مائیک چھوڑنے پر شامل ہوتا ہے۔ تنخواہ اور بونس مہینہ ختم ہونے پر جانچ کے بعد آپ کے ہیروں میں آتے ہیں۔';
-
-  @override
-  String get monthPay => 'تنخواہ اور بونس';
-
-  @override
-  String bonusDays(int days, int weeks) {
-    return 'اہداف کا بونس ($days دن، $weeks ہفتے)';
-  }
-
-  @override
-  String get agencyBonus => 'ایجنسی کی طرف سے بونس';
-
-  @override
-  String get myTarget => 'میرا ہدف';
-
-  @override
-  String get agencyTarget => 'میری ایجنسی کا ہدف';
-
-  @override
-  String planForHost(String n) {
-    return 'مہینے میں یہ پورا کریں تو ایجنسی آپ کے گفٹس کے کمیشن کا $n آپ کو دیتی ہے۔';
-  }
-
-  @override
-  String planShare(String n) {
-    return 'جو میزبان یہ پورا کرے اسے اپنے گفٹس کے کمیشن کا $n ملتا ہے';
-  }
-
-  @override
-  String get planNoShare => 'ایجنسی کی طرف سے الگ بونس نہیں۔';
-
-  @override
-  String get salaryLevels => 'تنخواہ کے درجے';
-
-  @override
-  String get everyDay => 'روز کا حساب';
-
-  @override
-  String get myAgency => 'میری ایجنسی';
-
-  @override
-  String get noAgency => 'آپ کسی ایجنسی میں نہیں۔ آپ اس کے بغیر بھی کام کر سکتے ہیں۔';
-
-  @override
-  String get joinAgency => 'شامل ہوں';
-
-  @override
-  String get leaveAgencyTitle => 'یہ ایجنسی چھوڑ دیں؟';
-
-  @override
-  String get leaveAgencyBody => 'واپسی کے لیے ایجنسی کی منظوری دوبارہ چاہیے ہوگی۔';
-
-  @override
-  String get whatHostsEarn => 'میزبان کیا کما سکتے ہیں';
-
-  @override
-  String get targetHours => 'مہینے میں مائیک کے گھنٹے (0 = کوئی نہیں)';
-
-  @override
-  String get targetDiamonds => 'مہینے میں گفٹس کے ہیرے (0 = کوئی نہیں)';
-
-  @override
-  String shareLabel(String n) {
-    return 'میزبان کا بونس: اس کے گفٹس کے کمیشن کا $n';
-  }
-
-  @override
-  String get agencyContact => 'واٹس ایپ نمبر یا ای میل';
-
-  @override
-  String get givenToHosts => 'آپ کے میزبانوں کا بونس';
-
-  @override
-  String get yourShare => 'آپ کا حصہ';
-
-  @override
-  String get agencyMonthTarget => 'ایجنسی کا ماہانہ ہدف';
-
-  @override
-  String get targetRequired => 'کمیشن صرف ان مہینوں کا ملتا ہے جن میں ہدف پورا ہو۔';
-
-  @override
-  String get inviteHost => 'میزبان کو بلائیں';
-
-  @override
-  String get targetForHosts => 'میرے میزبانوں کا ہدف';
-
-  @override
-  String get noPlan => 'آپ نے اپنے میزبانوں کا ہدف مقرر نہیں کیا۔';
-
-  @override
-  String planFrom(String month, String plan) {
-    return '$month سے: $plan';
-  }
-
-  @override
-  String get planNote =>
-      'بونس آپ کے کمیشن سے جاتا ہے، میزبان کے ہیروں سے کبھی نہیں۔ تبدیلی اگلے مہینے سے شروع ہوتی ہے، اس مہینے کی شرطیں وہی رہتی ہیں۔';
-
-  @override
-  String planSaved(String month) {
-    return 'محفوظ ہو گیا۔ یہ $month سے لاگو ہے۔';
-  }
-
-  @override
-  String get commissionRecords => 'کمیشن کی ادائیگیاں';
-
-  @override
-  String get wantsToJoin => 'آپ کی ایجنسی میں شامل ہونا چاہتے ہیں';
-
-  @override
-  String get notHostYet => 'شامل ہونا چاہتے ہیں۔ محفل لائیو کی منظوری کے بعد آپ قبول کر سکتے ہیں۔';
-
-  @override
-  String get hasLeft => 'چھوڑ گئے';
-
-  @override
-  String get setTarget => 'ہدف مقرر کریں';
-
-  @override
-  String targetOf(String name) {
-    return 'ہدف: $name';
-  }
-
-  @override
-  String get targetNote => 'میزبان کو یہ ہدف اور اپنی کارکردگی نظر آتی ہے۔ تنخواہ محفل لائیو کے اصولوں سے طے ہوتی ہے۔';
 }

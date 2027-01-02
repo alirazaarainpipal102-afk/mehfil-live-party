@@ -49,6 +49,7 @@ import { SupportController } from './support/support.js';
 import { AdminFilesController, FilesController } from './money/files.js';
 import { MoneyJobs, MoneySettingsController } from './money/settings.js';
 import { AdminRechargeController, RechargeController } from './money/recharge.js';
+import { GooglePlay, PlayController, PlayPurchases, PlayStore } from './money/play.js';
 import { AdminWithdrawalsController, Withdrawals, WithdrawalsController } from './money/withdrawals.js';
 import { CoinSellersController, SellerController } from './money/sellers.js';
 import { AdminSellersController } from './money/admin-sellers.js';
@@ -73,7 +74,7 @@ class HealthController {
   }
 }
 
-export interface Overrides { sms?: SmsSender; google?: GoogleVerifier; push?: PushSender }
+export interface Overrides { sms?: SmsSender; google?: GoogleVerifier; push?: PushSender; play?: PlayStore }
 
 @Module({})
 export class AppModule {
@@ -85,14 +86,15 @@ export class AppModule {
         AdminHostsController, AdminAgenciesController, HostPayRulesController, PayrollController, MyHostController, MyAgencyController,
         MembershipsController, AdminMembershipsController, AdminBagsController,
         InboxController, CampaignsController, ReportsController, AdminReportsController, AttachmentsController, AdminAttachmentsController, PicturesController, VoiceNotesController, MomentsController, AdminMomentsController, SupportController, AdminSupportController,
-        FilesController, AdminFilesController, MoneySettingsController, RechargeController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController,
+        FilesController, AdminFilesController, MoneySettingsController, RechargeController, PlayController, AdminRechargeController, WithdrawalsController, AdminWithdrawalsController, SellerController, CoinSellersController, AdminSellersController,
         PeopleController, ChatsController, FamiliesController, AdminFamiliesController,
         RankingsController, EventsController, AdminRankingsController, AdminEventsController,
         GamesController, ChanceController, BlindBoxController, AdminGamesController],
       providers: [
         { provide: CONFIG, useValue: config },
-        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, MoneyJobs, Memberships, MembershipJobs, People, Chats, Families, Events, Games, Play, BlindBox,
+        Reflector, Db, Limiter, Tokens, Wallets, AuthService, AdminAuthService, Live, Rooms, Media, Gifts, GoldenGlory, Hosts, NotificationWorker, Withdrawals, PlayPurchases, MoneyJobs, Memberships, MembershipJobs, People, Chats, Families, Events, Games, Play, BlindBox,
         o.push ? { provide: PushSender, useValue: o.push } : { provide: PushSender, useClass: FcmSender },
+        o.play ? { provide: PlayStore, useValue: o.play } : { provide: PlayStore, useClass: GooglePlay },
         o.google ? { provide: GoogleVerifier, useValue: o.google } : GoogleVerifier,
         o.sms ? { provide: SmsSender, useValue: o.sms } : { provide: SmsSender, useClass: ConfiguredSms },
         { provide: APP_GUARD, useClass: AccessGuard },

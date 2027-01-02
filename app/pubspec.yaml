@@ -60,6 +60,8 @@ dependencies:
     sdk: flutter
   http: ^1.7.0
   flutter_secure_storage: ^11.2.0
+  in_app_purchase: ^3.3.2
+  in_app_purchase_android: ^0.5.5
 
 dev_dependencies:
   flutter_test:

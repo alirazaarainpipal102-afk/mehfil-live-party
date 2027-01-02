@@ -51,6 +51,7 @@ const dialog = page.getByRole('dialog'), nav = (name) => page.getByRole('link', 
 
 // Payment method, then open the switches.
 await nav('Money settings');
+await page.getByText('The server needs a Google Play key first').waitFor();
 const jazz = page.locator('.card', { hasText: 'JazzCash' });
 await click('Edit', jazz);
 await dialog.getByLabel('Instructions for customers').fill('Test account 0300 0000000');
@@ -63,6 +64,12 @@ for (const name of ['coin purchases', 'withdrawals', 'coin seller sales']) {
   await click('Open', dialog);
   await page.getByRole('button', { name: `Close ${name}`, exact: true }).waitFor();
 }
+await click('Edit rates');
+await dialog.getByLabel('Bought in the app').fill('9999999');
+await dialog.getByLabel('Reason').fill('Slip of the finger');
+await click('Save', dialog);
+await dialog.getByText('the app must give the fewest coins').waitFor();
+await click('Cancel', dialog);
 await shot('admin-money-settings');
 
 // A package at a special price.
@@ -72,12 +79,14 @@ await click('New package');
 await dialog.getByLabel('Name').fill('Test offer');
 await dialog.getByLabel('Bonus coins').fill('100000');
 await dialog.getByText('10% more').waitFor();
+await dialog.getByLabel('Google Play product ID').fill('test_offer');
 await dialog.getByLabel('Price in PKR').fill('3');
 await click('Save', dialog);
 await dialog.getByText('more than twice').waitFor();
 await dialog.getByLabel('Price in PKR').fill('300');
 await click('Save', dialog);
 await page.getByRole('cell', { name: 'Test offer' }).waitFor();
+await page.getByText('Google Play: test_offer').waitFor();
 await shot('admin-packages');
 
 // The customer orders and pays; the administrator checks it.
@@ -181,8 +190,17 @@ await pdialog.getByLabel(/Screenshot/).setInputFiles({ name: 'proof.png', mimeTy
 await click('I have paid', pdialog);
 await partner.getByText('Waiting for the customer').waitFor();
 await call(customer, 'POST', `/withdrawals/${viaSeller.id}/confirm`);
+// The same in coins: finished as soon as the seller accepts.
+await db.query(`UPDATE app_settings SET value = '1000000' WHERE key = 'min_withdrawal_earnings'`);
+const inCoins = await withdraw({ channel: 'seller', sellerCode: sellers[0].code, payoutMethod: 'coins', earnings: 100_000 * 10 });
 await partner.reload();
-await partner.getByText('$2.04').first().waitFor();
+await click('Accept', partner);
+await pdialog.getByText('583,333 coins go from your stock').waitFor();
+await click('Accept', pdialog);
+await pdialog.waitFor({ state: 'hidden' });
+assert.equal((await call(customer, 'GET', `/withdrawals/${inCoins.id}`)).status, 'completed');
+await partner.reload();
+await partner.getByText('PKR 714').first().waitFor();
 await shot('seller-dashboard', partner);
 await click('اردو', partner);
 await partner.getByRole('button', { name: 'کوائنز بیچیں' }).waitFor();
@@ -193,7 +211,7 @@ await nav('Coin sellers');
 await page.getByRole('link', { name: 'Open' }).click();
 await db.query(`UPDATE admin_sessions SET confirmed_at = NULL`);
 await click('Record settlement');
-await dialog.getByLabel('Amount sent, in PKR').fill('571');
+await dialog.getByLabel('Amount sent, in PKR').fill('714');
 await dialog.getByLabel('Payment reference').fill('SETTLE1001');
 await dialog.getByLabel('Note').fill('First settlement');
 await click('Record settlement', dialog);
@@ -216,7 +234,7 @@ await click('Reverse the sale');
 await dialog.getByLabel(/What did you find/).fill('Seller returned the money');
 await click('Reverse the sale', dialog);
 await page.getByText('No complaints.').waitFor();
-assert.equal((await call(customer, 'GET', '/me/wallet')).purchasedCoins, 1_100_000);
+assert.equal((await call(customer, 'GET', '/me/wallet')).purchasedCoins, 1_683_333);
 await nav('Reconciliation');
 await page.getByText('Every balance matches').waitFor();
 

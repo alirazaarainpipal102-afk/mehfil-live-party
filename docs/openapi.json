@@ -9189,6 +9189,27 @@
            "seller_trading_enabled": {
             "type": "boolean"
            },
+           "paisa_per_usd": {
+            "type": "integer",
+            "minimum": 10000,
+            "maximum": 100000,
+            "multipleOf": 100
+           },
+           "official_coins_per_1000_pkr": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000000
+           },
+           "seller_coins_per_1000_pkr": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000000
+           },
+           "wholesale_coins_per_1000_pkr": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 1000000000
+           },
            "official_withdrawal_hours": {
             "type": "integer",
             "minimum": 1,
@@ -9389,6 +9410,49 @@
         "required": [
          "method",
          "reference"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "Recharge"
+    ]
+   }
+  },
+  "/v1/recharge/play": {
+   "post": {
+    "operationId": "PlayController_claim",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "productId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.]{0,146}$"
+         },
+         "purchaseToken": {
+          "type": "string",
+          "pattern": "^[\\w.:-]{10,2000}$"
+         }
+        },
+        "required": [
+         "productId",
+         "purchaseToken"
         ]
        }
       }
@@ -9751,6 +9815,20 @@
     ]
    }
   },
+  "/v1/admin/recharge/rates": {
+   "get": {
+    "operationId": "AdminRechargeController_rates",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Admin: recharge"
+    ]
+   }
+  },
   "/v1/admin/recharge/packages": {
    "get": {
     "operationId": "AdminRechargeController_packages",
@@ -9818,6 +9896,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9999
+         },
+         "playProductId": {
+          "default": null,
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.]{0,146}$"
          }
         },
         "required": [
@@ -9905,6 +9989,12 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9999
+         },
+         "playProductId": {
+          "default": null,
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.]{0,146}$"
          }
         },
         "required": [
@@ -10077,16 +10167,18 @@
           "enum": [
            "jazzcash",
            "easypaisa",
-           "bank_transfer"
+           "bank_transfer",
+           "coins"
           ]
          },
          "payoutAccount": {
+          "default": "",
           "type": "string",
           "maxLength": 40
          },
          "payoutName": {
+          "default": "",
           "type": "string",
-          "minLength": 3,
           "maxLength": 80
          },
          "requestId": {
@@ -10098,8 +10190,6 @@
          "channel",
          "earnings",
          "payoutMethod",
-         "payoutAccount",
-         "payoutName",
          "requestId"
         ]
        }

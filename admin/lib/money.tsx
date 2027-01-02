@@ -4,7 +4,8 @@ import { api } from './api';
 import { downloadCsv, today } from './format';
 
 /** Coins at the official rate, PKR 300 for 1,000,000, in paisa. */
-export const officialPaisa = (coins: number) => Math.ceil((coins * 30_000) / 1_000_000);
+/** The price of coins at a rate given in coins for PKR 1,000. */
+export const priceAt = (coins: number, per1000: number) => Math.round((coins * 100_000) / per1000);
 /** What a person types in rupees or dollars, as whole paisa or cents. */
 export const hundredths = (f: FormData, name: string) => Math.round(Number(f.get(name)) * 100);
 export const text = (f: FormData, name: string) => String(f.get(name) ?? '').trim();

@@ -45,7 +45,7 @@ void main() {
   }
 
   const pages = [
-    '/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/family/f1', '/rankings', '/events', '/event/e1', '/event/e3',
+    '/', '/wallet', '/edit-profile', '/settings', '/notifications', '/reports', '/support', '/recharge', '/withdraw', '/sellers', '/seller', '/vip', '/store', '/bag', '/friends', '/families', '/families/ranking', '/family/f1', '/rankings', '/events', '/event/e1', '/event/e3',
     '/games', '/patti/simple', '/patti/pro', '/patti/plus', '/play/lucky_wheel', '/play/dice', '/play/teen_haath', '/play/dawat', '/play/dawat_pro', '/play/sher_baaz', '/play/andar_bahar', '/play/saat', '/play/phal', '/play/gaari', '/play/ghora', '/play/dawat_line', '/games/history', '/blind-box', '/host', '/host?tab=agency', '/user/ayesha', '/moments', '/moments?person=ayesha', '/user/sana', '/chat/ayesha', '/room/r1', '/room/r3',
   ];
   for (final lang in ['en', 'ur']) {
@@ -223,6 +223,15 @@ void main() {
     await api.call('POST', '/v1/recharge/orders', {'packageId': 'p0', 'requestId': 'q2'});
     expect((await get('/v1/me/wallet'))['purchasedCoins'], before - 20000, reason: 'an order never adds coins');
     await expectLater(api.call('POST', '/v1/withdrawals', {'channel': 'official', 'earnings': 999000000}), throwsA(isA<Object>()));
+
+    Future<int> stock() async => ((await get('/v1/seller'))['stats'] as Map)['inventory'] as int;
+    final had = await stock(), buyer = (s.people.all['sana']!)['publicId'];
+    for (var i = 0; i < 2; i++) { // the same request twice is one sale
+      await api.call('POST', '/v1/seller/sales', {'buyerPublicId': buyer, 'coins': 500000, 'pricePaisa': 12000, 'requestId': 'q4'});
+    }
+    expect(await stock(), had - 500000);
+    await api.call('POST', '/v1/seller/withdrawals/q1/accept');
+    expect(await stock(), had - 500000 - 1166666);
 
     await api.call('POST', '/v1/memberships/vip/3/buy', {'priceCoins': 2000000, 'requestId': 'q3'});
     expect([(await get('/v1/me'))['vipLevel'], (await get('/v1/me'))['frameUrl'], (await get('/v1/me'))['wear']], [3, '/v1/artwork/own_frame_vip_3', {'bubble': '/v1/artwork/own_bubble_vip_3'}]);
